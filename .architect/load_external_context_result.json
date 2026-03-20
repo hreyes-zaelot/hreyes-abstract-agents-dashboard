@@ -1,9 +1,6 @@
 {
-  "design_artifact_file": "dashboard/.architect/design_artifact.json",
+  "design_artifact_file": "",
   "design_artifact_debug_file": "",
-  "figma_names": [
-    "Login Screen"
-  ],
-  "source_count": 1,
+  "source_count": 0,
   "next_step": "plan"
 }
