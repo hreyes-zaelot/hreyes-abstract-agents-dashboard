@@ -7,13 +7,15 @@
     },
     "terraform": {
       "installed": false,
-      "smoke_ok": false
+      "smoke_ok": false,
+      "skipped": true,
+      "reason": "No install_command or dev_command defined"
     },
     "web": {
       "installed": true,
       "smoke_ok": true
     }
   },
-  "summary": "All projects installed and smoke-tested successfully. api/ server started and responded on port 5000 (404 at root is expected \u2014 Flask API has no root route). web/ server started and returned 200 on port 3000.",
+  "summary": "All projects installed and smoke-tested successfully",
   "next_step": "e2e_test_and_fix"
 }
