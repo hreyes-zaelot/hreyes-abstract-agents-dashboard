@@ -1,0 +1,25 @@
+# File: api/tests/test_health.py
+# Purpose: Smoke tests for the root and health endpoints
+# Dependencies: [api/tests/conftest.ab]
+
+## Overview
+Basic API smoke tests that verify the two baseline endpoints (`/health` and `/`) return the expected status codes and JSON payloads. Validates the application factory and core routing are wired correctly.
+
+## Test Cases
+
+- Test: Health endpoint returns 200 with status ok
+  - Given: A running Flask test client
+  - When: GET `/health` is called
+  - Then: Response status is 200 and JSON body equals `{"status": "ok"}`
+
+- Test: Home endpoint returns 200 with project name
+  - Given: A running Flask test client
+  - When: GET `/` is called
+  - Then: Response status is 200 and JSON body equals `{"message": "python-flask-template"}`
+
+## Test Framework
+pytest
+
+## Notes
+- Uses the `client` fixture from `conftest.py`
+- Both tests assert exact JSON payload equality (not just status code)

@@ -1,0 +1,21 @@
+# File: api/Dockerfile
+# Purpose: Container image definition for the Flask API production server
+# Dependencies: []
+
+## Overview
+Dockerfile for building the production container image of the `api/` Flask service. Uses the official Python 3.11.14-slim base image, installs dependencies from `requirements.txt`, copies application source, exposes port 8000, and delegates startup to `entrypoint.sh`.
+
+## Interface
+No exported interface — consumed by Docker/container runtime.
+
+## Implementation Notes
+- Base image: `python:3.11.14-slim`
+- Working directory: `/app`
+- Dependency installation: copies `requirements.txt` first (layer-cache friendly), then runs `pip install --no-cache-dir -r requirements.txt gunicorn`
+- Source copy: copies entire project directory into `/app`
+- Exposed port: `8000` (documentation only; actual binding is controlled by `entrypoint.sh`)
+- Entrypoint: `sh entrypoint.sh` (delegates to the shell script which runs optional DB seeding then starts gunicorn)
+
+## Dependencies
+- `api/entrypoint.sh.ab` — called at container startup
+- `requirements.txt` — Python package list (not tracked separately in `.ab` index; generated from `pyproject.toml` dependencies)

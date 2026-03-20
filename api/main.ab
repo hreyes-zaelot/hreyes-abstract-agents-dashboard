@@ -1,0 +1,21 @@
+# File: api/main.py
+# Purpose: Development entrypoint — bootstraps and runs the Flask app locally
+# Dependencies: []
+
+## Overview
+Minimal development entrypoint for the Flask application. Adds the project root to `sys.path`, loads configuration via `load_config()`, creates the Flask app via `create_app(config)`, and starts the development server when executed directly. Not used in production (production uses `wsgi.py` + gunicorn).
+
+## Interface
+No exported interface. Module-level side effects when run directly:
+- Inserts parent directory into `sys.path` so relative imports resolve correctly
+- Creates and stores `app` at module scope (also used if the file is imported directly instead of `wsgi.py`)
+- When executed as `__main__`: calls `app.run(host, port, debug)` using values from config
+
+## Dependencies
+- `src.app.create_app` — application factory
+- `src.core.config.load_config` — reads environment and returns `AppConfig`
+
+## Implementation Notes
+- Uses `sys.path.insert(0, ...)` with `Path(__file__).resolve().parent` to handle execution from any working directory
+- `config.host`, `config.port`, and `config.debug` drive the development server parameters
+- The `app` module-level variable is available for import by development tools (e.g., Flask CLI `flask run`)

@@ -1,0 +1,13 @@
+# File: api/src/core/__init__.py
+# Purpose: Package marker for the core configuration and utilities sub-package
+# Dependencies: []
+
+## Overview
+Empty package marker that makes `src/core/` a Python package. Contains only a module docstring (`"Core configuration and shared utilities."`). Required for Python to resolve imports like `src.core.config`.
+
+## Interface
+No exports.
+
+## Implementation Notes
+- Required by Python package import machinery
+- The `core/` package is intended to house configuration classes (`AppConfig`, `load_config`) and shared utilities used across all layers of the application

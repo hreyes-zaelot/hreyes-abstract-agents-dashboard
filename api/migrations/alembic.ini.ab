@@ -1,0 +1,29 @@
+# File: api/migrations/alembic.ini
+# Purpose: Alembic configuration file for Flask-Migrate database migrations
+# Dependencies: []
+
+## Overview
+Static Alembic configuration consumed by Flask-Migrate. The `sqlalchemy.url` is intentionally absent from this file — it is injected at runtime from `SQLALCHEMY_DATABASE_URI` via the Flask app context. Configures the migrations script location, Python path, and logging.
+
+## Interface
+No exported interface — consumed by Alembic / Flask-Migrate CLI and the `migrations/env.py` environment script.
+
+## Implementation Notes
+
+### [alembic] section
+- `script_location = migrations` — Alembic looks for migration scripts in the `migrations/` directory
+- `prepend_sys_path = .` — adds the project root to `sys.path` so `src.*` imports work inside migration scripts
+
+### Logging configuration
+Four loggers defined:
+- `root` — level `WARN`, writes to console handler
+- `sqlalchemy` (qualname `sqlalchemy.engine`) — level `WARN`, no handler (suppresses SQLAlchemy SQL echoing)
+- `alembic` (qualname `alembic`) — level `INFO`, no handler (inherits from root)
+- `flask_migrate` (qualname `flask_migrate`) — level `INFO`, no handler
+
+Console handler: `StreamHandler` writing to `sys.stderr`, level `NOTSET`.
+
+Formatter: `%(levelname)-5.5s [%(name)s] %(message)s`, datefmt `%H:%M:%S`.
+
+## Dependencies
+- `api/migrations/env.ab` — the Alembic environment script that loads this config

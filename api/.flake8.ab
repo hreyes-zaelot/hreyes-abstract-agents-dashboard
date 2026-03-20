@@ -1,0 +1,14 @@
+# File: api/.flake8
+# Purpose: flake8 linter configuration for the API sub-project
+# Dependencies: []
+
+## Overview
+flake8 configuration file for the `api/` sub-project. Sets the maximum line length to match the project-wide convention and suppresses the `E203` whitespace-before-`:` warning (which conflicts with Black's formatting). Excludes non-source directories from linting.
+
+## Interface
+No exported interface — consumed by flake8.
+
+## Implementation Notes
+- `max-line-length = 100` — matches the ruff/black line-length setting in `pyproject.toml`
+- `extend-ignore = E203` — suppresses "whitespace before ':'" to avoid conflicts with Black
+- `exclude` directories: `.git`, `__pycache__`, `.venv`, `.pytest_cache`, `.mypy_cache`

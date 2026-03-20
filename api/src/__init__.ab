@@ -1,0 +1,13 @@
+# File: api/src/__init__.py
+# Purpose: Source package marker for the Flask API src/ directory
+# Dependencies: []
+
+## Overview
+Empty package marker that makes `src/` a Python package. Contains only a module docstring (`"Source package for Flask template."`). Required for Python to treat `src/` as an importable package so modules like `src.app`, `src.core.config`, and `src.api` can be resolved.
+
+## Interface
+No exports.
+
+## Implementation Notes
+- Required by Python package import machinery
+- Comment explains its necessity per project Python conventions

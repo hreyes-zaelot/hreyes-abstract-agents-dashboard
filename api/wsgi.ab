@@ -1,0 +1,16 @@
+# File: api/wsgi.py
+# Purpose: WSGI entry point for production servers (gunicorn)
+# Dependencies: []
+
+## Overview
+Thin WSGI adapter module. Creates the production Flask application instance by calling `create_app()` with no arguments (production config is sourced from environment variables inside `create_app`). Exposes the `app` variable at module scope for gunicorn to discover.
+
+## Interface
+- `app` — the configured Flask WSGI application instance, discoverable as `wsgi:app`
+
+## Dependencies
+- `src.app.create_app` — application factory
+
+## Implementation Notes
+- `create_app()` is called with no arguments; the factory is responsible for reading `DATABASE_URL`, `JWT_SECRET_KEY`, and other environment variables internally
+- No `if __name__ == "__main__"` block — this file is only meant to be loaded by a WSGI server, not run directly

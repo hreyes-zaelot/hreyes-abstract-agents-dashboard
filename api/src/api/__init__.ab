@@ -1,0 +1,13 @@
+# File: api/src/api/__init__.py
+# Purpose: Package marker for the API routing sub-package
+# Dependencies: []
+
+## Overview
+Empty package marker that makes `src/api/` a Python package. Contains only a module docstring (`"API routing package."`). Required for Python to resolve imports for API blueprint modules under `src/api/`.
+
+## Interface
+No exports.
+
+## Implementation Notes
+- Required by Python package import machinery
+- The `api/` sub-package is intended to contain Flask blueprints and route handlers organized by resource/bounded context (e.g., `src/api/health.py`, `src/api/auth.py`)

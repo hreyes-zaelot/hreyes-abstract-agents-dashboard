@@ -1,0 +1,32 @@
+# File: api/Makefile
+# Purpose: Developer convenience targets for installing dependencies, linting, type-checking, and running tests
+# Dependencies: []
+
+## Overview
+GNU Makefile for the `api/` Python Flask sub-project. Provides a single entry point for common development tasks so contributors do not need to remember individual tool invocations.
+
+## Interface
+Targets:
+- `install` — install all runtime and dev dependencies via `pip install`
+- `lint` — run ruff, flake8, and black (check mode) against the codebase
+- `typecheck` — run mypy against the codebase
+- `test` — run pytest
+- `all` — run `install`, `lint`, `typecheck`, and `test` in sequence
+
+All targets are declared `.PHONY`.
+
+## Dependencies
+- `pip` (Python package installer)
+- `ruff>=0.6.0`
+- `flake8>=7.1.0`
+- `black>=26.1.0`
+- `mypy>=1.11.0`
+- `pytest>=8.3.0`
+- `flask>=3.0.0`
+- `pydantic>=2.9.0`
+
+## Implementation Notes
+- The `install` target pins minimum versions for all packages; it does not use a `requirements.txt` — packages are listed inline.
+- `lint` runs three tools in sequence: `ruff check .`, `flake8 .`, `black --check .`.
+- `typecheck` runs `mypy .` (project-wide, using `pyproject.toml` config to exclude `tests/`).
+- `test` runs `pytest` (uses `pytest.ini` / `pyproject.toml` for test discovery config).

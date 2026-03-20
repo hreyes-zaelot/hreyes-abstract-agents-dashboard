@@ -1,0 +1,15 @@
+# File: api/pytest.ini
+# Purpose: pytest discovery configuration for the API sub-project
+# Dependencies: []
+
+## Overview
+Minimal pytest configuration file for the `api/` sub-project. Specifies the test directory and Python path so pytest can discover and import tests without any package-installation step.
+
+## Interface
+No exported interface — consumed by pytest.
+
+## Implementation Notes
+- `testpaths = tests` — pytest discovers tests only inside the `tests/` directory
+- `pythonpath = .` — adds the project root (`api/`) to `sys.path`, allowing `from src.app import ...` imports inside test files without installing the package
+
+Note: This file duplicates the `[tool.pytest.ini_options]` section in `pyproject.toml`. Both are present; `pytest.ini` takes precedence when pytest resolves configuration files.

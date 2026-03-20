@@ -1,0 +1,20 @@
+# File: api/entrypoint.sh
+# Purpose: Container startup script — optional DB seeding then gunicorn server launch
+# Dependencies: []
+
+## Overview
+Shell script executed as the Docker container entrypoint. Prepends the venv bin directory to `PATH`, optionally runs `seed.py` for database initialization (failures are non-fatal and only emit a warning), then starts the gunicorn WSGI server bound to all interfaces.
+
+## Interface
+No exported interface — invoked by the Dockerfile `ENTRYPOINT ["sh", "entrypoint.sh"]`.
+
+## Implementation Notes
+- Sets `PATH="/app/venv/bin:$PATH"` so the venv's Python and gunicorn are found first
+- Runs `python3 seed.py` for DB seeding; if it fails, logs `WARNING: seed.py failed (exit code $?)` and continues (non-blocking)
+- Starts gunicorn: `exec gunicorn wsgi:app --bind "0.0.0.0:${PORT:-8080}" --workers 2`
+  - Bind address: `0.0.0.0` on `$PORT` (defaults to `8080` if not set)
+  - Worker count: 2
+  - WSGI app: `wsgi:app` (references `api/wsgi.py`)
+
+## Dependencies
+- `api/wsgi.ab` — gunicorn loads the `app` object from `wsgi.py`

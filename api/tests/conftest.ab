@@ -1,0 +1,20 @@
+# File: api/tests/conftest.py
+# Purpose: Pytest fixtures for the Flask API test suite
+# Dependencies: []
+
+## Overview
+Shared pytest fixtures providing a configured Flask test application and test client. All test files in `tests/` can use these fixtures without explicit imports — pytest discovers them automatically via conftest.py conventions.
+
+## Interface
+Fixtures:
+- `app` — creates and returns a Flask application configured with `AppConfig(testing=True, debug=False)`. Scope: function (default).
+- `client` — creates and yields a `FlaskClient` from the `app` fixture using `app.test_client()` as a context manager. Scope: function (default).
+
+## Dependencies
+- `src.app.create_app` — application factory
+- `src.core.config.AppConfig` — configuration dataclass; constructed directly with `testing=True` to skip production DB connections
+
+## Implementation Notes
+- `AppConfig(testing=True, debug=False)` is constructed inline — does not call `load_config()`, so tests are isolated from environment variables
+- The `client` fixture uses a `Generator[FlaskClient, None, None]` type annotation and `yield` for proper teardown
+- The `app` fixture is a dependency of `client`; both are function-scoped so each test gets a fresh app and client
