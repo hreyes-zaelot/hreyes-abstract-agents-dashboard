@@ -1,9 +1,17 @@
-.PHONY: install lint test typecheck all
+.PHONY: install install-dev lint test typecheck all
 
-install:
-	pip install \
-		"flask>=3.0.0" \
-		"pydantic>=2.9.0" \
+VENV := .venv
+PIP := $(VENV)/bin/pip
+PYTHON := $(VENV)/bin/python
+
+$(VENV):
+	python -m venv $(VENV)
+
+install: $(VENV)
+	$(PIP) install .
+
+install-dev: install
+	$(PIP) install \
 		"pytest>=8.3.0" \
 		"ruff>=0.6.0" \
 		"mypy>=1.11.0" \
@@ -11,14 +19,14 @@ install:
 		"black>=26.1.0"
 
 lint:
-	ruff check .
-	flake8 .
-	black --check .
+	$(VENV)/bin/ruff check .
+	$(VENV)/bin/flake8 .
+	$(VENV)/bin/black --check .
 
 typecheck:
-	mypy .
+	$(VENV)/bin/mypy .
 
 test:
-	pytest
+	$(VENV)/bin/pytest
 
-all: install lint typecheck test
+all: install-dev lint typecheck test
