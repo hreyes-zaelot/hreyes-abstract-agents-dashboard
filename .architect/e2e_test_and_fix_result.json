@@ -1,32 +1,12 @@
 {
   "success": true,
-  "total_scenarios": 6,
-  "passed_scenarios": 6,
+  "skipped": true,
+  "total_scenarios": 0,
+  "passed_scenarios": 0,
   "failed_scenarios": 0,
   "failed_e2e_scenarios": [],
   "ab_files_fixed": [],
-  "fixes_applied": [
-    {
-      "file": "web/tests/e2e/user-creates-new-spec.spec.sh",
-      "type": "direct",
-      "description": "Added login step before navigating to /specs. Fixed all boolean comparisons from [ \"$VAR\" != \"true\" ] to grep -qw 'true' (pwcli eval output includes ### Result prefix). Fixed title input selector from [data-testid=create-spec-title] input to input[name=title] (InputField doesn't forward data-testid prop). Switched fills to pwcli run-code page.fill() for reliable React onChange triggering. Used run-code click+waitForSelector pattern for async React state updates on panel open/close/submit."
-    },
-    {
-      "file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh",
-      "type": "direct",
-      "description": "Added login step. Added setup step to create a spec via UI before asserting list content (testuser has no pre-existing specs). Fixed all boolean comparisons to use grep -qw 'true'. Changed AC3 assertion from spec-detail-panel (always in DOM) to side-panel (only rendered when open). Used run-code click+waitForSelector for panel open/close timing. Switched fills to run-code page.fill()."
-    },
-    {
-      "file": "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
-      "type": "ab-sync",
-      "description": "Updated Steps to reflect correct implementation patterns: grep-based comparisons, input[name=title] selector, run-code fills, waitForSelector timing patterns."
-    },
-    {
-      "file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
-      "type": "ab-sync",
-      "description": "Updated Steps to include setup spec creation, correct selector for side-panel check, and implementation notes about pwcli eval output format and timing requirements."
-    }
-  ],
-  "summary": "Fixed 2 failing scenarios. Root causes: (1) missing login step before accessing /specs \u2014 resolved by adding login flow at scenario start; (2) pwcli eval output includes '### Result\\n' prefix making [ \"$VAR\" != \"true\" ] comparisons always fail \u2014 fixed by using grep -qw 'true'; (3) testuser has no pre-existing specs for the view scenario \u2014 resolved by adding UI setup to create a spec; (4) wrong input selector ([data-testid=create-spec-title] input) \u2014 InputField doesn't forward data-testid, fixed to input[name=title]; (5) async React state update race conditions \u2014 fixed by using run-code click+waitForSelector pattern. All 6 E2E scenarios now pass.",
+  "fixes_applied": [],
+  "summary": "No e2e_command configured \u2014 skipping E2E",
   "next_step": null
 }
