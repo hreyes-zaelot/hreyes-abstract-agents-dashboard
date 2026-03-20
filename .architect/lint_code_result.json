@@ -1,17 +1,18 @@
 {
   "success": false,
   "linters_run": [
-    "ruff",
+    "ruff check",
     "mypy",
-    "biome",
-    "tsc"
+    "flake8",
+    "biome check --fix",
+    "next build"
   ],
   "summary": {
-    "total_files": 112,
+    "total_files": 100,
     "total_issues": 9,
     "by_severity": {
-      "error": 9,
-      "warning": 0,
+      "error": 0,
+      "warning": 9,
       "info": 0
     }
   },
@@ -19,72 +20,72 @@
     {
       "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
       "line": 8,
-      "severity": "error",
+      "severity": "warning",
       "rule": "I001",
       "message": "Import block is un-sorted or un-formatted"
     },
     {
       "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
       "line": 10,
-      "severity": "error",
+      "severity": "warning",
       "rule": "UP035",
-      "message": "Import from `collections.abc` instead of `typing.Sequence`"
+      "message": "Import from `collections.abc` instead of `typing`"
     },
     {
       "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
       "line": 18,
-      "severity": "error",
+      "severity": "warning",
       "rule": "UP007",
       "message": "Use `X | Y` for type annotations instead of `Union[X, Y]`"
     },
     {
       "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
       "line": 19,
-      "severity": "error",
+      "severity": "warning",
       "rule": "UP007",
       "message": "Use `X | Y` for type annotations instead of `Union[X, Y]`"
     },
     {
       "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
       "line": 20,
-      "severity": "error",
+      "severity": "warning",
       "rule": "UP007",
       "message": "Use `X | Y` for type annotations instead of `Union[X, Y]`"
     },
     {
       "file": "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.py",
       "line": 10,
-      "severity": "error",
+      "severity": "warning",
       "rule": "UP035",
-      "message": "Import from `collections.abc` instead of `typing.Sequence`"
+      "message": "Import from `collections.abc` instead of `typing`"
     },
     {
       "file": "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.py",
       "line": 17,
-      "severity": "error",
+      "severity": "warning",
       "rule": "UP007",
       "message": "Use `X | Y` for type annotations instead of `Union[X, Y]`"
     },
     {
       "file": "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.py",
       "line": 18,
-      "severity": "error",
+      "severity": "warning",
       "rule": "UP007",
       "message": "Use `X | Y` for type annotations instead of `Union[X, Y]`"
     },
     {
       "file": "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.py",
       "line": 19,
-      "severity": "error",
+      "severity": "warning",
       "rule": "UP007",
       "message": "Use `X | Y` for type annotations instead of `Union[X, Y]`"
     }
   ],
   "auto_fixes_applied": [],
   "recommendations": [
-    "Run `cd api && ruff check --fix .` to automatically fix all 9 ruff issues (all are marked as fixable)",
-    "All issues are in generated Alembic migration files and should be fixed by re-translating the affected .ab files"
+    "Run `ruff check --fix` in the api/ directory to auto-fix all 9 issues",
+    "All issues are in Alembic migration files and are marked as fixable"
   ],
-  "notes": "Lint issues found in api project \u2014 pipeline will re-translate affected .ab files. Web project (next-ts) passed all linters with no issues (biome, tsc).",
+  "notes": "Lint issues found in api/ migration files \u2014 pipeline will re-translate affected files. Web project passed all linting (biome check and Next.js type checking).",
   "next_step": "fix_compilation_errors"
 }
