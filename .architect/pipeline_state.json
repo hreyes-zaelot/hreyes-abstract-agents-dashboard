@@ -1,5 +1,5 @@
 {
-  "step": "load_state",
+  "step": "load_external_context",
   "spec_id": "au-01-login",
   "spec_name": "au-01-login.spec",
   "iteration": 1,
