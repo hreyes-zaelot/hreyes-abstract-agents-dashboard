@@ -13,6 +13,6 @@
   "issues": [],
   "auto_fixes_applied": [],
   "recommendations": [],
-  "notes": "No files have been generated yet. Skipping lint execution. Pipeline can proceed to next step.",
+  "notes": "No files have been generated yet \u2014 skipping lint checks.",
   "next_step": "fix_compilation_errors"
 }
