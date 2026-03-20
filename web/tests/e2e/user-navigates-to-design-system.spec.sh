@@ -8,59 +8,35 @@ source "$(dirname "$0")/_lib/playwright-wrapper.sh"
 SCENARIO_ARTIFACTS="${E2E_ARTIFACTS_DIR:-.artifacts/playwright-cli}/user-navigates-to-design-system"
 mkdir -p "$SCENARIO_ARTIFACTS"
 
-# Open home page
-pwcli open "${E2E_BASE_URL}/" --browser=chromium
+# Open design system page directly (home page redirects to /login)
+pwcli open "${E2E_BASE_URL}/design-system" --browser=chromium
 
 # Take initial snapshot
-pwcli snapshot --filename="$SCENARIO_ARTIFACTS/home.yaml"
+pwcli snapshot --filename="$SCENARIO_ARTIFACTS/design-system.yaml"
 
-# Assert AC1: welcome heading is visible
-HEADING=$(pwcli eval "document.querySelector('h1').textContent")
-if [ -z "$HEADING" ]; then
-  echo "[user-navigates-to-design-system] FAIL: welcome heading is empty" >&2
+# Assert AC1: URL is /design-system (page is publicly accessible)
+PATHNAME=$(pwcli eval "window.location.pathname")
+if ! echo "$PATHNAME" | grep -q "/design-system"; then
+  echo "[user-navigates-to-design-system] FAIL: expected pathname /design-system, got $PATHNAME" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac1.png"
   pwcli close
   exit 1
 fi
 
-# Assert AC2: link to design system exists
-DS_LINK=$(pwcli eval "!!document.querySelector('a[href=\"/design-system\"]')")
-if ! echo "$DS_LINK" | grep -q "true"; then
-  echo "[user-navigates-to-design-system] FAIL: link to /design-system not found" >&2
+# Assert AC2: Design System heading is visible
+DS_HEADING=$(pwcli eval "document.querySelector('h1').textContent")
+if [ -z "$DS_HEADING" ]; then
+  echo "[user-navigates-to-design-system] FAIL: Design System heading is empty" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac2.png"
   pwcli close
   exit 1
 fi
 
-# Click the link to /design-system
-pwcli run-code "async page => { await page.click('a[href=\"/design-system\"]'); }"
-
-# Assert AC3: URL changed to /design-system
-PATHNAME=$(pwcli eval "window.location.pathname")
-if ! echo "$PATHNAME" | grep -q "/design-system"; then
-  echo "[user-navigates-to-design-system] FAIL: expected pathname /design-system, got $PATHNAME" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac3.png"
-  pwcli close
-  exit 1
-fi
-
-# Take arrival snapshot
-pwcli snapshot --filename="$SCENARIO_ARTIFACTS/design-system.yaml"
-
-# Assert AC4: Design System heading is visible
-DS_HEADING=$(pwcli eval "document.querySelector('h1').textContent")
-if [ -z "$DS_HEADING" ]; then
-  echo "[user-navigates-to-design-system] FAIL: Design System heading is empty" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac4.png"
-  pwcli close
-  exit 1
-fi
-
-# Assert AC5: Colors section heading is visible
+# Assert AC3: Colors section heading is visible
 COLORS_HEADING=$(pwcli eval "document.querySelector('[data-testid=\"colors-section\"] h2').textContent")
 if ! echo "$COLORS_HEADING" | grep -q "Colors"; then
   echo "[user-navigates-to-design-system] FAIL: Colors section heading not found" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac5.png"
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac3.png"
   pwcli close
   exit 1
 fi

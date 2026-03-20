@@ -10,9 +10,10 @@
   "files_deleted": [],
   "notes": "Created the (app) route group with a minimal authenticated app shell layout (server component, renders children in a full-height flex column container) and the Summary page at /summary with placeholder content for three sections: Space Header (H1), Activity Summary (H2), and Key Metrics (H2), all using existing Typography atoms. Both source files have corresponding unit test .ab files. No API, middleware, or infrastructure changes needed \u2014 the middleware already protects /summary by default.",
   "ab_files": [
-    "web/src/app/(app)/layout.ab",
-    "web/src/app/(app)/summary/page.ab",
     "web/src/app/(app)/layout.test.ab",
+    "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
+    "web/src/app/(app)/summary/page.ab",
+    "web/src/app/(app)/layout.ab",
     "web/src/app/(app)/summary/page.test.ab"
   ],
   "next_step": "translate_ab_to_code"

@@ -40,10 +40,15 @@ export const apiFetch = async <T>(
       throw new Error('Unauthorized');
     }
 
-    // No refresh token available: clear auth and redirect
+    // No refresh token available
     if (!refreshToken) {
-      clearAuth();
-      window.location.href = '/login';
+      // Only redirect when there was an existing auth session (token was set).
+      // If neither token nor refresh_token exists, the caller (e.g. LoginForm)
+      // is unauthenticated and should handle the 401 itself (show an error).
+      if (token) {
+        clearAuth();
+        window.location.href = '/login';
+      }
       throw new Error('Unauthorized');
     }
 
