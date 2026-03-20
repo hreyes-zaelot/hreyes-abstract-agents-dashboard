@@ -48,6 +48,10 @@ def create_app(config: AppConfig | None = None) -> Flask:
     # Initialize database
     db.init_app(app)
 
+    from flask_migrate import Migrate
+
+    Migrate(app, db)
+
     with app.app_context():
         import src.models  # noqa: F401 — register ORM models with SQLAlchemy metadata
 

@@ -1,21 +1,21 @@
-"""Business logic for authentication (login, register)."""
+"""Business logic for authentication (login, register, refresh)."""
 
 from __future__ import annotations
 
 import logging
 
 import bcrypt
-from flask_jwt_extended import create_access_token
+from flask_jwt_extended import create_access_token, create_refresh_token
 
-from src.core.errors import AuthenticationError, DuplicateResourceError
+from src.core.errors import AuthenticationError, DuplicateResourceError, ResourceNotFoundError
 from src.repositories import user_repository
-from src.schemas.auth import AuthResponse, UserResponse
+from src.schemas.auth import AuthResponse, RefreshResponse, UserResponse
 
 logger = logging.getLogger(__name__)
 
 
 def login(email: str, password: str) -> AuthResponse:
-    """Authenticate a user and return a JWT access token.
+    """Authenticate a user and return JWT access and refresh tokens.
 
     Raises AuthenticationError if the email does not exist or the
     password does not match the stored hash.
@@ -30,6 +30,7 @@ def login(email: str, password: str) -> AuthResponse:
         identity=str(user.id),
         additional_claims={"email": user.email},
     )
+    refresh_token = create_refresh_token(identity=str(user.id))
 
     user_response = UserResponse(
         id=user.id,
@@ -38,11 +39,15 @@ def login(email: str, password: str) -> AuthResponse:
         created_at=user.created_at.isoformat(),
     )
 
-    return AuthResponse(access_token=access_token, user=user_response)
+    return AuthResponse(
+        access_token=access_token,
+        refresh_token=refresh_token,
+        user=user_response,
+    )
 
 
 def register(name: str, email: str, password: str) -> AuthResponse:
-    """Create a new user account and return a JWT access token.
+    """Create a new user account and return JWT access and refresh tokens.
 
     Raises DuplicateResourceError if the email is already registered.
     Emits a structured audit log entry on success.
@@ -68,6 +73,7 @@ def register(name: str, email: str, password: str) -> AuthResponse:
         identity=str(user.id),
         additional_claims={"email": user.email},
     )
+    refresh_token = create_refresh_token(identity=str(user.id))
 
     user_response = UserResponse(
         id=user.id,
@@ -76,4 +82,27 @@ def register(name: str, email: str, password: str) -> AuthResponse:
         created_at=user.created_at.isoformat(),
     )
 
-    return AuthResponse(access_token=access_token, user=user_response)
+    return AuthResponse(
+        access_token=access_token,
+        refresh_token=refresh_token,
+        user=user_response,
+    )
+
+
+def refresh(identity: str) -> RefreshResponse:
+    """Issue a new access token for the given user identity.
+
+    The identity is the user ID extracted from a validated refresh token.
+    Raises ResourceNotFoundError if the user no longer exists.
+    Does NOT issue a new refresh token — only the access token is rotated.
+    """
+    user = user_repository.find_by_id(identity)
+    if user is None:
+        raise ResourceNotFoundError("User not found")
+
+    access_token = create_access_token(
+        identity=str(user.id),
+        additional_claims={"email": user.email},
+    )
+
+    return RefreshResponse(access_token=access_token)

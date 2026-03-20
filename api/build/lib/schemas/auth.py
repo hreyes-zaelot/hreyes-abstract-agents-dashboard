@@ -40,4 +40,11 @@ class AuthResponse(BaseModel):
     """Response body for login and register endpoints."""
 
     access_token: str
+    refresh_token: str
     user: UserResponse
+
+
+class RefreshResponse(BaseModel):
+    """Response body for the token refresh endpoint."""
+
+    access_token: str
