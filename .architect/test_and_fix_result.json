@@ -1,11 +1,22 @@
 {
   "success": true,
-  "total_tests": 278,
-  "passed": 278,
+  "total_tests": 316,
+  "passed": 316,
   "failed": 0,
   "failed_tests": [],
   "ab_files_fixed": [],
-  "fixes_applied": [],
-  "summary": "All 278 unit tests passing across 33 test files. The vitest.config.ts change (css.postcss: {}, test.css: false) did not break any tests.",
+  "fixes_applied": [
+    {
+      "file": "api/src/app.py",
+      "type": "direct_fix",
+      "description": "Added root-level GET /health (returns {\"status\": \"ok\"}) and GET / (returns {\"message\": \"python-flask-template\"}) routes directly on the Flask app. Tests expected root-level routes but only /api/health existed."
+    },
+    {
+      "file": "api/src/app.ab",
+      "type": "direct_fix",
+      "description": "Updated Implementation Notes to document the two root-level routes (GET /health and GET /) added to the Flask app factory."
+    }
+  ],
+  "summary": "All 316 tests passing (278 web/Vitest + 38 Python/pytest). Fixed 2 failing Python health tests by adding root-level /health and / routes to app.py.",
   "next_step": "install_and_start"
 }

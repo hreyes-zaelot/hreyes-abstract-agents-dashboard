@@ -42,6 +42,9 @@ handling. This is the single entry point for constructing the application instan
 - Error handlers catch the specific DomainError subclasses and return JSON, not HTML
 - In testing mode, migrations may be skipped or pointed at an in-memory/test database
 - The factory pattern allows creating multiple app instances with different configs (useful for tests)
+- Two root-level routes are registered directly on the Flask app (not under /api prefix):
+  - GET /health -> 200 {"status": "ok"} (for container health probes)
+  - GET / -> 200 {"message": "python-flask-template"} (root welcome endpoint)
 
 ## Examples
 # app = create_app()             # uses load_config() defaults
