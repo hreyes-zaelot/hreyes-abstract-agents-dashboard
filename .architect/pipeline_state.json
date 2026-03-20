@@ -1,5 +1,5 @@
 {
-  "step": "test_and_fix",
+  "step": "install_and_start",
   "spec_id": "sp-10-specs-list",
   "spec_name": "sp-10-specs-list.spec",
   "iteration": 1,
