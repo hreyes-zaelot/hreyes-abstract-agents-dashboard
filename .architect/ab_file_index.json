@@ -1231,7 +1231,8 @@
         "web/src/api/specs/index.ab"
       ],
       "action": "update",
-      "purpose": "Orchestration hook that merges DB specs, folder specs, and completed index into a unified list"
+      "purpose": "Orchestration hook that merges DB specs, folder specs, and completed index into a unified list",
+      "implementation_file": "web/src/hooks/queries/useMergedSpecs.ts"
     },
     {
       "file_path": "web/src/hooks/queries/useSpecsFolder.ab",
@@ -1239,7 +1240,8 @@
         "web/src/api/specs/index.ab"
       ],
       "action": "update",
-      "purpose": "TanStack Query hook for fetching folder specs from disk"
+      "purpose": "TanStack Query hook for fetching folder specs from disk",
+      "implementation_file": "web/src/hooks/queries/useSpecsFolder.ts"
     },
     {
       "file_path": "web/src/hooks/queries/useCompletedSpecs.ab",
@@ -1247,15 +1249,17 @@
         "web/src/api/specs/index.ab"
       ],
       "action": "update",
-      "purpose": "TanStack Query hook for fetching completed spec IDs"
+      "purpose": "TanStack Query hook for fetching completed spec IDs",
+      "implementation_file": "web/src/hooks/queries/useCompletedSpecs.ts"
     },
     {
       "file_path": "web/src/hooks/queries/__tests__/useMergedSpecs.test.ab",
       "dependencies": [
         "web/src/hooks/queries/useMergedSpecs.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for useMergedSpecs orchestration hook"
+      "action": "update",
+      "purpose": "Unit tests for useMergedSpecs orchestration hook",
+      "implementation_file": "web/src/hooks/queries/__tests__/useMergedSpecs.test.tsx"
     }
   ]
 }
