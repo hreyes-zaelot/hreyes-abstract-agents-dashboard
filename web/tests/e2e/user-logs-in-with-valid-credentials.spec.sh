@@ -19,7 +19,7 @@ pwcli screenshot --filename="$SCENARIO_ARTIFACTS/login-page-loaded.png"
 
 # AC4 (pre-check): Unauthenticated access to /specs redirects to /login
 CURRENT_PATH=$(pwcli eval "window.location.pathname")
-if [ "$CURRENT_PATH" != "/login" ]; then
+if ! echo "$CURRENT_PATH" | grep -q '"/login"'; then
   echo "[user-logs-in] FAIL: expected /login, got $CURRENT_PATH" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-not-on-login.png"
   pwcli close
@@ -28,7 +28,7 @@ fi
 
 # AC1 pre-check: empty fields → Sign In button should be disabled
 BUTTON_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"login-submit-button\"]')?.disabled")
-if [ "$BUTTON_DISABLED" != "true" ]; then
+if ! echo "$BUTTON_DISABLED" | grep -qw 'true'; then
   echo "[user-logs-in] FAIL: submit button should be disabled when fields empty" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-button-not-disabled-empty.png"
   pwcli close
@@ -36,12 +36,12 @@ if [ "$BUTTON_DISABLED" != "true" ]; then
 fi
 
 # Fill valid credentials
-pwcli fill "input[name=\"email\"]" "testuser@example.com"
-pwcli fill "input[name=\"password\"]" "ValidPassword123"
+pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'testuser@example.com'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
 
 # After filling both fields — Sign In button should be enabled
 BUTTON_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"login-submit-button\"]')?.disabled")
-if [ "$BUTTON_DISABLED" = "true" ]; then
+if echo "$BUTTON_DISABLED" | grep -qw 'true'; then
   echo "[user-logs-in] FAIL: submit button should be enabled when fields filled" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-button-still-disabled.png"
   pwcli close
@@ -50,12 +50,12 @@ fi
 
 pwcli screenshot --filename="$SCENARIO_ARTIFACTS/login-form-filled.png"
 
-# Submit
-pwcli click "[data-testid=\"login-submit-button\"]"
+# Submit and wait for navigation
+pwcli run-code "async page => { await page.click('[data-testid=\"login-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
 # AC1: Verify redirect to /specs after successful login
 SPECS_PATH=$(pwcli eval "window.location.pathname")
-if [ "$SPECS_PATH" != "/specs" ]; then
+if ! echo "$SPECS_PATH" | grep -q '"/specs"'; then
   echo "[user-logs-in] FAIL: expected redirect to /specs, got $SPECS_PATH" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-no-redirect-to-specs.png"
   pwcli close
@@ -65,17 +65,17 @@ pwcli screenshot --filename="$SCENARIO_ARTIFACTS/login-redirect-to-specs.png"
 
 # AC2: Verify auth token is stored (cookie)
 TOKEN_STORED=$(pwcli eval "document.cookie.includes('specrun-auth-token')")
-if [ "$TOKEN_STORED" != "true" ]; then
+if ! echo "$TOKEN_STORED" | grep -qw 'true'; then
   echo "[user-logs-in] FAIL: auth token not stored in cookie" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-no-token-stored.png"
   pwcli close
   exit 1
 fi
 
-# AC3: Specs page accessible after login (no redirect back to /login)
-pwcli open "$E2E_BASE_URL/specs"
+# AC3: Specs page accessible after login (navigate in same session to preserve cookie)
+pwcli run-code "async page => { await page.goto('${E2E_BASE_URL}/specs'); await page.waitForLoadState('load'); }"
 AFTER_SPECS_PATH=$(pwcli eval "window.location.pathname")
-if [ "$AFTER_SPECS_PATH" != "/specs" ]; then
+if ! echo "$AFTER_SPECS_PATH" | grep -q '"/specs"'; then
   echo "[user-logs-in] FAIL: /specs not accessible after login, got $AFTER_SPECS_PATH" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-specs-not-accessible.png"
   pwcli close
@@ -87,13 +87,14 @@ pwcli screenshot --filename="$SCENARIO_ARTIFACTS/specs-accessible-after-login.pn
 # Scenario B: Invalid credentials → error message shown, stays on /login
 # ---------------------------------------------------------------------------
 
+# Open fresh browser (no cookies) for invalid credentials test
 pwcli open "$E2E_BASE_URL/login"
-pwcli fill "input[name=\"email\"]" "testuser@example.com"
-pwcli fill "input[name=\"password\"]" "WrongPassword999"
-pwcli click "[data-testid=\"login-submit-button\"]"
+pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'testuser@example.com'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'WrongPassword999'); }"
+pwcli run-code "async page => { await page.click('[data-testid=\"login-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
 LOGIN_PATH=$(pwcli eval "window.location.pathname")
-if [ "$LOGIN_PATH" != "/login" ]; then
+if ! echo "$LOGIN_PATH" | grep -q '"/login"'; then
   echo "[user-logs-in] FAIL: should stay on /login after failed login, got $LOGIN_PATH" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-wrong-redirect-after-error.png"
   pwcli close
@@ -101,7 +102,7 @@ if [ "$LOGIN_PATH" != "/login" ]; then
 fi
 
 ERROR_TEXT=$(pwcli eval "document.querySelector('[data-testid=\"login-error-message\"]')?.textContent")
-if [ -z "$ERROR_TEXT" ]; then
+if echo "$ERROR_TEXT" | grep -qw 'null\|undefined'; then
   echo "[user-logs-in] FAIL: error message not shown after invalid credentials" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-no-error-message.png"
   pwcli close
@@ -116,7 +117,7 @@ pwcli screenshot --filename="$SCENARIO_ARTIFACTS/login-invalid-credentials-error
 # Open in a way that clears auth state — navigate to /specs directly
 pwcli open "$E2E_BASE_URL/specs"
 UNAUTH_PATH=$(pwcli eval "window.location.pathname")
-if [ "$UNAUTH_PATH" != "/login" ]; then
+if ! echo "$UNAUTH_PATH" | grep -q '"/login"'; then
   echo "[user-logs-in] FAIL: unauthenticated /specs should redirect to /login, got $UNAUTH_PATH" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-no-redirect-to-login.png"
   pwcli close
@@ -129,19 +130,19 @@ pwcli screenshot --filename="$SCENARIO_ARTIFACTS/unauthenticated-redirect-to-log
 # ---------------------------------------------------------------------------
 
 pwcli open "$E2E_BASE_URL/login"
-pwcli fill "input[name=\"email\"]" "testuser@example.com"
+pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'testuser@example.com'); }"
 PARTIAL_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"login-submit-button\"]')?.disabled")
-if [ "$PARTIAL_DISABLED" != "true" ]; then
+if ! echo "$PARTIAL_DISABLED" | grep -qw 'true'; then
   echo "[user-logs-in] FAIL: button should be disabled with only email filled" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-partial-email-only.png"
   pwcli close
   exit 1
 fi
 
-pwcli fill "input[name=\"email\"]" ""
-pwcli fill "input[name=\"password\"]" "ValidPassword123"
+pwcli run-code "async page => { await page.fill('input[name=\"email\"]', ''); }"
+pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
 PARTIAL_DISABLED2=$(pwcli eval "document.querySelector('[data-testid=\"login-submit-button\"]')?.disabled")
-if [ "$PARTIAL_DISABLED2" != "true" ]; then
+if ! echo "$PARTIAL_DISABLED2" | grep -qw 'true'; then
   echo "[user-logs-in] FAIL: button should be disabled with only password filled" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-partial-password-only.png"
   pwcli close

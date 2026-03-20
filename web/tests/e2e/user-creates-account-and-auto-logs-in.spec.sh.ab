@@ -16,6 +16,12 @@
 #
 # Business Actor: New user (no account yet)
 # Business Goal: Create an account and gain access to the application
+#
+# NOTE: Use pwcli run-code for all fill/click DOM interactions — pwcli fill/click only
+# work with accessibility snapshot refs (e01, e02 etc), not CSS selectors.
+# Use grep -q to check pwcli eval output (output includes markdown ### Result header).
+# Use pwcli run-code page.goto() to navigate within the same authenticated session.
+# pwcli open always starts a fresh browser with no cookies.
 
 set -euo pipefail
 
@@ -24,14 +30,15 @@ set -euo pipefail
 # on login page to reach the create-user page
 # ---------------------------------------------------------------------------
 
-pwcli open "$E2E_BASE_URL/login"
-pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/login-page-before-navigate-create.png"
+pwcli open "$E2E_BASE_URL/login" --browser=chromium
+pwcli screenshot --filename="$SCENARIO_ARTIFACTS/login-page-before-navigate-create.png"
 
-# Click the "Create account" link
-pwcli click e04 # Create account link on login page
+# Click the "Create account" link using run-code (pwcli click does not support href CSS selectors)
+pwcli run-code "async page => { await page.click('a[href=\"/create-user\"]'); }"
 
-pwcli eval "window.location.pathname" # expect "/create-user"
-pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-page-via-login-link.png"
+NAV_PATH=$(pwcli eval "window.location.pathname")
+# check: echo "$NAV_PATH" | grep -q '"/create-user"'
+pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-page-via-login-link.png"
 
 # ---------------------------------------------------------------------------
 # Scenario A (happy path): User fills valid name/email/password, clicks
@@ -41,38 +48,46 @@ pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-page-via-login-link.pn
 # Outcome Branch A → Account created: auto-login, redirect to /specs
 
 pwcli open "$E2E_BASE_URL/create-user"
-pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-page-loaded.png"
+pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-page-loaded.png"
 
 # Verify we are on the create-user page
-pwcli eval "window.location.pathname" # expect "/create-user"
+CURRENT_PATH=$(pwcli eval "window.location.pathname")
+# check: echo "$CURRENT_PATH" | grep -q '"/create-user"'
 
 # Business Boundary: all fields empty → Create Account button should be disabled
-pwcli eval "document.querySelector('[data-testid=create-user-submit-button]').disabled" # expect true
+BUTTON_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
+# check: echo "$BUTTON_DISABLED" | grep -qw 'true'
 
-# Fill in valid registration details
-pwcli fill e01 "New User"
-pwcli fill e02 "newuser@example.com"
-pwcli fill e03 "SecurePass123"
+# Fill in valid registration details (use unique email to avoid conflicts across runs)
+# UNIQUE_EMAIL="newuser_$(date +%s)@example.com"
+pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'New User'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'SecurePass123'); }"
 
 # Business Boundary: all fields valid → Create Account button should be enabled
-pwcli eval "document.querySelector('[data-testid=create-user-submit-button]').disabled" # expect false
+BUTTON_ENABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
+# check: ! echo "$BUTTON_ENABLED" | grep -qw 'true'
 
-pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-form-filled.png"
+pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-form-filled.png"
 
-# Submit the form
-pwcli click e04 # Create Account button
+# Submit the form and wait for navigation
+pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
 # AC5: Verify auto-login and redirect to /specs
-pwcli eval "window.location.pathname" # expect "/specs"
-pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-redirect-to-specs.png"
+SPECS_PATH=$(pwcli eval "window.location.pathname")
+# check: echo "$SPECS_PATH" | grep -q '"/specs"'
+pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-redirect-to-specs.png"
 
-# Verify auth token is stored after auto-login
-pwcli eval "document.cookie.includes('token') || !!localStorage.getItem('token')" # expect true
+# Verify auth token is stored after auto-login (cookie name: specrun-auth-token)
+TOKEN_STORED=$(pwcli eval "document.cookie.includes('specrun-auth-token')")
+# check: echo "$TOKEN_STORED" | grep -qw 'true'
 
-# Verify specs page is accessible (no redirect back to /login)
-pwcli open "$E2E_BASE_URL/specs"
-pwcli eval "window.location.pathname" # expect "/specs"
-pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/specs-accessible-after-create-user.png"
+# Verify specs page is accessible (navigate in same session to preserve cookie)
+# IMPORTANT: do NOT use pwcli open here — it starts a fresh browser with no cookies
+pwcli run-code "async page => { await page.goto('${E2E_BASE_URL}/specs'); await page.waitForLoadState('load'); }"
+AFTER_SPECS=$(pwcli eval "window.location.pathname")
+# check: echo "$AFTER_SPECS" | grep -q '"/specs"'
+pwcli screenshot --filename="$SCENARIO_ARTIFACTS/specs-accessible-after-create-user.png"
 
 # ---------------------------------------------------------------------------
 # Scenario B (duplicate email): User tries to register with an existing
@@ -80,23 +95,27 @@ pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/specs-accessible-after-create-user
 # ---------------------------------------------------------------------------
 # Actor: User with existing email
 # Outcome Branch B → Duplicate email: error message, form remains editable
+# Use pwcli open for fresh browser session (no auth cookie)
 
 pwcli open "$E2E_BASE_URL/create-user"
 
 # Fill in details using an email that already exists in the database
-pwcli fill e01 "Duplicate User"
-pwcli fill e02 "testuser@example.com"
-pwcli fill e03 "AnotherPass123"
+pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Duplicate User'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'testuser@example.com'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'AnotherPass123'); }"
 
-pwcli click e04 # Create Account button
+pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
 # AC6: Verify error message about duplicate email
-pwcli eval "window.location.pathname" # expect "/create-user" (stays on page)
-pwcli eval "document.querySelector('[data-testid=create-user-error-message]').textContent" # expect duplicate error text
-pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-duplicate-email-error.png"
+DUP_PATH=$(pwcli eval "window.location.pathname")
+# check: echo "$DUP_PATH" | grep -q '"/create-user"' (stays on page)
+DUP_ERROR=$(pwcli eval "document.querySelector('[data-testid=\"create-user-error-message\"]')?.textContent")
+# check: ! echo "$DUP_ERROR" | grep -qw 'null\|undefined'
+pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-duplicate-email-error.png"
 
 # Verify form remains editable (user can correct and retry)
-pwcli eval "document.querySelector('[data-testid=create-user-submit-button]').disabled" # expect false
+BUTTON_AFTER_ERROR=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
+# check: ! echo "$BUTTON_AFTER_ERROR" | grep -qw 'true'
 
 # ---------------------------------------------------------------------------
 # Business Boundary: Name < 2 chars → button disabled
@@ -104,12 +123,13 @@ pwcli eval "document.querySelector('[data-testid=create-user-submit-button]').di
 
 pwcli open "$E2E_BASE_URL/create-user"
 
-pwcli fill e01 "A"
-pwcli fill e02 "valid@example.com"
-pwcli fill e03 "SecurePass123"
+pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'A'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'valid@example.com'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'SecurePass123'); }"
 
-pwcli eval "document.querySelector('[data-testid=create-user-submit-button]').disabled" # expect true
-pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-name-too-short.png"
+SHORT_NAME_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
+# check: echo "$SHORT_NAME_DISABLED" | grep -qw 'true'
+pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-name-too-short.png"
 
 # ---------------------------------------------------------------------------
 # Business Boundary: Password < 8 chars → button disabled
@@ -117,9 +137,12 @@ pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-name-too-short.png"
 
 pwcli open "$E2E_BASE_URL/create-user"
 
-pwcli fill e01 "Valid Name"
-pwcli fill e02 "valid@example.com"
-pwcli fill e03 "Short1"
+pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Valid Name'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'valid@example.com'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'Short1'); }"
 
-pwcli eval "document.querySelector('[data-testid=create-user-submit-button]').disabled" # expect true
-pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-password-too-short.png"
+SHORT_PASS_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
+# check: echo "$SHORT_PASS_DISABLED" | grep -qw 'true'
+pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-password-too-short.png"
+
+pwcli close
