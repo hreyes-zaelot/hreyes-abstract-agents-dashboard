@@ -38,9 +38,9 @@ Navigate from the home page to the Design System page successfully
 1. Open $E2E_BASE_URL/
 2. Take initial snapshot → $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/home.yaml
 3. Assert AC1: welcome heading is visible: pwcli eval "document.querySelector('h1').textContent"
-4. Assert AC2: link to design system exists: pwcli eval "!!document.querySelector('a[href=\"/design-system\"]')"
-5. Click the link to /design-system
-6. Assert AC3: URL changed to /design-system: pwcli eval "window.location.pathname"
+4. Assert AC2: link to design system exists: pwcli eval "!!document.querySelector('a[href=\"/design-system\"]')" — check that eval output contains "^true" (pwcli eval returns markdown-wrapped output; use grep to extract the Result value)
+5. Click the link to /design-system: pwcli run-code "async page => { await page.click('a[href=\"/design-system\"]'); }" (use run-code with page.click CSS selector, not pwcli click — pwcli click requires a snapshot ref, not a CSS selector)
+6. Assert AC3: URL changed to /design-system: pwcli eval "window.location.pathname" — check that eval output contains "/design-system" (pwcli eval returns markdown-wrapped output; use grep to check the Result value)
 7. Take arrival snapshot → $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system.yaml
 8. Assert AC4: "Design System" heading is visible: pwcli eval "document.querySelector('h1').textContent"
 9. Close the browser

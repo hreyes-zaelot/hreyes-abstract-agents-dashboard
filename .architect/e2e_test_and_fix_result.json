@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "total_scenarios": 1,
+  "passed_scenarios": 1,
+  "failed_scenarios": 0,
+  "failed_e2e_scenarios": [],
+  "ab_files_fixed": [],
+  "fixes_applied": [
+    {
+      "file": "web/tests/e2e/user-navigates-to-design-system.spec.sh",
+      "type": "direct_fix",
+      "description": "AC2: changed '[ \"$DS_LINK\" != \"true\" ]' to 'grep -q \"^true\"' \u2014 pwcli eval returns markdown-wrapped output, not a raw value",
+      "also_updated_ab": true
+    },
+    {
+      "file": "web/tests/e2e/user-navigates-to-design-system.spec.sh",
+      "type": "direct_fix",
+      "description": "AC3: changed '[ \"$PATHNAME\" != \"/design-system\" ]' to 'grep -q \"/design-system\"' \u2014 same markdown output issue",
+      "also_updated_ab": true
+    },
+    {
+      "file": "web/tests/e2e/user-navigates-to-design-system.spec.sh",
+      "type": "direct_fix",
+      "description": "Step 5: replaced 'pwcli click a[href...]' with 'pwcli run-code async page => page.click(css)' \u2014 pwcli click requires a snapshot ref (e.g. e4), not a CSS selector",
+      "also_updated_ab": true
+    }
+  ],
+  "summary": "All 1 E2E scenario(s) passing after fixing 3 assertion/click issues in user-navigates-to-design-system.spec.sh: (1) boolean eval comparison must use grep not exact equality, (2) pathname eval comparison must use grep, (3) link click must use pwcli run-code with page.click() CSS selector instead of pwcli click (which needs snapshot refs).",
+  "next_step": null
+}

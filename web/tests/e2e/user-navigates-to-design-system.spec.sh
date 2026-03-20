@@ -25,7 +25,7 @@ fi
 
 # Assert AC2: link to design system exists
 DS_LINK=$(pwcli eval "!!document.querySelector('a[href=\"/design-system\"]')")
-if [ "$DS_LINK" != "true" ]; then
+if ! echo "$DS_LINK" | grep -q "^true"; then
   echo "[user-navigates-to-design-system] FAIL: link to /design-system not found" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac2.png"
   pwcli close
@@ -33,11 +33,11 @@ if [ "$DS_LINK" != "true" ]; then
 fi
 
 # Click the link to /design-system
-pwcli click 'a[href="/design-system"]'
+pwcli run-code "async page => { await page.click('a[href=\"/design-system\"]'); }"
 
 # Assert AC3: URL changed to /design-system
 PATHNAME=$(pwcli eval "window.location.pathname")
-if [ "$PATHNAME" != "/design-system" ]; then
+if ! echo "$PATHNAME" | grep -q "/design-system"; then
   echo "[user-navigates-to-design-system] FAIL: expected pathname /design-system, got $PATHNAME" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac3.png"
   pwcli close
