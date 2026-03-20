@@ -2,10 +2,10 @@
   "success": true,
   "linters_run": [
     "biome (via pnpm lint:fix)",
-    "tsc (TypeScript)"
+    "tsc (TypeScript compiler)"
   ],
   "summary": {
-    "total_files": 22,
+    "total_files": 33,
     "total_issues": 0,
     "by_severity": {
       "error": 0,
@@ -16,6 +16,6 @@
   "issues": [],
   "auto_fixes_applied": [],
   "recommendations": [],
-  "notes": "Linting completed successfully. Web project (22 files) passed all checks with biome and TypeScript. API project has no Python source files generated yet (only configuration files present) \u2014 skipped Python linting (ruff, mypy, flake8). No quality issues detected.",
+  "notes": "All active projects passed linting. api/ project has no generated source files yet, so Python linting was skipped. web/ project passed Biome checks and TypeScript compilation without issues.",
   "next_step": "fix_compilation_errors"
 }
