@@ -1204,20 +1204,23 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Rich Markdown editor molecule with constrained formatting toolbar"
+      "purpose": "Rich Markdown editor molecule with constrained formatting toolbar",
+      "implementation_file": "web/src/components/molecules/MarkdownEditor/MarkdownEditor.tsx"
     },
     {
       "file_path": "web/src/components/molecules/MarkdownEditor/index.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/components/molecules/MarkdownEditor/index.ts"
     },
     {
       "file_path": "web/src/components/molecules/MarkdownEditor/__tests__/MarkdownEditor.test.ab",
       "dependencies": [
         "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for MarkdownEditor molecule"
+      "action": "update",
+      "purpose": "Unit tests for MarkdownEditor molecule",
+      "implementation_file": "web/src/components/molecules/MarkdownEditor/__tests__/MarkdownEditor.test.tsx"
     }
   ]
 }

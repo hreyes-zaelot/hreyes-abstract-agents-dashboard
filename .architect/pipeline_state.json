@@ -1,8 +1,8 @@
 {
-  "step": "e2e_test_and_fix",
-  "spec_id": "sp-09-create-spec-panel",
-  "spec_name": "sp-09-create-spec-panel.spec",
+  "step": "load_state",
+  "spec_id": "sp-10-specs-list",
+  "spec_name": "sp-10-specs-list.spec",
   "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/sp-09-create-spec-panel-sp-09-create-spec-panel-from-sp-02-create-spec-flow"
+  "branch_name": "spec/sp-10-specs-list-sp-10-specs-list-from-sp-09-create-spec-panel"
 }
