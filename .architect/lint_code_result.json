@@ -1,14 +1,14 @@
 {
   "success": false,
   "linters_run": [
-    "ruff",
+    "ruff check",
     "mypy",
     "flake8",
     "pnpm lint:fix (biome)",
     "tsc"
   ],
   "summary": {
-    "total_files": 64,
+    "total_files": 68,
     "total_issues": 5,
     "by_severity": {
       "error": 5,
@@ -36,29 +36,30 @@
       "line": 18,
       "severity": "error",
       "rule": "UP007",
-      "message": "Use `X | Y` for type annotations instead of Union[str, None]"
+      "message": "Use `X | Y` for type annotations instead of Union"
     },
     {
       "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
       "line": 19,
       "severity": "error",
       "rule": "UP007",
-      "message": "Use `X | Y` for type annotations instead of Union[str, Sequence[str], None]"
+      "message": "Use `X | Y` for type annotations instead of Union"
     },
     {
       "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
       "line": 20,
       "severity": "error",
       "rule": "UP007",
-      "message": "Use `X | Y` for type annotations instead of Union[str, Sequence[str], None]"
+      "message": "Use `X | Y` for type annotations instead of Union"
     }
   ],
   "auto_fixes_applied": [],
   "recommendations": [
-    "The api project has 5 ruff violations, all in the Alembic migration file. These are fixable with ruff's --fix option.",
-    "The web project passed linting with no issues.",
-    "All issues are concentrated in a single file: api/migrations/versions/39f0a9b23df5_initial_users_table.py"
+    "All 5 ruff errors are marked as fixable with the `--fix` option",
+    "Run `cd api && ruff check . --fix` to auto-fix import sorting and type annotation issues",
+    "flake8 could not be executed (not installed in environment) but mypy found no type errors",
+    "web project: pnpm lint:fix (biome) passed with no issues; tsc type checking passed"
   ],
-  "notes": "Lint issues found in api project \u2014 pipeline will re-translate the affected .ab file.",
+  "notes": "Lint issues found in api project migrations \u2014 pipeline will re-translate affected files. All issues are in auto-generated Alembic migration files and are fixable.",
   "next_step": "fix_compilation_errors"
 }
