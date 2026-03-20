@@ -1,5 +1,5 @@
 {
-  "step": "review_code",
+  "step": "test_and_fix",
   "spec_id": "nav-01-sidebar",
   "spec_name": "nav-01-sidebar.spec",
   "iteration": 2,
