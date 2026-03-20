@@ -6,6 +6,6 @@
   "failed_e2e_scenarios": [],
   "ab_files_fixed": [],
   "fixes_applied": [],
-  "summary": "All E2E scenarios passing! The previous failure was caused by a stale dev server (returning 500s after hot reload). Restarting the server resolved it.",
+  "summary": "All E2E scenarios passing! 1/1 passed: user-navigates-to-design-system.spec.sh",
   "next_step": null
 }
