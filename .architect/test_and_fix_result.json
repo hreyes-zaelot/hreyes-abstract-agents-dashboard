@@ -1,17 +1,11 @@
 {
   "success": true,
-  "total_tests": 225,
-  "passed": 225,
+  "total_tests": 64,
+  "passed": 64,
   "failed": 0,
   "failed_tests": [],
   "ab_files_fixed": [],
-  "fixes_applied": [
-    {
-      "file": "web/src/components/atoms/Typography/Label.tsx",
-      "type": "direct_fix",
-      "description": "Made Label component generic with ComponentPropsWithoutRef spread so HTML attributes like data-testid are forwarded to the underlying element. Also updated Label.ab Implementation Notes to document this."
-    }
-  ],
-  "summary": "All 214 web unit tests and 11 API tests pass. Fixed Label component to forward HTML attributes (data-testid) to underlying DOM element \u2014 SpecCard tests were failing because Label did not spread rest props.",
+  "fixes_applied": [],
+  "summary": "All 64 unit tests passing across web (44 tests: SpecsPage, SpecCard, SpecsList, useMergedSpecs) and API (20 tests: test_specs).",
   "next_step": "install_and_start"
 }

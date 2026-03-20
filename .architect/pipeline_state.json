@@ -1,5 +1,5 @@
 {
-  "step": "review_code",
+  "step": "test_and_fix",
   "spec_id": "sp-10-specs-list",
   "spec_name": "sp-10-specs-list.spec",
   "iteration": 1,
