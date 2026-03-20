@@ -1,0 +1,15 @@
+[
+  "web/src/components/molecules/NavButton/NavButton.tsx",
+  "web/src/components/molecules/UserAvatarMenu/index.ts",
+  "web/src/components/organisms/Sidebar/index.ts",
+  "web/tests/e2e/user-navigates-via-sidebar.spec.sh",
+  "web/src/app/globals.css",
+  "web/src/components/organisms/Sidebar/__tests__/Sidebar.test.tsx",
+  "web/src/components/molecules/NavButton/__tests__/NavButton.test.tsx",
+  "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx",
+  "web/src/components/molecules/UserAvatarMenu/__tests__/UserAvatarMenu.test.tsx",
+  "web/src/components/molecules/NavButton/index.ts",
+  "web/src/app/(app)/layout.test.tsx",
+  "web/src/components/organisms/Sidebar/Sidebar.tsx",
+  "web/src/app/(app)/layout.test.tsx"
+]

@@ -1,0 +1,119 @@
+{
+  "total_files": 13,
+  "files": [
+    {
+      "file_path": "web/src/components/molecules/NavButton/NavButton.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Body.ab"
+      ],
+      "action": "create",
+      "purpose": "Reusable navigation button molecule for sidebar navigation items"
+    },
+    {
+      "file_path": "web/src/components/molecules/UserAvatarMenu/index.ab",
+      "dependencies": [
+        "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab"
+      ],
+      "action": "create",
+      "purpose": "Barrel export for UserAvatarMenu molecule"
+    },
+    {
+      "file_path": "web/src/components/organisms/Sidebar/index.ab",
+      "dependencies": [
+        "web/src/components/organisms/Sidebar/Sidebar.ab"
+      ],
+      "action": "create",
+      "purpose": "Barrel export for Sidebar organism"
+    },
+    {
+      "file_path": "web/tests/e2e/user-navigates-via-sidebar.spec.sh.ab",
+      "dependencies": [
+        "web/src/components/organisms/Sidebar/Sidebar.ab",
+        "web/src/components/molecules/NavButton/NavButton.ab",
+        "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+        "web/src/app/(app)/layout.ab"
+      ],
+      "action": "create",
+      "purpose": "Authenticated user navigates between screens via the sidebar and observes active state"
+    },
+    {
+      "file_path": "web/src/app/globals.css.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Tailwind CSS v4 global stylesheet and design token entry point",
+      "implementation_file": "web/src/app/globals.css"
+    },
+    {
+      "file_path": "web/src/components/organisms/Sidebar/__tests__/Sidebar.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/Sidebar/Sidebar.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for Sidebar organism"
+    },
+    {
+      "file_path": "web/src/components/molecules/NavButton/__tests__/NavButton.test.ab",
+      "dependencies": [
+        "web/src/components/molecules/NavButton/NavButton.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for NavButton molecule"
+    },
+    {
+      "file_path": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+      "dependencies": [
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/store/auth.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "User avatar circle with popup menu for profile, space, and logout actions"
+    },
+    {
+      "file_path": "web/src/components/molecules/UserAvatarMenu/__tests__/UserAvatarMenu.test.ab",
+      "dependencies": [
+        "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for UserAvatarMenu molecule"
+    },
+    {
+      "file_path": "web/src/components/molecules/NavButton/index.ab",
+      "dependencies": [
+        "web/src/components/molecules/NavButton/NavButton.ab"
+      ],
+      "action": "create",
+      "purpose": "Barrel export for NavButton molecule"
+    },
+    {
+      "file_path": "web/src/app/(app)/layout.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/app/(app)/layout.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/Sidebar/Sidebar.ab",
+      "dependencies": [
+        "web/src/components/molecules/NavButton/NavButton.ab",
+        "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Persistent navigation sidebar organism with logo, nav buttons, and user section"
+    },
+    {
+      "file_path": "web/src/app/(app)/layout.test.ab",
+      "dependencies": [
+        "web/src/app/(app)/layout.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for the (app) layout component",
+      "implementation_file": "web/src/app/(app)/layout.test.tsx"
+    }
+  ]
+}

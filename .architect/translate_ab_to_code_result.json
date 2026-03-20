@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "translated_files": [
+    "web/src/components/molecules/NavButton/NavButton.ab",
+    "web/src/components/molecules/UserAvatarMenu/index.ab",
+    "web/src/components/organisms/Sidebar/index.ab",
+    "web/tests/e2e/user-navigates-via-sidebar.spec.sh.ab",
+    "web/src/app/globals.css.ab",
+    "web/src/components/organisms/Sidebar/__tests__/Sidebar.test.ab",
+    "web/src/components/molecules/NavButton/__tests__/NavButton.test.ab",
+    "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+    "web/src/components/molecules/UserAvatarMenu/__tests__/UserAvatarMenu.test.ab",
+    "web/src/components/molecules/NavButton/index.ab",
+    "web/src/app/(app)/layout.ab",
+    "web/src/components/organisms/Sidebar/Sidebar.ab",
+    "web/src/app/(app)/layout.test.ab"
+  ],
+  "e2e_scripts": [
+    {
+      "ab_file": "web/tests/e2e/user-navigates-via-sidebar.spec.sh.ab",
+      "script_file": "web/tests/e2e/user-navigates-via-sidebar.spec.sh"
+    }
+  ],
+  "errors": [],
+  "notes": "Translation completed successfully. Added missing design tokens --color-neutral-300 (#c4c4c4) and --color-neutral-600 (#3d3d3d) to globals.css. NavButton uses data-active attribute for active state detection by E2E tests. UserAvatarMenu uses button elements for avatar/menu items to satisfy biome a11y rules. Sidebar mobile backdrop converted from div to button element to fix noStaticElementInteractions lint error. All 107 files pass biome lint with zero errors.",
+  "next_step": "validate_mapping"
+}
