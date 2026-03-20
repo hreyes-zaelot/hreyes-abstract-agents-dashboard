@@ -1,31 +1,23 @@
 {
-  "total_files": 4,
+  "total_files": 1,
   "files": [
     {
-      "file_path": "web/src/app/(app)/layout.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/app/(app)/summary/page.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/app/(app)/layout.test.ab",
+      "file_path": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
       "dependencies": [
-        "web/src/app/(app)/layout.ab"
+        "web/src/app/page.ab",
+        "web/src/app/design-system/page.ab",
+        "web/src/app/layout.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Display.ab",
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the (app) layout component"
-    },
-    {
-      "file_path": "web/src/app/(app)/summary/page.test.ab",
-      "dependencies": [
-        "web/src/app/(app)/summary/page.ab"
-      ],
-      "action": "create",
-      "purpose": "Unit tests for the Summary page"
+      "action": "update",
+      "purpose": "A user navigates from the home page to the Design System page and verifies all sections are rendered",
+      "implementation_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh"
     }
   ]
 }

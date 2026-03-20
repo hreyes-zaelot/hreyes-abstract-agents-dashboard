@@ -1,13 +1,15 @@
 {
   "success": true,
   "translated_files": [
-    "web/src/app/(app)/layout.ab",
-    "web/src/app/(app)/summary/page.ab",
-    "web/src/app/(app)/layout.test.ab",
-    "web/src/app/(app)/summary/page.test.ab"
+    "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab"
   ],
-  "e2e_scripts": [],
+  "e2e_scripts": [
+    {
+      "ab_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
+      "script_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh"
+    }
+  ],
   "errors": [],
-  "notes": "Translation completed successfully. All 7 new tests pass (163 total). Zero lint or TypeScript errors. The layout uses flex flex-col min-h-screen. The summary page uses built-in Tailwind spacing (p-6, lg:p-8, gap-8) and imports H1/H2/Body from the Typography barrel. Biome auto-merged the three separate Typography imports into one combined import.",
+  "notes": "Re-translated from updated .ab file (post e2e_test_and_fix). Updated Covers header to include web/ prefix. Renumbered AC assertions to match updated .ab (AC1-AC12). AC numbering was stale in the previous spec (AC1,AC2,AC3,AC6-AC14). No application code changes needed \u2014 middleware and apiFetch fixes were applied directly by e2e_test_and_fix.",
   "next_step": "validate_mapping"
 }

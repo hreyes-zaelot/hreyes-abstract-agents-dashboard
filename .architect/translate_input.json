@@ -1,6 +1,0 @@
-{
-  "files_to_translate": [
-    "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab"
-  ],
-  "source_step": "e2e_test_and_fix"
-}
