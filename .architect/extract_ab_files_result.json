@@ -1,16 +1,9 @@
 {
   "files_created": [
-    "web/src/constants/index.ab",
-    "web/src/api/fetch/types.ab",
-    "web/src/api/fetch/fetch.ab",
-    "web/src/api/fetch/methods.ab",
-    "web/src/api/fetch/index.ab",
-    "api/src/repositories/__init__.ab",
-    "api/src/models/__init__.ab",
-    "api/src/schemas/__init__.ab",
-    "api/src/services/__init__.ab"
+    "api/migrations/versions/39f0a9b23df5_initial_users_table.ab",
+    "api/src/python_flask_template.egg-info/PKG-INFO.ab"
   ],
   "files_modified": [],
   "files_skipped": [],
-  "notes": "Extracted 9 .ab files: ENV constants module, the full fetch API layer (types, core fetch wrapper with lazy auth store import, HTTP method wrappers, barrel index), and four Python package initialisers for the repositories, models, schemas, and services layers."
+  "notes": "Created 2 new .ab files: one for the initial Alembic migration that creates the users table (with schema details, indexes, and soft-delete pattern), and one for the auto-generated Python package metadata file (PKG-INFO) documenting all runtime dependencies and package metadata."
 }

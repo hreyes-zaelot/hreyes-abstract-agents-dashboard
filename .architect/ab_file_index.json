@@ -1,5 +1,5 @@
 {
-  "total_files": 111,
+  "total_files": 113,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -800,6 +800,23 @@
       "dependencies": [],
       "action": "update",
       "implementation_file": "api/src/services/__init__"
+    },
+    {
+      "file_path": "api/migrations/versions/39f0a9b23df5_initial_users_table.ab",
+      "dependencies": [
+        "api/src/models/user.ab",
+        "api/src/core/database.ab"
+      ],
+      "action": "update",
+      "implementation_file": "api/migrations/versions/39f0a9b23df5_initial_users_table"
+    },
+    {
+      "file_path": "api/src/python_flask_template.egg-info/PKG-INFO.ab",
+      "dependencies": [
+        "api/pyproject.toml.ab"
+      ],
+      "action": "update",
+      "implementation_file": "api/src/python_flask_template.egg-info/PKG-INFO"
     }
   ]
 }
