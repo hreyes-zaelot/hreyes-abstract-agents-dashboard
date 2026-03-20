@@ -1,44 +1,19 @@
 {
   "files_created": [
-    "web/src/api/fetch/__tests__/fetch.test.ab",
-    "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh.ab"
+    "web/src/app/(app)/layout.ab",
+    "web/src/app/(app)/layout.test.ab",
+    "web/src/app/(app)/summary/page.ab",
+    "web/src/app/(app)/summary/page.test.ab"
   ],
-  "files_modified": [
-    "api/src/schemas/auth.ab",
-    "api/src/services/auth_service.ab",
-    "api/src/api/auth_routes.ab",
-    "api/tests/test_auth.ab",
-    "web/src/api/auth/types.ab",
-    "web/src/api/auth/auth.api.ab",
-    "web/src/api/auth/index.ab",
-    "web/src/store/auth.ab",
-    "web/src/store/auth.test.ab",
-    "web/src/api/fetch/fetch.ab",
-    "web/src/components/organisms/LoginForm/LoginForm.ab",
-    "web/src/components/organisms/LoginForm/__tests__/LoginForm.test.ab",
-    "web/src/components/organisms/CreateUserForm/CreateUserForm.ab",
-    "web/src/components/organisms/CreateUserForm/__tests__/CreateUserForm.test.ab"
-  ],
+  "files_modified": [],
   "files_skipped": [],
   "files_deleted": [],
-  "notes": "Implemented refresh token support across the full stack. API layer: added refresh_token to AuthResponse schema, added RefreshResponse schema, extended auth_service with login/register issuing both tokens and a new refresh() function, added POST /auth/refresh endpoint with @jwt_required(refresh=True). Web layer: updated AuthResponse type (token\u2192access_token + refresh_token), added refresh API function, extended auth store with refresh_token state and 3-param setAuth, added 401 interception with silent token refresh in apiFetch (concurrent dedup, infinite loop prevention, redirect on failure), updated LoginForm and CreateUserForm to pass refresh_token to setAuth. Created fetch.test.ab for the critical 401 interception logic and an E2E scenario covering both acceptance criteria.",
+  "notes": "Created the (app) route group with a minimal authenticated app shell layout (server component, renders children in a full-height flex column container) and the Summary page at /summary with placeholder content for three sections: Space Header (H1), Activity Summary (H2), and Key Metrics (H2), all using existing Typography atoms. Both source files have corresponding unit test .ab files. No API, middleware, or infrastructure changes needed \u2014 the middleware already protects /summary by default.",
   "ab_files": [
-    "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh.ab",
-    "web/src/api/fetch/fetch.ab",
-    "web/src/store/auth.ab",
-    "web/src/components/organisms/LoginForm/LoginForm.ab",
-    "web/src/api/fetch/__tests__/fetch.test.ab",
-    "web/src/store/auth.test.ab",
-    "web/src/components/organisms/CreateUserForm/__tests__/CreateUserForm.test.ab",
-    "api/src/api/auth_routes.ab",
-    "web/src/api/auth/auth.api.ab",
-    "api/tests/test_auth.ab",
-    "web/src/api/auth/types.ab",
-    "web/src/components/organisms/LoginForm/__tests__/LoginForm.test.ab",
-    "api/src/services/auth_service.ab",
-    "api/src/schemas/auth.ab",
-    "web/src/api/auth/index.ab",
-    "web/src/components/organisms/CreateUserForm/CreateUserForm.ab"
+    "web/src/app/(app)/layout.ab",
+    "web/src/app/(app)/summary/page.ab",
+    "web/src/app/(app)/layout.test.ab",
+    "web/src/app/(app)/summary/page.test.ab"
   ],
   "next_step": "translate_ab_to_code"
 }

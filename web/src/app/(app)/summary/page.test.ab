@@ -1,0 +1,39 @@
+# File: web/src/app/(app)/summary/page.test.tsx
+# Purpose: Unit tests for the Summary page
+# Dependencies: [web/src/app/(app)/summary/page.ab]
+
+## Overview
+Unit tests for the Summary page verifying that the three placeholder sections render with appropriate headings and content.
+
+## Test Cases
+- Test: Renders the Summary heading
+  - Given: The Summary page is rendered
+  - When: The document is inspected
+  - Then: A heading with text "Summary" is present (level 1)
+
+- Test: Renders the Activity section with heading
+  - Given: The Summary page is rendered
+  - When: The document is inspected
+  - Then: A heading with text "Activity" is present (level 2)
+
+- Test: Renders the Key Metrics section with heading
+  - Given: The Summary page is rendered
+  - When: The document is inspected
+  - Then: A heading with text "Key Metrics" is present (level 2)
+
+- Test: Renders placeholder text for each section
+  - Given: The Summary page is rendered
+  - When: The document is inspected
+  - Then: Placeholder text for space overview, activity, and metrics is present
+
+- Test: Exports correct metadata title
+  - Given: Import metadata from page module
+  - When: metadata.title is read
+  - Then: It equals "Summary | SpecRun"
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Query headings by role and level: `screen.getByRole('heading', { level: 1, name: 'Summary' })`
+- No mocking needed — the page is a static server component with no data fetching

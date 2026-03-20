@@ -1,0 +1,16 @@
+meta:
+  type: layout
+  name: App layout
+  directive: server component
+  description: Minimal authenticated app shell layout for all pages under the (app) route group. Renders children in a full-height container. Future home of the navigation sidebar (nav-01-sidebar).
+  dependencies:
+    - web/src/app/globals.css.ab
+
+layout:
+  container:
+    display: flex column
+    min_height: 100vh
+    children: renders {children} slot
+
+props:
+  children: ReactNode (page content)

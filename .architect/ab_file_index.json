@@ -1,5 +1,5 @@
 {
-  "total_files": 115,
+  "total_files": 119,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -839,6 +839,32 @@
       "action": "update",
       "purpose": "Unit tests for apiFetch function including 401 interception and silent token refresh",
       "implementation_file": "web/src/api/fetch/__tests__/fetch.test.ts"
+    },
+    {
+      "file_path": "web/src/app/(app)/layout.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/app/(app)/summary/page.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/app/(app)/layout.test.ab",
+      "dependencies": [
+        "web/src/app/(app)/layout.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for the (app) layout component"
+    },
+    {
+      "file_path": "web/src/app/(app)/summary/page.test.ab",
+      "dependencies": [
+        "web/src/app/(app)/summary/page.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for the Summary page"
     }
   ]
 }

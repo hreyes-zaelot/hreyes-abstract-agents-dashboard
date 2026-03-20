@@ -1,0 +1,39 @@
+meta:
+  type: page
+  name: Summary page
+  route: /summary
+  directive: server component
+  description: Summary Screen — the default landing page for a Space. Renders placeholder content for space header, activity summary, and key metrics sections. No data fetching or interactivity yet.
+  dependencies:
+    - web/src/components/atoms/Typography/H1.ab
+    - web/src/components/atoms/Typography/H2.ab
+    - web/src/components/atoms/Typography/Body.ab
+    - web/src/app/globals.css.ab
+
+metadata:
+  title: "Summary | SpecRun"
+
+layout:
+  container:
+    padding: `--spacing-6` all sides on mobile, `--spacing-8` all sides on desktop (lg breakpoint)
+    display: flex column
+    gap: `--spacing-8` between sections
+
+  sections:
+    - section: Space Header
+      element: header region
+      content:
+        - use H1 with text "Summary"
+        - use Body with placeholder text "Space overview and context will appear here."
+
+    - section: Activity Summary
+      element: section region
+      content:
+        - use H2 with text "Activity"
+        - use Body with placeholder text "Recent activity across this space will be displayed here."
+
+    - section: Key Metrics
+      element: section region
+      content:
+        - use H2 with text "Key Metrics"
+        - use Body with placeholder text "Key metrics and statistics will be shown here."
