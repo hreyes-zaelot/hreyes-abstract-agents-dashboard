@@ -1,5 +1,5 @@
 ---
-id: sp-10-specs-list-v2
+id: sp-10-specs-list
 sort: 12
 title: Specs List v2 — Dual-Source with Completed Index Status
 depends_on: sp-09-create-spec-panel

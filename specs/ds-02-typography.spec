@@ -1,5 +1,5 @@
 ---
-id: ds-02-typography-spec
+id: ds-02-typography
 sort: 3
 depends_on: ds-01-design-system
 figma:

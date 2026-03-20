@@ -1,5 +1,5 @@
 ---
-id: sp-09-create-spec-panel-v2
+id: sp-09-create-spec-panel
 sort: 11
 depends_on: sp-02-create-spec-flow
 ---
