@@ -1,0 +1,14 @@
+meta:
+  type: page
+  name: Create User page
+  route: /create-user
+  directive: use client
+  description: Account creation page that renders the CreateUserForm organism.
+  dependencies:
+    - web/src/components/organisms/CreateUserForm/CreateUserForm.ab
+
+metadata:
+  title: "Create Account | SpecRun"
+
+layout:
+  renders: CreateUserForm organism, no additional wrapper needed (centering handled by auth layout)

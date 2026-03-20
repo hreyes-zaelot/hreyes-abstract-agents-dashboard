@@ -1,0 +1,16 @@
+meta:
+  type: test
+  name: Create User page tests
+  subject: web/src/app/(auth)/create-user/page.ab
+  framework: vitest + react-testing-library
+  mocks:
+    - web/src/components/organisms/CreateUserForm/CreateUserForm: mock component
+
+tests:
+  - name: renders CreateUserForm component
+    arrange: render Create User page
+    assert: CreateUserForm component is present in the rendered output
+
+  - name: exports correct metadata title
+    arrange: import metadata from page module
+    assert: metadata.title equals "Create Account | SpecRun"

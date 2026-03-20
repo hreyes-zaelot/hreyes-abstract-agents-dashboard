@@ -1,0 +1,128 @@
+meta:
+  type: organism
+  name: CreateUserForm
+  directive: use client
+  description: Account creation form with name, email, password fields and submit action.
+  data_testid: create-user-form
+  dependencies:
+    - web/src/components/molecules/InputField/InputField.ab
+    - web/src/components/atoms/Button/Button.ab
+    - web/src/store/auth.ab
+    - web/src/api/auth/index.ab
+
+state:
+  - name: string, default ""
+  - email: string, default ""
+  - password: string, default ""
+  - showPassword: boolean, default false
+  - error: string | null, default null
+  - loading: boolean, default false
+
+derived:
+  - nameValid: name length >= 2
+  - emailValid: email contains "@" and has valid domain suffix
+  - passwordValid: password length >= 8
+  - formValid: nameValid AND emailValid AND passwordValid
+
+layout:
+  container:
+    width: 360px max
+    display: flex column
+    gap: 24px
+
+  sections:
+    1. header:
+       - heading: "Create account"
+       - subtitle: "Set up your SpecRun account"
+    2. form_fields (vertical stack, gap 16px):
+       - name InputField
+       - email InputField
+       - password InputField with visibility toggle
+    3. error_banner: conditional
+    4. create_account_button: primary Button, full width
+    5. footer: "Already have an account?" + "Sign in" link
+
+styles:
+  heading:
+    font_size: --font-size-h3 (28px)
+    font_weight: 700
+    color: --color-neutral-950
+
+  subtitle:
+    font_size: 14px (text-sm)
+    font_weight: 400
+    color: --color-neutral-400
+    margin_top: 8px
+
+  name_field:
+    component: InputField
+    props:
+      label: "Name"
+      name: "name"
+      placeholder: "Jane Smith"
+      value: bound to name state
+      onChange: updates name state
+      error: if name touched and length < 2 then "Name must be at least 2 characters"
+
+  email_field:
+    component: InputField
+    props:
+      label: "Email address"
+      name: "email"
+      type: "email"
+      placeholder: "alex@acme.com"
+      value: bound to email state
+      onChange: updates email state
+
+  password_field:
+    component: InputField
+    props:
+      label: "Password"
+      name: "password"
+      type: toggles via showPassword
+      placeholder: "At least 8 characters"
+      value: bound to password state
+      onChange: updates password state
+      rightElement: eye/eye-off icon button toggling showPassword
+      error: if password touched and length < 8 then "Password must be at least 8 characters"
+
+  error_banner:
+    font_size: 14px (text-sm)
+    color: red-500
+    text_align: center
+
+  create_account_button:
+    component: Button
+    props:
+      variant: primary
+      fullWidth: true
+      shape: pill (cornerRadius 999)
+      disabled: NOT formValid OR loading
+      loading: loading state
+    label: "Create Account"
+    height: 48px
+    font_size: 15px (approximate, use closest built-in)
+    font_weight: 700
+
+  footer:
+    text_align: center
+    question_text:
+      content: "Already have an account?"
+      font_size: --font-size-caption (13px)
+      font_weight: 400
+      color: --color-neutral-400
+    link_text:
+      content: "Sign in"
+      font_size: --font-size-caption (13px)
+      font_weight: 600
+      color: --color-neutral-950
+      href: /login
+      margin_left: 4px
+
+behavior:
+  on_submit:
+    1. Set loading true, clear error
+    2. Call register API with { name, email, password }
+    3. On success: call setAuth(token, user) from auth store, redirect to /specs
+    4. On error: set error to API error message (e.g. "Email already in use"), set loading false
+  form_disabled: all inputs and button disabled while loading

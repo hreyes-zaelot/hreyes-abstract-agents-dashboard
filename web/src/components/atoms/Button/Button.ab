@@ -13,12 +13,14 @@ A reusable button component supporting multiple visual variants, disabled state,
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'icon'
   loading?: boolean
+  fullWidth?: boolean
   children: React.ReactNode
 }
 ```
 
 - `variant` defaults to `'primary'`
 - `loading` defaults to `false`
+- `fullWidth` defaults to `false`
 - `disabled` is inherited from `ButtonHTMLAttributes`
 - All standard HTML button attributes are passed through
 
@@ -34,7 +36,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 - All variants use pill shape: `--radius-full` (999px / `rounded-full`)
 - All variants use 16px vertical padding, 24px horizontal padding (Tailwind `py-4 px-6` — 16px/24px)
 - Content is centered horizontally and vertically within the button
-- Button width is sized to content (not full-width)
+- Button width is sized to content by default (not full-width)
+- When `fullWidth` is true, button stretches to 100% width of its container
 
 ### Text Rendering (Typography Retrofit)
 - All button text children are wrapped in a Body component with `as="span"` (inline, not block `<p>`)
@@ -97,4 +100,5 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 <Button variant="icon" aria-label="Settings"><SettingsIcon /></Button>
 <Button disabled>Disabled</Button>
 <Button loading>Loading...</Button>
+<Button fullWidth>Full Width Button</Button>
 ```

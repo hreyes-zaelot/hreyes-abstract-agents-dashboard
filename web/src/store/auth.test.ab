@@ -1,0 +1,46 @@
+meta:
+  type: test
+  name: Auth store tests
+  subject: web/src/store/auth.ab
+  framework: vitest
+  mocks:
+    - document.cookie: mock for cookie read/write assertions
+
+tests:
+  - name: initial state has null token and null user
+    arrange: get fresh store state
+    assert:
+      - state.token is null
+      - state.user is null
+
+  - name: setAuth stores token and user in state
+    arrange: get fresh store
+    act: call setAuth("abc123", { id: "1", name: "Alex", email: "alex@acme.com", created_at: "2026-01-01T00:00:00Z" })
+    assert:
+      - state.token equals "abc123"
+      - state.user.email equals "alex@acme.com"
+
+  - name: setAuth writes specrun-auth-token cookie
+    arrange: get fresh store
+    act: call setAuth("abc123", userObject)
+    assert: document.cookie was set with "specrun-auth-token=abc123" including path=/ and SameSite=Lax
+
+  - name: clearAuth resets state to null
+    arrange: call setAuth first to populate state
+    act: call clearAuth()
+    assert:
+      - state.token is null
+      - state.user is null
+
+  - name: clearAuth removes cookie by setting max-age=0
+    arrange: call setAuth first
+    act: call clearAuth()
+    assert: document.cookie was set with "specrun-auth-token=" and max-age=0
+
+  - name: isAuthenticated returns true when token is set
+    arrange: call setAuth("token", userObject)
+    assert: isAuthenticated() returns true
+
+  - name: isAuthenticated returns false when token is null
+    arrange: fresh store (or after clearAuth)
+    assert: isAuthenticated() returns false

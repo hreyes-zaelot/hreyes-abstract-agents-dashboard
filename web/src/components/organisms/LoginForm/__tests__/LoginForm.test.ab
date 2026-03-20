@@ -1,0 +1,69 @@
+meta:
+  type: test
+  name: LoginForm tests
+  subject: web/src/components/organisms/LoginForm/LoginForm.ab
+  framework: vitest + react-testing-library
+  mocks:
+    - web/src/api/auth/index: mock login function
+    - web/src/store/auth: mock setAuth action
+    - next/navigation: mock useRouter for redirect assertions
+
+tests:
+  - name: renders heading and subtitle
+    arrange: render LoginForm
+    assert:
+      - screen contains text "Welcome back"
+      - screen contains text "Sign in to your account"
+
+  - name: renders email and password input fields
+    arrange: render LoginForm
+    assert:
+      - element with data-testid "input-field-email" exists
+      - element with data-testid "input-field-password" exists
+
+  - name: sign in button is disabled when fields are empty
+    arrange: render LoginForm
+    assert: Sign In button is disabled
+
+  - name: sign in button is enabled when email is valid and password is non-empty
+    arrange: render LoginForm
+    act: type "alex@acme.com" in email, type "password123" in password
+    assert: Sign In button is not disabled
+
+  - name: sign in button remains disabled with invalid email
+    arrange: render LoginForm
+    act: type "invalid-email" in email, type "password123" in password
+    assert: Sign In button is disabled
+
+  - name: shows error message on failed login
+    arrange: mock login to reject with "Invalid credentials", render LoginForm
+    act: fill valid email and password, click Sign In
+    assert: screen contains text "Invalid credentials"
+
+  - name: calls login API with correct payload on submit
+    arrange: mock login to resolve with token and user, render LoginForm
+    act: type "alex@acme.com" in email, type "pass123" in password, click Sign In
+    assert: login called with { email: "alex@acme.com", password: "pass123" }
+
+  - name: stores auth and redirects on successful login
+    arrange: mock login to resolve with { token: "abc", user: {...} }, render LoginForm
+    act: fill valid credentials, click Sign In
+    assert:
+      - setAuth called with "abc" and user object
+      - router.push called with "/specs"
+
+  - name: SSO button is rendered and disabled
+    arrange: render LoginForm
+    assert: button with text "Continue with SSO" exists and is disabled
+
+  - name: renders create account link pointing to /create-user
+    arrange: render LoginForm
+    assert: link with text "Create account" has href "/create-user"
+
+  - name: renders forgot password link pointing to /forgot-password
+    arrange: render LoginForm
+    assert: link with text "Forgot password?" has href "/forgot-password"
+
+  - name: has correct data-testid
+    arrange: render LoginForm
+    assert: element with data-testid "login-form" exists

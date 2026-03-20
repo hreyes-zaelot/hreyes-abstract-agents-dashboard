@@ -1,0 +1,62 @@
+meta:
+  type: test
+  name: CreateUserForm tests
+  subject: web/src/components/organisms/CreateUserForm/CreateUserForm.ab
+  framework: vitest + react-testing-library
+  mocks:
+    - web/src/api/auth/index: mock register function
+    - web/src/store/auth: mock setAuth action
+    - next/navigation: mock useRouter for redirect assertions
+
+tests:
+  - name: renders heading and subtitle
+    arrange: render CreateUserForm
+    assert:
+      - screen contains text "Create account"
+      - screen contains text "Set up your SpecRun account"
+
+  - name: renders name, email, and password input fields
+    arrange: render CreateUserForm
+    assert:
+      - element with data-testid "input-field-name" exists
+      - element with data-testid "input-field-email" exists
+      - element with data-testid "input-field-password" exists
+
+  - name: create account button is disabled when fields are empty
+    arrange: render CreateUserForm
+    assert: Create Account button is disabled
+
+  - name: create account button is enabled when all fields are valid
+    arrange: render CreateUserForm
+    act: type "Jane Smith" in name, type "jane@acme.com" in email, type "password123" in password
+    assert: Create Account button is not disabled
+
+  - name: button stays disabled with short password
+    arrange: render CreateUserForm
+    act: type "Jane" in name, type "jane@acme.com" in email, type "short" in password
+    assert: Create Account button is disabled
+
+  - name: shows error on duplicate email
+    arrange: mock register to reject with "Email already in use", render CreateUserForm
+    act: fill all fields with valid data, click Create Account
+    assert: screen contains text "Email already in use"
+
+  - name: calls register API with correct payload
+    arrange: mock register to resolve, render CreateUserForm
+    act: type "Jane Smith", "jane@acme.com", "password123", click Create Account
+    assert: register called with { name: "Jane Smith", email: "jane@acme.com", password: "password123" }
+
+  - name: stores auth and redirects on success
+    arrange: mock register to resolve with { token: "xyz", user: {...} }, render CreateUserForm
+    act: fill valid data, click Create Account
+    assert:
+      - setAuth called with "xyz" and user object
+      - router.push called with "/specs"
+
+  - name: renders sign in link pointing to /login
+    arrange: render CreateUserForm
+    assert: link with text "Sign in" has href "/login"
+
+  - name: has correct data-testid
+    arrange: render CreateUserForm
+    assert: element with data-testid "create-user-form" exists

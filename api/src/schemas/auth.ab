@@ -1,0 +1,48 @@
+# File: api/src/schemas/auth.ab
+# Purpose: Pydantic schemas for auth request/response validation and serialization
+# Dependencies: []
+
+## Overview
+Defines data validation schemas for authentication endpoints. Used by route handlers
+to validate incoming request bodies and serialize outgoing responses. These are pure
+data contracts with no framework dependencies.
+
+## Interface
+
+### Schema: LoginRequest
+Fields:
+  - email: string, required
+  - password: string, required
+
+### Schema: RegisterRequest
+Fields:
+  - name: string, required
+  - email: string, required
+  - password: string, required
+
+### Schema: UserResponse
+Fields:
+  - id: string
+  - email: string
+  - name: string
+  - created_at: string (ISO 8601 formatted datetime)
+
+### Schema: AuthResponse
+Fields:
+  - access_token: string
+  - user: UserResponse
+
+## Dependencies
+None — these are pure data schemas with no internal imports.
+
+## Implementation Notes
+- Use Pydantic for validation; schemas are framework-agnostic (no Flask dependency)
+- LoginRequest and RegisterRequest validate input from POST request bodies
+- UserResponse is used to serialize user data without exposing password_hash or deleted_at
+- AuthResponse wraps the JWT token with the user profile for login/register responses
+- created_at in UserResponse should be serialized as an ISO 8601 string
+- Password validation (e.g., minimum length) can be added as a field validator on RegisterRequest
+
+## Examples
+# LoginRequest(email="user@example.com", password="secret123")
+# AuthResponse(access_token="eyJ...", user=UserResponse(id="...", email="...", name="...", created_at="..."))

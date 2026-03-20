@@ -1,0 +1,39 @@
+meta:
+  type: test
+  name: BrandPanel tests
+  subject: web/src/components/organisms/BrandPanel/BrandPanel.ab
+  framework: vitest + react-testing-library
+
+tests:
+  - name: renders logo with SR text
+    arrange: render BrandPanel
+    assert: screen contains text "SR" within a 48x48 container
+
+  - name: renders product name SpecRun
+    arrange: render BrandPanel
+    assert: screen contains text "SpecRun"
+
+  - name: renders headline text
+    arrange: render BrandPanel
+    assert: screen contains text "QA testing," and "streamlined."
+
+  - name: renders description paragraph
+    arrange: render BrandPanel
+    assert: screen contains text matching "Run your end-to-end specs"
+
+  - name: renders all three feature list items
+    arrange: render BrandPanel
+    assert:
+      - screen contains text "AI-generated test scenarios"
+      - screen contains text "Parallel spec execution"
+      - screen contains text "Instant failure analysis"
+
+  - name: renders stats card with run count
+    arrange: render BrandPanel
+    assert:
+      - screen contains text "3 runs completed today"
+      - screen contains text "12 specs passed · 0 failed"
+
+  - name: has correct data-testid
+    arrange: render BrandPanel
+    assert: element with data-testid "brand-panel" exists

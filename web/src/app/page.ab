@@ -1,27 +1,23 @@
 # File: web/src/app/page.tsx
-# Purpose: Home page at the root route (/)
-# Dependencies: [web/src/components/atoms/Typography/H1.ab, web/src/components/atoms/Typography/Body.ab]
+# Purpose: Root route (/) — redirects to /login
+# Dependencies: []
 
 ## Overview
-The home page of the application. Server Component that renders a welcome heading and a navigation link to the Design System page. Uses Typography components for consistent text rendering.
+The root route of the application. Server Component that immediately redirects to `/login`. No UI is rendered.
 
 ## Interface
 - Default export: Home page component (no props)
 
 ## Dependencies
-- `next/link` — `Link` component for client-side navigation to `/design-system`
-- `@/components/atoms/Typography` — H1 for the welcome heading, Body for the link text
+- `next/navigation` — `redirect` function for server-side redirection
 
 ## Implementation Notes
 - Server Component — no `'use client'` directive needed
-- Render a welcome heading using `<H1>` component (e.g., `<H1>Welcome to Dashboard</H1>`)
-- Render a `Link` component (from `next/link`) pointing to `/design-system` with the link text wrapped in `<Body as="span">` for consistent typography (e.g., `<Link href="/design-system"><Body as="span">Design System</Body></Link>`)
-- Must use the Next.js `Link` component — do NOT use a plain `<a>` tag
-- Use basic Tailwind utility classes for centering and spacing (e.g., centered content with vertical padding)
+- Call `redirect('/login')` from `next/navigation` as the only logic in the component
+- No JSX is rendered — the redirect happens before any UI
 - No data fetching, no client state, no interactivity
 
 ## Examples
 ```
-// Navigating from home to design system
-User visits / → sees welcome heading → clicks "Design System" link → navigates to /design-system
+// User visits / → server redirects to /login
 ```

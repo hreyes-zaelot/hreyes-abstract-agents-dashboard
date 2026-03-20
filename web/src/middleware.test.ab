@@ -1,0 +1,38 @@
+meta:
+  type: test
+  name: Middleware tests
+  subject: web/src/middleware.ab
+  framework: vitest
+  mocks:
+    - next/server: mock NextRequest and NextResponse
+
+tests:
+  - name: unauthenticated request to /specs redirects to /login
+    arrange: create NextRequest for /specs with no specrun-auth-token cookie
+    act: call middleware(request)
+    assert: response is a redirect to /login
+
+  - name: unauthenticated request to /login passes through
+    arrange: create NextRequest for /login with no specrun-auth-token cookie
+    act: call middleware(request)
+    assert: response is NextResponse.next() (no redirect)
+
+  - name: unauthenticated request to /create-user passes through
+    arrange: create NextRequest for /create-user with no specrun-auth-token cookie
+    act: call middleware(request)
+    assert: response is NextResponse.next()
+
+  - name: authenticated request to /login redirects to /specs
+    arrange: create NextRequest for /login with specrun-auth-token cookie set
+    act: call middleware(request)
+    assert: response is a redirect to /specs
+
+  - name: authenticated request to /create-user redirects to /specs
+    arrange: create NextRequest for /create-user with specrun-auth-token cookie set
+    act: call middleware(request)
+    assert: response is a redirect to /specs
+
+  - name: authenticated request to /specs passes through
+    arrange: create NextRequest for /specs with specrun-auth-token cookie set
+    act: call middleware(request)
+    assert: response is NextResponse.next()

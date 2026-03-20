@@ -49,9 +49,14 @@ White (#FFFFFF) and Black (#111111 = neutral-950) use existing tokens — no add
 - `--font-size-h1: 32px` (H1 heading)
 - `--font-size-h2: 22px` (H2 heading)
 - `--font-size-label: 11px` (Label text)
+- `--font-size-h3: 28px` (H3 heading — "Welcome back" heading on auth forms)
+- `--font-size-caption: 13px` (Caption text — form labels, stats text)
 
 Body at 14px maps to Tailwind's built-in `text-sm` — no custom token needed.
 Chip text at 10px maps to Tailwind's built-in `text-xs` (12px) — closest match; use `--font-size-chip: 10px` as a custom token since 10px has no Tailwind equivalent and is used across all status chips.
+
+### Shadow Tokens (inside `@theme`)
+- `--shadow-card: 0 8px 24px rgba(0,0,0,0.12)` (Stats card shadow on brand panel)
 
 ### Border Radius
 No custom tokens needed — all values match Tailwind v4 defaults:

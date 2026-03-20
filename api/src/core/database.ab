@@ -1,0 +1,38 @@
+# File: api/src/core/database.ab
+# Purpose: SQLAlchemy database instance and Base declarative model with audit columns
+# Dependencies: []
+
+## Overview
+Provides the shared SQLAlchemy database instance and a Base model class that all
+domain models inherit from. The Base class includes a UUID primary key and standard
+audit timestamp columns, ensuring consistent structure across all tables.
+
+## Interface
+
+### Class: Base (declarative model base)
+Columns:
+  - id: string(36), primary key, auto-generated UUID
+  - created_at: datetime, not null, defaults to current UTC timestamp
+  - updated_at: datetime, not null, defaults to current UTC timestamp, auto-updates on modify
+  - deleted_at: datetime, nullable, defaults to null (used for soft deletes)
+
+### Instance: db
+  - A SQLAlchemy instance configured with the Base model class
+  - Must be initialized with the Flask app via db.init_app(app) in the app factory
+
+## Dependencies
+None — this is a foundational module.
+
+## Implementation Notes
+- The id column uses UUID strings (36 chars) rather than native UUID database types for portability
+- UUIDs are generated at the application level (uuid4) not the database level
+- updated_at must use an onupdate hook to refresh automatically on every write
+- deleted_at supports soft-delete: queries should filter deleted_at IS NULL by default
+- db is exported at module level so other modules can import it directly
+
+## Examples
+# In a model file:
+# class User(Base): ...
+
+# In the app factory:
+# db.init_app(app)

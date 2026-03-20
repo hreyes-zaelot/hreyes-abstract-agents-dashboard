@@ -1,0 +1,100 @@
+meta:
+  type: organism
+  name: BrandPanel
+  directive: server component
+  description: Left-side branding panel for auth screens. Displays logo, headline, description, feature list, stats card, and decorative circles.
+  data_testid: brand-panel
+  dependencies:
+    - web/src/app/globals.css.ab
+
+props: none (static content)
+
+layout:
+  container:
+    display: flex column
+    width: 100%
+    height: 100vh
+    background: --color-primary-400
+    padding: 48px
+    justify: center
+    position: relative
+    overflow: hidden
+
+  sections (vertical stack, gap 32px, z-index above decorative circles):
+    1. logo_row: horizontal, gap 12px, align center
+       - logo_box: 48x48, cornerRadius 10px, background --color-neutral-950, centered "SR" text
+       - product_name: "SpecRun"
+    2. headline_block: "QA testing," on line 1, "streamlined." on line 2
+    3. description: paragraph text
+    4. feature_list: 3 items with check marks
+    5. stats_card: floating card with lightning icon and run stats
+
+  decorative_circles:
+    position: absolute, partially clipped by overflow hidden
+    circle_large: 300px diameter, bottom-left area, fill rgba(242, 206, 68, 0.5)
+    circle_small: 240px diameter, offset from large, fill rgb(201, 164, 31)
+
+styles:
+  logo_box:
+    width: 48px
+    height: 48px
+    border_radius: 10px
+    background: --color-neutral-950
+    display: flex, center content
+    text: "SR", 18px, font-weight 700, color --color-primary-400
+
+  product_name:
+    font_size: --font-size-h2 (22px)
+    font_weight: 700
+    color: --color-neutral-950
+
+  headline:
+    font_size: --font-size-display (52px)
+    font_weight: 700
+    color: --color-neutral-950
+    line_height: tight (1.1)
+
+  description:
+    font_size: 18px (text-lg)
+    font_weight: 400
+    color: --color-neutral-700
+    max_width: ~480px
+    content: "Run your end-to-end specs faster with AI-powered test generation, smart retries, and real-time reporting."
+
+  feature_list:
+    each item: horizontal row, gap 8px
+    icon: green checkmark (16px)
+    text: 15px (approximate, use closest Tailwind built-in), font-weight 500, color --color-neutral-950
+    items:
+      - "AI-generated test scenarios"
+      - "Parallel spec execution"
+      - "Instant failure analysis"
+
+  stats_card:
+    width: 300px
+    height: 72px
+    background: white
+    border_radius: --radius-xl (12px)
+    box_shadow: 0 8px 24px rgba(0,0,0,0.12)
+    padding: 16px
+    display: flex row, align center, gap 12px
+
+  stats_icon_container:
+    width: 40px
+    height: 40px
+    border_radius: --radius-lg (8px)
+    background: --color-primary-50
+    display: flex, center content
+    content: lightning emoji, 20px
+
+  stats_primary_text:
+    font_size: --font-size-caption (13px)
+    font_weight: 600
+    color: --color-neutral-950
+    content: "3 runs completed today"
+
+  stats_secondary_text:
+    font_size: 12px (text-xs)
+    font_weight: 400
+    color: --color-neutral-400
+    content: "12 specs passed · 0 failed"

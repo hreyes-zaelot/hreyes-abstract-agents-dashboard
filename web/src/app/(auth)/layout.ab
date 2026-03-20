@@ -1,0 +1,32 @@
+meta:
+  type: layout
+  name: Auth layout
+  directive: server component
+  description: Full-screen two-column layout for authentication pages. Left column shows BrandPanel, right column centers the page content.
+  dependencies:
+    - web/src/components/organisms/BrandPanel/BrandPanel.ab
+
+layout:
+  container:
+    display: flex row
+    width: 100vw
+    height: 100vh
+    overflow: hidden
+
+  left_column:
+    component: BrandPanel
+    visibility: hidden below lg breakpoint, visible at lg and above
+    width: ~46% (660 / 1440)
+    flex_shrink: 0
+
+  right_column:
+    flex: 1 (takes remaining width)
+    display: flex
+    align_items: center
+    justify_content: center
+    background: white
+    padding: 24px (for small screens)
+    children: renders {children} slot
+
+props:
+  children: ReactNode (page content)

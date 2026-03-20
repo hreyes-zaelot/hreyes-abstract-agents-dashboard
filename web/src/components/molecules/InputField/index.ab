@@ -1,0 +1,9 @@
+meta:
+  type: barrel
+  name: InputField barrel export
+  description: Re-exports InputField component as default and named export.
+
+exports:
+  - source: ./InputField
+    named: [InputField]
+    default: InputField

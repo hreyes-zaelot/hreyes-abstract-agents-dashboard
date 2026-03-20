@@ -1,0 +1,14 @@
+meta:
+  type: page
+  name: Login page
+  route: /login
+  directive: use client
+  description: Login page that renders the LoginForm organism.
+  dependencies:
+    - web/src/components/organisms/LoginForm/LoginForm.ab
+
+metadata:
+  title: "Sign In | SpecRun"
+
+layout:
+  renders: LoginForm organism, no additional wrapper needed (centering handled by auth layout)

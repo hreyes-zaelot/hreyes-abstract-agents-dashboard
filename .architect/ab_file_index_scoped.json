@@ -1,5 +1,5 @@
 {
-  "total_files": 13,
+  "total_files": 17,
   "files": [
     {
       "file_path": "web/src/app/page.test.ab",
@@ -11,52 +11,70 @@
       "implementation_file": "web/src/app/page.test.tsx"
     },
     {
-      "file_path": "web/src/app/design-system/page.test.ab",
-      "dependencies": [
-        "web/src/app/design-system/page.ab"
-      ],
-      "action": "update",
-      "purpose": "Unit tests for the Design System page component",
-      "implementation_file": "web/src/app/design-system/page.test.tsx"
-    },
-    {
       "file_path": "web/src/app/page.ab",
-      "dependencies": [],
+      "dependencies": [
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/components/atoms/Typography/Body.ab"
+      ],
       "action": "update",
       "purpose": "Home page at the root route (/)",
       "implementation_file": "web/src/app/page.test.tsx"
     },
     {
-      "file_path": "web/src/components/atoms/Chip/index.ab",
+      "file_path": "web/src/app/globals.test.ab",
       "dependencies": [
-        "web/src/components/atoms/Chip/Chip.ab"
+        "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Barrel export for the Chip atom",
-      "implementation_file": "web/src/components/atoms/Chip/index.ts"
+      "purpose": "Unit tests for globals.css content validation",
+      "implementation_file": "web/src/app/globals.test.ts"
     },
     {
       "file_path": "web/src/app/design-system/page.ab",
       "dependencies": [
         "web/src/app/globals.css.ab",
         "web/src/components/atoms/Button/Button.ab",
-        "web/src/components/atoms/Chip/Chip.ab"
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Display.ab",
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab"
       ],
       "action": "update",
       "purpose": "Design System showcase page at /design-system",
       "implementation_file": "web/src/app/design-system/page.test.tsx"
     },
     {
-      "file_path": "web/src/app/globals.css.ab",
+      "file_path": "web/src/components/atoms/Typography/Label.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for labels, captions, and metadata",
+      "implementation_file": "web/src/components/atoms/Typography/Label.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/Body.ab",
       "dependencies": [],
       "action": "update",
-      "purpose": "Tailwind CSS v4 global stylesheet and design token entry point",
-      "implementation_file": "web/src/app/globals.css"
+      "purpose": "Typography atom for default body text",
+      "implementation_file": "web/src/components/atoms/Typography/Body.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/Display.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for hero/display text",
+      "implementation_file": "web/src/components/atoms/Typography/Display.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Chip/Chip.ab",
       "dependencies": [
-        "web/src/app/globals.css.ab"
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Label.ab"
       ],
       "action": "update",
       "purpose": "Reusable Chip atom component for status indicators",
@@ -74,11 +92,21 @@
     {
       "file_path": "web/src/components/atoms/Button/Button.ab",
       "dependencies": [
-        "web/src/app/globals.css.ab"
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Body.ab"
       ],
       "action": "update",
       "purpose": "Reusable Button atom component",
       "implementation_file": "web/src/components/atoms/Button/Button.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/H2.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for section headings",
+      "implementation_file": "web/src/components/atoms/Typography/H2.tsx"
     },
     {
       "file_path": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
@@ -87,11 +115,25 @@
         "web/src/app/design-system/page.ab",
         "web/src/app/layout.ab",
         "web/src/components/atoms/Button/Button.ab",
-        "web/src/components/atoms/Chip/Chip.ab"
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Display.ab",
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab"
       ],
       "action": "update",
       "purpose": "A user navigates from the home page to the Design System page and verifies all sections are rendered",
       "implementation_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/H1.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for page titles",
+      "implementation_file": "web/src/components/atoms/Typography/H1.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Button/index.ab",
@@ -103,13 +145,13 @@
       "implementation_file": "web/src/components/atoms/Button/index.ts"
     },
     {
-      "file_path": "web/src/components/atoms/Chip/__tests__/Chip.test.ab",
+      "file_path": "web/src/app/layout.test.ab",
       "dependencies": [
-        "web/src/components/atoms/Chip/Chip.ab"
+        "web/src/app/layout.ab"
       ],
       "action": "update",
-      "purpose": "Unit tests for the Chip component",
-      "implementation_file": "web/src/components/atoms/Chip/__tests__/Chip.test.tsx"
+      "purpose": "Unit tests for the root layout component",
+      "implementation_file": "web/src/app/layout.test.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Button/__tests__/Button.test.ab",
@@ -119,6 +161,13 @@
       "action": "update",
       "purpose": "Unit tests for the Button component",
       "implementation_file": "web/src/components/atoms/Button/__tests__/Button.test.tsx"
+    },
+    {
+      "file_path": "web/src/app/globals.css.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Tailwind CSS v4 global stylesheet and design token entry point",
+      "implementation_file": "web/src/app/globals.css"
     }
   ]
 }

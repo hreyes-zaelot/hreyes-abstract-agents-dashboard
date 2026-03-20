@@ -1,0 +1,38 @@
+# File: api/src/api/auth_routes.ab
+# Purpose: Flask Blueprint for authentication endpoints (login, register)
+# Dependencies: [services/auth_service.ab, schemas/auth.ab]
+
+## Overview
+Defines the auth Blueprint with two public endpoints for login and registration.
+Handlers are intentionally thin — they parse and validate the request body using
+Pydantic schemas, delegate to the auth service, and return the serialized response.
+
+## Interface
+
+### Blueprint: auth_bp
+URL prefix: applied when registered (see routes.ab)
+
+### Endpoint: POST /login
+  - Parses request JSON body as LoginRequest schema
+  - Calls auth_service.login(email, password)
+  - Returns serialized AuthResponse with HTTP 200
+
+### Endpoint: POST /register
+  - Parses request JSON body as RegisterRequest schema
+  - Calls auth_service.register(name, email, password)
+  - Returns serialized AuthResponse with HTTP 201
+
+## Dependencies
+- services/auth_service.ab — login(), register() business logic
+- schemas/auth.ab — LoginRequest, RegisterRequest for input validation; AuthResponse for output
+
+## Implementation Notes
+- Both endpoints are public (no JWT required)
+- Request validation errors from Pydantic should result in a 422 response
+- Handlers do not catch domain exceptions — those propagate to the centralized error handlers in app.ab
+- Keep handlers thin: no business logic, no direct database access
+- Response serialization uses the Pydantic schema's dict/json output
+
+## Examples
+# POST /auth/login {"email": "user@example.com", "password": "secret"} -> 200 {access_token, user}
+# POST /auth/register {"name": "Jane", "email": "jane@example.com", "password": "pass123"} -> 201 {access_token, user}

@@ -1,0 +1,16 @@
+meta:
+  type: test
+  name: Login page tests
+  subject: web/src/app/(auth)/login/page.ab
+  framework: vitest + react-testing-library
+  mocks:
+    - web/src/components/organisms/LoginForm/LoginForm: mock component
+
+tests:
+  - name: renders LoginForm component
+    arrange: render Login page
+    assert: LoginForm component is present in the rendered output
+
+  - name: exports correct metadata title
+    arrange: import metadata from page module
+    assert: metadata.title equals "Sign In | SpecRun"

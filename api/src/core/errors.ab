@@ -1,0 +1,52 @@
+# File: api/src/core/errors.ab
+# Purpose: Custom domain exception classes for structured API error handling
+# Dependencies: []
+
+## Overview
+Defines a hierarchy of domain-specific exceptions used by services and caught by
+centralized error handlers in the app factory. Each error maps to a specific HTTP
+status code and produces a consistent JSON error response shape.
+
+## Interface
+
+### Class: DomainError (extends Exception)
+  - message: string — human-readable error description
+  - code: string — machine-readable error code (e.g., "RESOURCE_NOT_FOUND")
+  - details: optional dict — additional context about the error
+
+### Class: ResourceNotFoundError (extends DomainError)
+  - Default code: "RESOURCE_NOT_FOUND"
+  - Maps to HTTP 404
+
+### Class: DuplicateResourceError (extends DomainError)
+  - Default code: "DUPLICATE_RESOURCE"
+  - Maps to HTTP 409
+
+### Class: ValidationDomainError (extends DomainError)
+  - Default code: "VALIDATION_ERROR"
+  - Maps to HTTP 422
+
+### Class: AuthenticationError (extends DomainError)
+  - Default code: "AUTHENTICATION_ERROR"
+  - Maps to HTTP 401
+
+### JSON Error Response Shape
+All domain errors are serialized to:
+{
+  "code": "<error_code>",
+  "message": "<human-readable message>",
+  "details": { ... } or null
+}
+
+## Dependencies
+None — this is a self-contained module with no internal imports.
+
+## Implementation Notes
+- Each subclass sets a sensible default code but allows override at instantiation
+- The error handler mapping (exception class -> HTTP status) lives in app.ab, not here
+- Keep these classes simple — no logging or side effects in constructors
+
+## Examples
+raise AuthenticationError("Invalid credentials")
+raise DuplicateResourceError("Email already registered", details={"email": "a@b.com"})
+raise ResourceNotFoundError("User not found")

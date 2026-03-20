@@ -21,6 +21,7 @@ The required App Router root layout that wraps all pages. Server Component (no `
 - Import `./globals.css` at the top of the file for Tailwind styles
 - `metadata` export should have a sensible default title (e.g., "Dashboard") and a brief description
 - Keep the layout minimal — no navigation, sidebar, or chrome; just the HTML shell wrapping `{children}`
+- Child route groups (e.g., `(auth)`, future `(app)`) provide their own nested layouts for page-specific structure; the root layout only supplies the outermost HTML shell and global styles
 
 ## Examples
 Other pages are automatically wrapped by this layout:

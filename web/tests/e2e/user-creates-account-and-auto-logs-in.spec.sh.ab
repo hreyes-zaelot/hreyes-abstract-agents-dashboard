@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# E2E Spec: User creates account and auto-logs in
+#
+# Business scenario: A new user creates an account and is automatically logged in.
+#
+# Covers:
+#   - web/src/app/(auth)/create-user/page.tsx
+#   - web/src/components/organisms/CreateUserForm/CreateUserForm.tsx
+#   - web/src/middleware.ts
+#   - web/src/store/auth.ts
+#   - web/src/api/auth/auth.api.ts
+#
+# Acceptance Criteria:
+#   AC5: Create user and auto-login → new user in DB, auto logged in, redirected to /specs
+#   AC6: Duplicate email is rejected → error shown, no duplicate record
+#
+# Business Actor: New user (no account yet)
+# Business Goal: Create an account and gain access to the application
+
+set -euo pipefail
+
+# ---------------------------------------------------------------------------
+# Scenario C (navigation from login): User clicks "Create account" link
+# on login page to reach the create-user page
+# ---------------------------------------------------------------------------
+
+pwcli open "$E2E_BASE_URL/login"
+pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/login-page-before-navigate-create.png"
+
+# Click the "Create account" link
+pwcli click e04 # Create account link on login page
+
+pwcli eval "window.location.pathname" # expect "/create-user"
+pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-page-via-login-link.png"
+
+# ---------------------------------------------------------------------------
+# Scenario A (happy path): User fills valid name/email/password, clicks
+# Create Account, is auto-logged in and redirected to /specs
+# ---------------------------------------------------------------------------
+# Actor: New user with unique email
+# Outcome Branch A → Account created: auto-login, redirect to /specs
+
+pwcli open "$E2E_BASE_URL/create-user"
+pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-page-loaded.png"
+
+# Verify we are on the create-user page
+pwcli eval "window.location.pathname" # expect "/create-user"
+
+# Business Boundary: all fields empty → Create Account button should be disabled
+pwcli eval "document.querySelector('[data-testid=create-user-submit-button]').disabled" # expect true
+
+# Fill in valid registration details
+pwcli fill e01 "New User"
+pwcli fill e02 "newuser@example.com"
+pwcli fill e03 "SecurePass123"
+
+# Business Boundary: all fields valid → Create Account button should be enabled
+pwcli eval "document.querySelector('[data-testid=create-user-submit-button]').disabled" # expect false
+
+pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-form-filled.png"
+
+# Submit the form
+pwcli click e04 # Create Account button
+
+# AC5: Verify auto-login and redirect to /specs
+pwcli eval "window.location.pathname" # expect "/specs"
+pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-redirect-to-specs.png"
+
+# Verify auth token is stored after auto-login
+pwcli eval "document.cookie.includes('token') || !!localStorage.getItem('token')" # expect true
+
+# Verify specs page is accessible (no redirect back to /login)
+pwcli open "$E2E_BASE_URL/specs"
+pwcli eval "window.location.pathname" # expect "/specs"
+pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/specs-accessible-after-create-user.png"
+
+# ---------------------------------------------------------------------------
+# Scenario B (duplicate email): User tries to register with an existing
+# email, sees error message
+# ---------------------------------------------------------------------------
+# Actor: User with existing email
+# Outcome Branch B → Duplicate email: error message, form remains editable
+
+pwcli open "$E2E_BASE_URL/create-user"
+
+# Fill in details using an email that already exists in the database
+pwcli fill e01 "Duplicate User"
+pwcli fill e02 "testuser@example.com"
+pwcli fill e03 "AnotherPass123"
+
+pwcli click e04 # Create Account button
+
+# AC6: Verify error message about duplicate email
+pwcli eval "window.location.pathname" # expect "/create-user" (stays on page)
+pwcli eval "document.querySelector('[data-testid=create-user-error-message]').textContent" # expect duplicate error text
+pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-duplicate-email-error.png"
+
+# Verify form remains editable (user can correct and retry)
+pwcli eval "document.querySelector('[data-testid=create-user-submit-button]').disabled" # expect false
+
+# ---------------------------------------------------------------------------
+# Business Boundary: Name < 2 chars → button disabled
+# ---------------------------------------------------------------------------
+
+pwcli open "$E2E_BASE_URL/create-user"
+
+pwcli fill e01 "A"
+pwcli fill e02 "valid@example.com"
+pwcli fill e03 "SecurePass123"
+
+pwcli eval "document.querySelector('[data-testid=create-user-submit-button]').disabled" # expect true
+pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-name-too-short.png"
+
+# ---------------------------------------------------------------------------
+# Business Boundary: Password < 8 chars → button disabled
+# ---------------------------------------------------------------------------
+
+pwcli open "$E2E_BASE_URL/create-user"
+
+pwcli fill e01 "Valid Name"
+pwcli fill e02 "valid@example.com"
+pwcli fill e03 "Short1"
+
+pwcli eval "document.querySelector('[data-testid=create-user-submit-button]').disabled" # expect true
+pwcli snapshot --filename="$E2E_ARTIFACTS_DIR/create-user-password-too-short.png"

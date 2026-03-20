@@ -1,0 +1,99 @@
+meta:
+  type: molecule
+  name: InputField
+  directive: use client
+  description: Reusable form input with label, error state, optional right element and label link.
+  data_testid: input-field-{name}
+  dependencies:
+    - web/src/app/globals.css.ab
+
+props:
+  - name: label
+    type: string
+    required: true
+  - name: type
+    type: string
+    default: "text"
+  - name: placeholder
+    type: string
+    required: false
+  - name: value
+    type: string
+    required: true
+  - name: onChange
+    type: function
+    required: true
+  - name: error
+    type: string | null
+    default: null
+  - name: disabled
+    type: boolean
+    default: false
+  - name: name
+    type: string
+    required: true
+  - name: rightElement
+    type: ReactNode
+    required: false
+    description: Slot for icon buttons like password visibility toggle.
+  - name: labelLink
+    type: "{ text: string; href: string }"
+    required: false
+    description: Optional link rendered inline with label on the right side (e.g. "Forgot password?").
+
+layout:
+  container: vertical stack, gap 4px
+  header_row:
+    direction: horizontal, justify space-between, align baseline
+    left: label text
+    right: labelLink (if provided)
+  input_wrapper: relative container for input + rightElement overlay
+  footer: error message (conditional)
+
+styles:
+  label:
+    font_size: --font-size-caption (13px)
+    font_weight: 500
+    color: --color-neutral-500
+
+  label_link:
+    font_size: 12px (text-xs)
+    font_weight: 500
+    color: --color-neutral-400
+    hover: underline
+
+  input:
+    width: 100%
+    height: 44px
+    background: white
+    border: 1.5px solid --color-neutral-200
+    border_radius: rounded-md (6px)
+    font_size: 14px (text-sm)
+    color: --color-neutral-950
+    placeholder_color: --color-neutral-400
+    padding_horizontal: 12px (--spacing-3)
+    padding_vertical: 10px (--spacing-2.5)
+    transition: border-color 150ms ease
+    focus:
+      border_color: --color-primary-400
+      outline: none
+    disabled:
+      opacity: 0.5
+      cursor: not-allowed
+    error_state:
+      border_color: red-500
+
+  right_element:
+    position: absolute, right 12px, vertically centered
+    cursor: pointer
+
+  error_text:
+    font_size: 12px (text-xs)
+    color: red-500
+    margin_top: 4px
+
+behavior:
+  - When type is "password" and rightElement is provided, rightElement toggles input type between "password" and "text".
+  - Error message renders below input only when error prop is non-null.
+  - Disabled state grays out input and prevents interaction.
+  - data-testid attribute set to "input-field-{name}" on the outer container.

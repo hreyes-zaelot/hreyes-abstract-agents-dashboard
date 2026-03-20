@@ -1,0 +1,31 @@
+meta:
+  type: middleware
+  name: Route protection middleware
+  directive: edge runtime
+  description: Next.js middleware that protects routes based on authentication cookie. Runs on edge runtime.
+
+cookie:
+  name: specrun-auth-token
+
+public_routes:
+  - /login
+  - /create-user
+
+behavior:
+  - Read "specrun-auth-token" from request cookies.
+  - If cookie is ABSENT and requested path is NOT a public route:
+      Redirect to /login.
+  - If cookie is PRESENT and requested path IS a public route:
+      Redirect to /specs.
+  - Otherwise: allow request to proceed (NextResponse.next()).
+
+matcher:
+  include: all routes
+  exclude:
+    - _next/static
+    - _next/image
+    - favicon.ico
+    - public assets (images, svgs, etc.)
+
+config:
+  export matcher array: ["/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"]

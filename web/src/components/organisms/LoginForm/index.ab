@@ -1,0 +1,9 @@
+meta:
+  type: barrel
+  name: LoginForm barrel export
+  description: Re-exports LoginForm component.
+
+exports:
+  - source: ./LoginForm
+    named: [LoginForm]
+    default: LoginForm

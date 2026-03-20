@@ -1,0 +1,25 @@
+meta:
+  type: api
+  name: Auth API functions
+  description: HTTP client functions for authentication endpoints. Uses the project fetch layer.
+  dependencies:
+    - web/src/api/auth/types.ab
+
+functions:
+  login:
+    description: Authenticate a user with email and password.
+    params:
+      body: LoginRequest
+    returns: Promise<AuthResponse>
+    implementation: POST request to "/auth/login" with JSON body, returns parsed AuthResponse.
+
+  register:
+    description: Create a new user account.
+    params:
+      body: RegisterRequest
+    returns: Promise<AuthResponse>
+    implementation: POST request to "/auth/register" with JSON body, returns parsed AuthResponse.
+
+notes:
+  - Both functions throw on non-2xx responses with the error message from the response body.
+  - Uses project-level fetch wrapper (base URL from environment config).

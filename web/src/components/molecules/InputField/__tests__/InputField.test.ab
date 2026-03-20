@@ -1,0 +1,47 @@
+meta:
+  type: test
+  name: InputField tests
+  subject: web/src/components/molecules/InputField/InputField.ab
+  framework: vitest + react-testing-library
+
+tests:
+  - name: renders label text
+    arrange: render InputField with label "Email address", name "email", value "", onChange noop
+    assert: screen contains text "Email address"
+
+  - name: renders placeholder text
+    arrange: render InputField with placeholder "alex@acme.com", name "email", value "", onChange noop
+    assert: input element has placeholder attribute "alex@acme.com"
+
+  - name: shows error message when error prop is set
+    arrange: render InputField with error "Invalid email", name "email", value "", onChange noop
+    assert: screen contains text "Invalid email"
+
+  - name: does not show error when error is null
+    arrange: render InputField with error null, name "email", value "", onChange noop
+    assert: screen does not contain any error text
+
+  - name: calls onChange when user types
+    arrange: render InputField with onChange spy, name "email", value "", onChange spy
+    act: type "hello" into input
+    assert: onChange spy called
+
+  - name: applies focus border style
+    arrange: render InputField with name "email", value "", onChange noop
+    act: focus the input element
+    assert: input has focus-visible styles (border color changes to --color-primary-400)
+
+  - name: toggles password visibility when rightElement is clicked
+    arrange: render InputField with type "password", name "password", rightElement is an eye icon button that toggles type
+    act: click the toggle button
+    assert: input type changes from "password" to "text"
+    act: click the toggle button again
+    assert: input type changes back to "password"
+
+  - name: renders labelLink when provided
+    arrange: render InputField with labelLink { text: "Forgot password?", href: "/forgot-password" }, name "password"
+    assert: screen contains link with text "Forgot password?" and href "/forgot-password"
+
+  - name: sets correct data-testid
+    arrange: render InputField with name "email"
+    assert: container has data-testid "input-field-email"

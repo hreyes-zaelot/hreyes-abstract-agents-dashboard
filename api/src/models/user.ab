@@ -1,0 +1,34 @@
+# File: api/src/models/user.ab
+# Purpose: SQLAlchemy ORM model for the users table
+# Dependencies: [core/database.ab]
+
+## Overview
+Defines the User model representing the "users" table. Inherits from Base to get the
+standard id (UUID), created_at, updated_at, and deleted_at columns. Adds user-specific
+columns for authentication and identity.
+
+## Interface
+
+### Class: User (extends Base)
+Table name: "users"
+
+Columns (in addition to inherited Base columns):
+  - email: string(120), unique, not null, indexed
+  - name: string(100), not null
+  - password_hash: string(128), not null
+
+## Dependencies
+- core/database.ab — provides Base declarative model class
+
+## Implementation Notes
+- The email column must have a unique constraint and a database index for fast lookups
+- password_hash stores bcrypt hashes; the plain password is never persisted
+- Soft deletes are handled by the inherited deleted_at column from Base
+- No business logic belongs in the model — password hashing and verification live in the auth service
+- The __repr__ should return a safe string (no password_hash)
+
+## Examples
+# user.email -> "john@example.com"
+# user.name -> "John Doe"
+# user.password_hash -> "$2b$12$..."
+# user.id -> "550e8400-e29b-41d4-a716-446655440000" (inherited from Base)

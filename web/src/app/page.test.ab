@@ -1,31 +1,20 @@
 # File: web/src/app/page.test.tsx
-# Purpose: Unit tests for the home page component
+# Purpose: Unit tests for the home page redirect behavior
 # Dependencies: [web/src/app/page.ab]
 
 ## Overview
-Unit tests for the home page verifying it renders the welcome heading and navigation link. Tests account for Typography components (H1, Body) being used for text rendering.
+Unit tests for the home page verifying it redirects to /login using Next.js `redirect()`.
 
 ## Test Cases
-- Test: Renders a welcome heading
-  - Given: The home page component is rendered
-  - When: The DOM is queried by role "heading"
-  - Then: A heading with a welcome message is present (rendered via H1 component as h1 element)
-
-- Test: Renders a link to the Design System page
-  - Given: The home page component is rendered
-  - When: The DOM is queried by role "link"
-  - Then: A link with href "/design-system" is present
-
-- Test: Link text is visible
-  - Given: The home page component is rendered
-  - When: The DOM is queried for text content
-  - Then: The text "Design System" is present within the link
+- Test: Redirects to /login
+  - Given: The `redirect` function from `next/navigation` is mocked
+  - When: The home page component is called
+  - Then: `redirect` was called with `'/login'`
 
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
-- Use `screen.getByRole('heading')` to find the welcome heading — H1 renders an `<h1>` by default so heading role is preserved
-- Use `screen.getByRole('link')` and verify the `href` attribute is `/design-system`
-- Mock Typography components if needed, or rely on integrated rendering since H1 outputs an h1 and Body outputs a span (via as prop)
-- Mock `next/link` if needed — or rely on the test environment's handling of Next.js components
+- Mock `next/navigation` module and its `redirect` export — `redirect()` throws a special Next.js error to halt rendering, so the mock should throw to simulate that behavior (or simply spy on it)
+- Call the page component inside a try/catch or expect it to throw, since `redirect()` interrupts execution
+- No DOM assertions needed — the page renders no UI

@@ -1,0 +1,43 @@
+# File: api/src/core/config.ab
+# Purpose: Application configuration dataclass with environment variable loading
+# Dependencies: []
+
+## Overview
+Defines a configuration dataclass that holds all application settings. Values are loaded
+from environment variables with sensible defaults. A load_config() factory function
+reads the environment and returns a populated config instance.
+
+## Interface
+
+### Dataclass: AppConfig
+Fields:
+  - app_name: string, default "dashboard"
+  - host: string, default "0.0.0.0"
+  - port: integer, default 5000
+  - debug: boolean, default false
+  - testing: boolean, default false
+  - jwt_secret_key: string, required (env: JWT_SECRET_KEY)
+  - jwt_access_token_expires_minutes: integer, default 15
+  - jwt_refresh_token_expires_days: integer, default 30
+  - database_url: string, default "postgresql://postgres:postgres@localhost:5432/dashboard"
+  - db_pool_size: integer, default 5
+  - db_max_overflow: integer, default 10
+  - db_pool_timeout: integer, default 30
+
+### Function: load_config() -> AppConfig
+  - Reads each field from a corresponding environment variable (uppercased field name)
+  - Falls back to defaults when the environment variable is not set
+  - Casts numeric strings to integers, boolean strings ("true"/"1") to booleans
+
+## Dependencies
+None — this is a leaf module with no internal imports.
+
+## Implementation Notes
+- jwt_secret_key should raise an error or use a clearly-unsafe default in dev mode only
+- database_url env var name should be DATABASE_URL for conventional compatibility
+- This file must not import Flask or any web framework; it is pure data
+
+## Examples
+config = load_config()
+# config.database_url -> "postgresql://postgres:postgres@localhost:5432/dashboard"
+# config.jwt_access_token_expires_minutes -> 15

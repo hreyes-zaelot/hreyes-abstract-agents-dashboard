@@ -1,0 +1,49 @@
+# File: api/src/app.ab
+# Purpose: Application factory that assembles and configures the Flask application
+# Dependencies: [core/config.ab, core/database.ab, core/errors.ab, api/routes.ab]
+
+## Overview
+Implements the create_app() factory pattern. Initializes the Flask application with
+configuration, database, migrations, CORS, JWT, blueprints, and centralized error
+handling. This is the single entry point for constructing the application instance.
+
+## Interface
+
+### Function: create_app(config: AppConfig | None) -> Flask app
+  Initialization sequence:
+  1. Create the Flask application instance
+  2. Apply configuration from the AppConfig object (or load_config() if none provided)
+  3. Initialize the database: call db.init_app(app)
+  4. Run Alembic migrations programmatically (upgrade to head)
+  5. Register CORS with an origin regex matching localhost (any port)
+  6. Initialize JWTManager with the app
+  7. Register the api_bp blueprint
+  8. Register centralized error handlers for domain exceptions
+
+### Error Handler Mapping
+  - AuthenticationError -> HTTP 401
+  - ResourceNotFoundError -> HTTP 404
+  - DuplicateResourceError -> HTTP 409
+  - ValidationDomainError -> HTTP 422
+
+  Each handler returns the standard JSON error shape:
+  {"code": "<error_code>", "message": "<message>", "details": <details or null>}
+
+## Dependencies
+- core/config.ab — AppConfig dataclass, load_config()
+- core/database.ab — db instance for init_app
+- core/errors.ab — domain exception classes for error handler registration
+- api/routes.ab — api_bp top-level blueprint
+
+## Implementation Notes
+- Alembic migrations run inside an app context so the database URL is available
+- CORS origin regex should match http://localhost with any port (e.g., http://localhost:3000)
+- JWTManager reads jwt_secret_key and token expiry from the Flask app config
+- Error handlers catch the specific DomainError subclasses and return JSON, not HTML
+- In testing mode, migrations may be skipped or pointed at an in-memory/test database
+- The factory pattern allows creating multiple app instances with different configs (useful for tests)
+
+## Examples
+# app = create_app()             # uses load_config() defaults
+# app = create_app(test_config)  # uses a testing configuration
+# app.run(host=config.host, port=config.port)

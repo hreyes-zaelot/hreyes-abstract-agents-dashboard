@@ -1,0 +1,68 @@
+# File: api/tests/test_auth.ab
+# Purpose: Integration tests for authentication endpoints (login, register)
+# Dependencies: [app.ab, models/user.ab]
+
+## Overview
+Tests the auth API endpoints end-to-end using the Flask test client. Covers
+successful flows and error cases for both login and registration. Follows TDD
+principles: these test descriptions define the expected behavior before implementation.
+
+## Test Cases
+
+### Fixtures
+- app: creates a Flask app with TestingConfig (testing=true, in-memory or test database)
+- client: Flask test client from the app fixture
+- seed_user: inserts a known user (email="test@example.com", password="correct-password")
+  into the database with a bcrypt-hashed password, available for login tests
+
+### POST /auth/login
+
+#### test_login_valid_credentials
+  - Given: seed_user exists with email="test@example.com" and password="correct-password"
+  - When: POST /api/auth/login with {"email": "test@example.com", "password": "correct-password"}
+  - Then: response status is 200
+  - And: response JSON contains "access_token" (non-empty string)
+  - And: response JSON contains "user" with matching email, name, and id
+
+#### test_login_wrong_password
+  - Given: seed_user exists
+  - When: POST /api/auth/login with {"email": "test@example.com", "password": "wrong-password"}
+  - Then: response status is 401
+  - And: response JSON "code" is "AUTHENTICATION_ERROR"
+
+#### test_login_nonexistent_email
+  - Given: no user with email "nobody@example.com" exists
+  - When: POST /api/auth/login with {"email": "nobody@example.com", "password": "any"}
+  - Then: response status is 401
+  - And: response JSON "code" is "AUTHENTICATION_ERROR"
+
+### POST /auth/register
+
+#### test_register_valid
+  - Given: no user with email "new@example.com" exists
+  - When: POST /api/auth/register with {"name": "New User", "email": "new@example.com", "password": "strongpass123"}
+  - Then: response status is 201
+  - And: response JSON contains "access_token" (non-empty string)
+  - And: response JSON contains "user" with name "New User" and email "new@example.com"
+
+#### test_register_duplicate_email
+  - Given: seed_user exists with email="test@example.com"
+  - When: POST /api/auth/register with {"name": "Dup", "email": "test@example.com", "password": "pass123"}
+  - Then: response status is 409
+  - And: response JSON "code" is "DUPLICATE_RESOURCE"
+
+#### test_register_short_password
+  - Given: no user with email "short@example.com" exists
+  - When: POST /api/auth/register with {"name": "Short", "email": "short@example.com", "password": "ab"}
+  - Then: response status is 422
+  - And: response JSON "code" is "VALIDATION_ERROR"
+
+## Test Framework
+pytest
+
+## Notes
+- Tests use a fresh database per test session or per test (via transaction rollback)
+- The seed_user fixture hashes the password with bcrypt before inserting
+- TestingConfig should use a separate test database or SQLite in-memory for isolation
+- Tests do not mock the service layer — they exercise the full stack from route to database
+- Each test is independent and does not depend on execution order

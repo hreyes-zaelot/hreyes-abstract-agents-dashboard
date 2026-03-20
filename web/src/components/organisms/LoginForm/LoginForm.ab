@@ -1,0 +1,138 @@
+meta:
+  type: organism
+  name: LoginForm
+  directive: use client
+  description: Complete login form with email, password, sign-in button, SSO option, and create account link.
+  data_testid: login-form
+  dependencies:
+    - web/src/components/molecules/InputField/InputField.ab
+    - web/src/components/atoms/Button/Button.ab
+    - web/src/store/auth.ab
+    - web/src/api/auth/index.ab
+
+state:
+  - email: string, default ""
+  - password: string, default ""
+  - showPassword: boolean, default false
+  - error: string | null, default null
+  - loading: boolean, default false
+
+derived:
+  - emailValid: email contains "@" and has a valid domain suffix (at least one dot after @)
+  - passwordValid: password is non-empty
+  - formValid: emailValid AND passwordValid
+
+layout:
+  container:
+    width: 360px max
+    display: flex column
+    gap: 24px
+
+  sections:
+    1. header:
+       - heading: "Welcome back"
+       - subtitle: "Sign in to your account"
+    2. form_fields:
+       - email InputField
+       - password InputField (with visibility toggle and forgot password link)
+       - gap 16px between fields
+    3. error_banner: conditional, shows API error message
+    4. sign_in_button: primary Button, full width
+    5. or_divider: horizontal line — "or" — horizontal line
+    6. sso_button: tertiary Button, full width, disabled
+    7. footer: "Don't have an account?" + "Create account" link
+
+styles:
+  heading:
+    font_size: --font-size-h3 (28px)
+    font_weight: 700
+    color: --color-neutral-950
+
+  subtitle:
+    font_size: 14px (text-sm)
+    font_weight: 400
+    color: --color-neutral-400
+    margin_top: 8px
+
+  email_field:
+    component: InputField
+    props:
+      label: "Email address"
+      name: "email"
+      type: "email"
+      placeholder: "alex@acme.com"
+      value: bound to email state
+      onChange: updates email state
+
+  password_field:
+    component: InputField
+    props:
+      label: "Password"
+      name: "password"
+      type: toggles between "password" and "text" via showPassword
+      placeholder: "Enter your password"
+      value: bound to password state
+      onChange: updates password state
+      rightElement: eye/eye-off icon button toggling showPassword
+      labelLink: { text: "Forgot password?", href: "/forgot-password" }
+
+  error_banner:
+    font_size: 14px (text-sm)
+    color: red-500
+    text_align: center
+    visible: only when error is non-null
+
+  sign_in_button:
+    component: Button
+    props:
+      variant: primary
+      fullWidth: true
+      shape: pill (cornerRadius 999)
+      disabled: NOT formValid OR loading
+      loading: loading state
+    label: "Sign In"
+    height: 48px
+    font_size: 15px (approximate, use closest built-in)
+    font_weight: 700
+
+  or_divider:
+    layout: horizontal, align center
+    left_line: flex-1, height 1px, background --color-neutral-200
+    text: "or", font_size 12px (text-xs), font_weight 400, color --color-neutral-400, padding horizontal 16px
+    right_line: flex-1, height 1px, background --color-neutral-200
+
+  sso_button:
+    component: Button
+    props:
+      variant: tertiary
+      fullWidth: true
+      disabled: true
+    label: "Continue with SSO"
+    height: 44px
+    border: 1.5px solid --color-neutral-200
+    border_radius: rounded-md (6px)
+    font_size: 14px (text-sm)
+    font_weight: 500
+
+  footer:
+    text_align: center
+    question_text:
+      content: "Don't have an account?"
+      font_size: --font-size-caption (13px)
+      font_weight: 400
+      color: --color-neutral-400
+    link_text:
+      content: "Create account"
+      font_size: --font-size-caption (13px)
+      font_weight: 600
+      color: --color-neutral-950
+      href: /create-user
+      margin_left: 4px
+
+behavior:
+  on_submit:
+    1. Set loading true, clear error
+    2. Call login API with { email, password }
+    3. On success: call setAuth(token, user) from auth store, redirect to /specs
+    4. On error: set error to API error message, set loading false
+  form_disabled: all inputs and buttons disabled while loading is true

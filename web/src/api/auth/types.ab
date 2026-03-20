@@ -1,0 +1,24 @@
+meta:
+  type: types
+  name: Auth API types
+  description: TypeScript type definitions for authentication API request/response payloads. Wire format uses snake_case.
+
+types:
+  LoginRequest:
+    email: string
+    password: string
+
+  RegisterRequest:
+    name: string
+    email: string
+    password: string
+
+  UserResponse:
+    id: string
+    name: string
+    email: string
+    created_at: string (ISO 8601 datetime)
+
+  AuthResponse:
+    token: string
+    user: UserResponse

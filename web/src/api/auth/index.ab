@@ -1,0 +1,10 @@
+meta:
+  type: barrel
+  name: Auth API barrel export
+  description: Re-exports all auth API functions and types.
+
+exports:
+  - source: ./auth.api
+    named: [login, register]
+  - source: ./types
+    named: [LoginRequest, RegisterRequest, AuthResponse, UserResponse]
