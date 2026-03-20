@@ -2,15 +2,22 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+
+class FigmaRef(BaseModel):
+    """Represents a single Figma file reference."""
+
+    name: str = Field(min_length=1)
+    url: str = Field(min_length=1)
 
 
 class CreateSpecRequest(BaseModel):
     """Input schema for creating a new spec."""
 
-    title: str
-    content: str
-    figma: dict | None = None
+    title: str = Field(min_length=1, max_length=255)
+    content: str = Field(min_length=1)
+    figma: list[FigmaRef] | None = None
     sort: int | None = None
     depends_on: str | None = None
 
@@ -40,7 +47,7 @@ class SpecDetailResponse(SpecListItemResponse):
     """Full spec representation including content and pipeline details."""
 
     content: str
-    figma: dict | None
+    figma: list[FigmaRef] | None
     sort: int | None
     depends_on: str | None
     inner_steps: list[InnerStepResponse] = []

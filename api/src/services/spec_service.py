@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 from datetime import UTC, datetime
 from pathlib import Path
+
+import yaml
 
 from src.core.config import load_config
 from src.core.errors import ResourceNotFoundError
@@ -28,11 +31,13 @@ def create_spec(owner_id: str, data: CreateSpecRequest) -> SpecDetailResponse:
     Pipeline-derived fields default to None/0/0.0/[] until the pipeline spec
     is implemented.
     """
+    figma_data = [f.model_dump() for f in data.figma] if data.figma else None
+
     spec = spec_repository.create_spec(
         title=data.title,
         content=data.content,
         owner_id=owner_id,
-        figma=data.figma,
+        figma=figma_data,
         sort=data.sort,
         depends_on=data.depends_on,
     )
@@ -45,17 +50,26 @@ def create_spec(owner_id: str, data: CreateSpecRequest) -> SpecDetailResponse:
     )
 
     config = load_config()
-    spec_dir = Path(config.specs_output_dir) / f"sp-{spec.id}"
+    specs_dir = os.path.abspath(config.specs_dir)
     try:
-        spec_dir.mkdir(parents=True, exist_ok=True)
-        spec_file = spec_dir / f"sp-{spec.id}.md"
-        spec_file.write_text(data.content)
+        os.makedirs(specs_dir, exist_ok=True)
+        spec_file = Path(specs_dir) / f"{spec.id}.spec"
+
+        frontmatter: dict = {"id": spec.id, "title": spec.title}
+        if spec.figma:
+            frontmatter["figma"] = [
+                {"name": e["name"], "url": e["url"]} for e in spec.figma
+            ]
+
+        yaml_string = yaml.dump(frontmatter, default_flow_style=False)
+        file_content = f"---\n{yaml_string}---\n\n{spec.content}"
+        spec_file.write_text(file_content)
         logger.info(
             "action=write_spec_file spec_id=%s status=success",
             spec.id,
         )
     except Exception as e:
-        logger.error(
+        logger.warning(
             "action=write_spec_file spec_id=%s error=%s",
             spec.id,
             str(e),

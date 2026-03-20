@@ -1,38 +1,19 @@
 {
-  "total_files": 20,
+  "total_files": 11,
   "files": [
     {
-      "file_path": "web/src/app/(app)/specs/page.ab",
+      "file_path": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
       "dependencies": [
-        "web/src/components/organisms/SpecsList/SpecsList.ab",
-        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
-        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
-        "web/src/hooks/queries/useMergedSpecs.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/molecules/InputField/InputField.ab",
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
         "web/src/components/atoms/Button/Button.ab",
-        "web/src/components/atoms/Typography/H1.ab"
+        "web/src/hooks/mutations/useCreateSpec.ab",
+        "web/src/components/atoms/Typography/Body.ab"
       ],
       "action": "update",
-      "purpose": "Specs Dashboard page at /specs route under the (app) group",
-      "implementation_file": "web/src/app/(app)/specs/page.test.tsx"
-    },
-    {
-      "file_path": "web/src/hooks/queries/useMergedSpecs.ab",
-      "dependencies": [
-        "web/src/hooks/queries/useSpecs.ab",
-        "web/src/hooks/queries/useSpecsFolder.ab",
-        "web/src/hooks/queries/useCompletedSpecs.ab",
-        "web/src/api/specs/index.ab"
-      ],
-      "action": "update",
-      "purpose": "Orchestration hook that merges DB specs, folder specs, and completed index into a unified list"
-    },
-    {
-      "file_path": "web/src/hooks/queries/__tests__/useMergedSpecs.test.ab",
-      "dependencies": [
-        "web/src/hooks/queries/useMergedSpecs.ab"
-      ],
-      "action": "create",
-      "purpose": "Unit tests for useMergedSpecs orchestration hook"
+      "purpose": "Create spec form panel with title, space context, and markdown editor",
+      "implementation_file": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx"
     },
     {
       "file_path": "api/src/schemas/spec.ab",
@@ -42,52 +23,50 @@
       "implementation_file": "api/src/schemas/spec.py"
     },
     {
-      "file_path": "web/src/components/molecules/SpecCard/__tests__/SpecCard.test.ab",
-      "dependencies": [
-        "web/src/components/molecules/SpecCard/SpecCard.ab"
-      ],
+      "file_path": "web/src/api/specs/types.ab",
+      "dependencies": [],
       "action": "update",
-      "purpose": "Unit tests for SpecCard component",
-      "implementation_file": "web/src/components/molecules/SpecCard/__tests__/SpecCard.test.tsx"
+      "implementation_file": "web/src/api/specs/types.ts"
     },
     {
-      "file_path": "web/src/hooks/queries/useSpecs.ab",
+      "file_path": "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
       "dependencies": [
-        "web/src/api/specs/index.ab"
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab"
       ],
       "action": "update",
-      "purpose": "TanStack Query hook for fetching paginated specs list",
-      "implementation_file": "web/src/hooks/queries/useSpecs.ts"
+      "purpose": "Authenticated user creates a new spec via the Create Spec panel",
+      "implementation_file": "web/tests/e2e/user-creates-new-spec.spec.sh"
     },
     {
-      "file_path": "web/src/app/(app)/specs/page.test.ab",
+      "file_path": "web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.ab",
       "dependencies": [
-        "web/src/app/(app)/specs/page.ab"
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab"
       ],
       "action": "update",
-      "purpose": "Unit tests for the Specs Dashboard page",
-      "implementation_file": "web/src/app/(app)/specs/page.test.tsx"
+      "purpose": "Unit tests for SpecDetailPanel component",
+      "implementation_file": "web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.tsx"
     },
     {
-      "file_path": "web/src/hooks/queries/useCompletedSpecs.ab",
+      "file_path": "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.ab",
       "dependencies": [
-        "web/src/api/specs/index.ab"
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab"
       ],
       "action": "update",
-      "purpose": "TanStack Query hook for fetching completed spec IDs"
+      "purpose": "Unit tests for CreateSpecPanel component",
+      "implementation_file": "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.tsx"
     },
     {
-      "file_path": "web/src/components/molecules/SpecCard/SpecCard.ab",
-      "dependencies": [
-        "web/src/components/atoms/Chip/Chip.ab",
-        "web/src/components/atoms/Typography/Label.ab",
-        "web/src/components/atoms/Typography/Body.ab",
-        "web/src/api/specs/types.ab",
-        "web/src/app/globals.css"
-      ],
+      "file_path": "api/src/core/config.ab",
+      "dependencies": [],
       "action": "update",
-      "purpose": "Spec card row component displaying spec summary columns",
-      "implementation_file": "web/src/components/molecules/SpecCard/SpecCard.tsx"
+      "purpose": "Application configuration dataclass with environment variable loading",
+      "implementation_file": "api/src/core/config.py"
     },
     {
       "file_path": "api/tests/test_specs.ab",
@@ -103,13 +82,10 @@
       "implementation_file": "api/tests/test_specs.py"
     },
     {
-      "file_path": "web/src/components/organisms/SpecsList/__tests__/SpecsList.test.ab",
-      "dependencies": [
-        "web/src/components/organisms/SpecsList/SpecsList.ab"
-      ],
+      "file_path": "web/src/api/specs/index.ab",
+      "dependencies": [],
       "action": "update",
-      "purpose": "Unit tests for SpecsList component",
-      "implementation_file": "web/src/components/organisms/SpecsList/__tests__/SpecsList.test.tsx"
+      "implementation_file": "web/src/api/specs/index.ts"
     },
     {
       "file_path": "api/src/services/spec_service.ab",
@@ -124,72 +100,19 @@
       "implementation_file": "api/src/services/spec_service.py"
     },
     {
-      "file_path": "web/src/components/organisms/SpecsList/SpecsList.ab",
+      "file_path": "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
       "dependencies": [
-        "web/src/components/molecules/SpecCard/SpecCard.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/hooks/queries/useSpec.ab",
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab",
         "web/src/api/specs/types.ab"
       ],
       "action": "update",
-      "purpose": "Specs list container with infinite scroll and folder-only specs section",
-      "implementation_file": "web/src/components/organisms/SpecsList/SpecsList.tsx"
-    },
-    {
-      "file_path": "web/src/api/specs/types.ab",
-      "dependencies": [],
-      "action": "update",
-      "implementation_file": "web/src/api/specs/types.ts"
-    },
-    {
-      "file_path": "web/src/api/specs/specs.api.ab",
-      "dependencies": [],
-      "action": "update",
-      "implementation_file": "web/src/api/specs/specs.api.ts"
-    },
-    {
-      "file_path": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
-      "dependencies": [
-        "web/src/app/(app)/specs/page.ab",
-        "web/src/components/organisms/SpecsList/SpecsList.ab",
-        "web/src/components/molecules/SpecCard/SpecCard.ab",
-        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
-        "web/src/components/molecules/SidePanel/SidePanel.ab",
-        "api/src/api/spec_routes.ab",
-        "api/src/services/spec_service.ab"
-      ],
-      "action": "update",
-      "purpose": "Authenticated user views the specs list and opens a spec detail panel",
-      "implementation_file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh"
-    },
-    {
-      "file_path": "web/src/hooks/queries/useSpecsFolder.ab",
-      "dependencies": [
-        "web/src/api/specs/index.ab"
-      ],
-      "action": "update",
-      "purpose": "TanStack Query hook for fetching folder specs from disk"
-    },
-    {
-      "file_path": "api/src/core/config.ab",
-      "dependencies": [],
-      "action": "update",
-      "purpose": "Application configuration dataclass with environment variable loading",
-      "implementation_file": "api/src/core/config.py"
-    },
-    {
-      "file_path": "web/src/api/specs/index.ab",
-      "dependencies": [],
-      "action": "update",
-      "implementation_file": "web/src/api/specs/index.ts"
-    },
-    {
-      "file_path": "api/src/api/spec_routes.ab",
-      "dependencies": [
-        "api/src/services/spec_service.ab",
-        "api/src/schemas/spec.ab"
-      ],
-      "action": "update",
-      "purpose": "Flask Blueprint for spec endpoints (list, detail, create)",
-      "implementation_file": "api/src/api/spec_routes.py"
+      "purpose": "Spec detail slide-in panel showing full spec information",
+      "implementation_file": "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx"
     }
   ]
 }

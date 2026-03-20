@@ -8,6 +8,7 @@ export {
 export type {
   CreateSpecRequest,
   DisplayPipelineStatus,
+  FigmaRef,
   FolderSpec,
   InnerStep,
   MergedSpecListItem,

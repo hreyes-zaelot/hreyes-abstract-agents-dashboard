@@ -15,6 +15,12 @@ export interface CreateSpecPanelProps {
   spaceName: string;
 }
 
+interface FigmaEntry {
+  id: string;
+  name: string;
+  url: string;
+}
+
 export const CreateSpecPanel = ({
   isOpen,
   onClose,
@@ -22,24 +28,56 @@ export const CreateSpecPanel = ({
 }: CreateSpecPanelProps) => {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const { mutate, isPending, error, reset } = useCreateSpec();
+  const [figmaEntries, setFigmaEntries] = useState<FigmaEntry[]>([]);
+  const { mutate, isPending, error } = useCreateSpec();
+
+  const handleAddFigma = () => {
+    setFigmaEntries(prev => [
+      ...prev,
+      { id: crypto.randomUUID(), name: '', url: '' },
+    ]);
+  };
+
+  const handleRemoveFigma = (id: string) => {
+    setFigmaEntries(prev => prev.filter(e => e.id !== id));
+  };
+
+  const handleFigmaChange = (
+    id: string,
+    field: 'name' | 'url',
+    value: string
+  ) => {
+    setFigmaEntries(prev =>
+      prev.map(e => (e.id === id ? { ...e, [field]: value } : e))
+    );
+  };
+
+  const hasFigmaError = figmaEntries.some(e => !e.name.trim() || !e.url.trim());
+
+  const isDisabled =
+    isPending || !title.trim() || !content.trim() || hasFigmaError;
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     mutate(
-      { title, content },
+      {
+        title,
+        content,
+        figma:
+          figmaEntries.length > 0
+            ? figmaEntries.map(e => ({ name: e.name, url: e.url }))
+            : null,
+      },
       {
         onSuccess: () => {
           setTitle('');
           setContent('');
-          reset();
+          setFigmaEntries([]);
           onClose();
         },
       }
     );
   };
-
-  const isDisabled = isPending || !title.trim() || !content.trim();
 
   return (
     <SidePanel
@@ -76,6 +114,52 @@ export const CreateSpecPanel = ({
                 value={content}
                 onChange={setContent}
               />
+            </div>
+
+            <div data-testid="create-spec-figma-section" className="mt-4">
+              <Body weight="medium">Figma</Body>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleAddFigma}
+                data-testid="create-spec-add-figma"
+              >
+                Add Figma file
+              </Button>
+              <div className="flex flex-col gap-3 mt-3">
+                {figmaEntries.map(entry => (
+                  <div key={entry.id} className="flex items-end gap-3">
+                    <InputField
+                      name="figma-name"
+                      label="Name"
+                      type="text"
+                      value={entry.name}
+                      onChange={e =>
+                        handleFigmaChange(entry.id, 'name', e.target.value)
+                      }
+                      data-testid={`figma-entry-name-${entry.id}`}
+                    />
+                    <InputField
+                      name="figma-url"
+                      label="Link"
+                      type="text"
+                      value={entry.url}
+                      onChange={e =>
+                        handleFigmaChange(entry.id, 'url', e.target.value)
+                      }
+                      data-testid={`figma-entry-url-${entry.id}`}
+                    />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => handleRemoveFigma(entry.id)}
+                      data-testid={`figma-entry-remove-${entry.id}`}
+                    >
+                      ×
+                    </Button>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {error && (

@@ -89,8 +89,6 @@ describe('CreateSpecPanel', () => {
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     expect(screen.getByTestId('markdown-editor')).toBeInTheDocument();
-    // The mock renders a textarea; in production there is no plain textarea
-    // so we verify the MarkdownEditor mount point is present
     expect(screen.getByTestId('create-spec-content')).toBeInTheDocument();
   });
 
@@ -139,7 +137,7 @@ describe('CreateSpecPanel', () => {
     await user.click(screen.getByTestId('create-spec-submit'));
 
     expect(mutate).toHaveBeenCalledWith(
-      { title: 'Auth Flow', content: 'As a user...' },
+      { title: 'Auth Flow', content: 'As a user...', figma: null },
       expect.any(Object)
     );
   });
@@ -164,6 +162,170 @@ describe('CreateSpecPanel', () => {
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     expect(screen.getByTestId('create-spec-submit')).toBeDisabled();
+  });
+
+  it('renders Figma section with Add button when open', () => {
+    vi.mocked(useCreateSpec).mockReturnValue(
+      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
+    );
+    render(
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
+    );
+    expect(screen.getByTestId('create-spec-figma-section')).toBeInTheDocument();
+    expect(screen.getByTestId('create-spec-add-figma')).toBeInTheDocument();
+  });
+
+  it('clicking Add Figma file adds an entry row with Name and Link inputs', async () => {
+    const user = userEvent.setup();
+    vi.mocked(useCreateSpec).mockReturnValue(
+      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
+    );
+    render(
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
+    );
+    await user.click(screen.getByTestId('create-spec-add-figma'));
+    expect(screen.getByRole('textbox', { name: /name/i })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /link/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '×' })).toBeInTheDocument();
+  });
+
+  it('removing a Figma entry leaves only the remaining entries', async () => {
+    const user = userEvent.setup();
+    vi.mocked(useCreateSpec).mockReturnValue(
+      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
+    );
+    render(
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
+    );
+    // Add two entries
+    await user.click(screen.getByTestId('create-spec-add-figma'));
+    await user.click(screen.getByTestId('create-spec-add-figma'));
+
+    const nameInputs = screen.getAllByRole('textbox', { name: /name/i });
+    expect(nameInputs).toHaveLength(2);
+
+    // Fill values to distinguish them
+    await user.type(nameInputs[0], 'First');
+    await user.type(nameInputs[1], 'Second');
+
+    // Remove first entry
+    const removeButtons = screen.getAllByRole('button', { name: '×' });
+    await user.click(removeButtons[0]);
+
+    // Only second entry remains
+    expect(screen.getAllByRole('textbox', { name: /name/i })).toHaveLength(1);
+    expect(screen.getByRole('textbox', { name: /name/i })).toHaveValue(
+      'Second'
+    );
+  });
+
+  it('disables Create button when a Figma entry has empty Name', async () => {
+    const user = userEvent.setup();
+    vi.mocked(useCreateSpec).mockReturnValue(
+      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
+    );
+    render(
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
+    );
+    await user.type(screen.getByRole('textbox', { name: /title/i }), 'T');
+    await user.type(screen.getByTestId('markdown-editor'), 'Content');
+    await user.click(screen.getByTestId('create-spec-add-figma'));
+    // Fill only Link, leave Name empty
+    await user.type(
+      screen.getByRole('textbox', { name: /link/i }),
+      'https://figma.com/...'
+    );
+    expect(screen.getByTestId('create-spec-submit')).toBeDisabled();
+  });
+
+  it('enables Create button when all Figma entries have Name and Link filled', async () => {
+    const user = userEvent.setup();
+    vi.mocked(useCreateSpec).mockReturnValue(
+      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
+    );
+    render(
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
+    );
+    await user.type(screen.getByRole('textbox', { name: /title/i }), 'T');
+    await user.type(screen.getByTestId('markdown-editor'), 'Content');
+    await user.click(screen.getByTestId('create-spec-add-figma'));
+    await user.type(screen.getByRole('textbox', { name: /name/i }), 'Design');
+    await user.type(
+      screen.getByRole('textbox', { name: /link/i }),
+      'https://figma.com/...'
+    );
+    expect(screen.getByTestId('create-spec-submit')).not.toBeDisabled();
+  });
+
+  it('enables Create button with zero Figma entries', async () => {
+    const user = userEvent.setup();
+    vi.mocked(useCreateSpec).mockReturnValue(
+      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
+    );
+    render(
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
+    );
+    await user.type(screen.getByRole('textbox', { name: /title/i }), 'T');
+    await user.type(screen.getByTestId('markdown-editor'), 'Content');
+    expect(screen.getByTestId('create-spec-submit')).not.toBeDisabled();
+  });
+
+  it('submission includes figma payload when figma entries are present', async () => {
+    const user = userEvent.setup();
+    const mutate = vi.fn();
+    vi.mocked(useCreateSpec).mockReturnValue({
+      ...defaultMockHook(),
+      mutate,
+    } as unknown as ReturnType<typeof useCreateSpec>);
+
+    render(
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
+    );
+    await user.type(
+      screen.getByRole('textbox', { name: /title/i }),
+      'Auth Flow'
+    );
+    await user.type(screen.getByTestId('markdown-editor'), 'As a user...');
+    await user.click(screen.getByTestId('create-spec-add-figma'));
+    await user.type(screen.getByRole('textbox', { name: /name/i }), 'Design');
+    await user.type(
+      screen.getByRole('textbox', { name: /link/i }),
+      'https://figma.com/...'
+    );
+    await user.click(screen.getByTestId('create-spec-submit'));
+
+    expect(mutate).toHaveBeenCalledWith(
+      {
+        title: 'Auth Flow',
+        content: 'As a user...',
+        figma: [{ name: 'Design', url: 'https://figma.com/...' }],
+      },
+      expect.any(Object)
+    );
+  });
+
+  it('form reset clears Figma entries on success', async () => {
+    const user = userEvent.setup();
+    let successCallback: (() => void) | undefined;
+    const mutate = vi.fn().mockImplementation((_data, options) => {
+      successCallback = options?.onSuccess;
+    });
+    vi.mocked(useCreateSpec).mockReturnValue({
+      ...defaultMockHook(),
+      mutate,
+    } as unknown as ReturnType<typeof useCreateSpec>);
+
+    render(
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
+    );
+    await user.type(screen.getByRole('textbox', { name: /title/i }), 'Test');
+    await user.type(screen.getByTestId('markdown-editor'), 'Content');
+    await user.click(screen.getByTestId('create-spec-add-figma'));
+    await user.click(screen.getByTestId('create-spec-submit'));
+
+    successCallback?.();
+
+    expect(screen.queryByRole('button', { name: '×' })).not.toBeInTheDocument();
   });
 
   it('resets form and closes on successful creation', async () => {

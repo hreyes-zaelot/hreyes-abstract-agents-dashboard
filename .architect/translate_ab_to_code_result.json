@@ -1,34 +1,25 @@
 {
   "success": true,
   "translated_files": [
-    "web/src/app/(app)/specs/page.ab",
-    "web/src/hooks/queries/useMergedSpecs.ab",
-    "web/src/components/organisms/SpecsList/SpecsList.ab",
-    "web/src/hooks/queries/__tests__/useMergedSpecs.test.ab",
-    "api/src/schemas/spec.ab",
-    "web/src/components/molecules/SpecCard/__tests__/SpecCard.test.ab",
+    "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+    "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
     "web/src/api/specs/types.ab",
-    "web/src/api/specs/specs.api.ab",
-    "web/src/hooks/queries/useSpecs.ab",
-    "web/src/app/(app)/specs/page.test.ab",
-    "web/src/hooks/queries/useCompletedSpecs.ab",
-    "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
-    "web/src/components/molecules/SpecCard/SpecCard.ab",
-    "web/src/hooks/queries/useSpecsFolder.ab",
+    "api/src/schemas/spec.ab",
+    "web/src/api/specs/index.ab",
+    "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.ab",
     "api/src/core/config.ab",
     "api/tests/test_specs.ab",
-    "web/src/api/specs/index.ab",
-    "web/src/components/organisms/SpecsList/__tests__/SpecsList.test.ab",
+    "web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.ab",
     "api/src/services/spec_service.ab",
-    "api/src/api/spec_routes.ab"
+    "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab"
   ],
   "e2e_scripts": [
     {
-      "ab_file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh"
+      "ab_file": "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
+      "script_file": "web/tests/e2e/user-creates-new-spec.spec.sh"
     }
   ],
   "errors": [],
-  "notes": "Translated 20 ab files into production-ready code. Backend: added specs_folder_dir and completed_specs_path to AppConfig and load_config(), added FolderSpecResponse schema, added list_folder_specs() and list_completed_specs() service functions with a custom frontmatter parser (no PyYAML dependency), added /folder and /completed GET endpoints to spec_routes.py (before /<spec_id> to avoid route conflicts), added 9 new integration tests. Frontend: added DisplayPipelineStatus, FolderSpec, MergedSpecListItem types, added getSpecsFolder/getCompletedSpecs API functions, updated index exports, changed useSpecs queryKey to ['specs', 'db'], created useSpecsFolder/useCompletedSpecs/useMergedSpecs hooks, updated SpecCard to handle MergedSpecListItem with folder-only non-interactive display (em-dashes, no click handlers), updated SpecsList to accept folderOnlySpecs prop and render them after the sentinel, updated specs page to use useMergedSpecs, replaced all test files to use MergedSpecListItem and new hook mocks. Linter: 0 errors, 0 warnings after fixes.",
+  "notes": "Translation completed successfully. Key changes: (1) Added FigmaRef Pydantic model to backend schemas with min_length validation; updated CreateSpecRequest and SpecDetailResponse figma fields to list[FigmaRef] | None. (2) Added specs_dir config field (env: SPECS_DIR, default: ../specs). (3) Updated spec_service create_spec: new file path ({specs_dir}/{id}.spec), YAML frontmatter format with conditional figma key, WARNING-level logging on failure, using yaml.dump(). Added PyYAML>=6.0 dependency. (4) Added FigmaRef TypeScript interface; updated Spec.figma and CreateSpecRequest.figma to FigmaRef[] | null; added FigmaRef to barrel export. (5) Added Figma section to CreateSpecPanel with dynamic entry rows, stable UUIDs as React keys, and validation (disabled when any entry has empty name or url). (6) Added Figma references display section to SpecDetailPanel (only rendered when spec.figma is non-empty). (7) Expanded CreateSpecPanel tests with 9 new figma-related test cases. (8) Added 2 new figma tests to SpecDetailPanel tests. (9) Replaced 4 old file-creation tests in test_specs.py with new YAML frontmatter tests; added 5 figma API tests. (10) Extended E2E script with Figma entry add/validate/fill steps (AC7-AC9). Web linter (Biome) and Python linter (Ruff) both pass with zero errors.",
   "next_step": "validate_mapping"
 }

@@ -24,9 +24,14 @@ export interface SpecListItem {
   owner_id: string;
 }
 
+export interface FigmaRef {
+  name: string;
+  url: string;
+}
+
 export interface Spec extends SpecListItem {
   content: string;
-  figma: Record<string, unknown> | null;
+  figma: FigmaRef[] | null;
   sort: number | null;
   depends_on: string | null;
   inner_steps: InnerStep[];
@@ -53,7 +58,7 @@ export interface MergedSpecListItem {
 export interface CreateSpecRequest {
   title: string;
   content: string;
-  figma?: Record<string, unknown> | null;
+  figma?: FigmaRef[] | null;
   sort?: number | null;
   depends_on?: string | null;
 }

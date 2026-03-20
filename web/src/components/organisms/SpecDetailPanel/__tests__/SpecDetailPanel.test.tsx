@@ -34,7 +34,7 @@ describe('SpecDetailPanel', () => {
     vi.mocked(useSpec).mockReturnValue({
       data: undefined,
       isLoading: false,
-    } as unknown as unknown as ReturnType<typeof useSpec>);
+    } as unknown as ReturnType<typeof useSpec>);
     const { container } = render(
       <SpecDetailPanel specId={null} onClose={vi.fn()} />
     );
@@ -45,7 +45,7 @@ describe('SpecDetailPanel', () => {
     vi.mocked(useSpec).mockReturnValue({
       data: undefined,
       isLoading: true,
-    } as unknown as unknown as ReturnType<typeof useSpec>);
+    } as unknown as ReturnType<typeof useSpec>);
     render(<SpecDetailPanel specId="123" onClose={vi.fn()} />);
     expect(screen.getByTestId('spec-detail-loading')).toBeInTheDocument();
   });
@@ -54,7 +54,7 @@ describe('SpecDetailPanel', () => {
     vi.mocked(useSpec).mockReturnValue({
       data: mockSpec,
       isLoading: false,
-    } as unknown as unknown as ReturnType<typeof useSpec>);
+    } as unknown as ReturnType<typeof useSpec>);
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
     expect(screen.getByTestId('spec-detail-header')).toBeInTheDocument();
     expect(screen.getByText('Backlog')).toBeInTheDocument();
@@ -64,7 +64,7 @@ describe('SpecDetailPanel', () => {
     vi.mocked(useSpec).mockReturnValue({
       data: mockSpec,
       isLoading: false,
-    } as unknown as unknown as ReturnType<typeof useSpec>);
+    } as unknown as ReturnType<typeof useSpec>);
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
     expect(screen.getByTestId('spec-detail-content')).toBeInTheDocument();
     expect(
@@ -76,7 +76,7 @@ describe('SpecDetailPanel', () => {
     vi.mocked(useSpec).mockReturnValue({
       data: mockSpec,
       isLoading: false,
-    } as unknown as unknown as ReturnType<typeof useSpec>);
+    } as unknown as ReturnType<typeof useSpec>);
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
     expect(screen.getByTestId('spec-detail-pipeline')).toBeInTheDocument();
     expect(screen.getByText(/Iterations: 3/)).toBeInTheDocument();
@@ -87,7 +87,7 @@ describe('SpecDetailPanel', () => {
     vi.mocked(useSpec).mockReturnValue({
       data: mockSpec,
       isLoading: false,
-    } as unknown as unknown as ReturnType<typeof useSpec>);
+    } as unknown as ReturnType<typeof useSpec>);
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
     expect(screen.getByTestId('spec-detail-steps')).toBeInTheDocument();
     expect(screen.getByText('Step A')).toBeInTheDocument();
@@ -98,9 +98,37 @@ describe('SpecDetailPanel', () => {
     vi.mocked(useSpec).mockReturnValue({
       data: { ...mockSpec, inner_steps: [] },
       isLoading: false,
-    } as unknown as unknown as ReturnType<typeof useSpec>);
+    } as unknown as ReturnType<typeof useSpec>);
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
     expect(screen.getByText('No steps recorded yet')).toBeInTheDocument();
+  });
+
+  it('renders Figma references section when spec has figma entries', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: {
+        ...mockSpec,
+        figma: [
+          { name: 'Design overview', url: 'https://figma.com/design/abc123' },
+        ],
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+    expect(screen.getByTestId('spec-detail-figma')).toBeInTheDocument();
+    expect(screen.getByText('Figma')).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'Design overview' });
+    expect(link).toBeInTheDocument();
+    expect(link).toHaveAttribute('href', 'https://figma.com/design/abc123');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('does not render Figma section when spec has no figma entries', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: { ...mockSpec, figma: null },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+    expect(screen.queryByTestId('spec-detail-figma')).not.toBeInTheDocument();
   });
 
   it('calls onClose when panel close button is clicked', async () => {
@@ -108,7 +136,7 @@ describe('SpecDetailPanel', () => {
     vi.mocked(useSpec).mockReturnValue({
       data: mockSpec,
       isLoading: false,
-    } as unknown as unknown as ReturnType<typeof useSpec>);
+    } as unknown as ReturnType<typeof useSpec>);
     const onClose = vi.fn();
     render(<SpecDetailPanel specId="spec-123" onClose={onClose} />);
     await user.click(screen.getByRole('button', { name: 'Close panel' }));

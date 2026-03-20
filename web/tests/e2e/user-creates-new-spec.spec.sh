@@ -72,10 +72,47 @@ pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'E2E Te
 pwcli run-code "async page => { await page.click('[data-testid=\"markdown-editor-content\"]'); }"
 pwcli run-code "async page => { await page.keyboard.type('This is a test specification created during E2E testing.'); }"
 
-# Step 10: Take form snapshot
+# Step 10: Assert AC7 — Click 'Add Figma file' button and wait for entry row
+pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-add-figma\"]'); await page.waitForSelector('[data-testid^=\"figma-entry-name-\"]', { timeout: 3000 }); }"
+HAS_FIGMA_ENTRY=$(pwcli eval "!!document.querySelector('[data-testid^=\"figma-entry-name-\"]')")
+if ! echo "$HAS_FIGMA_ENTRY" | grep -qw 'true'; then
+  echo "[user-creates-spec] FAIL: AC7 — figma entry row not found after clicking Add" >&2
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac7.png"
+  pwcli close
+  exit 1
+fi
+echo "[user-creates-spec] AC7 PASS: Figma entry row appeared"
+
+# Step 11: Fill Figma Link first, leave Name empty
+pwcli run-code "async page => { await page.fill('input[name=\"figma-url\"]', 'https://figma.com/design/test123'); }"
+
+# Step 12: Assert AC8 — Submit button disabled with incomplete figma (Name empty)
+SUBMIT_DISABLED_FIGMA=$(pwcli eval "document.querySelector('[data-testid=create-spec-submit]').disabled")
+if ! echo "$SUBMIT_DISABLED_FIGMA" | grep -qw 'true'; then
+  echo "[user-creates-spec] FAIL: AC8 — submit button should be disabled with empty figma name" >&2
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac8.png"
+  pwcli close
+  exit 1
+fi
+echo "[user-creates-spec] AC8 PASS: Submit disabled with incomplete Figma entry"
+
+# Step 13: Fill Figma Name to complete the entry
+pwcli run-code "async page => { await page.fill('input[name=\"figma-name\"]', 'Hero Design'); }"
+
+# Step 14: Assert AC9 — Submit now enabled with complete figma entry
+SUBMIT_ENABLED_FIGMA=$(pwcli eval "!document.querySelector('[data-testid=create-spec-submit]').disabled")
+if ! echo "$SUBMIT_ENABLED_FIGMA" | grep -qw 'true'; then
+  echo "[user-creates-spec] FAIL: AC9 — submit button should be enabled after filling figma entry" >&2
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac9.png"
+  pwcli close
+  exit 1
+fi
+echo "[user-creates-spec] AC9 PASS: Submit enabled after completing Figma entry"
+
+# Step 15: Take form snapshot
 pwcli snapshot --filename="$SCENARIO_ARTIFACTS/form-filled.yaml"
 
-# Step 11: Assert AC4 negated — Submit button is now enabled
+# Step 16: Assert AC4 negated — Submit button is now enabled
 SUBMIT_ENABLED=$(pwcli eval "!document.querySelector('[data-testid=create-spec-submit]').disabled")
 if ! echo "$SUBMIT_ENABLED" | grep -qw 'true'; then
   echo "[user-creates-spec] FAIL: AC4 — submit button should be enabled after filling fields" >&2
@@ -85,10 +122,10 @@ if ! echo "$SUBMIT_ENABLED" | grep -qw 'true'; then
 fi
 echo "[user-creates-spec] AC4 PASS: Submit button enabled after filling fields"
 
-# Step 12: Click the Create submit button and wait for panel to close
+# Step 17: Click the Create submit button and wait for panel to close
 pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); }"
 
-# Step 13: Assert AC5 — Create panel is gone after successful submission
+# Step 18: Assert AC5 — Create panel is gone after successful submission
 PANEL_CLOSED=$(pwcli eval "!document.querySelector('[data-testid=create-spec-panel]')")
 if ! echo "$PANEL_CLOSED" | grep -qw 'true'; then
   echo "[user-creates-spec] FAIL: AC5 — create-spec-panel still visible after submit" >&2
@@ -98,7 +135,7 @@ if ! echo "$PANEL_CLOSED" | grep -qw 'true'; then
 fi
 echo "[user-creates-spec] AC5 PASS: Create panel closed after submission"
 
-# Step 14: Assert AC6 — New spec card appears at top with status chip
+# Step 19: Assert AC6 — New spec card appears at top with status chip
 NEW_CARD_STATUS=$(pwcli eval "document.querySelector('[data-testid=spec-card] [data-testid=chip]') ? document.querySelector('[data-testid=spec-card] [data-testid=chip]').textContent : ''")
 if ! echo "$NEW_CARD_STATUS" | grep -qE '[A-Za-z]'; then
   echo "[user-creates-spec] FAIL: AC6 — no spec card chip found after creation" >&2
@@ -108,10 +145,10 @@ if ! echo "$NEW_CARD_STATUS" | grep -qE '[A-Za-z]'; then
 fi
 echo "[user-creates-spec] AC6 PASS: New spec card chip text = $NEW_CARD_STATUS"
 
-# Step 15: Take final screenshot
+# Step 20: Take final screenshot
 pwcli screenshot --filename="$SCENARIO_ARTIFACTS/after-create.png"
 
-# Step 16: Close browser
+# Step 21: Close browser
 pwcli close
 
 echo "[user-creates-spec] All acceptance criteria passed."

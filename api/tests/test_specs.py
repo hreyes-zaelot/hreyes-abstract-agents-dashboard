@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 import bcrypt
 import pytest
+import yaml
 from flask.testing import FlaskClient
 
 from src.app import create_app
@@ -102,6 +103,75 @@ def test_create_spec_requires_auth(client: FlaskClient) -> None:
     assert response.status_code == 401
 
 
+def test_create_spec_with_figma_list(
+    client: FlaskClient, auth_headers: dict, seed_user
+) -> None:
+    """POST /api/specs with figma list returns 201 with figma in response."""
+    response = client.post(
+        "/api/specs",
+        json={
+            "title": "Design",
+            "content": "...",
+            "figma": [{"name": "Overview", "url": "https://figma.com/design/abc"}],
+        },
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    data = response.get_json()
+    assert isinstance(data["figma"], list)
+    assert len(data["figma"]) == 1
+    assert data["figma"][0]["name"] == "Overview"
+    assert data["figma"][0]["url"] == "https://figma.com/design/abc"
+
+
+def test_create_spec_figma_rejects_empty_name(
+    client: FlaskClient, auth_headers: dict, seed_user
+) -> None:
+    """POST /api/specs with figma entry having empty name returns 422."""
+    response = client.post(
+        "/api/specs",
+        json={"title": "X", "content": "Y", "figma": [{"name": "", "url": "https://figma.com/..."}]},
+        headers=auth_headers,
+    )
+    assert response.status_code == 422
+
+
+def test_create_spec_figma_rejects_empty_url(
+    client: FlaskClient, auth_headers: dict, seed_user
+) -> None:
+    """POST /api/specs with figma entry having empty url returns 422."""
+    response = client.post(
+        "/api/specs",
+        json={"title": "X", "content": "Y", "figma": [{"name": "Design", "url": ""}]},
+        headers=auth_headers,
+    )
+    assert response.status_code == 422
+
+
+def test_create_spec_with_empty_figma_list(
+    client: FlaskClient, auth_headers: dict, seed_user
+) -> None:
+    """POST /api/specs with figma as empty list returns 201."""
+    response = client.post(
+        "/api/specs",
+        json={"title": "X", "content": "Y", "figma": []},
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+
+
+def test_create_spec_with_null_figma(
+    client: FlaskClient, auth_headers: dict, seed_user
+) -> None:
+    """POST /api/specs with figma as null returns 201."""
+    response = client.post(
+        "/api/specs",
+        json={"title": "X", "content": "Y", "figma": None},
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+
+
 # ---------------------------------------------------------------------------
 # GET /api/specs
 # ---------------------------------------------------------------------------
@@ -182,7 +252,7 @@ def test_get_spec_returns_full_detail(
             title="Detail Spec",
             content="Full content here",
             owner_id=seed_user.id,
-            figma={"file_id": "abc"},
+            figma=None,
             sort=1,
         )
         db.session.add(spec)
@@ -195,7 +265,7 @@ def test_get_spec_returns_full_detail(
     assert data["id"] == spec_id
     assert data["title"] == "Detail Spec"
     assert data["content"] == "Full content here"
-    assert data["figma"] == {"file_id": "abc"}
+    assert data["figma"] is None
     assert data["sort"] == 1
     assert data["depends_on"] is None
     assert data["inner_steps"] == []
@@ -212,19 +282,19 @@ def test_get_spec_not_found(client: FlaskClient, auth_headers: dict) -> None:
 
 
 # ---------------------------------------------------------------------------
-# File creation tests
+# File creation tests (specs_dir)
 # ---------------------------------------------------------------------------
 
 
-def test_create_spec_writes_file(
+def test_create_spec_writes_spec_file_with_yaml_frontmatter(
     client: FlaskClient,
     auth_headers: dict,
     seed_user,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Creating a spec writes the content to {specs_output_dir}/sp-{id}/sp-{id}.md."""
-    monkeypatch.setenv("SPECS_OUTPUT_DIR", str(tmp_path))
+    """Creating a spec writes a .spec file to specs_dir with YAML frontmatter."""
+    monkeypatch.setenv("SPECS_DIR", str(tmp_path))
     response = client.post(
         "/api/specs",
         json={"title": "File Test", "content": "Spec content here"},
@@ -232,9 +302,16 @@ def test_create_spec_writes_file(
     )
     assert response.status_code == 201
     spec_id = response.get_json()["id"]
-    spec_file = tmp_path / f"sp-{spec_id}" / f"sp-{spec_id}.md"
+    spec_file = tmp_path / f"{spec_id}.spec"
     assert spec_file.exists()
-    assert spec_file.read_text() == "Spec content here"
+
+    content = spec_file.read_text()
+    parts = content.split("---")
+    # parts[0] == '', parts[1] == YAML frontmatter, rest == body
+    assert len(parts) >= 3
+    frontmatter = yaml.safe_load(parts[1])
+    assert frontmatter["id"] == spec_id
+    assert frontmatter["title"] == "File Test"
 
 
 def test_create_spec_succeeds_when_file_write_fails(
@@ -245,8 +322,8 @@ def test_create_spec_succeeds_when_file_write_fails(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Spec creation succeeds even when the file write raises an exception."""
-    monkeypatch.setenv("SPECS_OUTPUT_DIR", str(tmp_path))
-    with patch("pathlib.Path.mkdir", side_effect=PermissionError("Permission denied")):
+    monkeypatch.setenv("SPECS_DIR", str(tmp_path))
+    with patch("os.makedirs", side_effect=PermissionError("Permission denied")):
         response = client.post(
             "/api/specs",
             json={"title": "Fail File", "content": "Some content"},
@@ -258,15 +335,15 @@ def test_create_spec_succeeds_when_file_write_fails(
     assert data["title"] == "Fail File"
 
 
-def test_spec_file_path_structure(
+def test_spec_file_path_is_flat(
     client: FlaskClient,
     auth_headers: dict,
     seed_user,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Spec file is created at {specs_output_dir}/sp-{id}/sp-{id}.md."""
-    monkeypatch.setenv("SPECS_OUTPUT_DIR", str(tmp_path))
+    """Spec file is created at {specs_dir}/{spec_id}.spec (flat, no subdirectory)."""
+    monkeypatch.setenv("SPECS_DIR", str(tmp_path))
     response = client.post(
         "/api/specs",
         json={"title": "Path Test", "content": "path content"},
@@ -274,8 +351,61 @@ def test_spec_file_path_structure(
     )
     assert response.status_code == 201
     spec_id = response.get_json()["id"]
-    expected_path = tmp_path / f"sp-{spec_id}" / f"sp-{spec_id}.md"
+    expected_path = tmp_path / f"{spec_id}.spec"
     assert expected_path.exists(), f"Expected file at {expected_path}"
+
+
+def test_spec_file_frontmatter_includes_figma(
+    client: FlaskClient,
+    auth_headers: dict,
+    seed_user,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Spec file frontmatter includes figma entries when provided."""
+    monkeypatch.setenv("SPECS_DIR", str(tmp_path))
+    response = client.post(
+        "/api/specs",
+        json={
+            "title": "With Figma",
+            "content": "Content",
+            "figma": [{"name": "Design overview", "url": "https://figma.com/design/abc?node-id=1-1"}],
+        },
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    spec_id = response.get_json()["id"]
+    spec_file = tmp_path / f"{spec_id}.spec"
+    content = spec_file.read_text()
+    parts = content.split("---")
+    frontmatter = yaml.safe_load(parts[1])
+    assert "figma" in frontmatter
+    assert isinstance(frontmatter["figma"], list)
+    assert frontmatter["figma"][0]["name"] == "Design overview"
+    assert frontmatter["figma"][0]["url"] == "https://figma.com/design/abc?node-id=1-1"
+
+
+def test_spec_file_frontmatter_omits_figma_when_null(
+    client: FlaskClient,
+    auth_headers: dict,
+    seed_user,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Spec file frontmatter omits figma key when figma is null."""
+    monkeypatch.setenv("SPECS_DIR", str(tmp_path))
+    response = client.post(
+        "/api/specs",
+        json={"title": "No Figma", "content": "Content"},
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    spec_id = response.get_json()["id"]
+    spec_file = tmp_path / f"{spec_id}.spec"
+    content = spec_file.read_text()
+    parts = content.split("---")
+    frontmatter = yaml.safe_load(parts[1])
+    assert "figma" not in frontmatter
 
 
 def test_spec_file_content_matches(
@@ -285,18 +415,23 @@ def test_spec_file_content_matches(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Written file content matches the spec content from the request exactly."""
-    monkeypatch.setenv("SPECS_OUTPUT_DIR", str(tmp_path))
-    content = "# Heading\n\nBody text"
+    """Written file content section matches the spec content from the request."""
+    monkeypatch.setenv("SPECS_DIR", str(tmp_path))
+    content_body = "# Heading\n\nBody text"
     response = client.post(
         "/api/specs",
-        json={"title": "Content Match", "content": content},
+        json={"title": "Content Match", "content": content_body},
         headers=auth_headers,
     )
     assert response.status_code == 201
     spec_id = response.get_json()["id"]
-    spec_file = tmp_path / f"sp-{spec_id}" / f"sp-{spec_id}.md"
-    assert spec_file.read_text() == content
+    spec_file = tmp_path / f"{spec_id}.spec"
+    file_text = spec_file.read_text()
+    # Content appears after the closing --- delimiter and blank line
+    closing_delim = file_text.find("---\n\n")
+    assert closing_delim != -1
+    actual_content = file_text[closing_delim + len("---\n\n"):]
+    assert actual_content == content_body
 
 
 # ---------------------------------------------------------------------------
@@ -309,7 +444,10 @@ def test_list_folder_specs_returns_parsed_specs(
 ) -> None:
     """GET /api/specs/folder returns parsed specs from .spec files."""
     monkeypatch.setenv("SPECS_FOLDER_DIR", str(tmp_path))
-    spec_content = "---\nid: a1b2c3d4-0000-0000-0000-000000000001\ntitle: My Spec\nsort: 1\n---\n\nBody content"
+    spec_content = (
+        "---\nid: a1b2c3d4-0000-0000-0000-000000000001\n"
+        "title: My Spec\nsort: 1\n---\n\nBody content"
+    )
     (tmp_path / "my-spec.spec").write_text(spec_content)
 
     response = client.get("/api/specs/folder", headers=auth_headers)

@@ -1,6 +1,6 @@
 'use client';
 
-import type { PipelineStatus } from '@/api/specs';
+import type { FigmaRef, PipelineStatus } from '@/api/specs';
 import type { ChipProps } from '@/components/atoms/Chip';
 import { Chip } from '@/components/atoms/Chip';
 import { Body, H2, Label } from '@/components/atoms/Typography';
@@ -122,6 +122,23 @@ export const SpecDetailPanel = ({ specId, onClose }: SpecDetailPanelProps) => {
                 ))
               )}
             </div>
+
+            {/* Figma References */}
+            {spec.figma && spec.figma.length > 0 && (
+              <div
+                data-testid="spec-detail-figma"
+                className="pt-4 flex flex-col gap-2"
+              >
+                <H2>Figma</H2>
+                {spec.figma.map((ref: FigmaRef) => (
+                  <Body key={ref.url}>
+                    <a href={ref.url} target="_blank" rel="noopener noreferrer">
+                      {ref.name}
+                    </a>
+                  </Body>
+                ))}
+              </div>
+            )}
           </>
         )}
       </SidePanel>
