@@ -1,34 +1,11 @@
 {
   "success": true,
-  "total_scenarios": 4,
-  "passed_scenarios": 4,
+  "total_scenarios": 1,
+  "passed_scenarios": 1,
   "failed_scenarios": 0,
   "failed_e2e_scenarios": [],
-  "ab_files_fixed": [
-    "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab"
-  ],
-  "fixes_applied": [
-    {
-      "file": "web/src/api/fetch/fetch.ts",
-      "type": "direct",
-      "description": "Fixed apiFetch to not redirect to /login on 401 when no auth session exists. Previously, 401 from the login endpoint caused window.location.href = '/login', resetting the page and preventing the LoginForm from showing the error message. Now redirects only when the user had an access token (i.e., was previously authenticated)."
-    },
-    {
-      "file": "web/src/middleware.ts",
-      "type": "direct",
-      "description": "Added '/design-system' to PUBLIC_ROUTES so the Design System page is accessible without authentication, matching the business requirement of 'Any user (unauthenticated)'."
-    },
-    {
-      "file": "web/tests/e2e/user-navigates-to-design-system.spec.sh",
-      "type": "direct",
-      "description": "Updated spec to navigate directly to /design-system instead of going through the home page (which now redirects to /login). Removed AC1 (welcome heading) and AC2 (link from home to design system) which no longer apply. Renumbered remaining assertions."
-    },
-    {
-      "file": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
-      "type": "ab",
-      "description": "Updated business scenario to reflect that /design-system is navigated to directly (not via home page). Updated Covers, Business Goal, Business Scenarios, Business Boundaries, and Acceptance Criteria to remove stale home page references. Corrected file paths to include 'web/' prefix."
-    }
-  ],
-  "summary": "All 4 E2E scenarios passing after fixing 2 application bugs: (1) apiFetch redirected on 401 even during unauthenticated login attempts, preventing error messages from showing; (2) /design-system was not in PUBLIC_ROUTES, blocking unauthenticated access. Also updated the design-system spec to navigate directly to /design-system since the home page now redirects to /login.",
-  "next_step": "translate_ab_to_code"
+  "ab_files_fixed": [],
+  "fixes_applied": [],
+  "summary": "All E2E scenarios passing! user-navigates-to-design-system.spec.sh passed.",
+  "next_step": null
 }
