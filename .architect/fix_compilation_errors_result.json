@@ -3,6 +3,7 @@
   "errors_analyzed": 0,
   "ab_files_fixed": [],
   "fixes_applied": [],
-  "notes": "Build succeeded. No compilation errors. All 8 static pages generated successfully including /summary.",
+  "environment_error": "api/ build: 'python -c \"import main\"' fails with ModuleNotFoundError: No module named 'psycopg2'. The psycopg2 driver is not installed in the active Python environment. python -m compileall src completed successfully \u2014 all source files compile cleanly.",
+  "notes": "web/ build succeeded with no errors. api/ source compiles cleanly; runtime import fails only due to missing psycopg2 in the environment (not a code error). No compilation errors to fix.",
   "next_step": "review_code"
 }

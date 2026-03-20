@@ -5,29 +5,30 @@
    ▲ Next.js 15.5.2 (Turbopack)
 
    Creating an optimized production build ...
- ✓ Finished writing to disk in 26ms
- ✓ Compiled successfully in 1634ms
+ ✓ Finished writing to disk in 54ms
+ ✓ Compiled successfully in 2.2s
    Linting and checking validity of types ...
    Collecting page data ...
-   Generating static pages (0/7) ...
-   Generating static pages (1/7) 
-   Generating static pages (3/7) 
-   Generating static pages (5/7) 
- ✓ Generating static pages (7/7)
+   Generating static pages (0/8) ...
+   Generating static pages (2/8) 
+   Generating static pages (4/8) 
+   Generating static pages (6/8) 
+ ✓ Generating static pages (8/8)
    Finalizing page optimization ...
    Collecting build traces ...
 
 Route (app)                         Size  First Load JS
 ┌ ○ /                                0 B         114 kB
 ├ ○ /_not-found                      0 B         114 kB
-├ ○ /create-user                  6.8 kB         121 kB
-├ ○ /design-system               1.42 kB         116 kB
-└ ○ /login                       6.77 kB         121 kB
-+ First Load JS shared by all     120 kB
+├ ○ /create-user                 6.78 kB         121 kB
+├ ○ /design-system               1.42 kB         115 kB
+├ ○ /login                       6.75 kB         121 kB
+└ ○ /summary                       414 B         114 kB
++ First Load JS shared by all     119 kB
+  ├ chunks/1d1899032340a651.js     24 kB
   ├ chunks/7f90fcd75c4de1bb.js   17.2 kB
   ├ chunks/86c28267d62cde8e.js   59.2 kB
-  ├ chunks/e651c9d4799363b9.js   21.7 kB
-  └ other shared chunks (total)  21.5 kB
+  └ other shared chunks (total)    19 kB
 
 
 ƒ Middleware                     39.2 kB
