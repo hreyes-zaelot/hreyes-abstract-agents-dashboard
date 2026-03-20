@@ -1,9 +1,0 @@
-{
-  "success": true,
-  "errors_analyzed": 0,
-  "ab_files_fixed": [],
-  "fixes_applied": [],
-  "environment_error": "Build cannot run due to native binding incompatibility: @tailwindcss/oxide native bindings were compiled for Node.js 18.17.1 (default) but Next.js 15 requires Node.js >=18.18.0. When switching to Node.js 22.12.0 (available via nvm), the build fails with 'Cannot find native binding' for @tailwindcss/oxide because the pnpm node_modules were installed under Node.js 18. TypeScript type check (tsc --noEmit) completed successfully with zero errors \u2014 there are no TypeScript compilation errors in the codebase.",
-  "notes": "TypeScript type check passed with no errors. Build environment needs packages reinstalled under a compatible Node.js version (>=18.18.0). No code changes needed.",
-  "next_step": "review_code"
-}

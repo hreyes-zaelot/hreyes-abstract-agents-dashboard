@@ -1,0 +1,332 @@
+{
+  "started_at": "2026-03-20T19:22:18.539568",
+  "completed_at": "2026-03-20T20:33:44.415234",
+  "duration_seconds": 4285.875666,
+  "status": "partial",
+  "solution_dir": "./dashboard",
+  "specs_processed": [],
+  "stages": [
+    {
+      "stage_name": "Initialization",
+      "status": "success",
+      "started_at": "2026-03-20T19:22:18.540244",
+      "completed_at": "2026-03-20T19:22:18.540291",
+      "duration_seconds": 4.7e-05,
+      "details": {},
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Load Specifications",
+      "status": "success",
+      "started_at": "2026-03-20T19:22:18.712290",
+      "completed_at": "2026-03-20T19:22:18.730159",
+      "duration_seconds": 0.017869,
+      "details": {
+        "specs_count": 13
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Load Current State",
+      "status": "success",
+      "started_at": "2026-03-20T19:22:19.075368",
+      "completed_at": "2026-03-20T19:23:44.066222",
+      "duration_seconds": 84.990854,
+      "details": {
+        "ab_files": 162,
+        "templates": 0,
+        "technologies": []
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Load External Context",
+      "status": "success",
+      "started_at": "2026-03-20T19:23:44.233361",
+      "completed_at": "2026-03-20T19:23:52.570809",
+      "duration_seconds": 8.337448,
+      "details": {
+        "figma_sources": 1
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Planning - nav-01-sidebar.spec",
+      "status": "success",
+      "started_at": "2026-03-20T19:23:52.578415",
+      "completed_at": "2026-03-20T19:31:10.694128",
+      "duration_seconds": 438.115713,
+      "details": {
+        "files_planned": 13
+      },
+      "errors": [],
+      "tokens": 607535
+    },
+    {
+      "stage_name": "Generate .ab Files",
+      "status": "success",
+      "started_at": "2026-03-20T19:31:10.913650",
+      "completed_at": "2026-03-20T19:36:04.383347",
+      "duration_seconds": 293.469697,
+      "details": {
+        "ab_files": 13
+      },
+      "errors": [],
+      "tokens": 947594
+    },
+    {
+      "stage_name": "Translate to Code (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T19:36:04.679965",
+      "completed_at": "2026-03-20T19:50:38.417480",
+      "duration_seconds": 873.737515,
+      "details": {},
+      "errors": [],
+      "tokens": 1881268
+    },
+    {
+      "stage_name": "Validate Mapping (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T19:50:38.716710",
+      "completed_at": "2026-03-20T19:50:38.718362",
+      "duration_seconds": 0.001652,
+      "details": {},
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Lint Code (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T19:50:38.828800",
+      "completed_at": "2026-03-20T19:51:00.999855",
+      "duration_seconds": 22.171055,
+      "details": {
+        "issues": 0
+      },
+      "errors": [],
+      "tokens": 67569
+    },
+    {
+      "stage_name": "Build & Fix Compilation (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T19:51:01.280008",
+      "completed_at": "2026-03-20T19:54:24.548371",
+      "duration_seconds": 203.268363,
+      "details": {},
+      "errors": [],
+      "tokens": 567690
+    },
+    {
+      "stage_name": "Test & Fix (Iteration 1)",
+      "status": "needs_work",
+      "started_at": "2026-03-20T19:54:24.865120",
+      "completed_at": "2026-03-20T20:02:51.755823",
+      "duration_seconds": 506.890703,
+      "details": {
+        "fixed": 1
+      },
+      "errors": [],
+      "tokens": 1501953
+    },
+    {
+      "stage_name": "Translate to Code (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-20T20:02:52.041756",
+      "completed_at": "2026-03-20T20:03:42.744890",
+      "duration_seconds": 50.703134,
+      "details": {},
+      "errors": [],
+      "tokens": 102324
+    },
+    {
+      "stage_name": "Validate Mapping (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-20T20:03:42.924841",
+      "completed_at": "2026-03-20T20:03:42.925848",
+      "duration_seconds": 0.001007,
+      "details": {},
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Lint Code (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-20T20:03:43.043303",
+      "completed_at": "2026-03-20T20:04:18.403633",
+      "duration_seconds": 35.36033,
+      "details": {
+        "issues": 0
+      },
+      "errors": [],
+      "tokens": 91600
+    },
+    {
+      "stage_name": "Build & Fix Compilation (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-20T20:04:18.734697",
+      "completed_at": "2026-03-20T20:10:52.945751",
+      "duration_seconds": 394.211054,
+      "details": {},
+      "errors": [],
+      "tokens": 875477
+    },
+    {
+      "stage_name": "Test & Fix (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-20T20:10:53.292450",
+      "completed_at": "2026-03-20T20:13:21.471601",
+      "duration_seconds": 148.179151,
+      "details": {},
+      "errors": [],
+      "tokens": 337545
+    },
+    {
+      "stage_name": "E2E Test & Fix (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-20T20:13:21.869107",
+      "completed_at": "2026-03-20T20:13:51.062348",
+      "duration_seconds": 29.193241,
+      "details": {},
+      "errors": [],
+      "tokens": 53746
+    },
+    {
+      "stage_name": "Load Current State",
+      "status": "success",
+      "started_at": "2026-03-20T20:13:51.584366",
+      "completed_at": "2026-03-20T20:13:51.608169",
+      "duration_seconds": 0.023803,
+      "details": {
+        "ab_files": 172,
+        "templates": 0,
+        "technologies": []
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Load External Context",
+      "status": "success",
+      "started_at": "2026-03-20T20:13:51.721716",
+      "completed_at": "2026-03-20T20:13:51.829834",
+      "duration_seconds": 0.108118,
+      "details": {
+        "figma_sources": 0
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Planning - sp-03-spec-detail-panel.spec",
+      "status": "success",
+      "started_at": "2026-03-20T20:13:51.830905",
+      "completed_at": "2026-03-20T20:16:47.750109",
+      "duration_seconds": 175.919204,
+      "details": {
+        "files_planned": 0
+      },
+      "errors": [],
+      "tokens": 373246
+    },
+    {
+      "stage_name": "Translate to Code (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T20:16:48.072334",
+      "completed_at": "2026-03-20T20:22:16.229557",
+      "duration_seconds": 328.157223,
+      "details": {},
+      "errors": [],
+      "tokens": 384189
+    },
+    {
+      "stage_name": "Validate Mapping (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T20:22:16.371663",
+      "completed_at": "2026-03-20T20:22:16.373618",
+      "duration_seconds": 0.001955,
+      "details": {},
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Lint Code (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T20:22:16.492291",
+      "completed_at": "2026-03-20T20:22:43.750135",
+      "duration_seconds": 27.257844,
+      "details": {
+        "issues": 0
+      },
+      "errors": [],
+      "tokens": 67832
+    },
+    {
+      "stage_name": "Build & Fix Compilation (Iteration 1)",
+      "status": "warning",
+      "started_at": "2026-03-20T20:22:43.995806",
+      "completed_at": "2026-03-20T20:26:27.648491",
+      "duration_seconds": 223.652685,
+      "details": {
+        "warnings": [
+          "Compilation env issue: Build cannot run due to native binding incompatibility: @tailwindcss/oxide native bindings were compiled for Node.js 18.17.1 (default) but Next.js 15 requires Node.js >=18.18.0. When switching to Node.js 22.12.0 (available via nvm), the build fails with 'Cannot find native binding' for @tailwindcss/oxide because the pnpm node_modules were installed under Node.js 18. TypeScript type check (tsc --noEmit) completed successfully with zero errors \u2014 there are no TypeScript compilation errors in the codebase."
+        ],
+        "environment_error": "Build cannot run due to native binding incompatibility: @tailwindcss/oxide native bindings were compiled for Node.js 18.17.1 (default) but Next.js 15 requires Node.js >=18.18.0. When switching to Node.js 22.12.0 (available via nvm), the build fails with 'Cannot find native binding' for @tailwindcss/oxide because the pnpm node_modules were installed under Node.js 18. TypeScript type check (tsc --noEmit) completed successfully with zero errors \u2014 there are no TypeScript compilation errors in the codebase."
+      },
+      "errors": [],
+      "tokens": 633565
+    },
+    {
+      "stage_name": "Test & Fix (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T20:26:28.413761",
+      "completed_at": "2026-03-20T20:31:41.021373",
+      "duration_seconds": 312.607612,
+      "details": {},
+      "errors": [],
+      "tokens": 783741
+    },
+    {
+      "stage_name": "E2E Test & Fix (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T20:31:41.431098",
+      "completed_at": "2026-03-20T20:32:09.681258",
+      "duration_seconds": 28.25016,
+      "details": {},
+      "errors": [],
+      "tokens": 54056
+    },
+    {
+      "stage_name": "Generate Final Report",
+      "status": "success",
+      "started_at": "2026-03-20T20:32:09.950892",
+      "completed_at": "2026-03-20T20:33:44.160049",
+      "duration_seconds": 94.209157,
+      "details": {},
+      "errors": [],
+      "tokens": 199337
+    }
+  ],
+  "files_created": [],
+  "files_updated": [],
+  "git_branch": null,
+  "token_usage": {
+    "input": 9183513,
+    "output": 119753,
+    "total": 9530267
+  },
+  "summary": "\u26a0\ufe0f Pipeline completed with some issues.\n\nProcessed 0 spec file(s)\nCreated 0 file(s)\nUpdated 0 file(s)\nExecuted 27 stage(s)",
+  "tokens_by_skill": {
+    "plan": 980781,
+    "generate_ab_files": 947594,
+    "translate_ab_to_code": 2367781,
+    "lint_code": 227001,
+    "fix_compilation_errors": 2076732,
+    "test_and_fix": 2623239,
+    "e2e_test_and_fix": 107802,
+    "final_report": 199337
+  }
+}
