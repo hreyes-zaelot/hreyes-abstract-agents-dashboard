@@ -1,7 +1,6 @@
 ---
 id: sp-00-summary
 sort: 4
-depends_on: ds-02-typography
 ---
 
 # Spec: Summary Screen

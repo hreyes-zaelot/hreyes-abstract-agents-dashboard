@@ -1,5 +1,5 @@
 ---
-id: ds-02-typography
+id: ds-02-typography-spec
 sort: 3.5
 depends_on: nav-01-sidebar
 figma:
@@ -7,39 +7,90 @@ figma:
     url: https://www.figma.com/design/gYDThisbvPo4cR3edui6p4/Dashboard?node-id=15-659&t=YQl1GsiDnzIDSBrq-4
 ---
 
-# Spec: Typography — Correction
+# Spec: Typography Components
 
 ## Purpose
-The typography styles implemented in the initial design system were incorrect.
-This spec defines the exact, authoritative type styles for the platform and requires the architect to update all existing code to use them.
+
+Define a set of reusable typography components — one per type style. All text in the application must be rendered through these components. No hardcoded font-size, font-weight, or color values anywhere in the codebase.
 
 ## Type Styles
 
-The system must implement exactly these 5 type styles and no others:
+The system exposes exactly these 5 components, each with a fixed size and a default weight:
 
-| Style   | Size  | Weight    | Usage                        |
-|---------|-------|-----------|------------------------------|
-| Display | 52px  | Bold      | Hero text, platform name     |
-| H1      | 32px  | Bold      | Page titles                  |
-| H2      | 22px  | SemiBold  | Section headings             |
-| Body    | 14px  | Regular   | Default text, descriptions   |
-| Label   | 11px  | SemiBold  | Labels, captions, metadata   |
+| Component   | Size  | Default Weight | Semantic Element | Usage                        |
+|-------------|-------|----------------|------------------|------------------------------|
+| `<Display>` | 52px  | Bold           | `h1`             | Hero text, platform name     |
+| `<H1>`      | 32px  | Bold           | `h1`             | Page titles                  |
+| `<H2>`      | 22px  | SemiBold       | `h2`             | Section headings             |
+| `<Body>`    | 14px  | Regular        | `p`              | Default text, descriptions   |
+| `<Label>`   | 11px  | SemiBold       | `span`           | Labels, captions, metadata   |
 
-## Implementation Requirements
+## Component API
 
-Each style must be defined as a CSS class or token so all components reference it consistently — no hardcoded font values anywhere in the codebase.
+Each component accepts:
+
+- `children` — text or inline elements
+- `weight?: "regular" | "medium" | "semibold" | "bold"` — overrides the default weight for that style
+- `as?` — overrides the rendered HTML element (e.g. `<Body as="span">` for inline use)
+- `className?` — additional utility classes
+
+Weight override examples:
+- Primary button text → `<Body weight="bold">`
+- Chip text → `<Label>` (default semibold, no override needed)
+- Nav link text → `<Body weight="semibold">`
+
+## Color
+
+All typography components must use `color: currentColor` so they inherit the text color from their parent. No hardcoded color values on the components themselves. Color is controlled by setting `color` on the parent or a wrapper — either via a Tailwind utility (`text-neutral-900`) or a CSS custom property.
+
+## File Location
+
+All 5 components live under:
+
+```
+src/components/atoms/Typography/
+  Display.tsx
+  H1.tsx
+  H2.tsx
+  Body.tsx
+  Label.tsx
+  index.ts       ← re-exports all 5
+```
+
+## CSS Tokens
+
+The existing tokens in `globals.css` already cover the required sizes. Map each component to the correct token:
+
+| Component   | Tailwind class  |
+|-------------|-----------------|
+| `<Display>` | `text-display`  |
+| `<H1>`      | `text-h1`       |
+| `<H2>`      | `text-h2`       |
+| `<Body>`    | `text-sm`       |
+| `<Label>`   | `text-label`    |
+
+Weight utilities: `font-regular`, `font-medium`, `font-semibold`, `font-bold`.
+
+Line heights: `leading-tight` for Display/H1/H2/Body, `leading-none` for Label.
 
 ## Retrofit Requirement
 
-GIVEN the project already has existing components and pages built (design system page, navigation sidebar, and any other implemented screens)
+GIVEN the project already has components and pages using raw Tailwind text utilities directly:
 
-The architect must update all existing components and pages to use these corrected type styles.
+The architect must replace every occurrence of inline typography utilities (`text-sm font-bold`, `text-label font-semibold`, etc.) with the appropriate typography component.
 
-This includes but is not limited to:
-- The `/design-system` page typography section
-- Navigation sidebar labels
-- Any headings, body text, or labels already rendered on screen
+Components to update at minimum:
+- `Button` — replace text utilities with `<Body weight="bold">` (primary) or appropriate weight per variant
+- `Chip` — replace with `<Label>`
+- `NavItem` — replace with `<Body weight="semibold">` (active) / `<Body>` (inactive)
+- `UserAvatar` — replace with `<Label weight="bold">`
+- `AvatarMenu` — replace all text instances with `<Body>` or `<Label>` at appropriate weights
+- `Sidebar` brand name — replace with `<H1 weight="bold">`
+- All page-level headings and body text
 
-## Page Integration
+## Design System Page
 
-The `/design-system` page must display all 5 type styles with a sample text string and their name, size, and weight shown as a label on the right — matching the layout visible in Figma.
+The `/design-system` page typography section must:
+- Render each component using its own component (not raw HTML/Tailwind)
+- Show sample text alongside a metadata label showing the style name, size, and default weight
+- Match the Figma layout

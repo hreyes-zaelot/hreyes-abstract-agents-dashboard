@@ -4,7 +4,6 @@ sort: 2
 figma:
   - name: Design System
     url: https://www.figma.com/design/gYDThisbvPo4cR3edui6p4/Dashboard?node-id=15-659&t=9CGJBez70BhS9kKs-4
-depends_on: setup-01-nextjs-setup
 ---
 
 # Spec: Design System
