@@ -1,5 +1,5 @@
 {
-  "step": "fix_compilation_errors",
+  "step": "review_code",
   "spec_id": "setup-01-nextjs-setup",
   "spec_name": "setup-01-nextjs-setup.spec",
   "iteration": 1,
