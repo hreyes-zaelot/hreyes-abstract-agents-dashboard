@@ -1,7 +1,7 @@
 ---
 id: sp-03-spec-detail-panel
-sort: 12
-depends_on: sp-02-create-spec-flow
+sort: 10
+depends_on: sp-01-specs-dashboard
 ---
 
 # Spec: Spec Detail Panel
@@ -22,6 +22,8 @@ GIVEN I am on the Specs Dashboard screen
 WHEN I click on a **Spec ID**
 
 A **Spec Detail Panel** opens.
+
+→ the panel slides in from the right side of the screen
 
 ### Panel Header
 

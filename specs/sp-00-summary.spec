@@ -1,6 +1,7 @@
 ---
 id: sp-00-summary
-sort: 4
+sort: 7
+depends_on: au-02-refresh-tokens
 ---
 
 # Spec: Summary Screen

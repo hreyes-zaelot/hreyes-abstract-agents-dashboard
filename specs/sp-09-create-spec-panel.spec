@@ -1,7 +1,7 @@
 ---
 id: sp-09-create-spec-panel-v2
-sort: 18
-depends_on: sp-01-specs-dashboard
+sort: 11
+depends_on: sp-02-create-spec-flow
 ---
 
 # Spec: Create Spec Panel v2
@@ -19,7 +19,7 @@ Update the Create Spec Panel with a wider layout that opens from the right, a ma
 AT the filter row located between:
 
 - the Metrics Container
-- the Spec Cards Container
+- the Specs container
 
 I SEE a button labeled:
 
@@ -157,22 +157,23 @@ WHEN I click **Create**
 → the Spec is associated with the current Space
 → the Spec appears in the Specs Dashboard
 
-The **Create** button is disabled unless both Title and Spec content are filled in.
+The **Create** button is disabled unless both Title and Spec content / description are filled in.
 
 ---
 
-## Spec Status
+## Pipeline Status
 
-Every Spec has a status. A newly created Spec starts with the status **Pending**.
+Every Spec has a `pipeline_status` that reflects its pipeline execution lifecycle. A newly created Spec has `pipeline_status` set to `null`, which the frontend renders as **backlog**.
 
 The available statuses are:
 
-| Status | Description |
+| Value | Meaning |
 |---|---|
-| Pending | Captured but not yet prioritized |
-| In Progress | Actively being implemented |
-| Completed | Fully implemented and accepted |
-| Failed | Requires attention — something is wrong or at risk |
+| `backlog` | Default on creation — no pipeline run has started yet (`pipeline_status` is `null` in the backend; displayed as `backlog`) |
+| `in_progress` | Pipeline is currently running |
+| `ready` | Pipeline completed successfully; output awaiting review |
+| `done` | Pipeline output accepted |
+| `failed` | Pipeline encountered an error |
 
 ---
 

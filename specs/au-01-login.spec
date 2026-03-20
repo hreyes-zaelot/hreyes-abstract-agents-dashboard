@@ -1,6 +1,7 @@
 ---
 id: au-01-login
-sort: 18
+sort: 5
+depends_on: ds-02-typography
 figma:
   - name: Login Screen
     url: https://www.figma.com/design/gYDThisbvPo4cR3edui6p4/Dashboard?node-id=15-2&t=YQl1GsiDnzIDSBrq-4
@@ -106,7 +107,7 @@ The form elements appear in the following vertical order:
 3. Sign In button
 4. Divider ("or")
 5. SSO button *(out of scope — see note below)*
-6. "Don't have an account?" notice
+6. "Don't have an account? Create account" link
 
 ---
 
@@ -235,14 +236,16 @@ I SEE a horizontal divider with the label "or"
 
 ---
 
-### Contact Admin Notice
+### Create Account Notice
 
 AT the bottom of the authentication form
 I SEE the text:
 
-> Don't have an account? **Contact your admin**
+> Don't have an account? **Create account**
 
-"Contact your admin" is not a link in this iteration.
+WHEN I click **Create account**
+
+→ I am navigated to `/create-user`
 
 ---
 
@@ -282,16 +285,18 @@ WHEN login succeeds
 
 ## Create User
 
-A **"Create user"** link is displayed at the bottom of the application navigation sidebar,
-below the existing navigation items and above the user avatar.
+### Entry Point
 
-*The navigation sidebar update is reflected in `nav-01-sidebar.spec`.*
+AT the bottom of the authentication form, below the "Contact your admin" notice
+I SEE a link labeled:
 
-### Create User Screen
+> **Create account**
 
-WHEN I click the "Create user" link in the navigation
+WHEN I click the "Create account" link
 
 → I am navigated to `/create-user`
+
+### Create User Screen
 
 The Create User screen uses the same standalone layout as the login page:
 no sidebar, full-screen two-column split with brand panel on the left.

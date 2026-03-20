@@ -1,6 +1,7 @@
 ---
 id: au-02-refresh-tokens
-sort: 19
+sort: 6
+depends_on: au-01-login
 ---
 
 # Spec: Refresh Tokens

@@ -1,7 +1,8 @@
 ---
 id: sp-10-specs-list-v2
-sort: 19
+sort: 12
 title: Specs List v2 — Dual-Source with Completed Index Status
+depends_on: sp-09-create-spec-panel
 ---
 
 # Spec: Specs List v2
@@ -39,8 +40,10 @@ A new backend endpoint reads all `.spec` files from this folder and returns each
 The file `dashboard/.architect/completed_specs.json` contains a JSON array of spec IDs that have been marked as completed by the pipeline.
 
 ```json
-["au-01-login", "sp-01-specs-dashboard-v2", "sp-09-create-spec-panel-v2"]
+["a1b2c3d4-...", "e5f6g7h8-...", "i9j0k1l2-..."]
 ```
+
+Each entry is the UUID of a completed spec.
 
 A new backend endpoint reads and returns the contents of this file. If the file does not exist, it returns an empty array.
 
@@ -55,8 +58,8 @@ Returns specs parsed from the `/dashboard/specs/` directory.
 **Response:**
 ```json
 [
-  { "id": "sp-01-specs-dashboard-v2", "title": "Specs Dashboard Screen" },
-  { "id": "sp-09-create-spec-panel-v2", "title": "Create Spec Panel v2" }
+  { "id": "a1b2c3d4-...", "title": "Specs Dashboard Screen" },
+  { "id": "e5f6g7h8-...", "title": "Create Spec Panel v2" }
 ]
 ```
 
@@ -70,7 +73,7 @@ Returns the list of completed spec IDs from `dashboard/.architect/completed_spec
 
 **Response:**
 ```json
-["au-01-login", "sp-01-specs-dashboard-v2"]
+["a1b2c3d4-...", "e5f6g7h8-..."]
 ```
 
 - Requires authentication (`@jwt_required`)
@@ -99,12 +102,12 @@ GIVEN the frontend has loaded the completed specs index
 
 FOR every spec in the merged list:
 
-→ if the spec's `id` is present in the completed specs array → its status is **Completed**
-→ if the spec's `id` is NOT present in the completed specs array → its status is **Pending**
+→ if the spec's `id` is present in the completed specs array → its `pipeline_status` is displayed as **done**
+→ if the spec's `id` is NOT present in the completed specs array → its `pipeline_status` is displayed as **backlog**
 
 This applies to all specs regardless of their origin (DB or folder).
 
-> The existing `status` and `pipelineStatus` fields from the DB are not used for display in this screen.
+> The `pipeline_status` field from the DB is overridden by the completed specs index for display purposes.
 
 ---
 
@@ -117,7 +120,7 @@ Each row in the Specs List represents one spec from the merged list.
 | Column | Source | Shown when absent |
 |--------|--------|-------------------|
 | ID | Always available | — |
-| Status | Always (from completed index) | — |
+| Pipeline Status | Always (from completed index) | — |
 | Iterations | DB only | `—` |
 | Inner Steps | DB only | `—` |
 | Cost | DB only | `—` |
@@ -148,7 +151,7 @@ GIVEN the spec exists only in the folder (not in the DB)
 
 WHEN I click anywhere on the **Card** (outside the Spec ID)
 
-→ the Spec Selection Mode is activated (as defined in `sp-04-spec-selection-run`)
+→ the Spec Selection Mode is activated (as defined in a separate specification)
 
 GIVEN the spec exists only in the folder (not in the DB)
 
@@ -161,7 +164,7 @@ GIVEN the spec exists only in the folder (not in the DB)
 
 GIVEN I am viewing the Specs List
 
-AT the Spec Cards container
+AT the Specs container
 I SEE cards ordered as follows:
 
 1. Specs that exist in the **DB** appear first, ordered by creation date (most recent at the top)
@@ -176,7 +179,7 @@ GIVEN the frontend is fetching data from the three sources
 → the existing loading state is shown while any of the three fetches are in progress
 → if the folder or completed index endpoints fail, the list degrades gracefully:
   - if `GET /specs/folder` fails → show only DB specs; no error is surfaced to the user
-  - if `GET /specs/completed` fails → all specs display status as **Pending**; no error is surfaced to the user
+  - if `GET /specs/completed` fails → all specs display `pipeline_status` as **backlog**; no error is surfaced to the user
   - if `GET /specs` (DB) fails → show the existing error state
 
 ---

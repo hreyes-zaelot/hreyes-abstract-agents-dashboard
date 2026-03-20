@@ -1,7 +1,8 @@
 ---
 id: sp-11-create-spec-with-file-and-figma
-sort: 20
+sort: 13
 title: Create Spec — File Persistence and Figma References
+depends_on: sp-10-specs-list
 ---
 
 # Spec: Create Spec — File Persistence and Figma References

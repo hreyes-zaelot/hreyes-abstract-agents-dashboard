@@ -1,7 +1,7 @@
 ---
 id: nav-01-sidebar
-sort: 3
-depends_on: ds-01-design-system
+sort: 4
+depends_on: ds-02-typography
 figma:
   - name: Navigation Sidebar
     url: https://www.figma.com/design/gYDThisbvPo4cR3edui6p4/Dashboard?node-id=15-221&t=YQl1GsiDnzIDSBrq-4
@@ -102,7 +102,7 @@ AT below the Summary button
 I SEE a button labeled: **Specs**
 
 WHEN I click the Specs button
-the user is redirected to the Spec Dashboard Screen
+the user is redirected to the Specs Dashboard Screen
 
 *(This screen will be defined in a separate spec.)*
 
@@ -270,7 +270,7 @@ the active state moves to the selected button
 | Button | Screen |
 |---|---|
 | Summary | Summary Screen |
-| Specs | Spec Dashboard Screen |
+| Specs | Specs Dashboard Screen |
 | Runs | Runs Dashboard Screen |
 | Board | Board Screen |
 | Space | Space Screen |

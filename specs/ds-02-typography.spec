@@ -1,7 +1,7 @@
 ---
 id: ds-02-typography-spec
-sort: 3.5
-depends_on: nav-01-sidebar
+sort: 3
+depends_on: ds-01-design-system
 figma:
   - name: Typography
     url: https://www.figma.com/design/gYDThisbvPo4cR3edui6p4/Dashboard?node-id=15-659&t=YQl1GsiDnzIDSBrq-4
