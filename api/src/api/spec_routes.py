@@ -53,6 +53,22 @@ def list_specs() -> tuple[Any, int]:
     return jsonify([item.model_dump() for item in results]), 200
 
 
+@spec_bp.get("/folder")
+@jwt_required()
+def list_folder_specs_route() -> tuple[Any, int]:
+    """Return specs parsed from the folder directory (200)."""
+    results = spec_service.list_folder_specs()
+    return jsonify([item.model_dump() for item in results]), 200
+
+
+@spec_bp.get("/completed")
+@jwt_required()
+def list_completed_specs_route() -> tuple[Any, int]:
+    """Return list of completed spec IDs (200)."""
+    results = spec_service.list_completed_specs()
+    return jsonify(results), 200
+
+
 @spec_bp.get("/<spec_id>")
 @jwt_required()
 def get_spec(spec_id: str) -> tuple[Any, int]:

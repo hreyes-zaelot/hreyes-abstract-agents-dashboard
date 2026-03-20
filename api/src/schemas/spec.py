@@ -44,3 +44,11 @@ class SpecDetailResponse(SpecListItemResponse):
     sort: int | None
     depends_on: str | None
     inner_steps: list[InnerStepResponse] = []
+
+
+class FolderSpecResponse(BaseModel):
+    """Serialization schema for a spec parsed from the folder."""
+
+    id: str
+    title: str
+    sort: int | None = None

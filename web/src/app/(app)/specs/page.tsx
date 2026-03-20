@@ -6,14 +6,20 @@ import { H1 } from '@/components/atoms/Typography';
 import { CreateSpecPanel } from '@/components/organisms/CreateSpecPanel';
 import { SpecDetailPanel } from '@/components/organisms/SpecDetailPanel';
 import { SpecsList } from '@/components/organisms/SpecsList';
-import { useSpecs } from '@/hooks/queries/useSpecs';
+import { useMergedSpecs } from '@/hooks/queries/useMergedSpecs';
 
 export default function SpecsPage() {
   const [selectedSpecId, setSelectedSpecId] = useState<string | null>(null);
   const [detailSpecId, setDetailSpecId] = useState<string | null>(null);
   const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useSpecs();
+  const {
+    dbSpecPages,
+    folderOnlySpecs,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useMergedSpecs();
 
   return (
     <div data-testid="specs-page" className="flex flex-col h-full">
@@ -30,11 +36,12 @@ export default function SpecsPage() {
       </div>
 
       <SpecsList
-        specs={data?.pages ?? []}
+        specs={dbSpecPages}
+        folderOnlySpecs={folderOnlySpecs}
         selectedSpecId={selectedSpecId}
         onCardClick={specId => setSelectedSpecId(specId)}
         onIdClick={specId => setDetailSpecId(specId)}
-        hasNextPage={hasNextPage ?? false}
+        hasNextPage={hasNextPage}
         isFetchingNextPage={isFetchingNextPage}
         fetchNextPage={fetchNextPage}
       />

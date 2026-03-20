@@ -1,13 +1,13 @@
 'use client';
 
 import type { KeyboardEvent } from 'react';
-import type { PipelineStatus, SpecListItem } from '@/api/specs';
+import type { MergedSpecListItem, PipelineStatus } from '@/api/specs';
 import type { ChipProps } from '@/components/atoms/Chip';
 import { Chip } from '@/components/atoms/Chip';
 import { Body, Label } from '@/components/atoms/Typography';
 
 export interface SpecCardProps {
-  spec: SpecListItem;
+  spec: MergedSpecListItem;
   isSelected: boolean;
   onCardClick: (specId: string) => void;
   onIdClick: (specId: string) => void;
@@ -44,8 +44,8 @@ export const SpecCard = ({
   onCardClick,
   onIdClick,
 }: SpecCardProps) => {
-  const statusKey = (spec.pipeline_status ?? 'backlog') as PipelineStatus;
-  const config = statusConfig[statusKey];
+  const isDb = spec.source === 'db';
+  const config = statusConfig[spec.pipeline_status as PipelineStatus];
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -54,32 +54,45 @@ export const SpecCard = ({
     }
   };
 
-  const selectedClasses = isSelected
-    ? 'bg-primary-50 border-l-[3px] border-l-primary-400'
-    : 'bg-white border-l-[3px] border-l-transparent';
+  const selectedClasses =
+    isSelected && isDb
+      ? 'bg-primary-50 border-l-[3px] border-l-primary-400'
+      : 'bg-white border-l-[3px] border-l-transparent';
+
+  const cardProps = isDb
+    ? {
+        role: 'button' as const,
+        tabIndex: 0,
+        onClick: () => onCardClick(spec.id),
+        onKeyDown: handleKeyDown,
+      }
+    : {};
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: nested <button> (spec ID) prevents using <button> as outer element
     <div
       data-testid="spec-card"
-      role="button"
-      tabIndex={0}
-      className={`flex items-center gap-4 px-4 py-3 cursor-pointer border-b border-neutral-100 transition-colors duration-150 hover:bg-neutral-50 ${selectedClasses}`}
-      onClick={() => onCardClick(spec.id)}
-      onKeyDown={handleKeyDown}
+      data-source={!isDb ? 'folder-only' : undefined}
+      className={`flex items-center gap-4 px-4 py-3 border-b border-neutral-100 transition-colors duration-150 ${isDb ? 'cursor-pointer hover:bg-neutral-50' : ''} ${selectedClasses}`}
+      {...cardProps}
     >
       {/* Spec ID */}
-      <button
-        type="button"
-        data-testid="spec-card-id"
-        className="text-primary-500 cursor-pointer shrink-0"
-        onClick={e => {
-          e.stopPropagation();
-          onIdClick(spec.id);
-        }}
-      >
-        <Body as="span">{spec.id.slice(0, 8)}</Body>
-      </button>
+      {isDb ? (
+        <button
+          type="button"
+          data-testid="spec-card-id"
+          className="text-primary-500 cursor-pointer shrink-0"
+          onClick={e => {
+            e.stopPropagation();
+            onIdClick(spec.id);
+          }}
+        >
+          <Body as="span">{spec.id.slice(0, 8)}</Body>
+        </button>
+      ) : (
+        <span data-testid="spec-card-id" className="text-neutral-500 shrink-0">
+          <Body as="span">{spec.id.slice(0, 8)}</Body>
+        </span>
+      )}
 
       {/* Pipeline Status */}
       <div className="shrink-0">
@@ -87,16 +100,24 @@ export const SpecCard = ({
       </div>
 
       {/* Iteration Count */}
-      <Label data-testid="spec-card-iterations">{spec.iteration_count}</Label>
+      <Label data-testid="spec-card-iterations">
+        {spec.iteration_count !== null ? spec.iteration_count : '—'}
+      </Label>
 
       {/* Inner Steps Count */}
-      <Label data-testid="spec-card-steps">{spec.inner_steps_count}</Label>
+      <Label data-testid="spec-card-steps">
+        {spec.inner_steps_count !== null ? spec.inner_steps_count : '—'}
+      </Label>
 
       {/* Cost */}
-      <Label data-testid="spec-card-cost">{formatCurrency(spec.cost)}</Label>
+      <Label data-testid="spec-card-cost">
+        {spec.cost !== null ? formatCurrency(spec.cost) : '—'}
+      </Label>
 
       {/* Creation Date */}
-      <Label data-testid="spec-card-date">{formatDate(spec.created_at)}</Label>
+      <Label data-testid="spec-card-date">
+        {spec.created_at !== null ? formatDate(spec.created_at) : '—'}
+      </Label>
     </div>
   );
 };

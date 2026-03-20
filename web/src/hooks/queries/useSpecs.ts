@@ -10,7 +10,7 @@ export const useSpecs = () =>
     string[],
     string | undefined
   >({
-    queryKey: ['specs'],
+    queryKey: ['specs', 'db'],
     queryFn: ({ pageParam }) => getSpecs(pageParam),
     getNextPageParam: lastPage => {
       if (!lastPage || lastPage.length === 0) return undefined;

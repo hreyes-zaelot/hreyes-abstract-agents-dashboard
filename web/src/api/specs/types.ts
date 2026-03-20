@@ -5,6 +5,8 @@ export type PipelineStatus =
   | 'done'
   | 'failed';
 
+export type DisplayPipelineStatus = 'done' | 'backlog';
+
 export interface InnerStep {
   name: string;
   status: string;
@@ -28,6 +30,24 @@ export interface Spec extends SpecListItem {
   sort: number | null;
   depends_on: string | null;
   inner_steps: InnerStep[];
+}
+
+export interface FolderSpec {
+  id: string;
+  title: string;
+  sort: number | null;
+}
+
+export interface MergedSpecListItem {
+  id: string;
+  title: string;
+  pipeline_status: DisplayPipelineStatus;
+  iteration_count: number | null;
+  inner_steps_count: number | null;
+  cost: number | null;
+  created_at: string | null;
+  owner_id: string | null;
+  source: 'db' | 'folder-only';
 }
 
 export interface CreateSpecRequest {

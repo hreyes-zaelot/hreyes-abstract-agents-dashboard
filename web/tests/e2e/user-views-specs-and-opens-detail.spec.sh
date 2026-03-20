@@ -43,15 +43,15 @@ if ! echo "$HAS_CARD" | grep -qw 'true'; then
 fi
 echo "[user-views-specs] AC2 PASS: spec card found"
 
-# Step 6: Assert AC2 — card shows pipeline status chip
-HAS_CHIP=$(pwcli eval "!!document.querySelector('[data-testid=spec-card] [data-testid=chip]')")
-if ! echo "$HAS_CHIP" | grep -qw 'true'; then
-  echo "[user-views-specs] FAIL: AC2 — no chip in spec-card" >&2
+# Step 6: Assert AC2 — card shows Backlog status text
+HAS_BACKLOG=$(pwcli eval "!!document.querySelector('[data-testid=spec-card]')?.textContent?.includes('Backlog')")
+if ! echo "$HAS_BACKLOG" | grep -qw 'true'; then
+  echo "[user-views-specs] FAIL: AC2 — card does not show Backlog status" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac2-chip.png"
   pwcli close
   exit 1
 fi
-echo "[user-views-specs] AC2 PASS: pipeline status chip found"
+echo "[user-views-specs] AC2 PASS: Backlog status found in spec card"
 
 # Step 7: Click the first Spec ID link and wait for side panel to open
 pwcli run-code "async page => { await page.click('[data-testid=\"spec-card-id\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { timeout: 5000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"

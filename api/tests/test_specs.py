@@ -297,3 +297,124 @@ def test_spec_file_content_matches(
     spec_id = response.get_json()["id"]
     spec_file = tmp_path / f"sp-{spec_id}" / f"sp-{spec_id}.md"
     assert spec_file.read_text() == content
+
+
+# ---------------------------------------------------------------------------
+# GET /api/specs/folder
+# ---------------------------------------------------------------------------
+
+
+def test_list_folder_specs_returns_parsed_specs(
+    app, client: FlaskClient, auth_headers: dict, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """GET /api/specs/folder returns parsed specs from .spec files."""
+    monkeypatch.setenv("SPECS_FOLDER_DIR", str(tmp_path))
+    spec_content = "---\nid: a1b2c3d4-0000-0000-0000-000000000001\ntitle: My Spec\nsort: 1\n---\n\nBody content"
+    (tmp_path / "my-spec.spec").write_text(spec_content)
+
+    response = client.get("/api/specs/folder", headers=auth_headers)
+    assert response.status_code == 200
+    data = response.get_json()
+    assert isinstance(data, list)
+    assert len(data) == 1
+    assert data[0]["id"] == "a1b2c3d4-0000-0000-0000-000000000001"
+    assert data[0]["title"] == "My Spec"
+    assert data[0]["sort"] == 1
+
+
+def test_list_folder_specs_empty_directory(
+    client: FlaskClient, auth_headers: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """GET /api/specs/folder with non-existent dir returns empty array."""
+    monkeypatch.setenv("SPECS_FOLDER_DIR", "/nonexistent/path/to/specs")
+
+    response = client.get("/api/specs/folder", headers=auth_headers)
+    assert response.status_code == 200
+    assert response.get_json() == []
+
+
+def test_list_folder_specs_derives_title_from_h1(
+    app, client: FlaskClient, auth_headers: dict, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """GET /api/specs/folder derives title from H1 when frontmatter has no title."""
+    monkeypatch.setenv("SPECS_FOLDER_DIR", str(tmp_path))
+    spec_content = "---\nid: a1b2c3d4-0000-0000-0000-000000000002\n---\n\n# My Title\n\nBody"
+    (tmp_path / "my-feature.spec").write_text(spec_content)
+
+    response = client.get("/api/specs/folder", headers=auth_headers)
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data[0]["title"] == "My Title"
+
+
+def test_list_folder_specs_uses_filename_when_no_title_no_h1(
+    app, client: FlaskClient, auth_headers: dict, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """GET /api/specs/folder uses filename stem when no title and no H1."""
+    monkeypatch.setenv("SPECS_FOLDER_DIR", str(tmp_path))
+    spec_content = "---\nid: a1b2c3d4-0000-0000-0000-000000000003\n---\n\nNo heading here."
+    (tmp_path / "my-feature.spec").write_text(spec_content)
+
+    response = client.get("/api/specs/folder", headers=auth_headers)
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data[0]["title"] == "my-feature"
+
+
+def test_list_folder_specs_skips_unparseable_files(
+    app, client: FlaskClient, auth_headers: dict, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """GET /api/specs/folder skips files without a valid id in frontmatter."""
+    monkeypatch.setenv("SPECS_FOLDER_DIR", str(tmp_path))
+    valid_content = "---\nid: a1b2c3d4-0000-0000-0000-000000000004\ntitle: Valid\n---\nBody"
+    invalid_content = "no frontmatter here"
+    (tmp_path / "valid.spec").write_text(valid_content)
+    (tmp_path / "invalid.spec").write_text(invalid_content)
+
+    response = client.get("/api/specs/folder", headers=auth_headers)
+    assert response.status_code == 200
+    data = response.get_json()
+    assert len(data) == 1
+    assert data[0]["title"] == "Valid"
+
+
+def test_list_folder_specs_requires_auth(client: FlaskClient) -> None:
+    """GET /api/specs/folder without auth returns 401."""
+    response = client.get("/api/specs/folder")
+    assert response.status_code == 401
+
+
+# ---------------------------------------------------------------------------
+# GET /api/specs/completed
+# ---------------------------------------------------------------------------
+
+
+def test_list_completed_specs_returns_ids(
+    client: FlaskClient, auth_headers: dict, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """GET /api/specs/completed returns array of spec IDs from JSON file."""
+    import json
+
+    monkeypatch.setenv("COMPLETED_SPECS_PATH", str(tmp_path / "completed_specs.json"))
+    (tmp_path / "completed_specs.json").write_text(json.dumps(["id1", "id2"]))
+
+    response = client.get("/api/specs/completed", headers=auth_headers)
+    assert response.status_code == 200
+    assert response.get_json() == ["id1", "id2"]
+
+
+def test_list_completed_specs_missing_file(
+    client: FlaskClient, auth_headers: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """GET /api/specs/completed with missing file returns empty array."""
+    monkeypatch.setenv("COMPLETED_SPECS_PATH", "/nonexistent/completed_specs.json")
+
+    response = client.get("/api/specs/completed", headers=auth_headers)
+    assert response.status_code == 200
+    assert response.get_json() == []
+
+
+def test_list_completed_specs_requires_auth(client: FlaskClient) -> None:
+    """GET /api/specs/completed without auth returns 401."""
+    response = client.get("/api/specs/completed")
+    assert response.status_code == 401

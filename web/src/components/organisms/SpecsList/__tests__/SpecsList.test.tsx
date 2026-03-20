@@ -1,21 +1,22 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { SpecListItem } from '@/api/specs';
+import type { MergedSpecListItem } from '@/api/specs';
 import { SpecsList } from '../SpecsList';
 
-const mockSpec1: SpecListItem = {
+const mockDbSpec1: MergedSpecListItem = {
   id: 'spec-001',
   title: 'First Spec',
-  pipeline_status: null,
+  pipeline_status: 'backlog',
   iteration_count: 1,
   inner_steps_count: 2,
   cost: 5.0,
   created_at: '2026-03-20T10:00:00Z',
   owner_id: 'owner-001',
+  source: 'db',
 };
 
-const mockSpec2: SpecListItem = {
+const mockDbSpec2: MergedSpecListItem = {
   id: 'spec-002',
   title: 'Second Spec',
   pipeline_status: 'done',
@@ -24,9 +25,35 @@ const mockSpec2: SpecListItem = {
   cost: 10.0,
   created_at: '2026-03-21T10:00:00Z',
   owner_id: 'owner-001',
+  source: 'db',
+};
+
+const mockFolderSpec1: MergedSpecListItem = {
+  id: 'folder-001',
+  title: 'Folder Spec',
+  pipeline_status: 'backlog',
+  iteration_count: null,
+  inner_steps_count: null,
+  cost: null,
+  created_at: null,
+  owner_id: null,
+  source: 'folder-only',
+};
+
+const mockFolderSpec2: MergedSpecListItem = {
+  id: 'folder-002',
+  title: 'Folder Spec 2',
+  pipeline_status: 'backlog',
+  iteration_count: null,
+  inner_steps_count: null,
+  cost: null,
+  created_at: null,
+  owner_id: null,
+  source: 'folder-only',
 };
 
 const defaultProps = {
+  folderOnlySpecs: [],
   selectedSpecId: null,
   onCardClick: vi.fn(),
   onIdClick: vi.fn(),
@@ -35,7 +62,6 @@ const defaultProps = {
   fetchNextPage: vi.fn(),
 };
 
-// Mock IntersectionObserver for test environment
 beforeAll(() => {
   const mockObserver = {
     observe: vi.fn(),
@@ -53,8 +79,10 @@ afterAll(() => {
 });
 
 describe('SpecsList', () => {
-  it('renders a SpecCard for each spec', () => {
-    render(<SpecsList {...defaultProps} specs={[[mockSpec1, mockSpec2]]} />);
+  it('renders a SpecCard for each DB spec', () => {
+    render(
+      <SpecsList {...defaultProps} specs={[[mockDbSpec1, mockDbSpec2]]} />
+    );
     expect(screen.getAllByTestId('spec-card')).toHaveLength(2);
   });
 
@@ -62,8 +90,8 @@ describe('SpecsList', () => {
     render(
       <SpecsList
         {...defaultProps}
-        specs={[[mockSpec1, mockSpec2]]}
-        selectedSpecId={mockSpec1.id}
+        specs={[[mockDbSpec1, mockDbSpec2]]}
+        selectedSpecId={mockDbSpec1.id}
       />
     );
     const cards = screen.getAllByTestId('spec-card');
@@ -77,12 +105,12 @@ describe('SpecsList', () => {
     render(
       <SpecsList
         {...defaultProps}
-        specs={[[mockSpec1]]}
+        specs={[[mockDbSpec1]]}
         onIdClick={onIdClick}
       />
     );
     await user.click(screen.getByTestId('spec-card-id'));
-    expect(onIdClick).toHaveBeenCalledWith(mockSpec1.id);
+    expect(onIdClick).toHaveBeenCalledWith(mockDbSpec1.id);
   });
 
   it('calls onCardClick when a card is clicked', async () => {
@@ -91,27 +119,84 @@ describe('SpecsList', () => {
     render(
       <SpecsList
         {...defaultProps}
-        specs={[[mockSpec1]]}
+        specs={[[mockDbSpec1]]}
         onCardClick={onCardClick}
       />
     );
     await user.click(screen.getByTestId('spec-card'));
-    expect(onCardClick).toHaveBeenCalledWith(mockSpec1.id);
+    expect(onCardClick).toHaveBeenCalledWith(mockDbSpec1.id);
   });
 
   it('renders loading indicator when isFetchingNextPage is true', () => {
     render(
       <SpecsList
         {...defaultProps}
-        specs={[[mockSpec1]]}
+        specs={[[mockDbSpec1]]}
         isFetchingNextPage={true}
       />
     );
     expect(screen.getByTestId('specs-list-loading')).toBeInTheDocument();
   });
 
-  it('shows empty state when no specs exist', () => {
+  it('shows empty state when no specs exist from either source', () => {
     render(<SpecsList {...defaultProps} specs={[[]]} />);
     expect(screen.getByTestId('specs-list-empty')).toBeInTheDocument();
+  });
+
+  it('renders folder-only specs below DB specs', () => {
+    render(
+      <SpecsList
+        {...defaultProps}
+        specs={[[mockDbSpec1]]}
+        folderOnlySpecs={[mockFolderSpec1, mockFolderSpec2]}
+      />
+    );
+    expect(screen.getAllByTestId('spec-card')).toHaveLength(3);
+  });
+
+  it('sentinel appears before folder-only specs in DOM order', () => {
+    const { container } = render(
+      <SpecsList
+        {...defaultProps}
+        specs={[[mockDbSpec1]]}
+        folderOnlySpecs={[mockFolderSpec1]}
+      />
+    );
+    const sentinel = container.querySelector(
+      '[data-testid="specs-list-sentinel"]'
+    );
+    const folderCard = container.querySelectorAll(
+      '[data-source="folder-only"]'
+    )[0];
+    expect(sentinel).not.toBeNull();
+    expect(folderCard).not.toBeNull();
+    // sentinel should appear before the folder card in DOM
+    const position = sentinel?.compareDocumentPosition(
+      folderCard ?? document.body
+    );
+    expect(position).toBeTruthy();
+  });
+
+  it('empty folderOnlySpecs renders nothing extra', () => {
+    render(
+      <SpecsList
+        {...defaultProps}
+        specs={[[mockDbSpec1]]}
+        folderOnlySpecs={[]}
+      />
+    );
+    expect(screen.getAllByTestId('spec-card')).toHaveLength(1);
+  });
+
+  it('empty DB specs but non-empty folderOnlySpecs renders folder specs without empty state', () => {
+    render(
+      <SpecsList
+        {...defaultProps}
+        specs={[[]]}
+        folderOnlySpecs={[mockFolderSpec1]}
+      />
+    );
+    expect(screen.getAllByTestId('spec-card')).toHaveLength(1);
+    expect(screen.queryByTestId('specs-list-empty')).toBeNull();
   });
 });

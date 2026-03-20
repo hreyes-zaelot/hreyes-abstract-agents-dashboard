@@ -1,5 +1,10 @@
 import { apiFetch } from '@/api/fetch';
-import type { CreateSpecRequest, Spec, SpecListItem } from './types';
+import type {
+  CreateSpecRequest,
+  FolderSpec,
+  Spec,
+  SpecListItem,
+} from './types';
 
 export const getSpecs = async (
   cursor?: string,
@@ -20,3 +25,9 @@ export const createSpec = async (body: CreateSpecRequest): Promise<Spec> =>
     method: 'POST',
     body: JSON.stringify(body),
   });
+
+export const getSpecsFolder = async (): Promise<FolderSpec[]> =>
+  apiFetch<FolderSpec[]>('/api/specs/folder');
+
+export const getCompletedSpecs = async (): Promise<string[]> =>
+  apiFetch<string[]>('/api/specs/completed');

@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { SpecListItem } from '@/api/specs';
+import type { MergedSpecListItem } from '@/api/specs';
 import { SpecCard } from '@/components/molecules/SpecCard';
 
 export interface SpecsListProps {
-  specs: SpecListItem[][];
+  specs: MergedSpecListItem[][];
+  folderOnlySpecs: MergedSpecListItem[];
   selectedSpecId: string | null;
   onCardClick: (specId: string) => void;
   onIdClick: (specId: string) => void;
@@ -16,6 +17,7 @@ export interface SpecsListProps {
 
 export const SpecsList = ({
   specs,
+  folderOnlySpecs,
   selectedSpecId,
   onCardClick,
   onIdClick,
@@ -24,8 +26,8 @@ export const SpecsList = ({
   fetchNextPage,
 }: SpecsListProps) => {
   const sentinelRef = useRef<HTMLDivElement>(null);
-
-  const flatSpecs = specs.flat();
+  const flatDbSpecs = specs.flat();
+  const isEmpty = flatDbSpecs.length === 0 && folderOnlySpecs.length === 0;
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -44,7 +46,7 @@ export const SpecsList = ({
 
   return (
     <div data-testid="specs-list" className="flex flex-col">
-      {flatSpecs.length === 0 && (
+      {isEmpty && (
         <div
           data-testid="specs-list-empty"
           className="py-8 text-center text-neutral-400"
@@ -53,7 +55,7 @@ export const SpecsList = ({
         </div>
       )}
 
-      {flatSpecs.map(spec => (
+      {flatDbSpecs.map(spec => (
         <SpecCard
           key={spec.id}
           spec={spec}
@@ -73,6 +75,16 @@ export const SpecsList = ({
       )}
 
       <div ref={sentinelRef} data-testid="specs-list-sentinel" />
+
+      {folderOnlySpecs.map(spec => (
+        <SpecCard
+          key={spec.id}
+          spec={spec}
+          isSelected={false}
+          onCardClick={onCardClick}
+          onIdClick={onIdClick}
+        />
+      ))}
     </div>
   );
 };

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import logging
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -11,6 +13,7 @@ from src.core.errors import ResourceNotFoundError
 from src.repositories import spec_repository
 from src.schemas.spec import (
     CreateSpecRequest,
+    FolderSpecResponse,
     SpecDetailResponse,
     SpecListItemResponse,
 )
@@ -126,3 +129,92 @@ def list_specs(
         )
         for spec in specs
     ]
+
+
+def list_folder_specs() -> list[FolderSpecResponse]:
+    """Read .spec files from the folder directory and return parsed specs."""
+    config = load_config()
+    folder_path = Path(config.specs_folder_dir)
+    results: list[FolderSpecResponse] = []
+
+    try:
+        spec_files = list(folder_path.glob("*.spec"))
+    except Exception:
+        return []
+
+    for spec_file in spec_files:
+        try:
+            content = spec_file.read_text(encoding="utf-8")
+            frontmatter, body = _parse_frontmatter(content)
+
+            spec_id = frontmatter.get("id")
+            if not spec_id:
+                continue
+
+            # Title resolution: frontmatter > first H1 > filename without .spec
+            title = frontmatter.get("title")
+            if not title:
+                h1_match = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
+                if h1_match:
+                    title = h1_match.group(1).strip()
+                else:
+                    title = spec_file.stem
+
+            sort_val = frontmatter.get("sort")
+            sort_int: int | None = int(sort_val) if sort_val is not None else None
+
+            results.append(FolderSpecResponse(id=str(spec_id), title=str(title), sort=sort_int))
+        except Exception:
+            continue
+
+    return results
+
+
+def list_completed_specs() -> list[str]:
+    """Read completed spec IDs from the completed_specs.json index file."""
+    config = load_config()
+    completed_path = Path(config.completed_specs_path)
+
+    try:
+        content = completed_path.read_text(encoding="utf-8")
+        data = json.loads(content)
+        if isinstance(data, list):
+            return [str(item) for item in data]
+        return []
+    except Exception:
+        return []
+
+
+def _parse_frontmatter(content: str) -> tuple[dict, str]:
+    """Extract YAML frontmatter and body from a file. Returns (frontmatter_dict, body)."""
+    if not content.startswith("---"):
+        return {}, content
+
+    end_idx = content.find("---", 3)
+    if end_idx == -1:
+        return {}, content
+
+    frontmatter_str = content[3:end_idx].strip()
+    body = content[end_idx + 3:].strip()
+
+    frontmatter: dict = {}
+    for line in frontmatter_str.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if ":" in line:
+            key, _, raw_value = line.partition(":")
+            key = key.strip()
+            raw_value = raw_value.strip()
+            if raw_value.lower() in ("null", "~", ""):
+                frontmatter[key] = None
+            elif raw_value.lstrip("-").isdigit():
+                frontmatter[key] = int(raw_value)
+            else:
+                # Strip surrounding quotes
+                if (raw_value.startswith('"') and raw_value.endswith('"')) or \
+                   (raw_value.startswith("'") and raw_value.endswith("'")):
+                    raw_value = raw_value[1:-1]
+                frontmatter[key] = raw_value
+
+    return frontmatter, body
