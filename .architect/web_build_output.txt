@@ -5,33 +5,18 @@
    ▲ Next.js 15.5.2 (Turbopack)
 
    Creating an optimized production build ...
- ✓ Finished writing to disk in 54ms
- ✓ Compiled successfully in 2.2s
+ ✓ Finished writing to disk in 45ms
+ ✓ Compiled successfully in 2.0s
    Linting and checking validity of types ...
    Collecting page data ...
-   Generating static pages (0/8) ...
-   Generating static pages (2/8) 
-   Generating static pages (4/8) 
-   Generating static pages (6/8) 
- ✓ Generating static pages (8/8)
-   Finalizing page optimization ...
-   Collecting build traces ...
-
-Route (app)                         Size  First Load JS
-┌ ○ /                                0 B         114 kB
-├ ○ /_not-found                      0 B         114 kB
-├ ○ /create-user                 6.78 kB         121 kB
-├ ○ /design-system               1.42 kB         115 kB
-├ ○ /login                       6.75 kB         121 kB
-└ ○ /summary                       414 B         114 kB
-+ First Load JS shared by all     119 kB
-  ├ chunks/1d1899032340a651.js     24 kB
-  ├ chunks/7f90fcd75c4de1bb.js   17.2 kB
-  ├ chunks/86c28267d62cde8e.js   59.2 kB
-  └ other shared chunks (total)    19 kB
-
-
-ƒ Middleware                     39.2 kB
-
-○  (Static)  prerendered as static content
-
+   Generating static pages (0/9) ...
+Error occurred prerendering page "/specs". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: No QueryClient set, use QueryClientProvider to set one
+    at I (.next/server/chunks/ssr/src_app_(app)_specs_page_tsx_0b9cd88c._.js:1:6941)
+    at Z (.next/server/chunks/ssr/src_app_(app)_specs_page_tsx_0b9cd88c._.js:1:16407)
+    at ai (.next/server/chunks/ssr/src_app_(app)_specs_page_tsx_0b9cd88c._.js:1:25106) {
+  digest: '1697921604'
+}
+Export encountered an error on /(app)/specs/page: /specs, exiting the build.
+ ⨯ Next.js build worker exited with code: 1 and signal: null
+ ELIFECYCLE  Command failed with exit code 1.

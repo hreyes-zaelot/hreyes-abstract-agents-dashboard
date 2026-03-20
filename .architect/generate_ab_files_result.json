@@ -66,6 +66,7 @@
     "web/src/api/specs/specs.api.ab",
     "web/src/components/organisms/SpecsList/index.ab",
     "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.ab",
+    "web/src/app/(app)/layout.ab",
     "web/src/components/organisms/SpecsList/__tests__/SpecsList.test.ab",
     "api/src/services/spec_service.ab",
     "web/src/components/molecules/SpecCard/__tests__/SpecCard.test.ab",

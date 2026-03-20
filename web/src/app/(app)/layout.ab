@@ -2,15 +2,43 @@ meta:
   type: layout
   name: App layout
   directive: server component
-  description: Minimal authenticated app shell layout for all pages under the (app) route group. Renders children in a full-height container. Future home of the navigation sidebar (nav-01-sidebar).
+  description: Authenticated app shell layout for all pages under the (app) route group. Wraps children in a QueryClientProvider (via a 'use client' Providers component) and a full-height flex container. Future home of the navigation sidebar (nav-01-sidebar).
   dependencies:
     - web/src/app/globals.css.ab
+    - "@tanstack/react-query"
 
 layout:
   container:
     display: flex column
     min_height: 100vh
-    children: renders {children} slot
+    children: renders {children} slot wrapped in Providers
+
+implementation_notes: |
+  Since this is a server component but TanStack Query requires a client-side QueryClientProvider,
+  define a local 'use client' Providers component at the top of this file that creates a
+  QueryClient instance and wraps children with <QueryClientProvider client={queryClient}>.
+  The AppLayout server component then wraps children with <Providers> before the flex container.
+
+  Pattern:
+    'use client'
+    import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+    const queryClient = new QueryClient()
+    function Providers({ children }: { children: ReactNode }) {
+      return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    }
+    // Then in AppLayout (server component, no directive):
+    export default function AppLayout({ children }) {
+      return (
+        <Providers>
+          <div className="flex flex-col min-h-screen">{children}</div>
+        </Providers>
+      )
+    }
+
+  IMPORTANT: The Providers component must be in a SEPARATE file with 'use client' at the top,
+  since a single file cannot mix server and client directives. Create:
+    web/src/app/(app)/providers.tsx  — 'use client', exports Providers with QueryClientProvider
+    web/src/app/(app)/layout.tsx     — server component, imports and uses Providers
 
 props:
   children: ReactNode (page content)
