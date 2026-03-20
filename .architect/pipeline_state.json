@@ -1,5 +1,5 @@
 {
-  "step": "load_state",
+  "step": "load_external_context",
   "spec_id": "ds-01-design-system",
   "spec_name": "ds-01-design-system.spec",
   "iteration": 1,
