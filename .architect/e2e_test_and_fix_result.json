@@ -1,21 +1,11 @@
 {
   "success": true,
-  "total_scenarios": 2,
-  "passed_scenarios": 2,
+  "total_scenarios": 1,
+  "passed_scenarios": 1,
   "failed_scenarios": 0,
   "failed_e2e_scenarios": [],
   "ab_files_fixed": [],
-  "fixes_applied": [
-    "Fixed Flask-Migrate initialization: added Migrate(app, db) call in api/src/app.py before migrate_upgrade() \u2014 API server was crashing with KeyError: 'migrate'",
-    "Generated initial Alembic migration for the users table (migrations/versions/39f0a9b23df5_initial_users_table.py) and applied it via flask db upgrade",
-    "Seeded test user testuser@example.com / ValidPassword123 into the database for E2E login scenarios",
-    "Fixed pwcli eval comparison pattern in both spec files: replaced [ \"$VAR\" = \"value\" ] with echo \"$VAR\" | grep -qw pattern \u2014 pwcli eval output includes markdown ### Result header so direct string equality always fails",
-    "Fixed DOM interactions in both spec files: replaced pwcli fill/pwcli click with pwcli run-code using page.fill() / page.click() \u2014 pwcli fill/click only resolve accessibility snapshot refs (e01, e02), not CSS selectors",
-    "Fixed pwcli click for Create account link: replaced pwcli click \"a[href=...\" with pwcli run-code using page.click() \u2014 href-based CSS selectors not found in accessibility snapshot",
-    "Fixed AC3 in-session navigation: replaced pwcli open \"$E2E_BASE_URL/specs\" (starts fresh browser with no cookies) with pwcli run-code page.goto() to navigate within the same authenticated session",
-    "Added waitForLoadState('networkidle') after form submissions to handle async API calls before checking navigation results",
-    "Updated both .spec.sh.ab files with correct pwcli patterns: run-code for DOM interactions, grep-q for eval comparisons, in-session goto for authenticated navigation"
-  ],
-  "summary": "All 2 E2E scenarios passing. Fixed multiple issues: missing Migrate initialization in Flask app, missing DB migration/seed, wrong pwcli eval comparison patterns, pwcli fill/click not supporting CSS selectors (use run-code instead), and pwcli open creating fresh browser contexts that lose auth cookies (use run-code goto for in-session navigation).",
+  "fixes_applied": [],
+  "summary": "All E2E scenarios passing! user-session-renews-after-token-expiry.spec.sh passed (AC1: silent token refresh works, AC2: redirect to /login when refresh token invalid).",
   "next_step": null
 }
