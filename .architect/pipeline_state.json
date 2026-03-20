@@ -1,5 +1,5 @@
 {
-  "step": "fix_compilation_errors",
+  "step": "review_code",
   "spec_id": "au-02-refresh-tokens",
   "spec_name": "au-02-refresh-tokens.spec",
   "iteration": 1,
