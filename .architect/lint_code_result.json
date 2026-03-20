@@ -1,18 +1,18 @@
 {
   "success": false,
   "linters_run": [
-    "ruff check",
+    "ruff",
     "mypy",
     "flake8",
-    "pnpm lint:fix (biome)",
+    "biome",
     "tsc"
   ],
   "summary": {
-    "total_files": 68,
+    "total_files": 1,
     "total_issues": 5,
     "by_severity": {
-      "error": 5,
-      "warning": 0,
+      "error": 0,
+      "warning": 5,
       "info": 0
     }
   },
@@ -20,46 +20,44 @@
     {
       "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
       "line": 8,
-      "severity": "error",
+      "severity": "warning",
       "rule": "I001",
       "message": "Import block is un-sorted or un-formatted"
     },
     {
       "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
       "line": 10,
-      "severity": "error",
+      "severity": "warning",
       "rule": "UP035",
       "message": "Import from `collections.abc` instead: `Sequence`"
     },
     {
       "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
       "line": 18,
-      "severity": "error",
+      "severity": "warning",
       "rule": "UP007",
-      "message": "Use `X | Y` for type annotations instead of Union"
+      "message": "Use `X | Y` for type annotations instead of `Union[str, None]`"
     },
     {
       "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
       "line": 19,
-      "severity": "error",
+      "severity": "warning",
       "rule": "UP007",
-      "message": "Use `X | Y` for type annotations instead of Union"
+      "message": "Use `X | Y` for type annotations instead of `Union[str, Sequence[str], None]`"
     },
     {
       "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
       "line": 20,
-      "severity": "error",
+      "severity": "warning",
       "rule": "UP007",
-      "message": "Use `X | Y` for type annotations instead of Union"
+      "message": "Use `X | Y` for type annotations instead of `Union[str, Sequence[str], None]`"
     }
   ],
   "auto_fixes_applied": [],
   "recommendations": [
-    "All 5 ruff errors are marked as fixable with the `--fix` option",
-    "Run `cd api && ruff check . --fix` to auto-fix import sorting and type annotation issues",
-    "flake8 could not be executed (not installed in environment) but mypy found no type errors",
-    "web project: pnpm lint:fix (biome) passed with no issues; tsc type checking passed"
+    "All 5 issues are fixable with ruff's --fix option",
+    "These issues are in a database migration file \u2014 ensure compatibility with Alembic before applying fixes"
   ],
-  "notes": "Lint issues found in api project migrations \u2014 pipeline will re-translate affected files. All issues are in auto-generated Alembic migration files and are fixable.",
+  "notes": "Lint issues found in api/ project \u2014 pipeline will re-translate affected files. Web project passed all linters (biome and TypeScript).",
   "next_step": "fix_compilation_errors"
 }
