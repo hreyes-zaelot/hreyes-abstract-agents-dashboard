@@ -1,5 +1,5 @@
 {
-  "total_files": 27,
+  "total_files": 28,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -164,15 +164,17 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Reusable Button atom component"
+      "purpose": "Reusable Button atom component",
+      "implementation_file": "web/src/components/atoms/Button/Button.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Button/index.ab",
       "dependencies": [
         "web/src/components/atoms/Button/Button.ab"
       ],
-      "action": "create",
-      "purpose": "Barrel export for the Button atom"
+      "action": "update",
+      "purpose": "Barrel export for the Button atom",
+      "implementation_file": "web/src/components/atoms/Button/index.ts"
     },
     {
       "file_path": "web/src/components/atoms/Chip/Chip.ab",
@@ -180,31 +182,43 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Reusable Chip atom component for status indicators"
+      "purpose": "Reusable Chip atom component for status indicators",
+      "implementation_file": "web/src/components/atoms/Chip/Chip.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Chip/index.ab",
       "dependencies": [
         "web/src/components/atoms/Chip/Chip.ab"
       ],
-      "action": "create",
-      "purpose": "Barrel export for the Chip atom"
+      "action": "update",
+      "purpose": "Barrel export for the Chip atom",
+      "implementation_file": "web/src/components/atoms/Chip/index.ts"
     },
     {
       "file_path": "web/src/components/atoms/Chip/__tests__/Chip.test.ab",
       "dependencies": [
         "web/src/components/atoms/Chip/Chip.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the Chip component"
+      "action": "update",
+      "purpose": "Unit tests for the Chip component",
+      "implementation_file": "web/src/components/atoms/Chip/__tests__/Chip.test.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Button/__tests__/Button.test.ab",
       "dependencies": [
         "web/src/components/atoms/Button/Button.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the Button component"
+      "action": "update",
+      "purpose": "Unit tests for the Button component",
+      "implementation_file": "web/src/components/atoms/Button/__tests__/Button.test.tsx"
+    },
+    {
+      "file_path": "web/tsconfig.tsbuildinfo.ab",
+      "dependencies": [
+        "web/tsconfig.json.ab"
+      ],
+      "action": "update",
+      "implementation_file": "web/tsconfig.tsbuildinfo"
     }
   ]
 }

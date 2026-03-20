@@ -1,0 +1,28 @@
+# File: web/tsconfig.tsbuildinfo.ab
+# Purpose: TypeScript incremental compilation cache artifact
+# Dependencies: [web/tsconfig.json.ab]
+
+## Overview
+Machine-generated TypeScript incremental build state file produced by the TypeScript compiler when `incremental: true` is set in `tsconfig.json`. It stores a snapshot of the last compilation — file hashes, resolved module graph, diagnostics, and compiler options — so subsequent `tsc` runs can skip re-checking unchanged files.
+
+This file is an opaque build artifact owned by the TypeScript toolchain. It must not be hand-edited. It should be committed to version control only if reproducible, deterministic builds are required across CI and developer machines; otherwise it belongs in `.gitignore`.
+
+## Interface
+No public API. The file is read and written exclusively by the TypeScript compiler (`tsc` / `ts-node` / language service). Its internal JSON structure contains:
+- `program.fileNames` — list of every source file included in the compilation
+- `program.fileInfos` — per-file version hashes and shape digests
+- `program.options` — compiler options snapshot used to detect option changes between runs
+- `program.referencedMap` — module dependency edges between source files
+- `program.exportedModulesMap` — cross-file export graph for semantic re-check optimisation
+- `program.semanticDiagnosticsPerFile` — cached type-checking errors per file
+
+## Dependencies
+- `web/tsconfig.json` — compiler options and `include`/`exclude` glob patterns drive what is stored in this file
+- All TypeScript source files matched by `tsconfig.json`'s `include` patterns (`**/*.ts`, `**/*.tsx`, `next-env.d.ts`, `.next/types/**/*.ts`)
+
+## Implementation Notes
+- Generated automatically on every successful TypeScript compilation when `compilerOptions.incremental` is `true`
+- Placed at the project root (`web/`) because no explicit `tsBuildInfoFile` path is configured in `tsconfig.json`
+- File size can be large (hundreds of KB) because it encodes hashes and shape information for every file in the project
+- Deleting this file is safe and forces a full type-check on the next compilation run
+- Must not be included in `.ab` dependency chains of source files — only `tsconfig.json.ab` governs the compilation configuration
