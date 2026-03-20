@@ -1,11 +1,11 @@
 {
   "success": true,
-  "total_tests": 0,
-  "passed": 0,
+  "total_tests": 2,
+  "passed": 2,
   "failed": 0,
   "failed_tests": [],
   "ab_files_fixed": [],
   "fixes_applied": [],
-  "summary": "No unit tests affected. The only changed file is an e2e shell script (web/tests/e2e/user-navigates-to-design-system.spec.sh), which is excluded from the vitest unit test suite.",
+  "summary": "All unit tests passing! Both tests in web/src/app/(app)/layout.test.tsx passed.",
   "next_step": "install_and_start"
 }
