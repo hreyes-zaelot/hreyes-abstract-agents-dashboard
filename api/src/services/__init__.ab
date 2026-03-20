@@ -1,0 +1,16 @@
+# File: api/src/services/__init__.ab
+# Purpose: Package initialiser for the services (business logic) layer
+# Dependencies: []
+
+## Overview
+Marks `api/src/services` as a Python package. Contains only a comment indicating the package's role (service layer for business logic). No symbols are imported or re-exported at this level — each service module is imported directly where needed.
+
+## Interface
+No public exports.
+
+## Dependencies
+None.
+
+## Implementation Notes
+- Intentionally empty beyond the package docstring comment.
+- Individual service classes (e.g., `AuthService`) are imported directly from their own modules (e.g., `api/src/services/auth_service.py`).

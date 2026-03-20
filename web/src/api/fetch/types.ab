@@ -1,0 +1,20 @@
+# File: web/src/api/fetch/types.ab
+# Purpose: Shared TypeScript types for the fetch API layer
+# Dependencies: []
+
+## Overview
+Defines the generic envelope type used for all API responses returned by the fetch layer. Provides a consistent shape so callers can handle success, errors, and empty payloads uniformly.
+
+## Interface
+- `ApiResponse<T>` — generic interface describing a normalised API response:
+  - `ok` — boolean indicating whether the request succeeded (mirrors `Response.ok`)
+  - `status` — HTTP status code as a number
+  - `error` — error message string when the request failed, or null on success
+  - `data` — payload of type `T` on success, or null on failure
+
+## Dependencies
+None — pure type definition file with no imports.
+
+## Implementation Notes
+- `T` is unconstrained, allowing any data shape.
+- Both `error` and `data` use `| null` so callers must handle the absence of either value explicitly.

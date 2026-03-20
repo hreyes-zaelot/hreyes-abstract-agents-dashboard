@@ -1,0 +1,24 @@
+# File: web/src/api/fetch/fetch.ab
+# Purpose: Core authenticated HTTP fetch wrapper for all API requests
+# Dependencies: [web/src/constants/index.ab, web/src/store/auth.ab]
+
+## Overview
+Provides `apiFetch`, a thin async wrapper around the native `fetch` API that handles base URL resolution, JSON content-type header injection, JWT bearer token attachment, and unified error handling. All other HTTP method helpers (`get`, `post`, etc.) delegate to this function.
+
+## Interface
+- `apiFetch<T>(path, options?)` — performs an authenticated JSON request:
+  - `path` — URL path string appended to the API base URL (e.g., `/api/auth/login`)
+  - `options` — optional `RequestInit` object (method, body, additional headers, etc.); defaults to `{}`
+  - Returns `Promise<T>` — resolves to the parsed JSON response body typed as `T`
+  - Throws `Error` if the response status is not OK; the error message is extracted from the response JSON `message` field when available, otherwise falls back to `Request failed with status <status>`
+
+## Dependencies
+- `web/src/constants/index.ab` — reads `ENV.API_URL` to build the full request URL
+- `web/src/store/auth.ab` — dynamically imported (lazy) via `import('@/store/auth')` to read the current JWT token without creating a circular dependency at module load time
+
+## Implementation Notes
+- The auth store is imported lazily inside the function body to avoid circular imports between the fetch layer and the store.
+- Sets `Content-Type: application/json` by default; caller-supplied headers are merged and take precedence.
+- Attaches `Authorization: Bearer <token>` header only when a non-empty token is present in the store.
+- On non-OK responses, attempts to parse the body as JSON to extract a `message` field for a human-readable error. JSON parse failures are silently ignored.
+- Returns `res.json() as Promise<T>` — no runtime validation of the response shape is performed.

@@ -1,0 +1,21 @@
+# File: web/src/api/fetch/methods.ab
+# Purpose: Typed HTTP method convenience wrappers built on top of apiFetch
+# Dependencies: [web/src/api/fetch/fetch.ab]
+
+## Overview
+Exports one named function per HTTP verb. Each function is a thin wrapper around `apiFetch` that sets the correct method and serialises the request body to JSON when applicable. Consumers import these instead of calling `apiFetch` directly.
+
+## Interface
+- `get<T>(path)` — issues a GET request to `path`; returns `Promise<T>`
+- `post<T>(path, body)` — issues a POST request with `body` JSON-serialised; returns `Promise<T>`
+- `put<T>(path, body)` — issues a PUT request with `body` JSON-serialised; returns `Promise<T>`
+- `patch<T>(path, body)` — issues a PATCH request with `body` JSON-serialised; returns `Promise<T>`
+- `del<T>(path)` — issues a DELETE request to `path`; returns `Promise<T>`
+
+## Dependencies
+- `web/src/api/fetch/fetch.ab` — all methods delegate to `apiFetch`
+
+## Implementation Notes
+- `body` parameters are typed as `unknown` so any serialisable value is accepted.
+- Body is serialised with `JSON.stringify` before being passed to `apiFetch`; the `Content-Type: application/json` header is added by `apiFetch` automatically.
+- `del` is used as the export name (not `delete`) because `delete` is a reserved JavaScript keyword.

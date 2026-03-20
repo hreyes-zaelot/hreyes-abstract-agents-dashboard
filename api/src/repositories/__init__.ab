@@ -1,0 +1,16 @@
+# File: api/src/repositories/__init__.ab
+# Purpose: Package initialiser for the repositories layer
+# Dependencies: []
+
+## Overview
+Marks `api/src/repositories` as a Python package. Contains only a comment indicating the package's role (repository layer for data access). No symbols are imported or re-exported at this level — each repository module is imported directly where needed.
+
+## Interface
+No public exports.
+
+## Dependencies
+None.
+
+## Implementation Notes
+- Intentionally empty beyond the package docstring comment to keep the namespace flat.
+- Individual repository classes (e.g., `UserRepository`) are imported directly from their own modules.

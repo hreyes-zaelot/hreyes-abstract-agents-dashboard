@@ -1,0 +1,17 @@
+# File: web/src/api/fetch/index.ab
+# Purpose: Barrel export for the fetch API layer
+# Dependencies: [web/src/api/fetch/fetch.ab, web/src/api/fetch/methods.ab, web/src/api/fetch/types.ab]
+
+## Overview
+Re-exports all public symbols from the fetch layer so consumers can import from `@/api/fetch` instead of individual sub-modules.
+
+## Interface
+Re-exports:
+- `apiFetch` from `./fetch`
+- `del`, `get`, `patch`, `post`, `put` from `./methods`
+- `ApiResponse` (type) from `./types`
+
+## Dependencies
+- `web/src/api/fetch/fetch.ab`
+- `web/src/api/fetch/methods.ab`
+- `web/src/api/fetch/types.ab`

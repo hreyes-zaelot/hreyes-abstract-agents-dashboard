@@ -1,0 +1,18 @@
+# File: web/src/constants/index.ab
+# Purpose: Application-wide runtime constants derived from environment variables
+# Dependencies: []
+
+## Overview
+Exports a single `ENV` object that provides typed access to environment variables needed at runtime. Acts as the central place to read and default Next.js public environment variables, ensuring the rest of the codebase never directly references `process.env`.
+
+## Interface
+- `ENV` — object with the following keys:
+  - `API_URL` — Base URL for the backend API. Reads from `NEXT_PUBLIC_API_URL`; defaults to `http://localhost:5000` when the variable is absent.
+
+## Dependencies
+None — no external packages or project files.
+
+## Implementation Notes
+- Uses nullish coalescing (`??`) so an empty string in the environment variable still falls back to the default.
+- Only exposes variables prefixed with `NEXT_PUBLIC_` (client-side safe).
+- Default value `http://localhost:5000` matches the local Flask development server port.

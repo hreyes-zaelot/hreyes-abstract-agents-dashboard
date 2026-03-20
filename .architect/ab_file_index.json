@@ -1,5 +1,5 @@
 {
-  "total_files": 102,
+  "total_files": 111,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -336,73 +336,73 @@
     {
       "file_path": "api/Makefile.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/Makefile"
     },
     {
       "file_path": "api/pyproject.toml.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/pyproject.toml"
     },
     {
       "file_path": "api/Dockerfile.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/Dockerfile"
     },
     {
       "file_path": "api/.flake8.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/.flake8"
     },
     {
       "file_path": "api/pytest.ini.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/pytest.ini"
     },
     {
       "file_path": "api/main.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/main"
     },
     {
       "file_path": "api/entrypoint.sh.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/entrypoint.sh"
     },
     {
       "file_path": "api/wsgi.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/wsgi"
     },
     {
       "file_path": "api/migrations/alembic.ini.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/migrations/alembic.ini"
     },
     {
       "file_path": "api/migrations/env.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/migrations/env"
     },
     {
       "file_path": "api/migrations/script.py.mako.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/migrations/script.py.mako"
     },
     {
       "file_path": "api/tests/conftest.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/tests/conftest"
     },
     {
@@ -410,41 +410,44 @@
       "dependencies": [
         "api/tests/conftest.ab"
       ],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/tests/test_health"
     },
     {
       "file_path": "api/src/__init__.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/src/__init__"
     },
     {
       "file_path": "api/src/core/__init__.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/src/core/__init__"
     },
     {
       "file_path": "api/src/api/__init__.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/src/api/__init__"
     },
     {
       "file_path": "web/src/components/organisms/LoginForm/__tests__/LoginForm.test.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/LoginForm/__tests__/LoginForm.test.tsx"
     },
     {
       "file_path": "web/src/components/organisms/BrandPanel/__tests__/BrandPanel.test.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/BrandPanel/__tests__/BrandPanel.test.tsx"
     },
     {
       "file_path": "web/src/app/(auth)/login/page.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/app/(auth)/login/page.test.tsx"
     },
     {
       "file_path": "repositories/user_repository.ab",
@@ -468,8 +471,9 @@
         "schemas/auth.ab",
         "core/errors.ab"
       ],
-      "action": "create",
-      "purpose": "Business logic for authentication (login, register)"
+      "action": "update",
+      "purpose": "Business logic for authentication (login, register)",
+      "implementation_file": "api/src/services/auth_service.py"
     },
     {
       "file_path": "models/user.ab",
@@ -487,48 +491,57 @@
         "models/user.ab",
         "core/database.ab"
       ],
-      "action": "create",
-      "purpose": "Data access layer for User model"
+      "action": "update",
+      "purpose": "Data access layer for User model",
+      "implementation_file": "api/src/repositories/user_repository.py"
     },
     {
       "file_path": "web/src/api/auth/index.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/api/auth/index.ts"
     },
     {
       "file_path": "web/src/components/organisms/BrandPanel/index.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/BrandPanel/index.ts"
     },
     {
       "file_path": "web/src/app/(auth)/create-user/page.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/app/(auth)/create-user/page.test.tsx"
     },
     {
       "file_path": "web/src/api/auth/types.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/api/auth/types.ts"
     },
     {
       "file_path": "web/src/app/(auth)/create-user/page.test.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/app/(auth)/create-user/page.test.tsx"
     },
     {
       "file_path": "web/src/api/auth/auth.api.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/api/auth/auth.api.ts"
     },
     {
       "file_path": "web/src/app/(auth)/layout.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/app/(auth)/layout.tsx"
     },
     {
       "file_path": "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh"
     },
     {
       "file_path": "core/config.ab",
@@ -548,32 +561,37 @@
         "core/errors.ab",
         "api/routes.ab"
       ],
-      "action": "create",
-      "purpose": "Application factory that assembles and configures the Flask application"
+      "action": "update",
+      "purpose": "Application factory that assembles and configures the Flask application",
+      "implementation_file": "api/src/app.py"
     },
     {
       "file_path": "api/src/models/user.ab",
       "dependencies": [
         "core/database.ab"
       ],
-      "action": "create",
-      "purpose": "SQLAlchemy ORM model for the users table"
+      "action": "update",
+      "purpose": "SQLAlchemy ORM model for the users table",
+      "implementation_file": "api/src/models/user.py"
     },
     {
       "file_path": "web/src/components/organisms/CreateUserForm/index.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/CreateUserForm/index.ts"
     },
     {
       "file_path": "web/src/components/organisms/BrandPanel/BrandPanel.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/BrandPanel/BrandPanel.tsx"
     },
     {
       "file_path": "api/src/core/errors.ab",
       "dependencies": [],
-      "action": "create",
-      "purpose": "Custom domain exception classes for structured API error handling"
+      "action": "update",
+      "purpose": "Custom domain exception classes for structured API error handling",
+      "implementation_file": "api/src/core/errors.py"
     },
     {
       "file_path": "services/auth_service.ab",
@@ -586,29 +604,34 @@
         "services/auth_service.ab",
         "schemas/auth.ab"
       ],
-      "action": "create",
-      "purpose": "Flask Blueprint for authentication endpoints (login, register)"
+      "action": "update",
+      "purpose": "Flask Blueprint for authentication endpoints (login, register)",
+      "implementation_file": "api/src/api/auth_routes.py"
     },
     {
       "file_path": "web/tests/e2e/user-logs-in-with-valid-credentials.spec.sh.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/tests/e2e/user-logs-in-with-valid-credentials.spec.sh"
     },
     {
       "file_path": "api/src/schemas/auth.ab",
       "dependencies": [],
-      "action": "create",
-      "purpose": "Pydantic schemas for auth request/response validation and serialization"
+      "action": "update",
+      "purpose": "Pydantic schemas for auth request/response validation and serialization",
+      "implementation_file": "api/src/schemas/auth.py"
     },
     {
       "file_path": "web/src/components/molecules/InputField/__tests__/InputField.test.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/components/molecules/InputField/__tests__/InputField.test.tsx"
     },
     {
       "file_path": "web/src/app/(auth)/login/page.test.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/app/(auth)/login/page.test.tsx"
     },
     {
       "file_path": "app.ab",
@@ -621,64 +644,76 @@
         "app.ab",
         "models/user.ab"
       ],
-      "action": "create",
-      "purpose": "Integration tests for authentication endpoints (login, register)"
+      "action": "update",
+      "purpose": "Integration tests for authentication endpoints (login, register)",
+      "implementation_file": "api/tests/test_auth.py"
     },
     {
       "file_path": "web/src/components/organisms/CreateUserForm/CreateUserForm.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/CreateUserForm/CreateUserForm.tsx"
     },
     {
       "file_path": "web/src/components/organisms/CreateUserForm/__tests__/CreateUserForm.test.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/CreateUserForm/__tests__/CreateUserForm.test.tsx"
     },
     {
       "file_path": "web/src/store/auth.test.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/store/auth.test.ts"
     },
     {
       "file_path": "web/src/middleware.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/middleware.test.ts"
     },
     {
       "file_path": "web/src/store/auth.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/store/auth.test.ts"
     },
     {
       "file_path": "web/src/components/molecules/InputField/index.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/components/molecules/InputField/index.ts"
     },
     {
       "file_path": "web/src/components/organisms/LoginForm/index.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/LoginForm/index.ts"
     },
     {
       "file_path": "web/src/components/molecules/InputField/InputField.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/components/molecules/InputField/InputField.tsx"
     },
     {
       "file_path": "api/src/core/database.ab",
       "dependencies": [],
-      "action": "create",
-      "purpose": "SQLAlchemy database instance and Base declarative model with audit columns"
+      "action": "update",
+      "purpose": "SQLAlchemy database instance and Base declarative model with audit columns",
+      "implementation_file": "api/src/core/database.py"
     },
     {
       "file_path": "web/src/middleware.test.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/middleware.test.ts"
     },
     {
       "file_path": "web/src/components/organisms/LoginForm/LoginForm.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/LoginForm/LoginForm.tsx"
     },
     {
       "file_path": "api/auth_routes.ab",
@@ -690,14 +725,81 @@
       "dependencies": [
         "api/auth_routes.ab"
       ],
-      "action": "create",
-      "purpose": "Main API blueprint that registers all sub-blueprints and the health endpoint"
+      "action": "update",
+      "purpose": "Main API blueprint that registers all sub-blueprints and the health endpoint",
+      "implementation_file": "api/src/api/routes.py"
     },
     {
       "file_path": "api/src/core/config.ab",
       "dependencies": [],
-      "action": "create",
-      "purpose": "Application configuration dataclass with environment variable loading"
+      "action": "update",
+      "purpose": "Application configuration dataclass with environment variable loading",
+      "implementation_file": "api/src/core/config.py"
+    },
+    {
+      "file_path": "web/src/constants/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/constants/index"
+    },
+    {
+      "file_path": "web/src/api/fetch/types.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/fetch/types"
+    },
+    {
+      "file_path": "web/src/api/fetch/fetch.ab",
+      "dependencies": [
+        "web/src/constants/index.ab",
+        "web/src/store/auth.ab"
+      ],
+      "action": "update",
+      "implementation_file": "web/src/api/fetch/fetch"
+    },
+    {
+      "file_path": "web/src/api/fetch/methods.ab",
+      "dependencies": [
+        "web/src/api/fetch/fetch.ab"
+      ],
+      "action": "update",
+      "implementation_file": "web/src/api/fetch/methods"
+    },
+    {
+      "file_path": "web/src/api/fetch/index.ab",
+      "dependencies": [
+        "web/src/api/fetch/fetch.ab",
+        "web/src/api/fetch/methods.ab",
+        "web/src/api/fetch/types.ab"
+      ],
+      "action": "update",
+      "implementation_file": "web/src/api/fetch/index"
+    },
+    {
+      "file_path": "api/src/repositories/__init__.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/src/repositories/__init__"
+    },
+    {
+      "file_path": "api/src/models/__init__.ab",
+      "dependencies": [
+        "api/src/models/user.ab"
+      ],
+      "action": "update",
+      "implementation_file": "api/src/models/__init__"
+    },
+    {
+      "file_path": "api/src/schemas/__init__.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/src/schemas/__init__"
+    },
+    {
+      "file_path": "api/src/services/__init__.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/src/services/__init__"
     }
   ]
 }
