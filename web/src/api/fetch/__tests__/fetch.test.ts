@@ -266,7 +266,10 @@ describe('apiFetch — 401 interception: concurrent deduplication', () => {
 
     const { apiFetch } = await import('../fetch');
 
-    const [resultA, resultB] = await Promise.all([apiFetch('/a'), apiFetch('/b')]);
+    const [resultA, resultB] = await Promise.all([
+      apiFetch('/a'),
+      apiFetch('/b'),
+    ]);
 
     // Refresh was called exactly once
     const refreshCalls = mockFetch.mock.calls.filter(call =>
