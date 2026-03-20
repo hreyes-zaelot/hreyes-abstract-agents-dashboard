@@ -4,16 +4,17 @@
     "api": {
       "installed": true,
       "smoke_ok": true,
-      "note": "Server responded HTTP 404 on GET / \u2014 no root route defined, but Flask is running on port 5000"
+      "note": "Server started and responded on port 5000 (HTTP 404 at root is expected \u2014 Flask API has no root route, but server is running)"
     },
     "terraform": {
       "installed": false,
       "smoke_ok": false,
-      "note": "Skipped \u2014 no install_command or dev_command"
+      "note": "Skipped \u2014 no install_command or dev_command defined"
     },
     "web": {
       "installed": true,
-      "smoke_ok": true
+      "smoke_ok": true,
+      "note": "Server responded HTTP 307 on port 3000"
     }
   },
   "summary": "All projects installed and smoke-tested successfully",
