@@ -1,7 +1,7 @@
 ---
 id: sp-03-spec-detail-panel
 sort: 10
-depends_on: sp-01-specs-dashboard
+depends_on: nav-01-sidebar
 ---
 
 # Spec: Spec Detail Panel

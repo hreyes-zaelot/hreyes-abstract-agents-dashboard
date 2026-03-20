@@ -1,7 +1,7 @@
 ---
 id: nav-01-sidebar
 sort: 4
-depends_on: ds-02-typography
+depends_on: sp-11-create-spec-with-file-and-figma
 figma:
   - name: Navigation Sidebar
     url: https://www.figma.com/design/gYDThisbvPo4cR3edui6p4/Dashboard?node-id=15-221&t=YQl1GsiDnzIDSBrq-4
