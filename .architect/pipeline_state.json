@@ -1,5 +1,5 @@
 {
-  "step": "load_external_context",
+  "step": "install_and_start",
   "spec_id": "au-02-refresh-tokens",
   "spec_name": "au-02-refresh-tokens.spec",
   "iteration": 1,
