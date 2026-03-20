@@ -1,5 +1,5 @@
 {
-  "step": "validate_mapping",
+  "step": "lint_code",
   "spec_id": "sp-10-specs-list",
   "spec_name": "sp-10-specs-list.spec",
   "iteration": 1,
