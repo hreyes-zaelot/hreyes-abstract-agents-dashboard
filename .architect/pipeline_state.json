@@ -1,8 +1,8 @@
 {
-  "step": "e2e_test_and_fix",
-  "spec_id": "sp-01-specs-dashboard",
-  "spec_name": "sp-01-specs-dashboard.spec",
-  "iteration": 2,
+  "step": "load_state",
+  "spec_id": "sp-02-create-spec-flow",
+  "spec_name": "sp-02-create-spec-flow.spec",
+  "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/sp-01-specs-dashboard-sp-01-specs-dashboard-from-sp-00-summary"
+  "branch_name": "spec/sp-02-create-spec-flow-sp-02-create-spec-flow-from-sp-01-specs-dashboard"
 }

@@ -1,9 +1,6 @@
 {
-  "files_created": [
-    "api/migrations/versions/39f0a9b23df5_initial_users_table.ab",
-    "api/src/python_flask_template.egg-info/PKG-INFO.ab"
-  ],
+  "files_created": ["web/src/app/(app)/providers.ab"],
   "files_modified": [],
   "files_skipped": [],
-  "notes": "Created 2 new .ab files: one for the initial Alembic migration that creates the users table (with schema details, indexes, and soft-delete pattern), and one for the auto-generated Python package metadata file (PKG-INFO) documenting all runtime dependencies and package metadata."
+  "notes": "Extracted providers.tsx — a 'use client' wrapper component that provides TanStack Query context (QueryClientProvider) to the (app) route group children."
 }
