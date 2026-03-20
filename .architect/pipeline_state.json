@@ -1,8 +1,8 @@
 {
-  "step": "test_and_fix",
+  "step": "translate_ab_to_code",
   "spec_id": "nav-01-sidebar",
   "spec_name": "nav-01-sidebar.spec",
-  "iteration": 1,
+  "iteration": 2,
   "status": "in_progress",
   "branch_name": "spec/nav-01-sidebar-nav-01-sidebar-from-sp-11-create-spec-with-file-and-figma"
 }
