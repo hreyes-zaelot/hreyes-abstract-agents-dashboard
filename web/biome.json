@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.4.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.4.8/schema.json",
   "assist": {
     "actions": {
       "source": {
@@ -44,7 +44,8 @@
   },
   "css": {
     "parser": {
-      "cssModules": false
+      "cssModules": false,
+      "tailwindDirectives": true
     },
     "linter": {
       "enabled": true
@@ -64,15 +65,15 @@
   "files": {
     "includes": [
       "**",
-      "!node_modules/**",
-      "!.next/**",
-      "!out/**",
-      "!build/**",
-      "!dist/**",
-      "!.vercel/**",
-      "!coverage/**",
-      "!test-results/**",
-      "!playwright-report/**",
+      "!node_modules",
+      "!.next",
+      "!out",
+      "!build",
+      "!dist",
+      "!.vercel",
+      "!coverage",
+      "!test-results",
+      "!playwright-report",
       "!pnpm-lock.yaml"
     ]
   }

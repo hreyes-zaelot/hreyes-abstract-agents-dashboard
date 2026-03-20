@@ -1,0 +1,73 @@
+{
+  "total_files": 9,
+  "files": [
+    {
+      "file_path": "web/src/app/page.test.ab",
+      "dependencies": [
+        "web/src/app/page.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for the home page component"
+    },
+    {
+      "file_path": "web/src/app/layout.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "create",
+      "purpose": "Root layout for the Next.js App Router"
+    },
+    {
+      "file_path": "web/src/app/design-system/page.test.ab",
+      "dependencies": [
+        "web/src/app/design-system/page.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for the Design System page component"
+    },
+    {
+      "file_path": "web/src/app/page.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Home page at the root route (/)"
+    },
+    {
+      "file_path": "web/src/app/globals.test.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for globals.css content validation"
+    },
+    {
+      "file_path": "web/src/app/layout.test.ab",
+      "dependencies": [
+        "web/src/app/layout.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for the root layout component"
+    },
+    {
+      "file_path": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/page.ab",
+        "web/src/app/design-system/page.ab",
+        "web/src/app/layout.ab"
+      ],
+      "action": "create",
+      "purpose": "A user navigates from the home page to the Design System page"
+    },
+    {
+      "file_path": "web/src/app/design-system/page.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Design System showcase page at /design-system"
+    },
+    {
+      "file_path": "web/src/app/globals.css.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Tailwind CSS v4 global stylesheet and design token entry point"
+    }
+  ]
+}

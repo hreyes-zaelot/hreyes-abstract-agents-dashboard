@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "translated_files": [
+    "web/src/app/page.test.ab",
+    "web/src/app/layout.ab",
+    "web/src/app/design-system/page.test.ab",
+    "web/src/app/globals.css.ab",
+    "web/src/app/page.ab",
+    "web/src/app/globals.test.ab",
+    "web/src/app/layout.test.ab",
+    "web/src/app/design-system/page.ab",
+    "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab"
+  ],
+  "e2e_scripts": [
+    {
+      "ab_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
+      "script_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh"
+    }
+  ],
+  "errors": [],
+  "notes": "Translation completed successfully. All 4 source files and 4 test files generated. E2E script covers full navigation flow AC1-AC4. Fixed biome.json: added tailwindDirectives: true to CSS parser (required for @theme block), updated schema version to 2.4.8. Lint passes with zero issues.",
+  "next_step": "validate_mapping"
+}

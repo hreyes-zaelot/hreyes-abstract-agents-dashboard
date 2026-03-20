@@ -1,0 +1,11 @@
+[
+  "web/src/app/page.test",
+  "web/src/app/layout",
+  "web/src/app/design-system/page.test",
+  "web/src/app/page",
+  "web/src/app/globals.test",
+  "web/src/app/layout.test",
+  "web/tests/e2e/user-navigates-to-design-system.spec.sh",
+  "web/src/app/design-system/page",
+  "web/src/app/globals.css"
+]
