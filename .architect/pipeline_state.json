@@ -1,5 +1,5 @@
 {
-  "step": "load_state",
+  "step": "load_external_context",
   "spec_id": "setup-01-nextjs-setup",
   "spec_name": "setup-01-nextjs-setup.spec",
   "iteration": 1,
