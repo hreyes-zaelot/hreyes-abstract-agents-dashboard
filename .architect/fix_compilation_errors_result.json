@@ -1,8 +1,11 @@
 {
   "success": true,
-  "errors_analyzed": 0,
+  "errors_analyzed": 2,
   "ab_files_fixed": [],
-  "fixes_applied": [],
-  "notes": "Build succeeded. No compilation errors. TypeScript type-check (tsc --noEmit) passed cleanly for the web project. Python import validation passed cleanly for all api modules.",
+  "fixes_applied": [
+    "Ran pnpm install to install newly added TipTap dependencies (@tiptap/extension-link, @tiptap/react, @tiptap/starter-kit, @tiptap/pm) that were added to package.json but not yet installed",
+    "Added missing spaceName='' prop to CreateSpecPanel usage in web/src/app/(app)/specs/page.tsx (trivial direct fix). Updated web/src/app/(app)/specs/page.ab Implementation Notes to document that spaceName is passed as empty string on the general specs page."
+  ],
+  "notes": "Two issues found and resolved: (1) TipTap packages were declared in package.json but not installed \u2014 fixed by running pnpm install. (2) CreateSpecPanel now requires a spaceName prop but the specs/page.tsx usage was missing it \u2014 fixed directly in the code with spaceName='' since this page has no space context. Both fixes are direct code fixes; ab_files_fixed is empty so no re-translate cycle is needed.",
   "next_step": "review_code"
 }

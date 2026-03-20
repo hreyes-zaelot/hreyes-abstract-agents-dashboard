@@ -54,4 +54,4 @@ panels. Client component under the (app) route group.
 
 ### Panel Rendering
 - SpecDetailPanel: specId={detailSpecId}, onClose resets detailSpecId to null
-- CreateSpecPanel: isOpen={isCreatePanelOpen}, onClose resets isCreatePanelOpen to false
+- CreateSpecPanel: isOpen={isCreatePanelOpen}, onClose resets isCreatePanelOpen to false, spaceName="" (this page has no space context, pass empty string as default)

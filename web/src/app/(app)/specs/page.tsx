@@ -47,6 +47,7 @@ export default function SpecsPage() {
       <CreateSpecPanel
         isOpen={isCreatePanelOpen}
         onClose={() => setIsCreatePanelOpen(false)}
+        spaceName=""
       />
     </div>
   );
