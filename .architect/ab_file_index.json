@@ -1274,8 +1274,9 @@
         "web/src/app/globals.css.ab",
         "web/src/components/atoms/Typography/Body.ab"
       ],
-      "action": "create",
-      "purpose": "Reusable navigation button molecule for sidebar navigation items"
+      "action": "update",
+      "purpose": "Reusable navigation button molecule for sidebar navigation items",
+      "implementation_file": "web/src/components/molecules/NavButton/NavButton.tsx"
     },
     {
       "file_path": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
@@ -1287,15 +1288,17 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "User avatar circle with popup menu for profile, space, and logout actions"
+      "purpose": "User avatar circle with popup menu for profile, space, and logout actions",
+      "implementation_file": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx"
     },
     {
       "file_path": "web/src/components/molecules/UserAvatarMenu/index.ab",
       "dependencies": [
         "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab"
       ],
-      "action": "create",
-      "purpose": "Barrel export for UserAvatarMenu molecule"
+      "action": "update",
+      "purpose": "Barrel export for UserAvatarMenu molecule",
+      "implementation_file": "web/src/components/molecules/UserAvatarMenu/index.ts"
     },
     {
       "file_path": "web/src/components/organisms/Sidebar/Sidebar.ab",
@@ -1307,15 +1310,17 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Persistent navigation sidebar organism with logo, nav buttons, and user section"
+      "purpose": "Persistent navigation sidebar organism with logo, nav buttons, and user section",
+      "implementation_file": "web/src/components/organisms/Sidebar/Sidebar.tsx"
     },
     {
       "file_path": "web/src/components/organisms/Sidebar/index.ab",
       "dependencies": [
         "web/src/components/organisms/Sidebar/Sidebar.ab"
       ],
-      "action": "create",
-      "purpose": "Barrel export for Sidebar organism"
+      "action": "update",
+      "purpose": "Barrel export for Sidebar organism",
+      "implementation_file": "web/src/components/organisms/Sidebar/index.ts"
     },
     {
       "file_path": "web/tests/e2e/user-navigates-via-sidebar.spec.sh.ab",
@@ -1325,40 +1330,45 @@
         "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
         "web/src/app/(app)/layout.ab"
       ],
-      "action": "create",
-      "purpose": "Authenticated user navigates between screens via the sidebar and observes active state"
+      "action": "update",
+      "purpose": "Authenticated user navigates between screens via the sidebar and observes active state",
+      "implementation_file": "web/tests/e2e/user-navigates-via-sidebar.spec.sh"
     },
     {
       "file_path": "web/src/components/organisms/Sidebar/__tests__/Sidebar.test.ab",
       "dependencies": [
         "web/src/components/organisms/Sidebar/Sidebar.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for Sidebar organism"
+      "action": "update",
+      "purpose": "Unit tests for Sidebar organism",
+      "implementation_file": "web/src/components/organisms/Sidebar/__tests__/Sidebar.test.tsx"
     },
     {
       "file_path": "web/src/components/molecules/NavButton/__tests__/NavButton.test.ab",
       "dependencies": [
         "web/src/components/molecules/NavButton/NavButton.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for NavButton molecule"
+      "action": "update",
+      "purpose": "Unit tests for NavButton molecule",
+      "implementation_file": "web/src/components/molecules/NavButton/__tests__/NavButton.test.tsx"
     },
     {
       "file_path": "web/src/components/molecules/UserAvatarMenu/__tests__/UserAvatarMenu.test.ab",
       "dependencies": [
         "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for UserAvatarMenu molecule"
+      "action": "update",
+      "purpose": "Unit tests for UserAvatarMenu molecule",
+      "implementation_file": "web/src/components/molecules/UserAvatarMenu/__tests__/UserAvatarMenu.test.tsx"
     },
     {
       "file_path": "web/src/components/molecules/NavButton/index.ab",
       "dependencies": [
         "web/src/components/molecules/NavButton/NavButton.ab"
       ],
-      "action": "create",
-      "purpose": "Barrel export for NavButton molecule"
+      "action": "update",
+      "purpose": "Barrel export for NavButton molecule",
+      "implementation_file": "web/src/components/molecules/NavButton/index.ts"
     }
   ]
 }

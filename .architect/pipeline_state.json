@@ -1,8 +1,8 @@
 {
-  "step": "e2e_test_and_fix",
-  "spec_id": "nav-01-sidebar",
-  "spec_name": "nav-01-sidebar.spec",
-  "iteration": 2,
+  "step": "load_state",
+  "spec_id": "sp-03-spec-detail-panel",
+  "spec_name": "sp-03-spec-detail-panel.spec",
+  "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/nav-01-sidebar-nav-01-sidebar-from-sp-11-create-spec-with-file-and-figma"
+  "branch_name": "spec/sp-03-spec-detail-panel-sp-03-spec-detail-panel-from-nav-01-sidebar"
 }
