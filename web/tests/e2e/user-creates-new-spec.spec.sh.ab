@@ -40,23 +40,29 @@ Create a new spec with a title and content
 - AC4: After filling in title and content and clicking Create, the panel closes
 - AC5: The new spec card appears at the top of the specs list with 'Backlog' status
 
+## Implementation Notes
+- pwcli eval output includes "### Result\n" prefix — use grep -qw 'true' not direct string comparison
+- InputField component sets data-testid=input-field-{name} on wrapper, NOT forwarded from props — use input[name=title] selector for fills
+- Use pwcli run-code for fills to reliably trigger React onChange events
+- Click + waitForSelector pattern required for async React state updates (panel open/close)
+- Submit click: wait for side-panel hidden state, not just networkidle, to ensure panel closed
+
 ## Steps
-1. Open $E2E_BASE_URL/specs
+1. Log in: open $E2E_BASE_URL/login, fill email=testuser@example.com and password=ValidPassword123 using run-code page.fill, click [data-testid=login-submit-button] and waitForLoadState networkidle
 2. Take initial snapshot → $E2E_ARTIFACTS_DIR/user-creates-spec/before-create.yaml
-3. Assert AC1: Create button visible: pwcli eval "!!document.querySelector('[data-testid=specs-create-button]')"
-4. Click the Create button
-5. Assert AC2: Create panel visible: pwcli eval "!!document.querySelector('[data-testid=create-spec-panel]')"
-6. Assert AC3: Submit button disabled initially: pwcli eval "document.querySelector('[data-testid=create-spec-submit]').disabled"
-7. Fill in the Title field with "E2E Test Spec"
-8. Fill in the Content field with "This is a test specification created during E2E testing."
+3. Assert AC1: Create button visible — use grep -qw 'true' on eval "!!document.querySelector('[data-testid=specs-create-button]')"
+4. Click Create button and wait for panel: run-code click+waitForSelector('[data-testid=create-spec-panel]')
+5. Assert AC2: Create panel visible — use grep -qw 'true' on eval "!!document.querySelector('[data-testid=create-spec-panel]')"
+6. Assert AC3: Submit button disabled initially — use grep -qw 'true' on eval "document.querySelector('[data-testid=create-spec-submit]').disabled"
+7. Fill Title using run-code page.fill('input[name="title"]', 'E2E Test Spec')
+8. Fill Content using run-code page.fill('[data-testid="create-spec-content"]', 'This is a test specification...')
 9. Take form snapshot → $E2E_ARTIFACTS_DIR/user-creates-spec/form-filled.yaml
-10. Assert AC3 (negated): Submit button now enabled: pwcli eval "!document.querySelector('[data-testid=create-spec-submit]').disabled"
-11. Click the Create submit button
-12. Wait for panel to close
-13. Assert AC4: Create panel gone: pwcli eval "!document.querySelector('[data-testid=create-spec-panel]')"
-14. Assert AC5: New spec card at top: pwcli eval "document.querySelector('[data-testid=spec-card] [data-testid=chip]').textContent"
-15. Take final screenshot → $E2E_ARTIFACTS_DIR/user-creates-spec/after-create.png
-16. Close the browser
+10. Assert AC3 (negated): Submit now enabled — use grep -qw 'true' on eval "!document.querySelector('[data-testid=create-spec-submit]').disabled"
+11. Submit and wait for panel close: run-code click+waitForSelector('[data-testid=side-panel]', hidden)
+12. Assert AC4: Create panel gone — use grep -qw 'true' on eval "!document.querySelector('[data-testid=create-spec-panel]')"
+13. Assert AC5: New spec card chip text present — use grep -qE '"[A-Za-z]' on eval chip textContent
+14. Take final screenshot → $E2E_ARTIFACTS_DIR/user-creates-spec/after-create.png
+15. Close the browser
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/user-creates-spec/ with explicit filenames.

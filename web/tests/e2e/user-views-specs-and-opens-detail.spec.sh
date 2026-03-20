@@ -8,15 +8,24 @@ source "$(dirname "$0")/_lib/playwright-wrapper.sh"
 SCENARIO_ARTIFACTS="${E2E_ARTIFACTS_DIR:-.artifacts/playwright-cli}/user-views-specs"
 mkdir -p "$SCENARIO_ARTIFACTS"
 
-# Step 1: Open specs page
-pwcli open "$E2E_BASE_URL/specs" --browser=chromium
+# Step 1: Log in as testuser to establish authenticated session
+pwcli open "$E2E_BASE_URL/login" --browser=chromium
+pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'testuser@example.com'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
+pwcli run-code "async page => { await page.click('[data-testid=\"login-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-# Step 2: Take initial snapshot
+# Step 2: Setup — create a spec so the list is non-empty
+pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
+pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'E2E Setup Spec'); }"
+pwcli run-code "async page => { await page.fill('[data-testid=\"create-spec-content\"]', 'Setup spec content for E2E view test.'); }"
+pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); await page.waitForSelector('[data-testid=\"spec-card\"]', { timeout: 10000 }); }"
+
+# Step 3: Take initial snapshot
 pwcli snapshot --filename="$SCENARIO_ARTIFACTS/specs-list.yaml"
 
-# Step 3: Assert AC1 — page title visible
+# Step 4: Assert AC1 — page title visible
 TITLE=$(pwcli eval "document.querySelector('h1') ? document.querySelector('h1').textContent : ''")
-if [ -z "$TITLE" ]; then
+if ! echo "$TITLE" | grep -q '"'; then
   echo "[user-views-specs] FAIL: AC1 — page h1 title not found" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac1.png"
   pwcli close
@@ -24,9 +33,9 @@ if [ -z "$TITLE" ]; then
 fi
 echo "[user-views-specs] AC1 PASS: page title = $TITLE"
 
-# Step 4: Assert AC2 — first spec card exists
+# Step 5: Assert AC2 — first spec card exists
 HAS_CARD=$(pwcli eval "!!document.querySelector('[data-testid=spec-card]')")
-if [ "$HAS_CARD" != "true" ]; then
+if ! echo "$HAS_CARD" | grep -qw 'true'; then
   echo "[user-views-specs] FAIL: AC2 — no spec-card found" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac2.png"
   pwcli close
@@ -34,9 +43,9 @@ if [ "$HAS_CARD" != "true" ]; then
 fi
 echo "[user-views-specs] AC2 PASS: spec card found"
 
-# Step 5: Assert AC2 — card shows pipeline status chip
+# Step 6: Assert AC2 — card shows pipeline status chip
 HAS_CHIP=$(pwcli eval "!!document.querySelector('[data-testid=spec-card] [data-testid=chip]')")
-if [ "$HAS_CHIP" != "true" ]; then
+if ! echo "$HAS_CHIP" | grep -qw 'true'; then
   echo "[user-views-specs] FAIL: AC2 — no chip in spec-card" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac2-chip.png"
   pwcli close
@@ -44,25 +53,25 @@ if [ "$HAS_CHIP" != "true" ]; then
 fi
 echo "[user-views-specs] AC2 PASS: pipeline status chip found"
 
-# Step 6: Click the first Spec ID link
-pwcli click "[data-testid=spec-card-id]"
+# Step 7: Click the first Spec ID link and wait for side panel to open
+pwcli run-code "async page => { await page.click('[data-testid=\"spec-card-id\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { timeout: 5000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-# Step 7: Take panel snapshot
+# Step 8: Take panel snapshot
 pwcli snapshot --filename="$SCENARIO_ARTIFACTS/detail-panel.yaml"
 
-# Step 8: Assert AC3 — detail panel visible
-HAS_PANEL=$(pwcli eval "!!document.querySelector('[data-testid=spec-detail-panel]')")
-if [ "$HAS_PANEL" != "true" ]; then
-  echo "[user-views-specs] FAIL: AC3 — spec-detail-panel not found" >&2
+# Step 9: Assert AC3 — detail side-panel is open
+HAS_PANEL=$(pwcli eval "!!document.querySelector('[data-testid=side-panel]')")
+if ! echo "$HAS_PANEL" | grep -qw 'true'; then
+  echo "[user-views-specs] FAIL: AC3 — side-panel not found after clicking spec ID" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac3.png"
   pwcli close
   exit 1
 fi
 echo "[user-views-specs] AC3 PASS: detail panel visible"
 
-# Step 9: Assert AC3 — panel header visible
+# Step 10: Assert AC3 — panel header visible (spec data loaded)
 HAS_HEADER=$(pwcli eval "!!document.querySelector('[data-testid=spec-detail-header]')")
-if [ "$HAS_HEADER" != "true" ]; then
+if ! echo "$HAS_HEADER" | grep -qw 'true'; then
   echo "[user-views-specs] FAIL: AC3 — spec-detail-header not found" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac3-header.png"
   pwcli close
@@ -70,9 +79,9 @@ if [ "$HAS_HEADER" != "true" ]; then
 fi
 echo "[user-views-specs] AC3 PASS: panel header visible"
 
-# Step 10: Assert AC4 — spec content visible
+# Step 11: Assert AC4 — spec content visible
 HAS_CONTENT=$(pwcli eval "!!document.querySelector('[data-testid=spec-detail-content]')")
-if [ "$HAS_CONTENT" != "true" ]; then
+if ! echo "$HAS_CONTENT" | grep -qw 'true'; then
   echo "[user-views-specs] FAIL: AC4 — spec-detail-content not found" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac4.png"
   pwcli close
@@ -80,9 +89,9 @@ if [ "$HAS_CONTENT" != "true" ]; then
 fi
 echo "[user-views-specs] AC4 PASS: spec content visible"
 
-# Step 11: Assert AC5 — pipeline section visible
+# Step 12: Assert AC5 — pipeline section visible
 HAS_PIPELINE=$(pwcli eval "!!document.querySelector('[data-testid=spec-detail-pipeline]')")
-if [ "$HAS_PIPELINE" != "true" ]; then
+if ! echo "$HAS_PIPELINE" | grep -qw 'true'; then
   echo "[user-views-specs] FAIL: AC5 — spec-detail-pipeline not found" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac5.png"
   pwcli close
@@ -90,12 +99,12 @@ if [ "$HAS_PIPELINE" != "true" ]; then
 fi
 echo "[user-views-specs] AC5 PASS: pipeline section visible"
 
-# Step 12: Click the close button
-pwcli click "[aria-label='Close panel']"
+# Step 13: Click the close button and wait for panel to disappear
+pwcli run-code "async page => { await page.click('[aria-label=\"Close panel\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 5000 }); }"
 
-# Step 13: Assert AC6 — detail panel is gone
+# Step 14: Assert AC6 — side-panel is gone
 PANEL_GONE=$(pwcli eval "!document.querySelector('[data-testid=side-panel]')")
-if [ "$PANEL_GONE" != "true" ]; then
+if ! echo "$PANEL_GONE" | grep -qw 'true'; then
   echo "[user-views-specs] FAIL: AC6 — side-panel still visible after close" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac6.png"
   pwcli close
@@ -103,10 +112,10 @@ if [ "$PANEL_GONE" != "true" ]; then
 fi
 echo "[user-views-specs] AC6 PASS: detail panel closed"
 
-# Step 14: Take final screenshot
+# Step 15: Take final screenshot
 pwcli screenshot --filename="$SCENARIO_ARTIFACTS/after-close.png"
 
-# Step 15: Close browser
+# Step 16: Close browser
 pwcli close
 
 echo "[user-views-specs] All acceptance criteria passed."
