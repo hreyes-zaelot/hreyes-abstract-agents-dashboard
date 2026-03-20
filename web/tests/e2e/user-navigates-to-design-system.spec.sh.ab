@@ -1,22 +1,23 @@
 # File: web/tests/e2e/user-navigates-to-design-system.spec.sh
 # Purpose: A user navigates from the home page to the Design System page and verifies all sections are rendered
-# Dependencies: [web/src/app/page.ab, web/src/app/design-system/page.ab, web/src/app/layout.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Chip/Chip.ab]
+# Dependencies: [web/src/app/page.ab, web/src/app/design-system/page.ab, web/src/app/layout.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Display.ab, web/src/components/atoms/Typography/H1.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab]
 
 ## Overview
-Business scenario: a user lands on the application home page and navigates to the Design System page to browse available components and tokens. This validates that both foundational pages are functional, rendered correctly, navigable via the provided link, and that all 5 design system sections (Colors, Typography, Borders, Buttons, Chips) are present with content.
+Business scenario: a user lands on the application home page and navigates to the Design System page to browse available components and tokens. This validates that both foundational pages are functional, rendered correctly, navigable via the provided link, and that all 5 design system sections (Colors, Typography, Borders, Buttons, Chips) are present with content. The Typography section must render actual sample texts using Typography components.
 
 ## Covers
-src/app/page.tsx, src/app/design-system/page.tsx, src/app/layout.tsx, src/components/atoms/Button/Button.tsx, src/components/atoms/Chip/Chip.tsx
+src/app/page.tsx, src/app/design-system/page.tsx, src/app/layout.tsx, src/components/atoms/Button/Button.tsx, src/components/atoms/Chip/Chip.tsx, src/components/atoms/Typography/Display.tsx, src/components/atoms/Typography/H1.tsx, src/components/atoms/Typography/H2.tsx, src/components/atoms/Typography/Body.tsx, src/components/atoms/Typography/Label.tsx
 
 ## Business Actor
 Any user (unauthenticated, no prior session required)
 
 ## Business Goal
-Navigate from the home page to the Design System page and verify all design system sections are rendered with their content
+Navigate from the home page to the Design System page and verify all design system sections are rendered with their content, including typography samples rendered via Typography components
 
 ## Business Scenarios
 - Scenario A (happy path): User lands on home, sees welcome heading, clicks design system link, arrives at design system page with correct heading and all 5 sections visible
 - Scenario B (content validation): User confirms that Buttons and Chips sections contain actual component instances
+- Scenario C (typography validation): User confirms that Typography section renders all 5 type style samples with correct sample text
 
 ## Actor Variants
 - Any user: no authentication required, all users experience the same flow
@@ -25,11 +26,13 @@ Navigate from the home page to the Design System page and verify all design syst
 - Branch A → Navigation succeeds and all sections rendered: user sees "Design System" heading and all 5 section headings (Colors, Typography, Borders, Buttons, Chips)
 - Branch B → Navigation fails: link is broken or target page does not render (caught by assertion failure)
 - Branch C → Sections incomplete: page renders but one or more sections are missing (caught by section assertions)
+- Branch D → Typography samples missing: Typography section renders but sample texts are absent (caught by typography assertions)
 
 ## Business Boundaries
 - Home page must render a welcome heading and a clickable link to /design-system
 - Design System page must render an h1 with text "Design System"
 - Each of the 5 sections (Colors, Typography, Borders, Buttons, Chips) must be present with content
+- Typography section must display all 5 sample texts: "SpecRun Platform", "Spec Dashboard", "Run Dashboard", "The quick brown fox", "SPEC STATUS"
 
 ## Acceptance Criteria
 - AC1: Home page displays a welcome heading
@@ -37,10 +40,15 @@ Navigate from the home page to the Design System page and verify all design syst
 - AC3: Clicking the link navigates to /design-system
 - AC4: Design System page displays an h1 heading with text "Design System"
 - AC5: Colors section is visible with section heading
-- AC6: Typography section is visible with section heading
+- AC6: Typography section is visible with "TYPOGRAPHY" label text
 - AC7: Borders section is visible with section heading
 - AC8: Buttons section is visible with at least one button rendered (e.g., "Primary Button")
 - AC9: Chips section is visible with at least one chip rendered (e.g., "Backlog")
+- AC10: Typography section displays "SpecRun Platform" sample text (Display component)
+- AC11: Typography section displays "Spec Dashboard" sample text (H1 component)
+- AC12: Typography section displays "Run Dashboard" sample text (H2 component)
+- AC13: Typography section displays "The quick brown fox" sample text (Body component)
+- AC14: Typography section displays "SPEC STATUS" sample text (Label component)
 
 ## Steps
 1. Open $E2E_BASE_URL/
@@ -52,12 +60,17 @@ Navigate from the home page to the Design System page and verify all design syst
 7. Take arrival snapshot → $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system.yaml
 8. Assert AC4: "Design System" heading is visible: pwcli eval "document.querySelector('h1').textContent"
 9. Assert AC5: Colors section heading is visible: pwcli eval "document.querySelector('[data-testid=\"colors-section\"] h2').textContent" — check output contains "Colors"
-10. Assert AC6: Typography section heading is visible: pwcli eval "document.querySelector('[data-testid=\"typography-section\"] h2').textContent" — check output contains "Typography"
+10. Assert AC6: Typography section is visible: pwcli eval "document.querySelector('[data-testid=\"typography-section\"]').textContent" — check output contains "TYPOGRAPHY"
 11. Assert AC7: Borders section heading is visible: pwcli eval "document.querySelector('[data-testid=\"borders-section\"] h2').textContent" — check output contains "Borders"
 12. Assert AC8: Buttons section contains at least one button: pwcli eval "document.querySelector('[data-testid=\"buttons-section\"] button').textContent" — check output contains "Primary Button"
 13. Assert AC9: Chips section contains at least one chip: pwcli eval "document.querySelector('[data-testid=\"chips-section\"]').textContent" — check output contains "Backlog"
-14. Take final screenshot → $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system-full.png
-15. Close the browser
+14. Assert AC10: Typography section contains Display sample: pwcli eval "document.querySelector('[data-testid=\"typography-section\"]').textContent" — check output contains "SpecRun Platform"
+15. Assert AC11: Typography section contains H1 sample: pwcli eval "document.querySelector('[data-testid=\"typography-section\"]').textContent" — check output contains "Spec Dashboard"
+16. Assert AC12: Typography section contains H2 sample: pwcli eval "document.querySelector('[data-testid=\"typography-section\"]').textContent" — check output contains "Run Dashboard"
+17. Assert AC13: Typography section contains Body sample: pwcli eval "document.querySelector('[data-testid=\"typography-section\"]').textContent" — check output contains "The quick brown fox"
+18. Assert AC14: Typography section contains Label sample: pwcli eval "document.querySelector('[data-testid=\"typography-section\"]').textContent" — check output contains "SPEC STATUS"
+19. Take final screenshot → $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system-full.png
+20. Close the browser
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/ with explicit filenames.

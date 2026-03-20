@@ -3,7 +3,7 @@
 # Dependencies: [web/src/app/design-system/page.ab]
 
 ## Overview
-Unit tests for the Design System showcase page, verifying all sections render correctly with proper headings, labels, and component instances.
+Unit tests for the Design System showcase page, verifying all sections render correctly with proper headings, labels, and component instances. Tests account for Typography components being used in the Typography section.
 
 ## Test Cases
 - Test: Renders a heading with text "Design System"
@@ -21,10 +21,10 @@ Unit tests for the Design System showcase page, verifying all sections render co
   - When: The DOM is queried for "Colors" heading
   - Then: An h2 heading with text "Colors" is present inside the colors-section
 
-- Test: Renders Typography section heading
+- Test: Renders Typography section with section label
   - Given: The Design System page component is rendered
-  - When: The DOM is queried for "Typography" heading
-  - Then: An h2 heading with text "Typography" is present inside the typography-section
+  - When: The typography-section is queried for text content
+  - Then: The text "TYPOGRAPHY" is present (section label uses Label component)
 
 - Test: Renders Borders section heading
   - Given: The Design System page component is rendered
@@ -46,10 +46,20 @@ Unit tests for the Design System showcase page, verifying all sections render co
   - When: The colors-section is queried for text content
   - Then: At least "primary-400" and "neutral-950" labels are present
 
-- Test: Renders typography samples at each defined level
+- Test: Renders typography samples using Typography components
   - Given: The Design System page component is rendered
   - When: The typography-section is queried for text content
   - Then: Sample texts "SpecRun Platform", "Spec Dashboard", "Run Dashboard", "The quick brown fox", and "SPEC STATUS" are present
+
+- Test: Typography Display sample renders as h1
+  - Given: The Design System page component is rendered
+  - When: The typography-section is queried for heading elements
+  - Then: "SpecRun Platform" is rendered inside an h1 element (Display component)
+
+- Test: Typography metadata labels are present
+  - Given: The Design System page component is rendered
+  - When: The typography-section is queried for text content
+  - Then: Metadata texts "Display  52px · Bold", "H1  32px · Bold", "H2  22px · SemiBold", "Body  14px · Regular", "Label  11px · SemiBold" are present
 
 - Test: Renders border radius examples with labels
   - Given: The Design System page component is rendered
@@ -72,7 +82,8 @@ Vitest + React Testing Library
 ## Notes
 - Use `screen.getByRole('heading', { name: 'Design System', level: 1 })` for main heading assertion
 - Use `screen.getByTestId('colors-section')`, etc. for section queries
-- Mock the Button and Chip components since this is a unit test of the page layout, not an integration test:
+- Mock the Button, Chip, and Typography components since this is a unit test of the page layout:
   - `vi.mock('@/components/atoms/Button', () => ({ Button: (props) => <button>{props.children}</button> }))`
   - `vi.mock('@/components/atoms/Chip', () => ({ Chip: (props) => <span>{props.children}</span> }))`
-- This ensures tests focus on the page's rendering logic, not on Button/Chip internals
+  - `vi.mock('@/components/atoms/Typography', () => ({ Display: (props) => <h1>{props.children}</h1>, H1: (props) => <h1>{props.children}</h1>, H2: (props) => <h2>{props.children}</h2>, Body: (props) => <p>{props.children}</p>, Label: (props) => <span>{props.children}</span> }))`
+- This ensures tests focus on the page's rendering logic, not on component internals

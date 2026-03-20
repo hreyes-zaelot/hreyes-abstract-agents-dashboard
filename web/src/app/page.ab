@@ -1,20 +1,21 @@
 # File: web/src/app/page.tsx
 # Purpose: Home page at the root route (/)
-# Dependencies: []
+# Dependencies: [web/src/components/atoms/Typography/H1.ab, web/src/components/atoms/Typography/Body.ab]
 
 ## Overview
-The home page of the application. Server Component that renders a welcome heading and a navigation link to the Design System page. Purely static content with no client interactivity.
+The home page of the application. Server Component that renders a welcome heading and a navigation link to the Design System page. Uses Typography components for consistent text rendering.
 
 ## Interface
 - Default export: Home page component (no props)
 
 ## Dependencies
 - `next/link` — `Link` component for client-side navigation to `/design-system`
+- `@/components/atoms/Typography` — H1 for the welcome heading, Body for the link text
 
 ## Implementation Notes
 - Server Component — no `'use client'` directive needed
-- Render a welcome heading (`h1` role) with a welcome message for the application (e.g., "Welcome to Dashboard")
-- Render a `Link` component (from `next/link`) pointing to `/design-system` with descriptive link text (e.g., "Design System")
+- Render a welcome heading using `<H1>` component (e.g., `<H1>Welcome to Dashboard</H1>`)
+- Render a `Link` component (from `next/link`) pointing to `/design-system` with the link text wrapped in `<Body as="span">` for consistent typography (e.g., `<Link href="/design-system"><Body as="span">Design System</Body></Link>`)
 - Must use the Next.js `Link` component — do NOT use a plain `<a>` tag
 - Use basic Tailwind utility classes for centering and spacing (e.g., centered content with vertical padding)
 - No data fetching, no client state, no interactivity

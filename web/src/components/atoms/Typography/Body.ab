@@ -1,0 +1,45 @@
+# File: web/src/components/atoms/Typography/Body.tsx
+# Purpose: Typography atom for default body text
+# Dependencies: []
+
+## Overview
+A typography atom component for rendering body/paragraph text. Renders a `p` element by default with 14px regular weight styling. All text inherits color from the parent via `currentColor`. Client component.
+
+## Interface
+- Named export: `Body`
+- Named export: `BodyProps` (TypeScript interface)
+
+```
+interface BodyProps {
+  children: React.ReactNode
+  weight?: 'regular' | 'medium' | 'semibold' | 'bold'
+  as?: React.ElementType
+  className?: string
+}
+```
+
+- `weight` defaults to `'regular'`
+- `as` defaults to `'p'`
+
+## Dependencies
+- React (for types and component definition)
+- No custom token dependency — uses Tailwind's built-in `text-sm` (14px)
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export: `export const Body = (props: BodyProps) => { ... }`
+- Renders the element specified by `as` prop (default `p`)
+- Typography: `text-sm` (14px, Tailwind built-in), default `--font-weight-normal` (400)
+- Line height: `leading-tight`
+- Color: `currentColor` (inherits from parent)
+- Weight prop maps to: regular → `font-normal`, medium → `font-medium`, semibold → `font-semibold`, bold → `font-bold`
+- Compose classes with template literals (no cn/clsx)
+- Additional `className` is appended to base classes
+
+## Examples
+```
+<Body>The quick brown fox</Body>
+<Body weight="bold">Bold body text</Body>
+<Body as="span">Inline body text</Body>
+<Body weight="semibold" as="span">Nav link text</Body>
+```

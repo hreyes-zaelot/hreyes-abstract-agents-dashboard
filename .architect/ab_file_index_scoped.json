@@ -1,14 +1,14 @@
 {
-  "total_files": 8,
+  "total_files": 13,
   "files": [
     {
-      "file_path": "web/src/app/layout.ab",
+      "file_path": "web/src/app/page.test.ab",
       "dependencies": [
-        "web/src/app/globals.css.ab"
+        "web/src/app/page.ab"
       ],
       "action": "update",
-      "purpose": "Root layout for the Next.js App Router",
-      "implementation_file": "web/src/app/layout.test.tsx"
+      "purpose": "Unit tests for the home page component",
+      "implementation_file": "web/src/app/page.test.tsx"
     },
     {
       "file_path": "web/src/app/design-system/page.test.ab",
@@ -27,40 +27,24 @@
       "implementation_file": "web/src/app/page.test.tsx"
     },
     {
-      "file_path": "web/src/app/globals.test.ab",
+      "file_path": "web/src/components/atoms/Chip/index.ab",
       "dependencies": [
-        "web/src/app/globals.css.ab"
+        "web/src/components/atoms/Chip/Chip.ab"
       ],
       "action": "update",
-      "purpose": "Unit tests for globals.css content validation",
-      "implementation_file": "web/src/app/globals.test.ts"
+      "purpose": "Barrel export for the Chip atom",
+      "implementation_file": "web/src/components/atoms/Chip/index.ts"
     },
     {
       "file_path": "web/src/app/design-system/page.ab",
-      "dependencies": [],
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Chip/Chip.ab"
+      ],
       "action": "update",
       "purpose": "Design System showcase page at /design-system",
       "implementation_file": "web/src/app/design-system/page.test.tsx"
-    },
-    {
-      "file_path": "web/src/app/layout.test.ab",
-      "dependencies": [
-        "web/src/app/layout.ab"
-      ],
-      "action": "update",
-      "purpose": "Unit tests for the root layout component",
-      "implementation_file": "web/src/app/layout.test.tsx"
-    },
-    {
-      "file_path": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
-      "dependencies": [
-        "web/src/app/page.ab",
-        "web/src/app/design-system/page.ab",
-        "web/src/app/layout.ab"
-      ],
-      "action": "update",
-      "purpose": "A user navigates from the home page to the Design System page",
-      "implementation_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh"
     },
     {
       "file_path": "web/src/app/globals.css.ab",
@@ -68,6 +52,73 @@
       "action": "update",
       "purpose": "Tailwind CSS v4 global stylesheet and design token entry point",
       "implementation_file": "web/src/app/globals.css"
+    },
+    {
+      "file_path": "web/src/components/atoms/Chip/Chip.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Reusable Chip atom component for status indicators",
+      "implementation_file": "web/src/components/atoms/Chip/Chip.tsx"
+    },
+    {
+      "file_path": "web/src/app/layout.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Root layout for the Next.js App Router",
+      "implementation_file": "web/src/app/layout.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Button/Button.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Reusable Button atom component",
+      "implementation_file": "web/src/components/atoms/Button/Button.tsx"
+    },
+    {
+      "file_path": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/page.ab",
+        "web/src/app/design-system/page.ab",
+        "web/src/app/layout.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Chip/Chip.ab"
+      ],
+      "action": "update",
+      "purpose": "A user navigates from the home page to the Design System page and verifies all sections are rendered",
+      "implementation_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh"
+    },
+    {
+      "file_path": "web/src/components/atoms/Button/index.ab",
+      "dependencies": [
+        "web/src/components/atoms/Button/Button.ab"
+      ],
+      "action": "update",
+      "purpose": "Barrel export for the Button atom",
+      "implementation_file": "web/src/components/atoms/Button/index.ts"
+    },
+    {
+      "file_path": "web/src/components/atoms/Chip/__tests__/Chip.test.ab",
+      "dependencies": [
+        "web/src/components/atoms/Chip/Chip.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for the Chip component",
+      "implementation_file": "web/src/components/atoms/Chip/__tests__/Chip.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Button/__tests__/Button.test.ab",
+      "dependencies": [
+        "web/src/components/atoms/Button/Button.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for the Button component",
+      "implementation_file": "web/src/components/atoms/Button/__tests__/Button.test.tsx"
     }
   ]
 }

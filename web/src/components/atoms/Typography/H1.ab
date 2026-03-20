@@ -1,0 +1,44 @@
+# File: web/src/components/atoms/Typography/H1.tsx
+# Purpose: Typography atom for page titles
+# Dependencies: [web/src/app/globals.css.ab]
+
+## Overview
+A typography atom component for rendering page titles. Renders an `h1` element by default with 32px bold styling. All text inherits color from the parent via `currentColor`. Client component.
+
+## Interface
+- Named export: `H1`
+- Named export: `H1Props` (TypeScript interface)
+
+```
+interface H1Props {
+  children: React.ReactNode
+  weight?: 'regular' | 'medium' | 'semibold' | 'bold'
+  as?: React.ElementType
+  className?: string
+}
+```
+
+- `weight` defaults to `'bold'`
+- `as` defaults to `'h1'`
+
+## Dependencies
+- `globals.css` (consumes `--font-size-h1` token)
+- React (for types and component definition)
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export: `export const H1 = (props: H1Props) => { ... }`
+- Renders the element specified by `as` prop (default `h1`)
+- Typography: `--font-size-h1` (32px), default `--font-weight-bold` (700)
+- Line height: `leading-tight`
+- Color: `currentColor` (inherits from parent)
+- Weight prop maps to: regular → `font-normal`, medium → `font-medium`, semibold → `font-semibold`, bold → `font-bold`
+- Compose classes with template literals (no cn/clsx)
+- Additional `className` is appended to base classes
+
+## Examples
+```
+<H1>Spec Dashboard</H1>
+<H1 weight="regular">Light Title</H1>
+<H1 as="div">Non-semantic Title</H1>
+```

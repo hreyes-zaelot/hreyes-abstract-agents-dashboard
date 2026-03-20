@@ -1,0 +1,44 @@
+# File: web/src/components/atoms/Typography/Label.tsx
+# Purpose: Typography atom for labels, captions, and metadata
+# Dependencies: [web/src/app/globals.css.ab]
+
+## Overview
+A typography atom component for rendering labels, captions, and metadata text. Renders a `span` element by default with 11px semibold styling. All text inherits color from the parent via `currentColor`. Client component.
+
+## Interface
+- Named export: `Label`
+- Named export: `LabelProps` (TypeScript interface)
+
+```
+interface LabelProps {
+  children: React.ReactNode
+  weight?: 'regular' | 'medium' | 'semibold' | 'bold'
+  as?: React.ElementType
+  className?: string
+}
+```
+
+- `weight` defaults to `'semibold'`
+- `as` defaults to `'span'`
+
+## Dependencies
+- `globals.css` (consumes `--font-size-label` token)
+- React (for types and component definition)
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export: `export const Label = (props: LabelProps) => { ... }`
+- Renders the element specified by `as` prop (default `span`)
+- Typography: `--font-size-label` (11px), default `--font-weight-semibold` (600)
+- Line height: `leading-none` (line-height: 1) — differs from all other Typography components which use `leading-tight`
+- Color: `currentColor` (inherits from parent)
+- Weight prop maps to: regular → `font-normal`, medium → `font-medium`, semibold → `font-semibold`, bold → `font-bold`
+- Compose classes with template literals (no cn/clsx)
+- Additional `className` is appended to base classes
+
+## Examples
+```
+<Label>SPEC STATUS</Label>
+<Label weight="bold">Bold Label</Label>
+<Label as="p">Block-level Label</Label>
+```

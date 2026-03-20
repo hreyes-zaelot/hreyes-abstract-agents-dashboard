@@ -1,0 +1,44 @@
+# File: web/src/components/atoms/Typography/__tests__/H2.test.tsx
+# Purpose: Unit tests for the H2 typography component
+# Dependencies: [web/src/components/atoms/Typography/H2.ab]
+
+## Overview
+Unit tests for the H2 component verifying correct element rendering, class application, weight overrides, polymorphic `as` prop, and className forwarding.
+
+## Test Cases
+- Test: Renders an h2 element by default
+  - Given: H2 is rendered with children "Section Title"
+  - When: The DOM is queried by role "heading" with level 2
+  - Then: An h2 element with text "Section Title" is present
+
+- Test: Applies text-h2 and font-semibold classes by default
+  - Given: H2 is rendered with children "Section Title"
+  - When: The heading element's classes are inspected
+  - Then: The element has the h2 font-size class and semibold font-weight class
+
+- Test: Applies leading-tight line-height class
+  - Given: H2 is rendered
+  - When: The heading element's classes are inspected
+  - Then: The element has the tight line-height class
+
+- Test: Weight prop overrides default semibold weight
+  - Given: H2 is rendered with weight="bold"
+  - When: The heading element's classes are inspected
+  - Then: The element has font-bold class instead of font-semibold
+
+- Test: Polymorphic as prop changes rendered element
+  - Given: H2 is rendered with as="h3"
+  - When: The rendered output is inspected
+  - Then: An h3 element is rendered instead of h2
+
+- Test: className prop is appended to base classes
+  - Given: H2 is rendered with className="mb-2"
+  - When: The heading element's classes are inspected
+  - Then: The element has both base typography classes and "mb-2"
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use `screen.getByRole('heading', { level: 2 })` for default element queries
+- Component is pure — no mocks needed

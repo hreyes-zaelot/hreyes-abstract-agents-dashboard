@@ -1,0 +1,44 @@
+# File: web/src/components/atoms/Typography/__tests__/H1.test.tsx
+# Purpose: Unit tests for the H1 typography component
+# Dependencies: [web/src/components/atoms/Typography/H1.ab]
+
+## Overview
+Unit tests for the H1 component verifying correct element rendering, class application, weight overrides, polymorphic `as` prop, and className forwarding.
+
+## Test Cases
+- Test: Renders an h1 element by default
+  - Given: H1 is rendered with children "Page Title"
+  - When: The DOM is queried by role "heading" with level 1
+  - Then: An h1 element with text "Page Title" is present
+
+- Test: Applies text-h1 and font-bold classes by default
+  - Given: H1 is rendered with children "Page Title"
+  - When: The heading element's classes are inspected
+  - Then: The element has the h1 font-size class and bold font-weight class
+
+- Test: Applies leading-tight line-height class
+  - Given: H1 is rendered
+  - When: The heading element's classes are inspected
+  - Then: The element has the tight line-height class
+
+- Test: Weight prop overrides default bold weight
+  - Given: H1 is rendered with weight="regular"
+  - When: The heading element's classes are inspected
+  - Then: The element has font-normal class instead of font-bold
+
+- Test: Polymorphic as prop changes rendered element
+  - Given: H1 is rendered with as="span"
+  - When: The rendered output is inspected
+  - Then: A span element is rendered instead of h1
+
+- Test: className prop is appended to base classes
+  - Given: H1 is rendered with className="mt-4"
+  - When: The heading element's classes are inspected
+  - Then: The element has both base typography classes and "mt-4"
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use `screen.getByRole('heading', { level: 1 })` for default element queries
+- Component is pure — no mocks needed

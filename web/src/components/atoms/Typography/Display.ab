@@ -1,0 +1,44 @@
+# File: web/src/components/atoms/Typography/Display.tsx
+# Purpose: Typography atom for hero/display text
+# Dependencies: [web/src/app/globals.css.ab]
+
+## Overview
+A typography atom component for rendering hero and display-level text. Renders an `h1` element by default with 52px bold styling. All text inherits color from the parent via `currentColor`. Client component.
+
+## Interface
+- Named export: `Display`
+- Named export: `DisplayProps` (TypeScript interface)
+
+```
+interface DisplayProps {
+  children: React.ReactNode
+  weight?: 'regular' | 'medium' | 'semibold' | 'bold'
+  as?: React.ElementType
+  className?: string
+}
+```
+
+- `weight` defaults to `'bold'`
+- `as` defaults to `'h1'`
+
+## Dependencies
+- `globals.css` (consumes `--font-size-display` token)
+- React (for types and component definition)
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export: `export const Display = (props: DisplayProps) => { ... }`
+- Renders the element specified by `as` prop (default `h1`)
+- Typography: `--font-size-display` (52px), default `--font-weight-bold` (700)
+- Line height: `leading-tight`
+- Color: `currentColor` (inherits from parent)
+- Weight prop maps to: regular → `font-normal`, medium → `font-medium`, semibold → `font-semibold`, bold → `font-bold`
+- Compose classes with template literals (no cn/clsx)
+- Additional `className` is appended to base classes
+
+## Examples
+```
+<Display>SpecRun Platform</Display>
+<Display weight="semibold">Lighter Display</Display>
+<Display as="span">Inline Display</Display>
+```

@@ -1,0 +1,25 @@
+# File: web/src/components/atoms/Typography/index.ts
+# Purpose: Barrel export re-exporting all 5 Typography components
+# Dependencies: [web/src/components/atoms/Typography/Display.ab, web/src/components/atoms/Typography/H1.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab]
+
+## Overview
+Barrel export file re-exporting all 5 Typography components and their prop types from their respective modules.
+
+## Interface
+- Re-exports: `Display`, `DisplayProps`, `H1`, `H1Props`, `H2`, `H2Props`, `Body`, `BodyProps`, `Label`, `LabelProps`
+
+## Dependencies
+- `./Display` — Display component and props type
+- `./H1` — H1 component and props type
+- `./H2` — H2 component and props type
+- `./Body` — Body component and props type
+- `./Label` — Label component and props type
+
+## Implementation Notes
+- Plain TypeScript file — no `'use client'` directive needed
+- Re-export pattern: `export { Display, type DisplayProps } from './Display'` (and similarly for H1, H2, Body, Label)
+
+## Examples
+```
+import { Display, H1, H2, Body, Label } from '@/components/atoms/Typography'
+```

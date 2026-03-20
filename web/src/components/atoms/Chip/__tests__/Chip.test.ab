@@ -3,7 +3,7 @@
 # Dependencies: [web/src/components/atoms/Chip/Chip.ab]
 
 ## Overview
-Unit tests for the Chip component covering all status variants, interaction states, and the deselectable behavior.
+Unit tests for the Chip component covering all status variants, interaction states, and the deselectable behavior. Tests account for the Label typography component wrapping chip text content.
 
 ## Test Cases
 - Test: Renders backlog status with correct styling
@@ -35,6 +35,11 @@ Unit tests for the Chip component covering all status variants, interaction stat
   - Given: Chip is rendered with children "My Status"
   - When: The DOM is queried for text "My Status"
   - Then: The text is present inside the chip
+
+- Test: Chip text is rendered via Label component
+  - Given: Chip is rendered with status="backlog" and children "Backlog"
+  - When: The chip's internal structure is inspected
+  - Then: The text is inside a span element (Label renders as span by default) with label font-size class
 
 - Test: Renders colored dot indicator
   - Given: Chip is rendered with status="in-progress"
@@ -79,3 +84,4 @@ Vitest + React Testing Library
 - Use `screen.getByTestId('chip')` for chip container queries
 - Use `userEvent.click()` for click interactions
 - Use `userEvent.setup()` before interactions for proper event handling
+- Text content queries (getByText) still work since Label renders children as text

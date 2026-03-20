@@ -1,0 +1,49 @@
+# File: web/src/components/atoms/Typography/__tests__/Body.test.tsx
+# Purpose: Unit tests for the Body typography component
+# Dependencies: [web/src/components/atoms/Typography/Body.ab]
+
+## Overview
+Unit tests for the Body component verifying correct element rendering, class application, weight overrides, polymorphic `as` prop, and className forwarding.
+
+## Test Cases
+- Test: Renders a p element by default
+  - Given: Body is rendered with children "Some text"
+  - When: The rendered output is inspected
+  - Then: A p element with text "Some text" is present
+
+- Test: Applies text-sm and font-normal classes by default
+  - Given: Body is rendered with children "Some text"
+  - When: The p element's classes are inspected
+  - Then: The element has the sm font-size class and normal font-weight class
+
+- Test: Applies leading-tight line-height class
+  - Given: Body is rendered
+  - When: The p element's classes are inspected
+  - Then: The element has the tight line-height class
+
+- Test: Weight prop overrides default regular weight with bold
+  - Given: Body is rendered with weight="bold"
+  - When: The p element's classes are inspected
+  - Then: The element has font-bold class instead of font-normal
+
+- Test: Weight prop applies semibold weight
+  - Given: Body is rendered with weight="semibold"
+  - When: The p element's classes are inspected
+  - Then: The element has font-semibold class
+
+- Test: Polymorphic as prop changes rendered element to span
+  - Given: Body is rendered with as="span"
+  - When: The rendered output is inspected
+  - Then: A span element is rendered instead of p
+
+- Test: className prop is appended to base classes
+  - Given: Body is rendered with className="text-red-500"
+  - When: The p element's classes are inspected
+  - Then: The element has both base typography classes and "text-red-500"
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use `screen.getByText()` for text content queries since `p` has no implicit ARIA role
+- Component is pure — no mocks needed

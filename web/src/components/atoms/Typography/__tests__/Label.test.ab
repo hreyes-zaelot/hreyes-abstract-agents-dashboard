@@ -1,0 +1,50 @@
+# File: web/src/components/atoms/Typography/__tests__/Label.test.tsx
+# Purpose: Unit tests for the Label typography component
+# Dependencies: [web/src/components/atoms/Typography/Label.ab]
+
+## Overview
+Unit tests for the Label component verifying correct element rendering, class application, weight overrides, polymorphic `as` prop, className forwarding, and the distinct leading-none line-height.
+
+## Test Cases
+- Test: Renders a span element by default
+  - Given: Label is rendered with children "Status"
+  - When: The rendered output is inspected
+  - Then: A span element with text "Status" is present
+
+- Test: Applies text-label and font-semibold classes by default
+  - Given: Label is rendered with children "Status"
+  - When: The span element's classes are inspected
+  - Then: The element has the label font-size class and semibold font-weight class
+
+- Test: Applies leading-none line-height class (not leading-tight)
+  - Given: Label is rendered
+  - When: The span element's classes are inspected
+  - Then: The element has leading-none class (not leading-tight)
+
+- Test: Weight prop overrides default semibold weight with bold
+  - Given: Label is rendered with weight="bold"
+  - When: The span element's classes are inspected
+  - Then: The element has font-bold class instead of font-semibold
+
+- Test: Weight prop applies regular weight
+  - Given: Label is rendered with weight="regular"
+  - When: The span element's classes are inspected
+  - Then: The element has font-normal class
+
+- Test: Polymorphic as prop changes rendered element to p
+  - Given: Label is rendered with as="p"
+  - When: The rendered output is inspected
+  - Then: A p element is rendered instead of span
+
+- Test: className prop is appended to base classes
+  - Given: Label is rendered with className="uppercase"
+  - When: The span element's classes are inspected
+  - Then: The element has both base typography classes and "uppercase"
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use `screen.getByText()` for text content queries since `span` has no implicit ARIA role
+- Component is pure — no mocks needed
+- Key distinction from other Typography components: uses `leading-none` instead of `leading-tight`

@@ -3,7 +3,7 @@
 # Dependencies: [web/src/components/atoms/Button/Button.ab]
 
 ## Overview
-Unit tests for the Button component covering all variants, states, and interactions.
+Unit tests for the Button component covering all variants, states, and interactions. Tests account for the Body typography component wrapping button text content.
 
 ## Test Cases
 - Test: Renders with default (primary) variant
@@ -40,6 +40,11 @@ Unit tests for the Button component covering all variants, states, and interacti
   - Given: Button is rendered with children "Submit"
   - When: The DOM is queried for text "Submit"
   - Then: The text is present inside the button
+
+- Test: Button text is wrapped in a Body component rendered as span
+  - Given: Button is rendered with variant="primary" and children "Click me"
+  - When: The button's internal structure is inspected
+  - Then: The text is inside a span element (Body with as="span") within the button
 
 - Test: Handles click events
   - Given: Button is rendered with an onClick handler
@@ -83,3 +88,5 @@ Vitest + React Testing Library
 - Use `screen.getByRole('button')` for button queries
 - Use `userEvent.click()` for click interactions
 - Use `userEvent.setup()` before interactions for proper event handling
+- Text content queries (getByText) still work since Body renders children as text
+- Font-size and font-weight classes are now on the Body/span child element, not directly on the button

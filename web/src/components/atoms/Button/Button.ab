@@ -1,9 +1,9 @@
 # File: web/src/components/atoms/Button/Button.tsx
 # Purpose: Reusable Button atom component
-# Dependencies: [web/src/app/globals.css.ab]
+# Dependencies: [web/src/app/globals.css.ab, web/src/components/atoms/Typography/Body.ab]
 
 ## Overview
-A reusable button component supporting multiple visual variants, disabled state, and loading state. Client component with interactive states (hover, focus, click). All variants use pill shape and consistent padding from the Figma design.
+A reusable button component supporting multiple visual variants, disabled state, and loading state. Client component with interactive states (hover, focus, click). All variants use pill shape and consistent padding from the Figma design. Button text is rendered via the Body typography component for consistent typographic styling.
 
 ## Interface
 - Named export: `Button`
@@ -24,6 +24,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 ## Dependencies
 - `globals.css` (consumes `--color-primary-400`, `--color-neutral-950`, `--color-neutral-50`, `--color-neutral-200`, `--color-neutral-500`, `--color-neutral-700` tokens)
+- `@/components/atoms/Typography` — Body component for text rendering
 - React (for types and component definition)
 
 ## Implementation Notes
@@ -35,32 +36,40 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 - Content is centered horizontally and vertically within the button
 - Button width is sized to content (not full-width)
 
+### Text Rendering (Typography Retrofit)
+- All button text children are wrapped in a Body component with `as="span"` (inline, not block `<p>`)
+- Text weight per variant:
+  - **Primary**: `<Body as="span" weight="bold">` — `--font-weight-bold` (700)
+  - **Secondary**: `<Body as="span" weight="bold">` — `--font-weight-bold` (700)
+  - **Tertiary**: `<Body as="span" weight="medium">` — `--font-weight-medium` (500)
+  - **Ghost**: `<Body as="span">` — default `--font-weight-normal` (400)
+  - **Icon**: No Body wrapper needed (icon-only content)
+- Raw `text-sm` and `font-*` classes are removed from the button's text styling — those are now handled by Body
+- Loading spinner text is also wrapped in Body with the appropriate variant weight
+- Text color is controlled on the button element itself so that Body inherits via `currentColor`
+
 ### Variant Styles
 
 **Primary:**
 - Background: `--color-primary-400` (#E8C030)
 - Text: `--color-neutral-950` (#111111)
-- Font: `text-sm` (14px), `--font-weight-bold` (700)
 
 **Secondary:**
 - Background: `--color-neutral-950` (#111111)
 - Text: white (#FFFFFF)
-- Font: `text-sm` (14px), `--font-weight-bold` (700)
 
 **Tertiary (Outline):**
 - Background: white (#FFFFFF)
 - Border: 1.5px solid `--color-neutral-200` (#DEDEDE)
 - Text: `--color-neutral-700` (#1A1A1A) /* Approx: design value #3D3D3D; nearest token --color-neutral-700 (#1A1A1A) */
-- Font: `text-sm` (14px), `--font-weight-medium` (500)
 
 **Ghost:**
 - Background: `--color-neutral-50` (#F7F7F7)
 - Text: `--color-neutral-500` (#6B6B6B)
-- Font: `text-sm` (14px), `--font-weight-normal` (400)
 
 **Icon:**
 - Same styling as ghost variant but with equal padding on all sides (16px) for a square shape
-- Designed for icon-only content
+- Designed for icon-only content — no Body wrapper
 
 ### States
 

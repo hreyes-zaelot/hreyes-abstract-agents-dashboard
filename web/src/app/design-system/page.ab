@@ -1,9 +1,9 @@
 # File: web/src/app/design-system/page.tsx
 # Purpose: Design System showcase page at /design-system
-# Dependencies: [web/src/app/globals.css.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Chip/Chip.ab]
+# Dependencies: [web/src/app/globals.css.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Display.ab, web/src/components/atoms/Typography/H1.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab]
 
 ## Overview
-A dedicated page for rendering all design system tokens and component variants. Server Component that displays 5 labeled sections: Colors, Typography, Borders, Buttons, and Chips. Each section showcases the respective tokens or components with labels and key properties. Imports Button and Chip client components from the atoms layer.
+A dedicated page for rendering all design system tokens and component variants. Server Component that displays 5 labeled sections: Colors, Typography, Borders, Buttons, and Chips. Each section showcases the respective tokens or components with labels and key properties. Imports Button, Chip, and all Typography client components from the atoms layer. The Typography section renders each type style using its actual Typography component.
 
 ## Interface
 - Default export: DesignSystemPage component (no props)
@@ -12,6 +12,7 @@ A dedicated page for rendering all design system tokens and component variants. 
 ## Dependencies
 - `@/components/atoms/Button` — Button component for the Buttons section
 - `@/components/atoms/Chip` — Chip component for the Chips section
+- `@/components/atoms/Typography` — Display, H1, H2, Body, Label components for the Typography section
 - `globals.css` — all design tokens consumed via Tailwind utility classes
 
 ## Implementation Notes
@@ -36,15 +37,18 @@ A dedicated page for rendering all design system tokens and component variants. 
 - Hex value: `--font-size-label` (11px) or 8px, `--font-weight-normal` (400), `--color-neutral-400`
 
 ### 2. Typography Section (`data-testid="typography-section"`)
-- Section heading: `h2` with text "Typography"
-- Render each type style as a labeled sample:
-  - **Display**: Sample text "SpecRun Platform" rendered at `--font-size-display` (52px), `--font-weight-bold` (700). Label: "Display  52px · Bold"
-  - **H1**: Sample text "Spec Dashboard" rendered at `--font-size-h1` (32px), `--font-weight-bold` (700). Label: "H1  32px · Bold"
-  - **H2**: Sample text "Run Dashboard" rendered at `--font-size-h2` (22px), `--font-weight-semibold` (600). Label: "H2  22px · SemiBold"
-  - **Body**: Sample text "The quick brown fox" rendered at `text-sm` (14px), `--font-weight-normal` (400). Label: "Body  14px · Regular"
-  - **Label**: Sample text "SPEC STATUS" rendered at `--font-size-label` (11px), `--font-weight-semibold` (600). Label: "Label  11px · SemiBold"
-- Each sample has the label above or beside it in a muted color (`--color-neutral-400`)
-- Sample text uses `--color-neutral-950`
+- Section heading: use `<Label>` component with text "TYPOGRAPHY — Instrument Sans" in `--color-neutral-500` — matching the Figma design (11px, semibold)
+- Render each type style as a labeled sample, using the actual Typography component for the sample text:
+  - **Display**: Metadata label "Display  52px · Bold" above the sample. Sample: `<Display>SpecRun Platform</Display>` in `--color-neutral-950`
+  - **H1**: Metadata label "H1  32px · Bold" above the sample. Sample: `<H1>Spec Dashboard</H1>` in `--color-neutral-950`
+  - **H2**: Metadata label "H2  22px · SemiBold" above the sample. Sample: `<H2>Run Dashboard</H2>` in `--color-neutral-950`
+  - **Body**: Metadata label "Body  14px · Regular" above the sample. Sample: `<Body>The quick brown fox</Body>` in `--color-neutral-950`
+  - **Label**: Metadata label "Label  11px · SemiBold" above the sample. Sample: `<Label>SPEC STATUS</Label>` in `--color-neutral-950`
+- Metadata labels are positioned above each sample text
+- Metadata label styling: 10px font-size, `--font-weight-normal` (400), color `--color-neutral-400` (~#C4C4C4 in Figma ≈ `--color-neutral-400` #9D9D9D nearest match). These are rendered as plain `<span>` elements since 10px regular weight does not match any Typography component.
+- Layout: vertical stack of 5 type style groups with spacing between each group
+- Gap between metadata label and sample text: ~10px
+- Gap between type style groups: ~28px (per Figma spacing between groups)
 
 ### 3. Borders Section (`data-testid="borders-section"`)
 - Section heading: `h2` with text "Borders"
@@ -91,4 +95,5 @@ A dedicated page for rendering all design system tokens and component variants. 
 ```
 // Accessible at /design-system route
 // Renders all tokens and components for visual reference
+// Typography section uses actual Typography components for sample rendering
 ```

@@ -1,9 +1,9 @@
 # File: web/src/components/atoms/Chip/Chip.tsx
 # Purpose: Reusable Chip atom component for status indicators
-# Dependencies: [web/src/app/globals.css.ab]
+# Dependencies: [web/src/app/globals.css.ab, web/src/components/atoms/Typography/Label.ab]
 
 ## Overview
-A reusable chip/badge component for displaying status information. Each chip has a colored dot indicator, text label, pill shape, and 1px border. Supports 5 status variants mapped to distinct color palettes, plus disabled, selected, and deselectable interaction states. Client component with interactive capabilities.
+A reusable chip/badge component for displaying status information. Each chip has a colored dot indicator, text label, pill shape, and 1px border. Supports 5 status variants mapped to distinct color palettes, plus disabled, selected, and deselectable interaction states. Client component with interactive capabilities. Chip text is rendered via the Label typography component.
 
 ## Interface
 - Named export: `Chip`
@@ -25,6 +25,7 @@ interface ChipProps {
 
 ## Dependencies
 - `globals.css` (consumes `--color-neutral-*` tokens for the backlog variant; other status colors use Tailwind built-in blue, violet, red, green palettes)
+- `@/components/atoms/Typography` — Label component for text rendering
 - React (for types and component definition)
 
 ## Implementation Notes
@@ -39,8 +40,8 @@ interface ChipProps {
 - Horizontal padding: 8px (`px-2`)
 
 ### Chip Elements
-1. **Colored dot**: 7px x 7px circle (use `--spacing-1.5` width/height approximation, or explicit 7px via a small rounded-full element). Dot color varies by status.
-2. **Text label**: `--font-size-chip` (10px), `--font-weight-semibold` (600). Text color varies by status.
+1. **Colored dot**: 7px x 7px circle (use a small rounded-full element). Dot color varies by status.
+2. **Text label**: Rendered via `<Label>` component (11px, semibold by default). Label handles sizing and weight — no raw font-size or font-weight classes on the text element. Text color is set on the chip's text wrapper so Label inherits via `currentColor`. Note: this changes chip text from the previous 10px (`--font-size-chip`) to 11px (`--font-size-label`), aligning with the typography system.
 3. **Remove button** (conditional): Small close/x icon, only rendered when `onRemove` is provided. Clicking calls `onRemove`.
 
 ### Status Color Mapping (all use Tailwind built-in colors except backlog)
