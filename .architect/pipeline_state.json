@@ -2,7 +2,7 @@
   "step": "validate_mapping",
   "spec_id": "sp-02-create-spec-flow",
   "spec_name": "sp-02-create-spec-flow.spec",
-  "iteration": 11,
+  "iteration": 12,
   "status": "in_progress",
   "branch_name": "spec/sp-02-create-spec-flow-sp-02-create-spec-flow-from-sp-01-specs-dashboard"
 }
