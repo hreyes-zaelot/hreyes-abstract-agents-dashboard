@@ -1,0 +1,32 @@
+
+> template@0.1.0 build /Users/ramiro/Projects/Zaelot Tools/abstract-agents/dashboard/web
+> next build --turbopack
+
+   ▲ Next.js 15.5.2 (Turbopack)
+
+   Creating an optimized production build ...
+ ✓ Finished writing to disk in 32ms
+ ✓ Compiled successfully in 1391ms
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/5) ...
+   Generating static pages (1/5) 
+   Generating static pages (2/5) 
+   Generating static pages (3/5) 
+ ✓ Generating static pages (5/5)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                         Size  First Load JS
+┌ ○ /                             3.4 kB         117 kB
+├ ○ /_not-found                      0 B         114 kB
+└ ○ /design-system               1.09 kB         115 kB
++ First Load JS shared by all     118 kB
+  ├ chunks/1d1899032340a651.js     24 kB
+  ├ chunks/7f90fcd75c4de1bb.js   17.2 kB
+  ├ chunks/86c28267d62cde8e.js   59.2 kB
+  └ other shared chunks (total)  17.8 kB
+
+
+○  (Static)  prerendered as static content
+
