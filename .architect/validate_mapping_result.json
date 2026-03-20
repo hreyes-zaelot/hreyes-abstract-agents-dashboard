@@ -11,6 +11,6 @@
     "app.ab",
     "api/auth_routes.ab"
   ],
-  "checked": 33,
+  "checked": 10,
   "next_step": "translate_ab_to_code"
 }
