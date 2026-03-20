@@ -26,4 +26,4 @@ Vitest + React Testing Library
 
 ## Notes
 - Use `document.documentElement` and `document.body` for assertions (not container queries) because happy-dom/jsdom hoist `<html>` and `<body>` to the document root
-- Mock `next/font/google` if the font import causes issues in the test environment
+- No font mocking needed — layout does not use `next/font/google`

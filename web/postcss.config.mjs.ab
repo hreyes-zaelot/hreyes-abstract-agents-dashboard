@@ -12,7 +12,9 @@ Default export: a PostCSS config object with a `plugins` array containing the Ta
 - External: `@tailwindcss/postcss` (^4) — the official Tailwind CSS v4 PostCSS plugin
 
 ## Implementation Notes
-- Uses ES module syntax (`import` / `export default`)
-- Single plugin: `tailwindcss` imported from `@tailwindcss/postcss`
+- Uses ES module syntax (`export default`)
+- Plugins MUST be specified as an object with string keys (package names), NOT as imported functions — Next.js requires this format and will throw "PostCSS Plugin was passed as a function" if a function is used
+- Correct format: `plugins: { '@tailwindcss/postcss': {} }` (string key, options object value)
+- Do NOT import the plugin and pass it as a function: `import tailwindcss from '...'` then `plugins: [tailwindcss]` is WRONG for Next.js
 - No additional PostCSS plugins (no autoprefixer, cssnano, etc.)
 - Tailwind v4 handles vendor prefixing internally, so autoprefixer is not needed

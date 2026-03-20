@@ -1,10 +1,6 @@
 import { render } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import RootLayout from './layout';
-
-vi.mock('next/font/google', () => ({
-  Inter: () => ({ className: 'mock-inter' }),
-}));
 
 describe('RootLayout', () => {
   it('renders html element with lang attribute set to "en"', () => {
