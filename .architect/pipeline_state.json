@@ -1,5 +1,5 @@
 {
-  "step": "review_code",
+  "step": "test_and_fix",
   "spec_id": "sp-11-create-spec-with-file-and-figma",
   "spec_name": "sp-11-create-spec-with-file-and-figma.spec",
   "iteration": 1,

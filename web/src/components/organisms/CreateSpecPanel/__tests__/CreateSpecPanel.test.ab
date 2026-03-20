@@ -88,9 +88,9 @@ Unit tests for the CreateSpecPanel organism component.
   - Then: useCreateSpec.mutate is called with { title: "Auth Flow", content: "...", figma: [{ name: "Design", url: "https://figma.com/..." }] }
 
 - Test: Form reset clears Figma entries
-  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", form filled with figma entries, mutation succeeds
-  - When: The mutation onSuccess callback fires
-  - Then: Figma entries are cleared (no entry rows visible)
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", title and content filled, one figma entry with Name="Design" and Link="https://figma.com/..." (both filled so submit is enabled), Create button clicked
+  - When: The mutation onSuccess callback fires (wrapped in act())
+  - Then: Figma entries are cleared (no × remove buttons visible)
 
 - Test: Resets form and closes on successful creation
   - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", form filled out, mutation succeeds
@@ -106,3 +106,5 @@ Vitest + React Testing Library
 - Use userEvent for typing and clicking
 - All renders must include spaceName prop
 - Verify form reset by checking field values after success
+- The Create button is disabled when any Figma entry has empty Name or Link — always fill both fields before clicking submit in tests that need the mutation to fire
+- When calling the mutation's onSuccess callback directly in tests, wrap it in `await act(async () => { ... })` to flush React state updates before asserting DOM changes

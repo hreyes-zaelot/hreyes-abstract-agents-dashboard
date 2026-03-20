@@ -1,11 +1,17 @@
 {
   "success": true,
-  "total_tests": 64,
-  "passed": 64,
+  "total_tests": 277,
+  "passed": 277,
   "failed": 0,
   "failed_tests": [],
   "ab_files_fixed": [],
-  "fixes_applied": [],
-  "summary": "All 64 unit tests passing across web (44 tests: SpecsPage, SpecCard, SpecsList, useMergedSpecs) and API (20 tests: test_specs).",
+  "fixes_applied": [
+    {
+      "file": "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.tsx",
+      "type": "direct_fix",
+      "description": "Fixed 'form reset clears Figma entries on success' test: (1) added Name and Link inputs fill before submitting (Create button was disabled with empty Figma fields so mutate was never called), (2) wrapped successCallback invocation in await act() to flush React state updates before DOM assertion. Also added act import."
+    }
+  ],
+  "summary": "All 250 web (Vitest) and 27 API (pytest) tests passing. One test had two issues: Figma entry fields were not filled before submitting (disabling the button), and the success callback was not wrapped in act().",
   "next_step": "install_and_start"
 }

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { CreateSpecPanel } from '../CreateSpecPanel';
@@ -321,9 +321,11 @@ describe('CreateSpecPanel', () => {
     await user.type(screen.getByRole('textbox', { name: /title/i }), 'Test');
     await user.type(screen.getByTestId('markdown-editor'), 'Content');
     await user.click(screen.getByTestId('create-spec-add-figma'));
+    await user.type(screen.getByRole('textbox', { name: /name/i }), 'Design');
+    await user.type(screen.getByRole('textbox', { name: /link/i }), 'https://figma.com/...');
     await user.click(screen.getByTestId('create-spec-submit'));
 
-    successCallback?.();
+    await act(async () => { successCallback?.(); });
 
     expect(screen.queryByRole('button', { name: '×' })).not.toBeInTheDocument();
   });
