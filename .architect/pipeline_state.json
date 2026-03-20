@@ -1,5 +1,5 @@
 {
-  "step": "fix_compilation_errors",
+  "step": "review_code",
   "spec_id": "sp-03-spec-detail-panel",
   "spec_name": "sp-03-spec-detail-panel.spec",
   "iteration": 1,
