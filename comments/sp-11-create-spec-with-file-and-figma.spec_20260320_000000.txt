@@ -1,0 +1,129 @@
+================================================================================
+FINAL REPORT — sp-11-create-spec-with-file-and-figma.spec
+Generated: 2026-03-20T00:00:00Z
+Status: SUCCESS
+================================================================================
+
+## Summary
+
+Successfully implemented spec sp-11: "Create Spec with File and Figma". This
+feature adds two interrelated capabilities to the Create Spec flow:
+
+  1. Figma file references as structured data (FigmaRef: name + url) throughout
+     the UI, API schemas, and database.
+  2. Writing newly created specs to disk as `.spec` files with YAML frontmatter
+     (id, title, optional figma entries) followed by spec content.
+
+All 277 tests pass (250 web/Vitest + 27 API/pytest). No linting issues.
+
+--------------------------------------------------------------------------------
+## Stage Results
+--------------------------------------------------------------------------------
+
+PLAN           ✓ success
+  - 11 AB files identified for modification (0 new files, 0 deletions)
+  - Architecture: no new DB migration needed (figma JSON column already exists)
+  - Key layers: schemas → service → config (backend); types → components (web)
+
+GENERATE       ✓ success
+  - 11 AB files updated covering all layers end-to-end
+  - Figma section added to CreateSpecPanel with dynamic entry rows
+  - YAML frontmatter file write logic added to spec_service
+  - All test AB files extended with new figma-related test cases
+
+TRANSLATE      ✓ success
+  - 11 AB files translated to implementation code (0 errors)
+  - Web: Biome linter passed; Python: Ruff linter passed
+  - E2E script generated: web/tests/e2e/user-creates-new-spec.spec.sh
+
+REVIEW         — skipped (disabled)
+
+LINT           ✓ success (0 issues across 0 active project dirs scanned)
+
+TEST           ✓ success
+  - Total: 277 tests | Passed: 277 | Failed: 0
+  - Web (Vitest): 250 passed
+  - API (pytest): 27 passed
+  - 1 test fix applied: "form reset clears Figma entries on success" —
+    filled figma entry fields before submit + wrapped success callback in act()
+
+E2E            — skipped (no e2e_command configured)
+
+--------------------------------------------------------------------------------
+## Code Changes
+--------------------------------------------------------------------------------
+
+Backend (API):
+  - api/src/core/config.py        — Added SPECS_DIR env var (default: ../specs)
+  - api/src/schemas/spec.py       — Added FigmaRef Pydantic model; updated
+                                    CreateSpecRequest.figma and
+                                    SpecDetailResponse.figma to list[FigmaRef]|None
+  - api/src/services/spec_service.py — Rewrote file write: new path
+                                    {specs_dir}/{id}.spec, YAML frontmatter
+                                    (id/title/figma), WARNING-level error isolation
+  - api/tests/test_specs.py       — 5 new figma API tests; 4 file-write tests
+                                    updated for new YAML frontmatter format
+
+Frontend (Web):
+  - web/src/api/specs/types.ts    — Added FigmaRef interface; updated Spec.figma
+                                    and CreateSpecRequest.figma to FigmaRef[]|null
+  - web/src/api/specs/index.ts    — Re-exports FigmaRef
+  - web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx
+                                  — Added Figma section with dynamic entry rows,
+                                    stable UUID keys, add/remove, and validation
+  - web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.tsx
+                                  — 9 new figma test cases
+  - web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx
+                                  — Added Figma references display (list of links)
+  - web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.tsx
+                                  — Updated fixtures + 2 new figma tests
+  - web/tests/e2e/user-creates-new-spec.spec.sh
+                                  — Extended with AC7–AC9: add figma entry,
+                                    validate disabled state, fill and submit
+
+--------------------------------------------------------------------------------
+## Metrics
+--------------------------------------------------------------------------------
+
+  Total tokens:   20,365,541
+    Input tokens:   19,425,407  (95.4%)
+    Output tokens:     300,849  ( 1.5%)
+    (Cached/other:     639,285)
+
+  Cost (USD):     $19.58
+
+  Tokens by skill:
+    translate_ab_to_code:    8,849,274  (43.5%)
+    test_and_fix:            4,467,973  (21.9%)
+    fix_compilation_errors:  2,458,918  (12.1%)
+    generate_ab_files:       2,214,302  (10.9%)
+    plan:                    1,411,593   (6.9%)
+    lint_code:                 639,285   (3.1%)
+    e2e_test_and_fix:          324,196   (1.6%)
+
+  AB files modified:     11
+  Code files generated:  11
+  Tests run:            277
+  Tests passed:         277
+  Tests failed:           0
+  Iterations (test fix):  1
+
+--------------------------------------------------------------------------------
+## Issues
+--------------------------------------------------------------------------------
+
+  None. All stages completed cleanly.
+
+--------------------------------------------------------------------------------
+## Recommendations
+--------------------------------------------------------------------------------
+
+  1. Consider configuring an e2e_command so that the E2E Playwright/shell
+     scenarios (user-creates-new-spec.spec.sh) are exercised in CI.
+  2. The translate_ab_to_code skill consumed 43% of total tokens — largest
+     single contributor. If cost is a concern, consider splitting large AB
+     file translations into smaller batches.
+
+================================================================================
+END OF REPORT
+================================================================================
