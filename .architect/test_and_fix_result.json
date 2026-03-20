@@ -1,11 +1,11 @@
 {
   "success": true,
-  "total_tests": 7,
-  "passed": 7,
+  "total_tests": 0,
+  "passed": 0,
   "failed": 0,
   "failed_tests": [],
   "ab_files_fixed": [],
   "fixes_applied": [],
-  "summary": "All 7 unit tests passing across layout and summary page test files.",
+  "summary": "No unit tests affected. The only changed file is an e2e shell script (web/tests/e2e/user-navigates-to-design-system.spec.sh), which is excluded from the vitest unit test suite.",
   "next_step": "install_and_start"
 }
