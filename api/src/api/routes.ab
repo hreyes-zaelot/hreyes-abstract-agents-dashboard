@@ -1,6 +1,6 @@
 # File: api/src/api/routes.ab
 # Purpose: Main API blueprint that registers all sub-blueprints and the health endpoint
-# Dependencies: [api/auth_routes.ab]
+# Dependencies: [api/auth_routes.ab, api/src/api/spec_routes.ab]
 
 ## Overview
 Acts as the top-level API blueprint aggregator. Registers all feature-specific
@@ -18,9 +18,11 @@ URL prefix: applied when registered in app.ab
 
 ### Sub-blueprint Registration
   - auth_bp registered under /auth prefix
+  - spec_bp registered under /specs prefix
 
 ## Dependencies
 - api/auth_routes.ab — auth_bp blueprint for authentication endpoints
+- api/src/api/spec_routes.ab — spec_bp blueprint for spec endpoints
 
 ## Implementation Notes
 - New feature blueprints are added here as the API grows
@@ -31,3 +33,6 @@ URL prefix: applied when registered in app.ab
 # GET /api/health -> 200 {"status": "healthy"}
 # POST /api/auth/login -> delegated to auth_routes
 # POST /api/auth/register -> delegated to auth_routes
+# GET /api/specs -> delegated to spec_routes
+# POST /api/specs -> delegated to spec_routes
+# GET /api/specs/:id -> delegated to spec_routes

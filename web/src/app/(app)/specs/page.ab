@@ -1,0 +1,57 @@
+# File: web/src/app/(app)/specs/page.ab
+# Purpose: Specs Dashboard page at /specs route under the (app) group
+# Dependencies: [web/src/components/organisms/SpecsList/SpecsList.ab, web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab, web/src/hooks/queries/useSpecs.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/H1.ab]
+
+## Overview
+The Specs Dashboard page. Displays a list of specs with infinite scroll, a Create button
+to open the spec creation panel, and manages the state for opening the detail and create
+panels. Client component under the (app) route group.
+
+## Interface
+
+### Page Route
+  - Path: /specs (under (app) route group)
+  - Metadata: title "Specs | SpecRun"
+
+### Named Export
+  - Default export: SpecsPage component
+
+## Dependencies
+- web/src/components/organisms/SpecsList/SpecsList.ab — specs list with infinite scroll
+- web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab — spec detail slide-in panel
+- web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab — create spec form panel
+- web/src/hooks/queries/useSpecs.ab — useSpecs hook for paginated specs data
+- web/src/components/atoms/Button/Button.ab — use Button for Create action
+- web/src/components/atoms/Typography/H1.ab — use H1 for page title
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- `data-testid="specs-page"`
+
+### State Management
+- selectedSpecId: string | null — tracks which card is visually selected (for future run creation)
+- detailSpecId: string | null — tracks which spec's detail panel is open
+- isCreatePanelOpen: boolean — tracks whether the create panel is open
+
+### Data Fetching
+- useSpecs() hook provides: data (pages), fetchNextPage, hasNextPage, isFetchingNextPage
+- Data is passed to SpecsList as specs={data?.pages ?? []}
+
+### Layout
+- Main container: flex column, full height
+- Page header: H1 "Specs" at the top
+- Filter row: horizontal flex between page header and specs list
+  - Contains the Create button (Button, variant="primary")
+  - data-testid="specs-filter-row"
+  - Create button: data-testid="specs-create-button", onClick sets isCreatePanelOpen=true
+- Below filter row: SpecsList organism
+
+### Handler Mapping
+- onIdClick: (specId) => sets detailSpecId to open detail panel
+- onCardClick: (specId) => sets selectedSpecId (visual selection state only — run creation deferred to separate spec)
+- SpecDetailPanel onClose: sets detailSpecId to null
+- CreateSpecPanel onClose: sets isCreatePanelOpen to false
+
+### Panel Rendering
+- SpecDetailPanel: specId={detailSpecId}, onClose resets detailSpecId to null
+- CreateSpecPanel: isOpen={isCreatePanelOpen}, onClose resets isCreatePanelOpen to false

@@ -1,0 +1,53 @@
+# File: web/src/components/organisms/SpecsList/SpecsList.ab
+# Purpose: Specs list container with infinite scroll
+# Dependencies: [web/src/components/molecules/SpecCard/SpecCard.ab, web/src/api/specs/types.ab]
+
+## Overview
+A container organism that renders a vertical list of SpecCard components. Implements
+infinite scroll using an IntersectionObserver sentinel element at the bottom of the list.
+Client component.
+
+## Interface
+
+### Props
+  - specs: SpecListItem[][] — paginated pages of specs (from useInfiniteQuery)
+  - selectedSpecId: string | null — ID of the currently selected spec
+  - onCardClick: (specId: string) => void — card body click handler (selection)
+  - onIdClick: (specId: string) => void — spec ID click handler (detail panel)
+  - hasNextPage: boolean — whether more pages are available
+  - isFetchingNextPage: boolean — whether the next page is currently loading
+  - fetchNextPage: () => void — function to trigger loading the next page
+
+### Named Exports
+  - SpecsList
+  - SpecsListProps (TypeScript interface)
+
+## Dependencies
+- web/src/components/molecules/SpecCard/SpecCard.ab — use SpecCard for each spec row
+- web/src/api/specs/types.ab — SpecListItem type
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export: `export const SpecsList = (props: SpecsListProps) => { ... }`
+- `data-testid="specs-list"`
+
+### Layout
+- Vertical flex container
+- Flattens the specs pages array (SpecListItem[][]) into a single array for rendering
+- Renders one SpecCard per spec in the flattened list
+- Each SpecCard receives: spec, isSelected (spec.id === selectedSpecId), onCardClick, onIdClick
+- Key prop on each SpecCard: spec.id
+
+### Infinite Scroll
+- A sentinel div at the bottom of the list, data-testid="specs-list-sentinel"
+- Uses IntersectionObserver (via useRef + useEffect) to detect when the sentinel enters the viewport
+- When sentinel is visible AND hasNextPage is true AND isFetchingNextPage is false: calls fetchNextPage
+- Observer is cleaned up on unmount
+
+### Loading State
+- When isFetchingNextPage is true, shows a loading indicator below the last card
+- Loading indicator: a simple text or spinner, data-testid="specs-list-loading"
+
+### Empty State
+- When the flattened specs array is empty, shows a message like "No specs yet"
+- data-testid="specs-list-empty"

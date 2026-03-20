@@ -1,0 +1,8 @@
+meta:
+  type: barrel
+  name: SpecDetailPanel barrel export
+  description: Re-exports SpecDetailPanel component.
+
+exports:
+  - source: ./SpecDetailPanel
+    named: [SpecDetailPanel, SpecDetailPanelProps]

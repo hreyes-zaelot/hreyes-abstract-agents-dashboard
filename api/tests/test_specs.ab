@@ -1,0 +1,48 @@
+# File: api/tests/test_specs.ab
+# Purpose: Integration tests for spec endpoints
+# Dependencies: [api/src/api/spec_routes.ab, api/src/services/spec_service.ab, api/src/repositories/spec_repository.ab, api/src/schemas/spec.ab]
+
+## Overview
+Integration tests for spec API endpoints using Flask test client and pytest fixtures.
+Tests cover CRUD operations, authentication enforcement, pagination, and error handling.
+
+## Test Cases
+
+- Test: POST /api/specs creates a spec successfully
+  - Given: An authenticated client with a valid JWT
+  - When: POST /api/specs with {"title": "Auth Flow", "content": "As a user..."}
+  - Then: Response is 201, body contains id, title, content, pipeline_status (null), iteration_count (0), inner_steps_count (0), cost (0.0), created_at, owner_id, inner_steps ([])
+
+- Test: POST /api/specs without auth returns 401
+  - Given: A client with no JWT token
+  - When: POST /api/specs with valid body
+  - Then: Response is 401
+
+- Test: GET /api/specs returns paginated list ordered by created_at DESC
+  - Given: An authenticated client and 3 existing specs created at different times
+  - When: GET /api/specs
+  - Then: Response is 200, body is an array of SpecListItemResponse objects, ordered by created_at DESC (most recent first)
+
+- Test: GET /api/specs with cursor returns next page
+  - Given: An authenticated client and 5 existing specs
+  - When: GET /api/specs?cursor={created_at_of_3rd_spec}&limit=2
+  - Then: Response is 200, body contains 2 specs with created_at earlier than the cursor
+
+- Test: GET /api/specs/<id> returns full spec detail
+  - Given: An authenticated client and an existing spec
+  - When: GET /api/specs/{spec_id}
+  - Then: Response is 200, body contains full SpecDetailResponse including content, figma, sort, depends_on, inner_steps
+
+- Test: GET /api/specs/<id> with non-existent ID returns 404
+  - Given: An authenticated client
+  - When: GET /api/specs/{non_existent_uuid}
+  - Then: Response is 404
+
+## Test Framework
+Pytest with Flask test client
+
+## Notes
+- Reuse the authenticated client fixture pattern from test_auth.ab
+- Create seed specs in fixtures for list/detail/pagination tests
+- Each test should verify both status code and response body shape
+- Pipeline-derived fields should be verified as null/0/[] defaults

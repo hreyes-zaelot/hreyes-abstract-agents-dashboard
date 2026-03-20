@@ -1,0 +1,34 @@
+meta:
+  type: api
+  name: Specs API functions
+  description: HTTP client functions for spec endpoints. Uses the project fetch layer.
+  dependencies:
+    - web/src/api/specs/types.ab
+
+functions:
+  getSpecs:
+    description: Fetch paginated list of specs.
+    params:
+      cursor?: string
+      limit?: number
+    returns: Promise<ApiResponse<SpecListItem[]>>
+    implementation: GET request to "/specs" with optional cursor and limit query params. Returns parsed array of SpecListItem.
+
+  getSpec:
+    description: Fetch a single spec by ID with full detail.
+    params:
+      id: string
+    returns: Promise<ApiResponse<Spec>>
+    implementation: GET request to "/specs/{id}". Returns parsed Spec.
+
+  createSpec:
+    description: Create a new spec.
+    params:
+      body: CreateSpecRequest
+    returns: Promise<ApiResponse<Spec>>
+    implementation: POST request to "/specs" with JSON body. Returns parsed Spec with 201 status.
+
+notes:
+  - Uses project-level fetch wrapper (get, post from ../fetch).
+  - All request/response payloads use snake_case field names matching the API wire format.
+  - The fetch wrapper handles Authorization header attachment and error normalization.

@@ -1,0 +1,76 @@
+# File: web/src/components/molecules/SpecCard/SpecCard.ab
+# Purpose: Spec card row component displaying spec summary columns
+# Dependencies: [web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Typography/Body.ab, web/src/api/specs/types.ab, web/src/app/globals.css]
+
+## Overview
+A horizontal card row that displays a spec's summary information in six columns. Supports
+click interactions for both opening the detail panel (Spec ID click) and selection mode
+(card body click). Shows a visual selection state with highlighted background and left
+border indicator. Client component.
+
+## Interface
+
+### Props
+  - spec: SpecListItem — the spec data to display
+  - isSelected: boolean — whether the card is in selected state
+  - onCardClick: (specId: string) => void — called when the card body is clicked (selection)
+  - onIdClick: (specId: string) => void — called when the Spec ID is clicked (detail panel)
+
+### Named Exports
+  - SpecCard
+  - SpecCardProps (TypeScript interface)
+
+## Dependencies
+- web/src/components/atoms/Chip/Chip.ab — use Chip for pipeline status display
+- web/src/components/atoms/Typography/Label.ab — use Label for column values
+- web/src/components/atoms/Typography/Body.ab — use Body for Spec ID text
+- web/src/api/specs/types.ab — SpecListItem type
+- web/src/app/globals.css — design tokens
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export: `export const SpecCard = (props: SpecCardProps) => { ... }`
+- `data-testid="spec-card"`
+
+### Layout
+- Horizontal flex container with items centered vertically
+- Gap between columns: `--spacing-4` (16px)
+- Padding: `--spacing-3` (12px) vertical, `--spacing-4` (16px) horizontal
+- The entire card is clickable (triggers onCardClick with spec.id)
+- Cursor: pointer
+
+### Columns (left to right)
+1. **Spec ID**: Clickable text, rendered via Body atom. Triggers onIdClick with stopPropagation to prevent onCardClick from firing. Text color: `--color-primary-500` (link-like appearance). Cursor: pointer. data-testid="spec-card-id"
+2. **Pipeline Status**: use Chip atom with status mapped from spec.pipeline_status. The status value is mapped: null → 'backlog', 'in_progress' → 'in-progress', 'ready' → 'ready-for-review', 'done' → 'done', 'failed' → 'need-attention'. Display text: null → 'Backlog', 'in_progress' → 'In Progress', 'ready' → 'Ready', 'done' → 'Done', 'failed' → 'Failed'. Null pipeline_status is displayed as 'backlog' using fallback: `spec.pipeline_status ?? 'backlog'`.
+3. **Iteration count**: Label atom showing spec.iteration_count. data-testid="spec-card-iterations"
+4. **Inner steps count**: Label atom showing spec.inner_steps_count. data-testid="spec-card-steps"
+5. **Cost**: Label atom showing spec.cost formatted as currency (e.g., "$0.00"). data-testid="spec-card-cost"
+6. **Creation date**: Label atom showing spec.created_at formatted as a readable date. data-testid="spec-card-date"
+
+### Pipeline Status to Chip Status Mapping
+A config object maps PipelineStatus values to Chip status props:
+  - 'backlog' → { chipStatus: 'backlog', label: 'Backlog' }
+  - 'in_progress' → { chipStatus: 'in-progress', label: 'In Progress' }
+  - 'ready' → { chipStatus: 'ready-for-review', label: 'Ready' }
+  - 'done' → { chipStatus: 'done', label: 'Done' }
+  - 'failed' → { chipStatus: 'need-attention', label: 'Failed' }
+Use fallback key when accessing: `statusConfig[spec.pipeline_status ?? 'backlog']`
+
+### Selection State
+- When isSelected is true:
+  - Background: `--color-primary-50` (light gold highlight)
+  - Left border: 3px solid `--color-primary-400` (gold accent indicator)
+- When isSelected is false:
+  - Background: white
+  - Left border: 3px solid transparent (maintains consistent layout)
+- Hover state (regardless of selection): background shifts slightly toward `--color-neutral-50`
+
+### Styling
+- Border-bottom: 1px solid `--color-neutral-100` (subtle row separator)
+- Border-radius: none (cards are stacked in a list)
+- Transition: background-color 150ms ease
+
+### Accessibility
+- Card is a `<div>` with `role="button"` and `tabIndex={0}` for keyboard accessibility
+- onKeyDown handler: Enter or Space triggers onCardClick
+- Spec ID click area uses a `<button>` element for proper semantics

@@ -1,0 +1,56 @@
+# File: web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.ab
+# Purpose: Unit tests for SpecDetailPanel component
+# Dependencies: [web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab]
+
+## Overview
+Unit tests for the SpecDetailPanel organism component.
+
+## Test Cases
+
+- Test: Renders nothing when specId is null
+  - Given: SpecDetailPanel with specId={null}
+  - When: The DOM is inspected
+  - Then: No panel element is present
+
+- Test: Shows loading state while fetching
+  - Given: SpecDetailPanel with specId="123" and useSpec returning isLoading=true
+  - When: The DOM is inspected
+  - Then: A loading indicator is visible (data-testid="spec-detail-loading")
+
+- Test: Renders spec header (ID, date, status) when loaded
+  - Given: SpecDetailPanel with specId="123" and useSpec returning a mock Spec
+  - When: The header section is inspected
+  - Then: Spec ID, formatted creation date, and pipeline status chip are visible
+
+- Test: Renders spec content
+  - Given: SpecDetailPanel with a loaded spec
+  - When: The content section is inspected
+  - Then: The spec content text is visible
+
+- Test: Renders pipeline execution summary
+  - Given: SpecDetailPanel with a loaded spec (iteration_count=3, cost=15.50)
+  - When: The pipeline execution section is inspected
+  - Then: Iteration count "3" and cost "$15.50" are visible
+
+- Test: Renders inner steps list when available
+  - Given: SpecDetailPanel with a loaded spec with inner_steps
+  - When: The inner steps section is inspected
+  - Then: Each step's name, status, and cost are displayed
+
+- Test: Shows empty message when inner_steps is empty
+  - Given: SpecDetailPanel with a loaded spec with inner_steps=[]
+  - When: The inner steps section is inspected
+  - Then: "No steps recorded yet" message is visible
+
+- Test: Calls onClose when panel close button is clicked
+  - Given: SpecDetailPanel with specId="123" and onClose mock
+  - When: The close button is clicked
+  - Then: onClose is called once
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock useSpec hook with vi.mock()
+- Provide a complete mock Spec object for loaded state tests
+- Use data-testid attributes for section queries

@@ -1,0 +1,42 @@
+# File: web/src/app/(app)/specs/page.test.ab
+# Purpose: Unit tests for the Specs Dashboard page
+# Dependencies: [web/src/app/(app)/specs/page.ab]
+
+## Overview
+Unit tests for the Specs Dashboard page component.
+
+## Test Cases
+
+- Test: Renders the page with Create button and specs list
+  - Given: The page is rendered with useSpecs returning mock data
+  - When: The DOM is inspected
+  - Then: Page title "Specs", Create button, and specs list are visible
+
+- Test: Opens CreateSpecPanel when Create button is clicked
+  - Given: The page is rendered
+  - When: The Create button (data-testid="specs-create-button") is clicked
+  - Then: The CreateSpecPanel is rendered (data-testid="create-spec-panel" visible)
+
+- Test: Opens SpecDetailPanel when a spec ID is clicked
+  - Given: The page is rendered with specs in the list
+  - When: A spec ID in a SpecCard is clicked
+  - Then: The SpecDetailPanel opens with the correct specId
+
+- Test: Highlights card when card body is clicked (selection)
+  - Given: The page is rendered with specs in the list
+  - When: A card body is clicked
+  - Then: The card shows selected styling (isSelected=true passed to SpecCard)
+
+- Test: Closes detail panel when close is triggered
+  - Given: The detail panel is open
+  - When: The panel's close action is triggered
+  - Then: The detail panel is no longer visible
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock useSpecs hook to return controlled data
+- Mock useSpec hook (used inside SpecDetailPanel)
+- Mock useCreateSpec hook (used inside CreateSpecPanel)
+- Use userEvent for click interactions

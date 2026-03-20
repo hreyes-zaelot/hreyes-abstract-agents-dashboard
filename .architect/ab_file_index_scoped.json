@@ -1,4 +1,36 @@
 {
-  "total_files": 0,
-  "files": []
+  "total_files": 4,
+  "files": [
+    {
+      "file_path": "api/src/models/__init__.ab",
+      "dependencies": [
+        "api/src/models/user.ab"
+      ],
+      "action": "update",
+      "implementation_file": "api/src/models/__init__"
+    },
+    {
+      "file_path": "api/src/models/user.ab",
+      "dependencies": [
+        "core/database.ab"
+      ],
+      "action": "update",
+      "purpose": "SQLAlchemy ORM model for the users table",
+      "implementation_file": "api/src/models/user.py"
+    },
+    {
+      "file_path": "api/src/api/routes.ab",
+      "dependencies": [
+        "api/auth_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "Main API blueprint that registers all sub-blueprints and the health endpoint",
+      "implementation_file": "api/src/api/routes.py"
+    },
+    {
+      "file_path": "api/auth_routes.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    }
+  ]
 }

@@ -1,0 +1,51 @@
+# File: web/src/components/molecules/SpecCard/__tests__/SpecCard.test.ab
+# Purpose: Unit tests for SpecCard component
+# Dependencies: [web/src/components/molecules/SpecCard/SpecCard.ab]
+
+## Overview
+Unit tests for the SpecCard molecule component.
+
+## Test Cases
+
+- Test: Renders all six columns in correct order
+  - Given: A SpecCard with a mock SpecListItem
+  - When: The DOM is inspected
+  - Then: Spec ID, pipeline status chip, iteration count, inner steps, cost, and date are all visible
+
+- Test: Displays 'Backlog' chip when pipeline_status is null
+  - Given: A SpecCard with spec.pipeline_status = null
+  - When: The chip is inspected
+  - Then: Chip shows "Backlog" text with backlog styling
+
+- Test: Calls onIdClick when Spec ID is clicked (not onCardClick)
+  - Given: A SpecCard with onIdClick and onCardClick mocks
+  - When: The Spec ID text is clicked
+  - Then: onIdClick is called with the spec id, onCardClick is NOT called
+
+- Test: Calls onCardClick when card body is clicked
+  - Given: A SpecCard with onCardClick mock
+  - When: The card body (outside the Spec ID) is clicked
+  - Then: onCardClick is called with the spec id
+
+- Test: Applies selected styling when isSelected is true
+  - Given: A SpecCard with isSelected={true}
+  - When: The card element is inspected
+  - Then: The card has highlighted background and left border indicator
+
+- Test: Formats cost as currency
+  - Given: A SpecCard with spec.cost = 12.5
+  - When: The cost column is inspected
+  - Then: The cost is displayed as "$12.50"
+
+- Test: Formats creation date as readable string
+  - Given: A SpecCard with spec.created_at = "2026-03-20T10:30:00Z"
+  - When: The date column is inspected
+  - Then: The date is displayed in a human-readable format
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use userEvent for click interactions
+- Provide a complete mock SpecListItem for all tests
+- Use data-testid attributes for querying specific columns

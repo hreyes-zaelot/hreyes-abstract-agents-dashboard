@@ -1,0 +1,25 @@
+# File: web/src/hooks/queries/useSpec.ab
+# Purpose: TanStack Query hook for fetching a single spec by ID
+# Dependencies: [web/src/api/specs/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch a single spec's full detail.
+Enabled only when the ID is truthy (non-null, non-empty).
+
+## Interface
+
+### Hook: useSpec(id: string | null)
+Returns: UseQueryResult with Spec data
+
+## Dependencies
+- web/src/api/specs/index.ab — getSpec API function, Spec type
+
+## Implementation Notes
+- Uses useQuery with queryKey ['specs', id]
+- queryFn calls getSpec(id)
+- enabled: Boolean(id) — only fetches when id is truthy
+- Returns the standard useQuery result object
+
+## Examples
+# const { data, isLoading, error } = useSpec(specId)
+# data is Spec | undefined

@@ -1,0 +1,45 @@
+# File: api/migrations/versions/a1b2c3d4e5f6_create_specs_table.ab
+# Purpose: Alembic migration that creates the specs table
+# Dependencies: [api/migrations/versions/39f0a9b23df5_initial_users_table.ab, api/src/models/spec.ab]
+
+## Overview
+Database migration that creates the `specs` table. Depends on the initial users table
+migration since specs.owner_id references users.id. Establishes the specs persistence
+schema including audit columns, foreign keys, and indexes.
+
+## Interface
+- `upgrade()` — Creates the `specs` table with all columns and indexes
+- `downgrade()` — Drops the `specs` table and its indexes
+
+## Migration Metadata
+- Revision ID: `a1b2c3d4e5f6`
+- Down revision: `39f0a9b23df5` (depends on initial users table)
+- Branch labels: `None`
+- Depends on: `None`
+
+## Schema Created
+
+### Table: `specs`
+| Column          | Type           | Constraints                                    |
+|-----------------|----------------|------------------------------------------------|
+| `id`            | String(36)     | Primary key (UUID string)                      |
+| `title`         | String         | Not null                                       |
+| `content`       | Text           | Not null                                       |
+| `figma`         | JSON           | Nullable                                       |
+| `sort`          | Integer        | Nullable                                       |
+| `depends_on`    | String(36)     | Nullable, FK to specs.id                       |
+| `owner_id`      | String(36)     | Not null, FK to users.id                       |
+| `created_at`    | DateTime       | Not null (audit column)                        |
+| `updated_at`    | DateTime       | Not null (audit column)                        |
+| `deleted_at`    | DateTime       | Nullable (soft-delete sentinel)                |
+
+### Indexes
+- `ix_specs_owner_id` — Index on `owner_id` (fast lookup by owner)
+- `ix_specs_depends_on` — Index on `depends_on` (fast dependency lookups)
+
+## Implementation Notes
+- Uses SQLAlchemy `op.create_table` / `op.drop_table` pattern following the initial users migration
+- Primary key is a UUID stored as a fixed-length string (36 chars)
+- owner_id FK references users.id — the users table must exist first
+- depends_on FK references specs.id (self-referential) — nullable for specs with no dependency
+- Downgrade drops indexes before dropping the table (correct dependency order)

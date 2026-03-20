@@ -1,0 +1,51 @@
+# File: api/src/api/spec_routes.ab
+# Purpose: Flask Blueprint for spec endpoints (list, detail, create)
+# Dependencies: [api/src/services/spec_service.ab, api/src/schemas/spec.ab]
+
+## Overview
+Defines the spec Blueprint with protected endpoints for listing, viewing, and creating
+specs. All endpoints require JWT authentication. Handlers are intentionally thin — they
+parse and validate the request, delegate to the spec service, and return the serialized response.
+
+## Interface
+
+### Blueprint: spec_bp
+URL prefix: applied when registered (see routes.ab)
+
+### Endpoint: POST ''
+  - Protected by @jwt_required()
+  - Parses request JSON body as CreateSpecRequest schema
+  - Gets owner_id from get_jwt_identity()
+  - Calls spec_service.create_spec(owner_id, data)
+  - Returns serialized SpecDetailResponse with HTTP 201
+
+### Endpoint: GET ''
+  - Protected by @jwt_required()
+  - Gets owner_id from get_jwt_identity()
+  - Reads optional cursor (string) and limit (int, default 20) from query params
+  - Calls spec_service.list_specs(owner_id, cursor, limit)
+  - Returns serialized list of SpecListItemResponse with HTTP 200
+
+### Endpoint: GET '/<spec_id>'
+  - Protected by @jwt_required()
+  - Gets owner_id from get_jwt_identity()
+  - Calls spec_service.get_spec(spec_id, owner_id)
+  - Returns serialized SpecDetailResponse with HTTP 200
+
+## Dependencies
+- api/src/services/spec_service.ab — create_spec, get_spec, list_specs business logic
+- api/src/schemas/spec.ab — CreateSpecRequest for input validation
+
+## Implementation Notes
+- Follow the same thin-handler pattern as auth_routes.ab
+- All endpoints require JWT authentication via @jwt_required()
+- Request validation errors from Pydantic should result in a 422 response
+- Handlers do not catch domain exceptions — those propagate to the centralized error handlers in app.ab
+- Keep handlers thin: no business logic, no direct database access
+- Response serialization uses the Pydantic schema's dict/json output
+- List endpoint returns array directly (no envelope) per Flask API wire format conventions
+
+## Examples
+# POST /specs {"title": "Auth Flow", "content": "As a user..."} -> 201 {id, title, content, ...}
+# GET /specs?cursor=2026-03-20T10:00:00&limit=20 -> 200 [{id, title, pipeline_status, ...}, ...]
+# GET /specs/660e8400-... -> 200 {id, title, content, pipeline_status, inner_steps, ...}

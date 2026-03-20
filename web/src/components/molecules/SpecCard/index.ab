@@ -1,0 +1,8 @@
+meta:
+  type: barrel
+  name: SpecCard barrel export
+  description: Re-exports SpecCard component.
+
+exports:
+  - source: ./SpecCard
+    named: [SpecCard, SpecCardProps]

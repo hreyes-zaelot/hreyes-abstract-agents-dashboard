@@ -1,0 +1,25 @@
+# File: web/src/hooks/queries/useSpecs.ab
+# Purpose: TanStack Query hook for fetching paginated specs list
+# Dependencies: [web/src/api/specs/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useInfiniteQuery to fetch a paginated list of
+specs. Supports cursor-based pagination for infinite scroll.
+
+## Interface
+
+### Hook: useSpecs
+Returns: UseInfiniteQueryResult with pages of SpecListItem[]
+
+## Dependencies
+- web/src/api/specs/index.ab — getSpecs API function, SpecListItem type
+
+## Implementation Notes
+- Uses useInfiniteQuery with queryKey ['specs']
+- queryFn calls getSpecs with cursor from pageParam
+- getNextPageParam: extracts the created_at of the last item in the last page as the cursor for the next page; returns undefined if the page is empty or has fewer items than the limit (no more pages)
+- initialPageParam is undefined (no cursor for first page)
+
+## Examples
+# const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useSpecs()
+# data.pages is SpecListItem[][] — each page is an array of specs

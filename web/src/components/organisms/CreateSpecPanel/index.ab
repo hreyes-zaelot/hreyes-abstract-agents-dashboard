@@ -1,0 +1,8 @@
+meta:
+  type: barrel
+  name: CreateSpecPanel barrel export
+  description: Re-exports CreateSpecPanel component.
+
+exports:
+  - source: ./CreateSpecPanel
+    named: [CreateSpecPanel, CreateSpecPanelProps]

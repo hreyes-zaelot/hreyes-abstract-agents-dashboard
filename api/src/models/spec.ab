@@ -1,0 +1,42 @@
+# File: api/src/models/spec.ab
+# Purpose: SQLAlchemy ORM model for the specs table
+# Dependencies: [core/database.ab, api/src/models/user.ab]
+
+## Overview
+Defines the Spec model representing the "specs" table. Inherits from Base to get the
+standard id (UUID), created_at, updated_at, and deleted_at columns. Adds spec-specific
+columns for title, content, Figma references, ordering, dependencies, and ownership.
+
+## Interface
+
+### Class: Spec (extends Base)
+Table name: "specs"
+
+Columns (in addition to inherited Base columns):
+  - title: String, not null
+  - content: Text, not null
+  - figma: JSON (JSONB), nullable — stores Figma file references
+  - sort: Integer, nullable — display ordering
+  - depends_on: String(36), nullable — self-referential FK to specs.id
+  - owner_id: String(36), not null, FK to users.id, indexed
+
+## Dependencies
+- core/database.ab — provides Base declarative model class
+- api/src/models/user.ab — users table referenced by owner_id FK
+
+## Implementation Notes
+- Follow the exact column declaration pattern from user.ab
+- owner_id has a database index for fast lookups by owner
+- depends_on is a simple FK, not an ORM relationship — the dependency graph is walked at application level
+- figma uses JSONB column type for indexable JSON storage
+- Soft deletes are handled by the inherited deleted_at column from Base
+- The __repr__ should return a safe string: `<Spec(id={self.id}, title='{self.title}')>`
+
+## Examples
+# spec.title -> "User Authentication"
+# spec.content -> "As a user, I want to..."
+# spec.figma -> {"file_id": "abc123", "node_id": "0:1"}
+# spec.sort -> 1
+# spec.depends_on -> "550e8400-e29b-41d4-a716-446655440001"
+# spec.owner_id -> "550e8400-e29b-41d4-a716-446655440000"
+# spec.id -> "660e8400-..." (inherited from Base)

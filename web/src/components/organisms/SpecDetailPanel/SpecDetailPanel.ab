@@ -1,0 +1,75 @@
+# File: web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab
+# Purpose: Spec detail slide-in panel showing full spec information
+# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/hooks/queries/useSpec.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/api/specs/types.ab]
+
+## Overview
+An organism that displays the full details of a spec in a slide-in panel. Fetches spec
+data using the useSpec hook and renders header info, content, pipeline execution summary,
+and inner steps breakdown. Client component.
+
+## Interface
+
+### Props
+  - specId: string | null — the ID of the spec to display; null means panel is closed
+  - onClose: () => void — called when the panel should close
+
+### Named Exports
+  - SpecDetailPanel
+  - SpecDetailPanelProps (TypeScript interface)
+
+## Dependencies
+- web/src/components/molecules/SidePanel/SidePanel.ab — use SidePanel wrapper
+- web/src/hooks/queries/useSpec.ab — useSpec hook for fetching spec detail
+- web/src/components/atoms/Chip/Chip.ab — use Chip for pipeline status display
+- web/src/components/atoms/Typography/H2.ab — section headings
+- web/src/components/atoms/Typography/Body.ab — content text
+- web/src/components/atoms/Typography/Label.ab — metadata values
+- web/src/api/specs/types.ab — Spec, PipelineStatus types
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export
+- `data-testid="spec-detail-panel"`
+
+### Hook Ordering
+- All hooks (useSpec) must be called before any conditional return
+- useSpec(specId) — always called, enabled only when specId is truthy
+
+### Panel Control
+- SidePanel isOpen = Boolean(specId) — panel opens when specId is truthy
+- SidePanel onClose = onClose prop
+- SidePanel variant = 'default'
+- SidePanel title = Spec ID string
+
+### Header Section
+- data-testid="spec-detail-header"
+- Spec ID: rendered as the panel title via SidePanel title prop
+- Creation date: Label atom showing formatted date
+- Pipeline Status: use Chip atom with status mapped from pipeline_status (same mapping as SpecCard). Use fallback: `spec.pipeline_status ?? 'backlog'`
+- Layout: horizontal flex, items centered, gap `--spacing-3` (12px)
+
+### Spec Content Section
+- data-testid="spec-detail-content"
+- Section heading: "Spec Content" via H2
+- Body atom rendering the spec.content text
+- Padding-top: `--spacing-4` (16px)
+
+### Pipeline Execution Section
+- data-testid="spec-detail-pipeline"
+- Section heading: "Pipeline Execution" via H2
+- Iteration count: Label with value
+- Total cost: Label with formatted currency value
+- Layout: vertical stack, gap `--spacing-2` (8px)
+- Padding-top: `--spacing-4` (16px)
+
+### Inner Steps Section
+- data-testid="spec-detail-steps"
+- Section heading: "Inner Steps" via H2
+- List/table of inner steps, each showing: step name, step status (Chip), step cost (Label)
+- If inner_steps is empty, show "No steps recorded yet" message
+- Layout: vertical list, gap `--spacing-2` (8px)
+- Padding-top: `--spacing-4` (16px)
+
+### Loading State
+- When useSpec isLoading is true, show a loading indicator inside the panel
+- data-testid="spec-detail-loading"

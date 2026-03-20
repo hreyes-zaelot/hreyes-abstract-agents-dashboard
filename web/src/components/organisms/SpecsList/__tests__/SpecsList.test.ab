@@ -1,0 +1,46 @@
+# File: web/src/components/organisms/SpecsList/__tests__/SpecsList.test.ab
+# Purpose: Unit tests for SpecsList component
+# Dependencies: [web/src/components/organisms/SpecsList/SpecsList.ab]
+
+## Overview
+Unit tests for the SpecsList organism component.
+
+## Test Cases
+
+- Test: Renders a SpecCard for each spec
+  - Given: SpecsList with specs=[[mockSpec1, mockSpec2]] (one page, two specs)
+  - When: The DOM is inspected
+  - Then: Two SpecCard elements are rendered (two data-testid="spec-card" elements)
+
+- Test: Passes selectedSpecId to the correct card
+  - Given: SpecsList with specs=[[mockSpec1, mockSpec2]] and selectedSpecId=mockSpec1.id
+  - When: The cards are inspected
+  - Then: The first card has selected styling, the second does not
+
+- Test: Calls onIdClick when a spec ID is clicked
+  - Given: SpecsList with an onIdClick mock
+  - When: A spec ID in one of the cards is clicked
+  - Then: onIdClick is called with the correct spec id
+
+- Test: Calls onCardClick when a card is clicked
+  - Given: SpecsList with an onCardClick mock
+  - When: A card body is clicked
+  - Then: onCardClick is called with the correct spec id
+
+- Test: Renders loading indicator when isFetchingNextPage is true
+  - Given: SpecsList with isFetchingNextPage={true}
+  - When: The DOM is inspected
+  - Then: A loading indicator (data-testid="specs-list-loading") is visible
+
+- Test: Shows empty state when no specs exist
+  - Given: SpecsList with specs=[[]] (empty page)
+  - When: The DOM is inspected
+  - Then: An empty state message is visible
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock SpecCard component if needed to isolate SpecsList behavior
+- Provide complete mock SpecListItem objects
+- IntersectionObserver may need to be mocked in the test environment

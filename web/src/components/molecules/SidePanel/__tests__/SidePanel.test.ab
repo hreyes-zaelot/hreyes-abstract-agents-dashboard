@@ -1,0 +1,51 @@
+# File: web/src/components/molecules/SidePanel/__tests__/SidePanel.test.ab
+# Purpose: Unit tests for SidePanel component
+# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab]
+
+## Overview
+Unit tests for the SidePanel molecule component.
+
+## Test Cases
+
+- Test: Renders nothing when isOpen is false
+  - Given: SidePanel is rendered with isOpen={false}
+  - When: The DOM is inspected
+  - Then: No panel element is present (data-testid="side-panel" not found)
+
+- Test: Renders panel content when isOpen is true
+  - Given: SidePanel is rendered with isOpen={true} and children text "Panel Content"
+  - When: The DOM is inspected
+  - Then: The text "Panel Content" is visible
+
+- Test: Calls onClose when close button is clicked
+  - Given: SidePanel is rendered with isOpen={true} and an onClose mock
+  - When: The close button (aria-label="Close panel") is clicked
+  - Then: onClose is called once
+
+- Test: Calls onClose when backdrop is clicked
+  - Given: SidePanel is rendered with isOpen={true} and an onClose mock
+  - When: The backdrop overlay is clicked
+  - Then: onClose is called once
+
+- Test: Applies half-width variant class when variant='half'
+  - Given: SidePanel is rendered with isOpen={true} and variant="half"
+  - When: The panel element is inspected
+  - Then: The panel has approximately 50% width styling applied
+
+- Test: Panel content is scrollable
+  - Given: SidePanel is rendered with isOpen={true} and long content
+  - When: The panel body is inspected
+  - Then: The body container has overflow-y auto styling
+
+- Test: Renders title when provided
+  - Given: SidePanel is rendered with isOpen={true} and title="My Panel"
+  - When: The DOM is inspected
+  - Then: The text "My Panel" is visible in the header
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use userEvent for click interactions
+- Mock Button atom if needed to simplify tests
+- Query by role and aria-label for the close button

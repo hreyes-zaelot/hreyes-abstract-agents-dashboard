@@ -1,0 +1,10 @@
+meta:
+  type: barrel
+  name: Specs API barrel export
+  description: Re-exports all specs API functions and types.
+
+exports:
+  - source: ./specs.api
+    named: [getSpecs, getSpec, createSpec]
+  - source: ./types
+    named: [PipelineStatus, InnerStep, SpecListItem, Spec, CreateSpecRequest]

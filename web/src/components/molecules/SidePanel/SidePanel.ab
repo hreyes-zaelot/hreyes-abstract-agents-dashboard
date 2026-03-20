@@ -1,0 +1,64 @@
+# File: web/src/components/molecules/SidePanel/SidePanel.ab
+# Purpose: Reusable slide-in panel component from the right side of the screen
+# Dependencies: [web/src/components/atoms/Button/Button.ab, web/src/app/globals.css]
+
+## Overview
+A reusable slide-in panel that slides in from the right edge of the screen. Used by both
+SpecDetailPanel and CreateSpecPanel. Supports two width variants and provides a close button,
+backdrop overlay, and vertical scrolling for overflowing content. Client component.
+
+## Interface
+
+### Props
+  - isOpen: boolean — controls panel visibility
+  - onClose: () => void — called when close button or backdrop is clicked
+  - children: ReactNode — panel body content
+  - title?: string — optional header title text
+  - variant?: 'default' | 'half' — width variant, defaults to 'default'
+
+### Named Exports
+  - SidePanel
+  - SidePanelProps (TypeScript interface)
+
+## Dependencies
+- web/src/components/atoms/Button/Button.ab — use Button (icon variant) for the close button
+- web/src/app/globals.css — design tokens
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export: `export const SidePanel = (props: SidePanelProps) => { ... }`
+- `data-testid="side-panel"`
+
+### Layout
+- Fixed position overlay on the right side of the screen, full height
+- Default variant: comfortable width (approximately 480px / `--spacing` equivalent or max-w)
+- Half variant: approximately 50% screen width
+- Panel slides in from the right with a CSS transition (transform translateX)
+- When isOpen is false, panel is translated off-screen to the right (not rendered in DOM or translated away)
+
+### Header
+- Horizontal flex container with items centered vertically, justify between
+- Left side: title text rendered via H2 typography atom (if title prop provided)
+- Right side: close button (X) using Button atom with variant="icon"
+- Close button has `aria-label="Close panel"`
+- Padding: `--spacing-6` (24px) horizontal, `--spacing-4` (16px) vertical
+
+### Body
+- Below the header, fills remaining height
+- Vertically scrollable if content exceeds available height (overflow-y auto)
+- Padding: `--spacing-6` (24px) horizontal, `--spacing-4` (16px) vertical
+
+### Backdrop
+- Semi-transparent overlay behind the panel, covers the rest of the screen
+- Clicking the backdrop calls onClose
+- Background: black with low opacity (~20%)
+
+### Styling
+- Panel surface: white background
+- Shadow: `--shadow-card` on the left edge for depth
+- Z-index: high enough to overlay page content (use Tailwind's z-50)
+- Border: none (shadow provides visual separation)
+
+### Hooks ordering
+- All hooks must be called before any conditional return
+- If isOpen is false, return null after all hook calls

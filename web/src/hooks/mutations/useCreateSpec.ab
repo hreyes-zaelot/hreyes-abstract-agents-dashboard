@@ -1,0 +1,24 @@
+# File: web/src/hooks/mutations/useCreateSpec.ab
+# Purpose: TanStack Query mutation hook for creating a spec
+# Dependencies: [web/src/api/specs/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useMutation to create a new spec.
+On success, invalidates the specs query cache to refresh the list.
+
+## Interface
+
+### Hook: useCreateSpec
+Returns: UseMutationResult for creating a spec
+
+## Dependencies
+- web/src/api/specs/index.ab — createSpec API function, CreateSpecRequest type
+
+## Implementation Notes
+- Uses useMutation with mutationFn calling createSpec
+- onSuccess: invalidates the ['specs'] query key via useQueryClient to trigger a refetch of the specs list
+- The mutation accepts CreateSpecRequest as the variable type
+
+## Examples
+# const { mutate, isPending } = useCreateSpec()
+# mutate({ title: "Auth Flow", content: "As a user..." })

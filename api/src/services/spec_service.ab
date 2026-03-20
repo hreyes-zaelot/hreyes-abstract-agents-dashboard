@@ -1,0 +1,42 @@
+# File: api/src/services/spec_service.ab
+# Purpose: Business logic for spec operations
+# Dependencies: [api/src/repositories/spec_repository.ab, api/src/schemas/spec.ab, api/src/core/errors.ab]
+
+## Overview
+Contains business logic for spec CRUD operations. Delegates data access to the
+spec repository, validates business rules, constructs response schemas, and emits
+audit logs for write operations.
+
+## Interface
+
+### Function: create_spec(owner_id: str, data: CreateSpecRequest) -> SpecDetailResponse
+  - Creates a new spec via the repository
+  - Emits audit log at info level after successful creation
+  - Returns SpecDetailResponse with null/0/[] defaults for pipeline-derived fields
+
+### Function: get_spec(spec_id: str, owner_id: str) -> SpecDetailResponse
+  - Fetches spec by ID via the repository
+  - Raises ResourceNotFoundError if not found
+  - Returns full detail response with pipeline defaults
+
+### Function: list_specs(owner_id: str, cursor: str | None, limit: int) -> list[SpecListItemResponse]
+  - Delegates to repository list_by_owner
+  - Maps each Spec model to SpecListItemResponse with pipeline defaults
+
+## Dependencies
+- api/src/repositories/spec_repository.ab — create_spec, find_by_id, list_by_owner
+- api/src/schemas/spec.ab — CreateSpecRequest, SpecDetailResponse, SpecListItemResponse
+- api/src/core/errors.ab — ResourceNotFoundError
+
+## Implementation Notes
+- Pipeline-derived fields (pipeline_status, iteration_count, inner_steps_count, cost, inner_steps) are hardcoded to None/0/0.0/[] for now — the pipeline spec will add join/aggregation logic later
+- Audit logging must happen in the service layer (not routes or repositories) per Flask conventions
+- Audit log entries include: action, resource, resource_id, actor_id, timestamp
+- Audit log entries must NOT include field values that may contain PII or sensitive data
+- Use Python logging module with structured key=value fields
+- created_at must be serialized as ISO 8601 string in responses
+
+## Examples
+# result = create_spec(owner_id="550e...", data=CreateSpecRequest(title="Auth", content="..."))
+# result = get_spec(spec_id="660e...", owner_id="550e...")
+# results = list_specs(owner_id="550e...", cursor=None, limit=20)

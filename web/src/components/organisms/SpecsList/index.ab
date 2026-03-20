@@ -1,0 +1,8 @@
+meta:
+  type: barrel
+  name: SpecsList barrel export
+  description: Re-exports SpecsList component.
+
+exports:
+  - source: ./SpecsList
+    named: [SpecsList, SpecsListProps]

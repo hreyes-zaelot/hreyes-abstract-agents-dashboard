@@ -1,0 +1,62 @@
+# File: web/tests/e2e/user-creates-new-spec.spec.sh.ab
+# Purpose: Authenticated user creates a new spec via the Create Spec panel
+# Dependencies: [web/src/app/(app)/specs/page.ab, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab, web/src/components/molecules/SidePanel/SidePanel.ab, api/src/api/spec_routes.ab, api/src/services/spec_service.ab, api/src/repositories/spec_repository.ab]
+
+## Overview
+Business scenario: an authenticated user creates a new spec to define requirements
+for their project. This validates the primary content creation flow.
+
+## Covers
+web/src/app/(app)/specs/page.tsx, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx, web/src/components/molecules/SidePanel/SidePanel.tsx, api/src/api/spec_routes.py, api/src/services/spec_service.py, api/src/repositories/spec_repository.py
+
+## Business Actor
+Authenticated user (logged in, wants to create a spec)
+
+## Business Goal
+Create a new spec with a title and content
+
+## Business Scenarios
+- Scenario A (happy path): User fills in the form and creates a spec successfully
+- Scenario B (validation): User tries to create with empty fields and is blocked
+
+## Actor Variants
+- User with no existing specs: creates the first spec, it appears as the only card
+- User with existing specs: creates a new spec, it appears at the top of the list
+
+## Outcome Branches
+- Branch A → Spec created: panel closes, new card appears at top with 'Backlog' status
+- Branch B → Validation blocked: Create button is disabled when title or content is empty
+
+## Business Boundaries
+- Empty title: Create button disabled
+- Empty content: Create button disabled
+- Both fields filled: Create button enabled, submission proceeds
+- After creation: new spec card is the first item in the list (most recent)
+
+## Acceptance Criteria
+- AC1: Create button is visible on the specs page
+- AC2: Clicking Create opens the Create Spec panel with Title and Content fields
+- AC3: Create submit button is disabled when fields are empty
+- AC4: After filling in title and content and clicking Create, the panel closes
+- AC5: The new spec card appears at the top of the specs list with 'Backlog' status
+
+## Steps
+1. Open $E2E_BASE_URL/specs
+2. Take initial snapshot → $E2E_ARTIFACTS_DIR/user-creates-spec/before-create.yaml
+3. Assert AC1: Create button visible: pwcli eval "!!document.querySelector('[data-testid=specs-create-button]')"
+4. Click the Create button
+5. Assert AC2: Create panel visible: pwcli eval "!!document.querySelector('[data-testid=create-spec-panel]')"
+6. Assert AC3: Submit button disabled initially: pwcli eval "document.querySelector('[data-testid=create-spec-submit]').disabled"
+7. Fill in the Title field with "E2E Test Spec"
+8. Fill in the Content field with "This is a test specification created during E2E testing."
+9. Take form snapshot → $E2E_ARTIFACTS_DIR/user-creates-spec/form-filled.yaml
+10. Assert AC3 (negated): Submit button now enabled: pwcli eval "!document.querySelector('[data-testid=create-spec-submit]').disabled"
+11. Click the Create submit button
+12. Wait for panel to close
+13. Assert AC4: Create panel gone: pwcli eval "!document.querySelector('[data-testid=create-spec-panel]')"
+14. Assert AC5: New spec card at top: pwcli eval "document.querySelector('[data-testid=spec-card] [data-testid=chip]').textContent"
+15. Take final screenshot → $E2E_ARTIFACTS_DIR/user-creates-spec/after-create.png
+16. Close the browser
+
+## Artifacts
+All written to $E2E_ARTIFACTS_DIR/user-creates-spec/ with explicit filenames.

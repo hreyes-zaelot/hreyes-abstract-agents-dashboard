@@ -1,0 +1,72 @@
+# File: web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab
+# Purpose: Create spec form panel with title and content fields
+# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/molecules/InputField/InputField.ab, web/src/components/atoms/Button/Button.ab, web/src/hooks/mutations/useCreateSpec.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab]
+
+## Overview
+An organism that provides a form for creating a new spec. Renders inside a SidePanel
+with half-width variant. Contains title input, content textarea, and action buttons.
+Uses the useCreateSpec mutation hook. Client component.
+
+## Interface
+
+### Props
+  - isOpen: boolean — controls panel visibility
+  - onClose: () => void — called when the panel should close
+
+### Named Exports
+  - CreateSpecPanel
+  - CreateSpecPanelProps (TypeScript interface)
+
+## Dependencies
+- web/src/components/molecules/SidePanel/SidePanel.ab — use SidePanel wrapper with variant='half'
+- web/src/components/molecules/InputField/InputField.ab — use InputField for the title field
+- web/src/components/atoms/Button/Button.ab — use Button for Cancel and Create actions
+- web/src/hooks/mutations/useCreateSpec.ab — useCreateSpec hook for the mutation
+- web/src/components/atoms/Typography/H2.ab — not needed directly, SidePanel handles header
+- web/src/components/atoms/Typography/Body.ab — for label text
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export
+- `data-testid="create-spec-panel"`
+
+### Hook Ordering
+- All hooks (useState for title, useState for content, useCreateSpec) must be called before any conditional return
+
+### Panel Control
+- SidePanel isOpen = isOpen prop
+- SidePanel onClose = onClose prop
+- SidePanel variant = 'half'
+- SidePanel title = "Create Spec"
+
+### Form Fields
+1. **Title Field**: use InputField molecule
+   - name="title", label="Title", type="text"
+   - value and onChange bound to local state
+   - data-testid="create-spec-title"
+
+2. **Content Field**: plain textarea (not InputField — it's a multiline rich text area)
+   - Label "Spec" shown above the textarea via Label atom
+   - Full-width textarea, minimum height ~200px
+   - value and onChange bound to local state
+   - data-testid="create-spec-content"
+   - Styling: same border/focus pattern as InputField (1.5px border `--color-neutral-200`, focus border `--color-primary-400`, rounded-md, `--font-size` body size, padding `--spacing-3`)
+
+### Action Buttons
+- Positioned at the bottom-right of the panel
+- Layout: horizontal flex, gap `--spacing-3` (12px), justify end
+- **Cancel**: Button with variant="secondary", onClick calls onClose. data-testid="create-spec-cancel"
+- **Create**: Button with variant="primary", type="submit". data-testid="create-spec-submit"
+  - Disabled when useCreateSpec isPending is true, or when title or content is empty
+  - Shows loading state when isPending
+
+### Form Submission
+- Form element wraps the fields and buttons with onSubmit handler
+- onSubmit calls preventDefault, then calls useCreateSpec.mutate with { title, content }
+- On mutation success (onSuccess callback): reset title and content state to empty, call onClose
+- On mutation error: display error message (could use a simple error text below the form)
+
+### Error Display
+- If the mutation returns an error, show error message text below the form fields
+- Text color: red-500
+- data-testid="create-spec-error"

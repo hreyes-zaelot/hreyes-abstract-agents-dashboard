@@ -1,0 +1,38 @@
+meta:
+  type: types
+  name: Specs API types
+  description: TypeScript type definitions for the Spec domain. Wire format uses snake_case.
+
+types:
+  PipelineStatus:
+    union: "'backlog' | 'in_progress' | 'ready' | 'done' | 'failed'"
+
+  InnerStep:
+    name: string
+    status: string
+    cost: number
+
+  SpecListItem:
+    id: string
+    title: string
+    pipeline_status: string | null
+    iteration_count: number
+    inner_steps_count: number
+    cost: number
+    created_at: string (ISO 8601 datetime)
+    owner_id: string
+
+  Spec:
+    extends: SpecListItem
+    content: string
+    figma: Record<string, unknown> | null
+    sort: number | null
+    depends_on: string | null
+    inner_steps: InnerStep[]
+
+  CreateSpecRequest:
+    title: string
+    content: string
+    figma?: Record<string, unknown> | null
+    sort?: number | null
+    depends_on?: string | null

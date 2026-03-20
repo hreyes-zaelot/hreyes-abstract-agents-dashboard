@@ -1,0 +1,8 @@
+meta:
+  type: barrel
+  name: SidePanel barrel export
+  description: Re-exports SidePanel component.
+
+exports:
+  - source: ./SidePanel
+    named: [SidePanel, SidePanelProps]
