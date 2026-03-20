@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { Label } from '@/components/atoms/Typography';
 
 export interface ChipProps {
   status:
@@ -65,13 +66,13 @@ export const Chip = ({
   return (
     <span
       data-testid="chip"
-      className={`inline-flex items-center gap-1.5 rounded-full ${borderWidth} ${styles.container} ${styles.text} py-1.5 px-2 text-chip font-semibold${disabledClasses}`}
+      className={`inline-flex items-center gap-1.5 rounded-full ${borderWidth} ${styles.container} ${styles.text} py-1.5 px-2${disabledClasses}`}
     >
       <span
         className={`h-1.5 w-1.5 rounded-full ${styles.dot}`}
         aria-hidden="true"
       />
-      {children}
+      <Label>{children}</Label>
       {onRemove && (
         <button
           type="button"

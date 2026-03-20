@@ -49,6 +49,14 @@ describe('Chip', () => {
     expect(screen.getByText('My Status')).toBeInTheDocument();
   });
 
+  it('chip text is rendered via Label component', () => {
+    render(<Chip status="backlog">Backlog</Chip>);
+    const chip = screen.getByTestId('chip');
+    const labelSpan = chip.querySelector('span.text-label');
+    expect(labelSpan).toBeInTheDocument();
+    expect(labelSpan).toHaveTextContent('Backlog');
+  });
+
   it('renders colored dot indicator', () => {
     const { container } = render(<Chip status="in-progress">In Progress</Chip>);
     const dot = container.querySelector('[aria-hidden="true"]');

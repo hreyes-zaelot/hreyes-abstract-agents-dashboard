@@ -13,4 +13,10 @@ describe('Home page', () => {
     const link = screen.getByRole('link');
     expect(link).toHaveAttribute('href', '/design-system');
   });
+
+  it('link text is visible', () => {
+    render(<Home />);
+    const link = screen.getByRole('link');
+    expect(link).toHaveTextContent('Design System');
+  });
 });

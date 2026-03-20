@@ -1,5 +1,5 @@
 {
-  "step": "generate_ab_files",
+  "step": "translate_ab_to_code",
   "spec_id": "ds-02-typography",
   "spec_name": "ds-02-typography.spec",
   "iteration": 1,

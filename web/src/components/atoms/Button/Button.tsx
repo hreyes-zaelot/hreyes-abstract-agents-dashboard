@@ -1,6 +1,7 @@
 'use client';
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Body } from '@/components/atoms/Typography';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'icon';
@@ -11,12 +12,21 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 type Variant = NonNullable<ButtonProps['variant']>;
 
 const variantClasses: Record<Variant, string> = {
-  primary: 'bg-primary-400 text-neutral-950 text-sm font-bold py-4 px-6',
-  secondary: 'bg-neutral-950 text-white text-sm font-bold py-4 px-6',
-  tertiary:
-    'bg-white border border-neutral-200 text-neutral-700 text-sm font-medium py-4 px-6',
-  ghost: 'bg-neutral-50 text-neutral-500 text-sm font-normal py-4 px-6',
+  primary: 'bg-primary-400 text-neutral-950 py-4 px-6',
+  secondary: 'bg-neutral-950 text-white py-4 px-6',
+  tertiary: 'bg-white border border-neutral-200 text-neutral-700 py-4 px-6',
+  ghost: 'bg-neutral-50 text-neutral-500 py-4 px-6',
   icon: 'bg-neutral-50 text-neutral-500 p-4',
+};
+
+type BodyWeight = 'regular' | 'medium' | 'semibold' | 'bold';
+
+const variantBodyWeight: Record<Variant, BodyWeight> = {
+  primary: 'bold',
+  secondary: 'bold',
+  tertiary: 'medium',
+  ghost: 'regular',
+  icon: 'regular',
 };
 
 export const Button = ({
@@ -30,6 +40,15 @@ export const Button = ({
   const disabledClasses = isDisabled
     ? ' opacity-50 cursor-not-allowed pointer-events-none'
     : '';
+
+  const textContent =
+    variant === 'icon' ? (
+      children
+    ) : (
+      <Body as="span" weight={variantBodyWeight[variant]}>
+        {children}
+      </Body>
+    );
 
   return (
     <button
@@ -61,7 +80,7 @@ export const Button = ({
           />
         </svg>
       )}
-      {children}
+      {textContent}
     </button>
   );
 };

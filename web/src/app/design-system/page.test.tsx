@@ -13,6 +13,14 @@ vi.mock('@/components/atoms/Chip', () => ({
   Chip: ({ children }: { children: ReactNode }) => <span>{children}</span>,
 }));
 
+vi.mock('@/components/atoms/Typography', () => ({
+  Display: ({ children }: { children: ReactNode }) => <h1>{children}</h1>,
+  H1: ({ children }: { children: ReactNode }) => <h1>{children}</h1>,
+  H2: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
+  Body: ({ children }: { children: ReactNode }) => <p>{children}</p>,
+  Label: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+}));
+
 describe('DesignSystemPage', () => {
   it('renders a heading with text "Design System"', () => {
     render(<DesignSystemPage />);
@@ -34,10 +42,10 @@ describe('DesignSystemPage', () => {
     expect(section.querySelector('h2')).toHaveTextContent('Colors');
   });
 
-  it('renders Typography section heading', () => {
+  it('renders Typography section with section label', () => {
     render(<DesignSystemPage />);
     const section = screen.getByTestId('typography-section');
-    expect(section.querySelector('h2')).toHaveTextContent('Typography');
+    expect(section).toHaveTextContent('TYPOGRAPHY');
   });
 
   it('renders Borders section heading', () => {
@@ -65,7 +73,7 @@ describe('DesignSystemPage', () => {
     expect(section).toHaveTextContent('neutral-950');
   });
 
-  it('renders typography samples at each defined level', () => {
+  it('renders typography samples using Typography components', () => {
     render(<DesignSystemPage />);
     const section = screen.getByTestId('typography-section');
     expect(section).toHaveTextContent('SpecRun Platform');
@@ -73,6 +81,31 @@ describe('DesignSystemPage', () => {
     expect(section).toHaveTextContent('Run Dashboard');
     expect(section).toHaveTextContent('The quick brown fox');
     expect(section).toHaveTextContent('SPEC STATUS');
+  });
+
+  it('Typography Display sample renders as h1', () => {
+    render(<DesignSystemPage />);
+    const section = screen.getByTestId('typography-section');
+    const h1s = section.querySelectorAll('h1');
+    const displayH1 = Array.from(h1s).find(el =>
+      el.textContent?.includes('SpecRun Platform')
+    );
+    expect(displayH1).toBeInTheDocument();
+  });
+
+  it('renders typography metadata labels', () => {
+    render(<DesignSystemPage />);
+    const section = screen.getByTestId('typography-section');
+    expect(section).toHaveTextContent('Display');
+    expect(section).toHaveTextContent('52px · Bold');
+    expect(section).toHaveTextContent('H1');
+    expect(section).toHaveTextContent('32px · Bold');
+    expect(section).toHaveTextContent('H2');
+    expect(section).toHaveTextContent('22px · SemiBold');
+    expect(section).toHaveTextContent('Body');
+    expect(section).toHaveTextContent('14px · Regular');
+    expect(section).toHaveTextContent('Label');
+    expect(section).toHaveTextContent('11px · SemiBold');
   });
 
   it('renders border radius examples with labels', () => {

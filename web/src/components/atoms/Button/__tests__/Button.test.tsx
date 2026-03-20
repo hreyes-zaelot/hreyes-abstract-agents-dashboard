@@ -55,6 +55,14 @@ describe('Button', () => {
     expect(screen.getByText('Submit')).toBeInTheDocument();
   });
 
+  it('button text is wrapped in a Body component rendered as span', () => {
+    render(<Button variant="primary">Click me</Button>);
+    const button = screen.getByRole('button');
+    const span = button.querySelector('span');
+    expect(span).toBeInTheDocument();
+    expect(span).toHaveTextContent('Click me');
+  });
+
   it('handles click events', async () => {
     const user = userEvent.setup();
     const handleClick = vi.fn();

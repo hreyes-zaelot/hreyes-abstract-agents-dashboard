@@ -1,18 +1,26 @@
 {
   "success": true,
   "translated_files": [
-    "web/src/app/layout.ab",
-    "web/src/components/atoms/Button/index.ab",
+    "web/src/app/page.test.ab",
     "web/src/app/design-system/page.test.ab",
-    "web/src/components/atoms/Chip/Chip.ab",
-    "web/src/app/globals.css.ab",
-    "web/src/app/globals.test.ab",
-    "web/src/components/atoms/Chip/index.ab",
-    "web/src/components/atoms/Chip/__tests__/Chip.test.ab",
+    "web/src/components/atoms/Typography/__tests__/Label.test.ab",
+    "web/src/app/page.ab",
+    "web/src/components/atoms/Typography/index.ab",
+    "web/src/components/atoms/Typography/__tests__/H2.test.ab",
     "web/src/components/atoms/Button/Button.ab",
     "web/src/components/atoms/Button/__tests__/Button.test.ab",
     "web/src/app/design-system/page.ab",
-    "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab"
+    "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
+    "web/src/components/atoms/Typography/H1.ab",
+    "web/src/components/atoms/Typography/__tests__/H1.test.ab",
+    "web/src/components/atoms/Typography/H2.ab",
+    "web/src/components/atoms/Chip/__tests__/Chip.test.ab",
+    "web/src/components/atoms/Typography/Label.ab",
+    "web/src/components/atoms/Typography/__tests__/Body.test.ab",
+    "web/src/components/atoms/Typography/Body.ab",
+    "web/src/components/atoms/Typography/Display.ab",
+    "web/src/components/atoms/Chip/Chip.ab",
+    "web/src/components/atoms/Typography/__tests__/Display.test.ab"
   ],
   "e2e_scripts": [
     {
@@ -21,6 +29,6 @@
     }
   ],
   "errors": [],
-  "notes": "All 53 tests pass. Generated: globals.css with full design token palette (primary/neutral colors, Instrument Sans font, custom font sizes); layout.tsx with font-sans class; Button and Chip atom components with all variants and states; design-system page with 5 sections (Colors, Typography, Borders, Buttons, Chips); E2E spec updated with all 9 acceptance criteria assertions. Biome lint: zero errors.",
+  "notes": "Translation completed successfully. Created 5 new Typography atom components (Display, H1, H2, Body, Label) with full test coverage. Updated Button and Chip to use Typography components for text rendering. Updated home page and design-system page to use Typography components. All 94 tests pass with zero lint issues.",
   "next_step": "validate_mapping"
 }

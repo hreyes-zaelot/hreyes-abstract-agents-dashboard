@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Button } from '@/components/atoms/Button';
 import { Chip } from '@/components/atoms/Chip';
+import { Body, Display, H1, H2, Label } from '@/components/atoms/Typography';
 
 export const metadata: Metadata = {
   title: 'Design System',
@@ -30,11 +31,11 @@ const borderExamples = [
 
 const DesignSystemPage = () => (
   <main className="mx-auto max-w-5xl px-6 py-12">
-    <h1 className="mb-12 text-h1 font-bold text-neutral-950">Design System</h1>
+    <H1 className="mb-12 text-neutral-950">Design System</H1>
 
     {/* Colors Section */}
     <section data-testid="colors-section" className="mb-12">
-      <h2 className="mb-4 text-h2 font-semibold text-neutral-950">Colors</h2>
+      <H2 className="mb-4 text-neutral-950">Colors</H2>
       <div className="flex flex-wrap gap-3">
         {colorSwatches.map(swatch => (
           <div
@@ -43,12 +44,12 @@ const DesignSystemPage = () => (
           >
             <div className={`h-16 ${swatch.bgClass}`} />
             <div className="p-2">
-              <p className="text-label font-semibold text-neutral-950">
+              <Label as="p" className="text-neutral-950">
                 {swatch.name}
-              </p>
-              <p className="text-label font-normal text-neutral-400">
+              </Label>
+              <Label as="p" weight="regular" className="text-neutral-400">
                 {swatch.hex}
-              </p>
+              </Label>
             </div>
           </div>
         ))}
@@ -57,63 +58,55 @@ const DesignSystemPage = () => (
 
     {/* Typography Section */}
     <section data-testid="typography-section" className="mb-12">
-      <h2 className="mb-4 text-h2 font-semibold text-neutral-950">
-        Typography
-      </h2>
-      <div className="flex flex-col gap-6">
+      <Label className="mb-4 block text-neutral-500">
+        TYPOGRAPHY — Instrument Sans
+      </Label>
+      <div className="flex flex-col gap-7">
         <div>
-          <p className="mb-1 text-label text-neutral-400">
-            Display &nbsp;52px · Bold
-          </p>
-          <p className="text-display font-bold text-neutral-950">
-            SpecRun Platform
-          </p>
+          <span className="mb-2.5 block text-label font-normal text-neutral-400">
+            Display&nbsp; 52px · Bold
+          </span>
+          <Display className="text-neutral-950">SpecRun Platform</Display>
         </div>
         <div>
-          <p className="mb-1 text-label text-neutral-400">
-            H1 &nbsp;32px · Bold
-          </p>
-          <p className="text-h1 font-bold text-neutral-950">Spec Dashboard</p>
+          <span className="mb-2.5 block text-label font-normal text-neutral-400">
+            H1&nbsp; 32px · Bold
+          </span>
+          <H1 className="text-neutral-950">Spec Dashboard</H1>
         </div>
         <div>
-          <p className="mb-1 text-label text-neutral-400">
-            H2 &nbsp;22px · SemiBold
-          </p>
-          <p className="text-h2 font-semibold text-neutral-950">
-            Run Dashboard
-          </p>
+          <span className="mb-2.5 block text-label font-normal text-neutral-400">
+            H2&nbsp; 22px · SemiBold
+          </span>
+          <H2 className="text-neutral-950">Run Dashboard</H2>
         </div>
         <div>
-          <p className="mb-1 text-label text-neutral-400">
-            Body &nbsp;14px · Regular
-          </p>
-          <p className="text-sm font-normal text-neutral-950">
-            The quick brown fox
-          </p>
+          <span className="mb-2.5 block text-label font-normal text-neutral-400">
+            Body&nbsp; 14px · Regular
+          </span>
+          <Body className="text-neutral-950">The quick brown fox</Body>
         </div>
         <div>
-          <p className="mb-1 text-label text-neutral-400">
-            Label &nbsp;11px · SemiBold
-          </p>
-          <p className="text-label font-semibold text-neutral-950">
+          <span className="mb-2.5 block text-label font-normal text-neutral-400">
+            Label&nbsp; 11px · SemiBold
+          </span>
+          <Label as="p" className="text-neutral-950">
             SPEC STATUS
-          </p>
+          </Label>
         </div>
       </div>
     </section>
 
     {/* Borders Section */}
     <section data-testid="borders-section" className="mb-12">
-      <h2 className="mb-4 text-h2 font-semibold text-neutral-950">Borders</h2>
+      <H2 className="mb-4 text-neutral-950">Borders</H2>
       <div className="flex flex-wrap gap-6">
         {borderExamples.map(item => (
           <div key={item.label} className="flex flex-col items-center gap-2">
             <div
               className={`h-16 w-16 border border-neutral-200 bg-neutral-100 ${item.className}`}
             />
-            <p className="text-label font-semibold text-neutral-500">
-              {item.label}
-            </p>
+            <Label className="text-neutral-500">{item.label}</Label>
           </div>
         ))}
       </div>
@@ -121,7 +114,7 @@ const DesignSystemPage = () => (
 
     {/* Buttons Section */}
     <section data-testid="buttons-section" className="mb-12">
-      <h2 className="mb-4 text-h2 font-semibold text-neutral-950">Buttons</h2>
+      <H2 className="mb-4 text-neutral-950">Buttons</H2>
       <div className="flex flex-wrap gap-4">
         <Button variant="primary">Primary Button</Button>
         <Button variant="secondary">Secondary Button</Button>
@@ -138,7 +131,7 @@ const DesignSystemPage = () => (
 
     {/* Chips Section */}
     <section data-testid="chips-section" className="mb-12">
-      <h2 className="mb-4 text-h2 font-semibold text-neutral-950">Chips</h2>
+      <H2 className="mb-4 text-neutral-950">Chips</H2>
       <div className="flex flex-wrap gap-3">
         <Chip status="backlog">Backlog</Chip>
         <Chip status="in-progress">In Progress</Chip>
