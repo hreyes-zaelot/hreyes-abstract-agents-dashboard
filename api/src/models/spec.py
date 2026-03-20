@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy import ForeignKey, Index, Integer, String, Text
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import ForeignKey, Index, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.core.database import Base
@@ -16,7 +15,7 @@ class Spec(Base):
 
     title: Mapped[str] = mapped_column(String, nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    figma: Mapped[dict | None] = mapped_column(JSONB, nullable=True, default=None)
+    figma: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=None)
     sort: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)
     depends_on: Mapped[str | None] = mapped_column(
         String(36),
@@ -28,7 +27,6 @@ class Spec(Base):
         String(36),
         ForeignKey("users.id"),
         nullable=False,
-        index=True,
     )
 
     __table_args__ = (

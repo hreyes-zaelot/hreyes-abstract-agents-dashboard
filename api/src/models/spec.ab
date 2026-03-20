@@ -15,7 +15,7 @@ Table name: "specs"
 Columns (in addition to inherited Base columns):
   - title: String, not null
   - content: Text, not null
-  - figma: JSON (JSONB), nullable — stores Figma file references
+  - figma: JSON, nullable — stores Figma file references
   - sort: Integer, nullable — display ordering
   - depends_on: String(36), nullable — self-referential FK to specs.id
   - owner_id: String(36), not null, FK to users.id, indexed
@@ -26,9 +26,9 @@ Columns (in addition to inherited Base columns):
 
 ## Implementation Notes
 - Follow the exact column declaration pattern from user.ab
-- owner_id has a database index for fast lookups by owner
+- owner_id has a database index defined via `__table_args__` — do NOT also set `index=True` on the column itself to avoid duplicate index errors on SQLite
 - depends_on is a simple FK, not an ORM relationship — the dependency graph is walked at application level
-- figma uses JSONB column type for indexable JSON storage
+- figma uses `sqlalchemy.JSON` (not `JSONB`) so the model works with both SQLite (tests) and PostgreSQL (production). Do NOT import from `sqlalchemy.dialects.postgresql`.
 - Soft deletes are handled by the inherited deleted_at column from Base
 - The __repr__ should return a safe string: `<Spec(id={self.id}, title='{self.title}')>`
 

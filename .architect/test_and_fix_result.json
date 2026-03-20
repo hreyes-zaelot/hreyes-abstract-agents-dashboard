@@ -1,11 +1,22 @@
 {
   "success": true,
-  "total_tests": 2,
-  "passed": 2,
+  "total_tests": 17,
+  "passed": 17,
   "failed": 0,
   "failed_tests": [],
   "ab_files_fixed": [],
-  "fixes_applied": [],
-  "summary": "All unit tests passing! Both tests in web/src/app/(app)/layout.test.tsx passed.",
+  "fixes_applied": [
+    {
+      "file": "api/src/models/spec.py",
+      "type": "direct_fix",
+      "description": "Replaced PostgreSQL-specific JSONB with SQLAlchemy's JSON type so the model works with SQLite in tests. Also removed redundant `index=True` on owner_id column which duplicated the explicit Index in __table_args__, causing a SQLite error."
+    },
+    {
+      "file": "api/src/models/spec.ab",
+      "type": "ab_update",
+      "description": "Updated Implementation Notes to use `sqlalchemy.JSON` (not JSONB) and to not set index=True on owner_id since the index is already defined in __table_args__."
+    }
+  ],
+  "summary": "All 17 unit tests passing. Fixed two issues in api/src/models/spec.py: (1) JSONB \u2192 JSON to support SQLite test database, (2) removed duplicate index declaration on owner_id.",
   "next_step": "install_and_start"
 }
