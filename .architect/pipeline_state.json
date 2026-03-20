@@ -1,0 +1,8 @@
+{
+  "step": "load_state",
+  "spec_id": "setup-01-nextjs-setup",
+  "spec_name": "setup-01-nextjs-setup.spec",
+  "iteration": 1,
+  "status": "in_progress",
+  "branch_name": "spec/setup-01-nextjs-setup-setup-01-nextjs-setup"
+}
