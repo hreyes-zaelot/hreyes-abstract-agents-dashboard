@@ -5,6 +5,9 @@
 ## Overview
 Business scenario: an authenticated user reviews the specs in their space and
 inspects the details of a specific spec to understand its pipeline status and content.
+With the Specs List v2 changes, pipeline status is derived from the completed specs
+index (GET /specs/completed). In the test environment, no completed_specs.json exists,
+so GET /specs/completed returns [] and all specs display 'Backlog' status.
 
 ## Covers
 web/src/app/(app)/specs/page.tsx, web/src/components/organisms/SpecsList/SpecsList.tsx, web/src/components/molecules/SpecCard/SpecCard.tsx, web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx, web/src/components/molecules/SidePanel/SidePanel.tsx, api/src/api/spec_routes.py, api/src/services/spec_service.py
@@ -24,7 +27,7 @@ Review existing specs and inspect the details of a specific spec
 - User with no specs: sees empty state, no cards to click
 
 ## Outcome Branches
-- Branch A → Specs listed: user sees cards with ID, status, iterations, steps, cost, date
+- Branch A → Specs listed: user sees cards with ID, status (always 'Backlog' in test env), iterations, steps, cost, date
 - Branch B → Detail panel opened: user sees full spec content, pipeline summary, inner steps
 - Branch C → Empty state: user sees "no specs" message
 
@@ -35,7 +38,7 @@ Review existing specs and inspect the details of a specific spec
 
 ## Acceptance Criteria
 - AC1: Specs list page loads at /specs with page title visible
-- AC2: Each spec card shows six columns: ID, pipeline status, iterations, inner steps, cost, date
+- AC2: Each spec card shows six columns: ID, pipeline status (chip showing 'Backlog'), iterations, inner steps, cost, date
 - AC3: Clicking a Spec ID opens the detail panel with spec header info
 - AC4: Detail panel shows spec content text
 - AC5: Detail panel shows pipeline execution summary (iterations, cost)
@@ -47,6 +50,8 @@ Review existing specs and inspect the details of a specific spec
 - User may have no specs; setup step creates a spec first via UI before asserting list content
 - Use run-code with page.fill() for React controlled inputs; pwcli fill doesn't reliably trigger onChange
 - Click + waitForSelector pattern required for async React state updates (panel open/close/submit)
+- Since no completed_specs.json exists in test environment, GET /specs/completed returns []. All specs created via UI will show 'Backlog' status chip. Previous assertions against DB-derived pipeline_status are replaced with 'Backlog' assertions.
+- No folder spec assertions needed — the specs folder may be empty in test environment, so folder-only specs simply don't appear
 
 ## Steps
 1. Log in: open $E2E_BASE_URL/login, fill credentials using run-code page.fill, click [data-testid=login-submit-button] and waitForLoadState networkidle
@@ -54,7 +59,7 @@ Review existing specs and inspect the details of a specific spec
 3. Take initial snapshot → $E2E_ARTIFACTS_DIR/user-views-specs/specs-list.yaml
 4. Assert AC1: page h1 title visible — grep for '"' in eval result
 5. Assert AC2: spec card visible — grep -qw 'true' on eval "!!document.querySelector('[data-testid=spec-card]')"
-6. Assert AC2: card shows chip — grep -qw 'true' on eval chip selector
+6. Assert AC2: card shows chip with 'Backlog' text — grep -qw 'true' on eval "!!document.querySelector('[data-testid=spec-card]')?.textContent?.includes('Backlog')"
 7. Click spec-card-id and wait for side-panel using run-code click+waitForSelector+waitForLoadState networkidle
 8. Take panel snapshot → $E2E_ARTIFACTS_DIR/user-views-specs/detail-panel.yaml
 9. Assert AC3: side-panel open — grep -qw 'true' on eval "!!document.querySelector('[data-testid=side-panel]')"

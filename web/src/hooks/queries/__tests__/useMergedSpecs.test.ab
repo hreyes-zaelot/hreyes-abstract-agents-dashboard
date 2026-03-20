@@ -1,0 +1,83 @@
+# File: web/src/hooks/queries/__tests__/useMergedSpecs.test.ab
+# Purpose: Unit tests for useMergedSpecs orchestration hook
+# Dependencies: [web/src/hooks/queries/useMergedSpecs.ab]
+
+## Overview
+Unit tests for the useMergedSpecs hook. Validates the core merge, deduplication,
+status derivation, ordering, and graceful degradation logic.
+
+## Test Cases
+
+- Test: Merges DB and folder specs correctly, deduplicating by ID
+  - Given: useSpecs returns pages with spec IDs ["s1", "s2"], useSpecsFolder returns [{ id: "s2" }, { id: "s3" }]
+  - When: The hook merges the data
+  - Then: dbSpecPages contains s1 and s2 (from DB); folderOnlySpecs contains only s3 (s2 is deduplicated)
+
+- Test: DB specs retain all numeric fields
+  - Given: useSpecs returns a spec with iteration_count=5, inner_steps_count=3, cost=1.50
+  - When: The hook merges the data
+  - Then: The corresponding MergedSpecListItem has source='db' and all numeric fields preserved
+
+- Test: Folder-only specs have null for DB-only fields
+  - Given: useSpecsFolder returns a spec with id and title only
+  - When: The hook merges the data and the spec is folder-only
+  - Then: iteration_count, inner_steps_count, cost, created_at, owner_id are all null
+
+- Test: Status derivation — specs in completed set get 'done'
+  - Given: useCompletedSpecs returns ["s1", "s3"], DB has s1, folder has s3
+  - When: The hook derives status
+  - Then: s1 has pipeline_status='done', s3 has pipeline_status='done'
+
+- Test: Status derivation — specs NOT in completed set get 'backlog'
+  - Given: useCompletedSpecs returns ["s1"], DB has s1 and s2
+  - When: The hook derives status
+  - Then: s1 has pipeline_status='done', s2 has pipeline_status='backlog'
+
+- Test: Folder-only specs sorted by sort ascending, nulls last, then alphabetically by title
+  - Given: useSpecsFolder returns [{ id: "a", title: "Zeta", sort: 2 }, { id: "b", title: "Alpha", sort: null }, { id: "c", title: "Beta", sort: 1 }, { id: "d", title: "Alpha", sort: null }]
+  - When: The hook sorts folder-only specs
+  - Then: Order is c (sort=1), a (sort=2), d (sort=null, title="Alpha"), b (sort=null, title="Alpha" — then by stable order or title)
+
+- Test: Graceful degradation — folder query failure returns only DB specs
+  - Given: useSpecsFolder returns an error state
+  - When: The hook merges the data
+  - Then: folderOnlySpecs is empty array, dbSpecPages contains DB specs, isError is false
+
+- Test: Graceful degradation — completed query failure defaults all specs to 'backlog'
+  - Given: useCompletedSpecs returns an error state
+  - When: The hook derives status
+  - Then: All specs (DB and folder) have pipeline_status='backlog'
+
+- Test: Graceful degradation — DB query failure propagates error
+  - Given: useSpecs returns an error state
+  - When: The hook checks error state
+  - Then: isError is true, error contains the DB query error
+
+- Test: Source discriminator — DB specs have source='db'
+  - Given: useSpecs returns specs
+  - When: The hook merges
+  - Then: Each DB spec's MergedSpecListItem has source='db'
+
+- Test: Source discriminator — folder-only specs have source='folder-only'
+  - Given: useSpecsFolder returns specs not in DB
+  - When: The hook merges
+  - Then: Each folder-only spec has source='folder-only'
+
+- Test: Loading state — isLoading true while DB query is loading
+  - Given: useSpecs is in loading state
+  - When: The hook evaluates loading
+  - Then: isLoading is true
+
+- Test: Empty states — no DB specs, no folder specs, no completed specs
+  - Given: All three hooks return empty data
+  - When: The hook merges
+  - Then: dbSpecPages is [[]] or empty pages, folderOnlySpecs is [], isLoading false, isError false
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use renderHook from @testing-library/react with a QueryClientProvider wrapper
+- Mock the three underlying hooks (useSpecs, useSpecsFolder, useCompletedSpecs) to control their return values
+- Each test provides controlled mock return values for the three hooks
+- Focus on the merge algorithm correctness — this is the most business-critical test file in the feature

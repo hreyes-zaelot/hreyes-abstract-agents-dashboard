@@ -1,11 +1,12 @@
 # File: web/src/app/(app)/specs/page.ab
 # Purpose: Specs Dashboard page at /specs route under the (app) group
-# Dependencies: [web/src/components/organisms/SpecsList/SpecsList.ab, web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab, web/src/hooks/queries/useSpecs.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/H1.ab]
+# Dependencies: [web/src/components/organisms/SpecsList/SpecsList.ab, web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab, web/src/hooks/queries/useMergedSpecs.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/H1.ab]
 
 ## Overview
-The Specs Dashboard page. Displays a list of specs with infinite scroll, a Create button
-to open the spec creation panel, and manages the state for opening the detail and create
-panels. Client component under the (app) route group.
+The Specs Dashboard page. Displays a merged list of specs (from DB and folder) with
+infinite scroll, a Create button to open the spec creation panel, and manages the state
+for opening the detail and create panels. Uses useMergedSpecs as the primary data source
+for the unified multi-source spec list. Client component under the (app) route group.
 
 ## Interface
 
@@ -17,10 +18,10 @@ panels. Client component under the (app) route group.
   - Default export: SpecsPage component
 
 ## Dependencies
-- web/src/components/organisms/SpecsList/SpecsList.ab — specs list with infinite scroll
+- web/src/components/organisms/SpecsList/SpecsList.ab — specs list with infinite scroll and folder-only section
 - web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab — spec detail slide-in panel
 - web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab — create spec form panel
-- web/src/hooks/queries/useSpecs.ab — useSpecs hook for paginated specs data
+- web/src/hooks/queries/useMergedSpecs.ab — useMergedSpecs hook for merged multi-source specs data
 - web/src/components/atoms/Button/Button.ab — use Button for Create action
 - web/src/components/atoms/Typography/H1.ab — use H1 for page title
 
@@ -34,8 +35,10 @@ panels. Client component under the (app) route group.
 - isCreatePanelOpen: boolean — tracks whether the create panel is open
 
 ### Data Fetching
-- useSpecs() hook provides: data (pages), fetchNextPage, hasNextPage, isFetchingNextPage
-- Data is passed to SpecsList as specs={data?.pages ?? []}
+- useMergedSpecs() hook provides: dbSpecPages, folderOnlySpecs, isLoading, isError, error, fetchNextPage, hasNextPage, isFetchingNextPage
+- Data is passed to SpecsList as specs={dbSpecPages}, folderOnlySpecs={folderOnlySpecs}
+- Loading state: show loading when isLoading is true (covers all three fetches)
+- Error state: show existing error state only when isError is true (only DB failure triggers this)
 
 ### Layout
 - Main container: flex column, full height
@@ -47,8 +50,8 @@ panels. Client component under the (app) route group.
 - Below filter row: SpecsList organism
 
 ### Handler Mapping
-- onIdClick: (specId) => sets detailSpecId to open detail panel
-- onCardClick: (specId) => sets selectedSpecId (visual selection state only — run creation deferred to separate spec)
+- onIdClick: (specId) => sets detailSpecId to open detail panel. SpecCard internally prevents this from firing for folder-only specs, so no conditional logic needed here.
+- onCardClick: (specId) => sets selectedSpecId (visual selection state only). SpecCard internally prevents this from firing for folder-only specs.
 - SpecDetailPanel onClose: sets detailSpecId to null
 - CreateSpecPanel onClose: sets isCreatePanelOpen to false
 

@@ -25,11 +25,27 @@ to a file on disk with error isolation.
   - Delegates to repository list_by_owner
   - Maps each Spec model to SpecListItemResponse with pipeline defaults
 
+### Function: list_folder_specs() -> list[FolderSpecResponse]
+  - Reads all .spec files from config.specs_folder_dir using pathlib
+  - For each file: parses YAML frontmatter to extract id, title, and sort
+  - Title fallback chain: frontmatter title → first Markdown H1 heading in file body → filename without .spec extension
+  - sort is optional (int | None)
+  - Wraps entire operation in try/except — if directory doesn't exist or is unreadable, returns empty list
+  - Individual files that fail to parse are silently skipped
+  - Uses PyYAML for frontmatter parsing
+  - Does NOT depend on the repository — pure file-reading operation
+
+### Function: list_completed_specs() -> list[str]
+  - Reads config.completed_specs_path, parses as JSON array of strings
+  - If file doesn't exist, returns empty list
+  - Wraps in try/except for any IO or JSON parse errors, returns empty list on failure
+  - Does NOT depend on the repository — pure file-reading operation
+
 ## Dependencies
 - api/src/repositories/spec_repository.ab — create_spec, find_by_id, list_by_owner
-- api/src/schemas/spec.ab — CreateSpecRequest, SpecDetailResponse, SpecListItemResponse
+- api/src/schemas/spec.ab — CreateSpecRequest, SpecDetailResponse, SpecListItemResponse, FolderSpecResponse
 - api/src/core/errors.ab — ResourceNotFoundError
-- api/src/core/config.ab — load_config to get specs_output_dir
+- api/src/core/config.ab — load_config to get specs_output_dir, specs_folder_dir, completed_specs_path
 
 ## Implementation Notes
 - Pipeline-derived fields (pipeline_status, iteration_count, inner_steps_count, cost, inner_steps) are hardcoded to None/0/0.0/[] for now — the pipeline spec will add join/aggregation logic later

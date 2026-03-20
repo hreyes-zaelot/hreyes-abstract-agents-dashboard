@@ -28,6 +28,18 @@ functions:
     returns: Promise<ApiResponse<Spec>>
     implementation: POST request to "/specs" with JSON body. Returns parsed Spec with 201 status.
 
+  getSpecsFolder:
+    description: Fetch specs parsed from the folder on disk.
+    params: (none)
+    returns: Promise<ApiResponse<FolderSpec[]>>
+    implementation: GET request to "/specs/folder". Returns parsed array of FolderSpec. No parameters needed.
+
+  getCompletedSpecs:
+    description: Fetch list of completed spec IDs from the index file.
+    params: (none)
+    returns: Promise<ApiResponse<string[]>>
+    implementation: GET request to "/specs/completed". Returns parsed array of strings. No parameters needed.
+
 notes:
   - Uses project-level fetch wrapper (get, post from ../fetch).
   - All request/response payloads use snake_case field names matching the API wire format.

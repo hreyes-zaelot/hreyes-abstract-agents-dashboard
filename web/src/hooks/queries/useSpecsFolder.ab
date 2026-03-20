@@ -1,0 +1,27 @@
+# File: web/src/hooks/queries/useSpecsFolder.ab
+# Purpose: TanStack Query hook for fetching folder specs from disk
+# Dependencies: [web/src/api/specs/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch specs parsed from the
+.spec files on disk via the GET /specs/folder endpoint. Returns the full list
+(no pagination needed — the dataset is small).
+
+## Interface
+
+### Hook: useSpecsFolder
+Returns: UseQueryResult<FolderSpec[]>
+
+## Dependencies
+- web/src/api/specs/index.ab — getSpecsFolder API function, FolderSpec type
+
+## Implementation Notes
+- Uses useQuery with queryKey ['specs', 'folder']
+- queryFn calls getSpecsFolder() and extracts the data from the ApiResponse
+- staleTime set to 30 seconds — folder specs rarely change
+- enabled: true always (no conditional fetching)
+- This is a thin wrapper — the merge logic lives in useMergedSpecs
+
+## Examples
+# const { data, isLoading, isError } = useSpecsFolder()
+# data is FolderSpec[] — each item has id, title, sort

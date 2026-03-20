@@ -1,0 +1,61 @@
+# File: web/src/hooks/queries/useMergedSpecs.ab
+# Purpose: Orchestration hook that merges DB specs, folder specs, and completed index into a unified list
+# Dependencies: [web/src/hooks/queries/useSpecs.ab, web/src/hooks/queries/useSpecsFolder.ab, web/src/hooks/queries/useCompletedSpecs.ab, web/src/api/specs/index.ab]
+
+## Overview
+Composes the three spec data sources (useSpecs for paginated DB data, useSpecsFolder
+for disk-based specs, useCompletedSpecs for the completed index) and produces a single
+merged result. Encapsulates deduplication, status derivation, and ordering logic.
+This hook is the primary owner of the merge business logic for the Specs List v2 feature.
+
+## Interface
+
+### Hook: useMergedSpecs
+Returns an object with:
+  - dbSpecPages: MergedSpecListItem[][] — paginated DB specs with status derived from completed index
+  - folderOnlySpecs: MergedSpecListItem[] — specs found only in folder (not in DB), ordered by sort ascending (nulls last) then by title alphabetically
+  - isLoading: boolean — true while any of the three queries is in initial loading state
+  - isError: boolean — true only if the DB query fails (folder/completed failures are silent)
+  - error: unknown — the DB query error, if any
+  - fetchNextPage: () => void — passthrough from useSpecs infinite query
+  - hasNextPage: boolean — passthrough from useSpecs
+  - isFetchingNextPage: boolean — passthrough from useSpecs
+
+## Dependencies
+- web/src/hooks/queries/useSpecs.ab — useSpecs hook for paginated DB specs
+- web/src/hooks/queries/useSpecsFolder.ab — useSpecsFolder hook for folder specs
+- web/src/hooks/queries/useCompletedSpecs.ab — useCompletedSpecs hook for completed spec IDs
+- web/src/api/specs/index.ab — MergedSpecListItem, FolderSpec, SpecListItem, DisplayPipelineStatus types
+
+## Implementation Notes
+
+### Merge Algorithm (executed in useMemo)
+1. Build a Set<string> of completed spec IDs from useCompletedSpecs data (default to empty set if query failed or still loading)
+2. Build a Set<string> of all DB spec IDs by iterating all pages from useSpecs
+3. Map DB spec pages → MergedSpecListItem[][]:
+   - For each SpecListItem, produce MergedSpecListItem with:
+     - source: 'db'
+     - pipeline_status: completedSet.has(id) ? 'done' : 'backlog'
+     - All numeric fields (iteration_count, inner_steps_count, cost) preserved as-is
+     - created_at, owner_id preserved as-is
+4. Filter folder specs: remove any whose id is already in the DB set → remaining are folder-only specs
+5. Map folder-only specs → MergedSpecListItem[]:
+   - source: 'folder-only'
+   - pipeline_status: completedSet.has(id) ? 'done' : 'backlog'
+   - iteration_count, inner_steps_count, cost: null
+   - created_at, owner_id: null
+6. Sort folder-only specs: by sort ascending (nulls last), then by title alphabetically as tiebreaker
+
+### Graceful Degradation
+- If useSpecsFolder query fails or is still loading: folderOnlySpecs = []
+- If useCompletedSpecs query fails or is still loading: all specs get pipeline_status = 'backlog'
+- If useSpecs query fails: propagate isError and error to caller
+
+### Loading State
+- isLoading is true while the DB query is in initial loading state (the primary data source)
+- Folder and completed queries loading does not block display — the merge produces partial results immediately
+
+## Examples
+# const { dbSpecPages, folderOnlySpecs, isLoading, isError, fetchNextPage, hasNextPage } = useMergedSpecs()
+# dbSpecPages is MergedSpecListItem[][] — each page is an array of merged specs
+# folderOnlySpecs is MergedSpecListItem[] — flat array of folder-only specs appended after DB specs

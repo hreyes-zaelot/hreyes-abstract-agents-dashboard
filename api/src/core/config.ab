@@ -24,12 +24,16 @@ Fields:
   - db_max_overflow: integer, default 10
   - db_pool_timeout: integer, default 30
   - specs_output_dir: string, default "./specs_output" (env: SPECS_OUTPUT_DIR)
+  - specs_folder_dir: string, default "./specs" (env: SPECS_FOLDER_DIR) — path to the directory containing .spec files read by list_folder_specs
+  - completed_specs_path: string, default "./.architect/completed_specs.json" (env: COMPLETED_SPECS_PATH) — path to the completed specs index file
 
 ### Function: load_config() -> AppConfig
   - Reads each field from a corresponding environment variable (uppercased field name)
   - Falls back to defaults when the environment variable is not set
   - Casts numeric strings to integers, boolean strings ("true"/"1") to booleans
   - specs_output_dir read from SPECS_OUTPUT_DIR env var, defaults to "./specs_output"
+  - specs_folder_dir read from SPECS_FOLDER_DIR env var, defaults to "./specs"
+  - completed_specs_path read from COMPLETED_SPECS_PATH env var, defaults to "./.architect/completed_specs.json"
 
 ## Dependencies
 None — this is a leaf module with no internal imports.

@@ -1,22 +1,23 @@
 # File: web/src/components/organisms/SpecsList/SpecsList.ab
-# Purpose: Specs list container with infinite scroll
+# Purpose: Specs list container with infinite scroll and folder-only specs section
 # Dependencies: [web/src/components/molecules/SpecCard/SpecCard.ab, web/src/api/specs/types.ab]
 
 ## Overview
-A container organism that renders a vertical list of SpecCard components. Implements
-infinite scroll using an IntersectionObserver sentinel element at the bottom of the list.
+A container organism that renders a vertical list of SpecCard components from two sources:
+paginated DB specs with infinite scroll, followed by folder-only specs as a flat list.
 Client component.
 
 ## Interface
 
 ### Props
-  - specs: SpecListItem[][] — paginated pages of specs (from useInfiniteQuery)
+  - specs: MergedSpecListItem[][] — paginated pages of DB specs (from useMergedSpecs)
+  - folderOnlySpecs: MergedSpecListItem[] — folder-only specs to render below DB specs
   - selectedSpecId: string | null — ID of the currently selected spec
   - onCardClick: (specId: string) => void — card body click handler (selection)
   - onIdClick: (specId: string) => void — spec ID click handler (detail panel)
-  - hasNextPage: boolean — whether more pages are available
-  - isFetchingNextPage: boolean — whether the next page is currently loading
-  - fetchNextPage: () => void — function to trigger loading the next page
+  - hasNextPage: boolean — whether more DB pages are available
+  - isFetchingNextPage: boolean — whether the next DB page is currently loading
+  - fetchNextPage: () => void — function to trigger loading the next DB page
 
 ### Named Exports
   - SpecsList
@@ -24,7 +25,7 @@ Client component.
 
 ## Dependencies
 - web/src/components/molecules/SpecCard/SpecCard.ab — use SpecCard for each spec row
-- web/src/api/specs/types.ab — SpecListItem type
+- web/src/api/specs/types.ab — MergedSpecListItem type
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
@@ -33,21 +34,32 @@ Client component.
 
 ### Layout
 - Vertical flex container
-- Flattens the specs pages array (SpecListItem[][]) into a single array for rendering
+- Two sections rendered sequentially:
+
+#### Section 1: DB Specs (Paginated)
+- Flattens the specs pages array (MergedSpecListItem[][]) into a single array for rendering
 - Renders one SpecCard per spec in the flattened list
 - Each SpecCard receives: spec, isSelected (spec.id === selectedSpecId), onCardClick, onIdClick
 - Key prop on each SpecCard: spec.id
 
-### Infinite Scroll
-- A sentinel div at the bottom of the list, data-testid="specs-list-sentinel"
+#### Infinite Scroll (applies only to DB specs section)
+- A sentinel div at the bottom of the DB specs section, data-testid="specs-list-sentinel"
 - Uses IntersectionObserver (via useRef + useEffect) to detect when the sentinel enters the viewport
 - When sentinel is visible AND hasNextPage is true AND isFetchingNextPage is false: calls fetchNextPage
 - Observer is cleaned up on unmount
 
+#### Section 2: Folder-Only Specs (Flat)
+- Rendered AFTER the sentinel element
+- Renders each MergedSpecListItem in folderOnlySpecs via SpecCard
+- No pagination, no sentinel for this section
+- Each SpecCard receives same props pattern: spec, isSelected (always false for folder-only in practice since they're not selectable), onCardClick, onIdClick
+- Key prop on each SpecCard: spec.id
+- If folderOnlySpecs is empty, nothing is rendered in this section
+
 ### Loading State
-- When isFetchingNextPage is true, shows a loading indicator below the last card
+- When isFetchingNextPage is true, shows a loading indicator below the sentinel
 - Loading indicator: a simple text or spinner, data-testid="specs-list-loading"
 
 ### Empty State
-- When the flattened specs array is empty, shows a message like "No specs yet"
+- When both the flattened DB specs array AND folderOnlySpecs are empty, shows a message like "No specs yet"
 - data-testid="specs-list-empty"

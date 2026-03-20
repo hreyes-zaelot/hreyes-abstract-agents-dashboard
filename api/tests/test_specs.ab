@@ -5,7 +5,7 @@
 ## Overview
 Integration tests for spec API endpoints using Flask test client and pytest fixtures.
 Tests cover CRUD operations, authentication enforcement, pagination, error handling,
-and file creation behavior.
+file creation behavior, folder spec listing, and completed specs index.
 
 ## Test Cases
 
@@ -59,6 +59,51 @@ and file creation behavior.
   - When: POST /api/specs with {"title": "Content Match", "content": "# Heading\n\nBody text"}
   - Then: The written file content is exactly "# Heading\n\nBody text"
 
+- Test: GET /api/specs/folder returns parsed folder specs
+  - Given: An authenticated client and .spec files in a temp specs_folder_dir with valid YAML frontmatter containing id, title, and sort
+  - When: GET /api/specs/folder
+  - Then: Response is 200, body is an array of {id, title, sort} objects matching the frontmatter
+
+- Test: GET /api/specs/folder with empty or missing directory returns empty array
+  - Given: An authenticated client and specs_folder_dir pointing to a non-existent path
+  - When: GET /api/specs/folder
+  - Then: Response is 200, body is an empty array
+
+- Test: GET /api/specs/folder derives title from H1 when frontmatter has no title
+  - Given: An authenticated client and a .spec file with frontmatter containing only id, and body containing "# My Title"
+  - When: GET /api/specs/folder
+  - Then: Response includes the spec with title "My Title"
+
+- Test: GET /api/specs/folder uses filename when no title and no H1
+  - Given: An authenticated client and a .spec file named "my-feature.spec" with frontmatter containing only id, and body with no H1
+  - When: GET /api/specs/folder
+  - Then: Response includes the spec with title "my-feature"
+
+- Test: GET /api/specs/folder skips unparseable files
+  - Given: An authenticated client and a mix of valid .spec files and files with invalid YAML frontmatter
+  - When: GET /api/specs/folder
+  - Then: Response is 200, body contains only the valid specs
+
+- Test: GET /api/specs/folder without auth returns 401
+  - Given: A client with no JWT token
+  - When: GET /api/specs/folder
+  - Then: Response is 401
+
+- Test: GET /api/specs/completed returns completed spec IDs
+  - Given: An authenticated client and completed_specs.json exists at completed_specs_path with ["id1", "id2"]
+  - When: GET /api/specs/completed
+  - Then: Response is 200, body is ["id1", "id2"]
+
+- Test: GET /api/specs/completed with missing file returns empty array
+  - Given: An authenticated client and completed_specs_path pointing to a non-existent file
+  - When: GET /api/specs/completed
+  - Then: Response is 200, body is an empty array
+
+- Test: GET /api/specs/completed without auth returns 401
+  - Given: A client with no JWT token
+  - When: GET /api/specs/completed
+  - Then: Response is 401
+
 ## Test Framework
 Pytest with Flask test client
 
@@ -69,3 +114,5 @@ Pytest with Flask test client
 - Pipeline-derived fields should be verified as null/0/[] defaults
 - For file creation tests: use tmp_path fixture, patch or override config.specs_output_dir to point to the temp directory
 - For the failure test: set specs_output_dir to a read-only path or mock pathlib.Path.mkdir to raise an exception
+- For folder spec tests: use tmp_path fixture to create .spec files with YAML frontmatter; override config.specs_folder_dir to point to the temp directory
+- For completed specs tests: use tmp_path fixture to create completed_specs.json; override config.completed_specs_path to point to the temp file

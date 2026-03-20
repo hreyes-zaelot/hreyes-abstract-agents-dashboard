@@ -1,0 +1,26 @@
+# File: web/src/hooks/queries/useCompletedSpecs.ab
+# Purpose: TanStack Query hook for fetching completed spec IDs
+# Dependencies: [web/src/api/specs/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch the list of completed
+spec IDs from the completed_specs.json index file via the GET /specs/completed endpoint.
+
+## Interface
+
+### Hook: useCompletedSpecs
+Returns: UseQueryResult<string[]>
+
+## Dependencies
+- web/src/api/specs/index.ab — getCompletedSpecs API function
+
+## Implementation Notes
+- Uses useQuery with queryKey ['specs', 'completed']
+- queryFn calls getCompletedSpecs() and extracts the data from the ApiResponse
+- staleTime set to 30 seconds — completed index rarely changes mid-session
+- enabled: true always (no conditional fetching)
+- This is a thin wrapper — status derivation logic lives in useMergedSpecs
+
+## Examples
+# const { data, isLoading, isError } = useCompletedSpecs()
+# data is string[] — array of completed spec UUIDs

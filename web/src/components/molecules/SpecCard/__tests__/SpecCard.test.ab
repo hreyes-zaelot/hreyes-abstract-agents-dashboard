@@ -3,49 +3,74 @@
 # Dependencies: [web/src/components/molecules/SpecCard/SpecCard.ab]
 
 ## Overview
-Unit tests for the SpecCard molecule component.
+Unit tests for the SpecCard molecule component, covering both DB-sourced and folder-only spec behavior.
 
 ## Test Cases
 
-- Test: Renders all six columns in correct order
-  - Given: A SpecCard with a mock SpecListItem
+- Test: DB spec renders all six columns with values
+  - Given: A SpecCard with a mock MergedSpecListItem (source='db', all fields populated)
   - When: The DOM is inspected
-  - Then: Spec ID, pipeline status chip, iteration count, inner steps, cost, and date are all visible
+  - Then: Spec ID, pipeline status chip, iteration count, inner steps, cost, and date are all visible with actual values
 
-- Test: Displays 'Backlog' chip when pipeline_status is null
-  - Given: A SpecCard with spec.pipeline_status = null
-  - When: The chip is inspected
-  - Then: Chip shows "Backlog" text with backlog styling
+- Test: Folder-only spec renders em-dash for iterations, steps, cost, and date
+  - Given: A SpecCard with a mock MergedSpecListItem (source='folder-only', numeric/date fields null)
+  - When: The DOM is inspected
+  - Then: data-testid="spec-card-iterations", "spec-card-steps", "spec-card-cost", and "spec-card-date" all display '—'
 
-- Test: Calls onIdClick when Spec ID is clicked (not onCardClick)
-  - Given: A SpecCard with onIdClick and onCardClick mocks
+- Test: Folder-only spec ID is not clickable
+  - Given: A SpecCard with source='folder-only' and onIdClick mock
+  - When: The Spec ID text area is clicked
+  - Then: onIdClick is NOT called
+
+- Test: Folder-only spec card body is not clickable
+  - Given: A SpecCard with source='folder-only' and onCardClick mock
+  - When: The card body is clicked
+  - Then: onCardClick is NOT called
+
+- Test: DB spec ID click calls onIdClick (not onCardClick)
+  - Given: A SpecCard with source='db', onIdClick and onCardClick mocks
   - When: The Spec ID text is clicked
   - Then: onIdClick is called with the spec id, onCardClick is NOT called
 
-- Test: Calls onCardClick when card body is clicked
-  - Given: A SpecCard with onCardClick mock
+- Test: DB spec card click calls onCardClick
+  - Given: A SpecCard with source='db' and onCardClick mock
   - When: The card body (outside the Spec ID) is clicked
   - Then: onCardClick is called with the spec id
 
-- Test: Applies selected styling when isSelected is true
-  - Given: A SpecCard with isSelected={true}
+- Test: Pipeline status chip shows 'Done' when pipeline_status is 'done'
+  - Given: A SpecCard with spec.pipeline_status = 'done'
+  - When: The chip is inspected
+  - Then: Chip shows "Done" text
+
+- Test: Pipeline status chip shows 'Backlog' when pipeline_status is 'backlog'
+  - Given: A SpecCard with spec.pipeline_status = 'backlog'
+  - When: The chip is inspected
+  - Then: Chip shows "Backlog" text
+
+- Test: Applies selected styling when isSelected is true for DB spec
+  - Given: A SpecCard with source='db' and isSelected={true}
   - When: The card element is inspected
   - Then: The card has highlighted background and left border indicator
 
-- Test: Formats cost as currency
-  - Given: A SpecCard with spec.cost = 12.5
+- Test: Formats cost as currency for DB spec
+  - Given: A SpecCard with source='db' and spec.cost = 12.5
   - When: The cost column is inspected
   - Then: The cost is displayed as "$12.50"
 
-- Test: Formats creation date as readable string
-  - Given: A SpecCard with spec.created_at = "2026-03-20T10:30:00Z"
+- Test: Formats creation date as readable string for DB spec
+  - Given: A SpecCard with source='db' and spec.created_at = "2026-03-20T10:30:00Z"
   - When: The date column is inspected
   - Then: The date is displayed in a human-readable format
+
+- Test: Folder-only spec card has data-source attribute
+  - Given: A SpecCard with source='folder-only'
+  - When: The card element is inspected
+  - Then: The card has data-source="folder-only" attribute
 
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - Use userEvent for click interactions
-- Provide a complete mock SpecListItem for all tests
+- Provide complete mock MergedSpecListItem objects for both 'db' and 'folder-only' sources
 - Use data-testid attributes for querying specific columns

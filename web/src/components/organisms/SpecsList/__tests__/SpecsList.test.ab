@@ -3,27 +3,27 @@
 # Dependencies: [web/src/components/organisms/SpecsList/SpecsList.ab]
 
 ## Overview
-Unit tests for the SpecsList organism component.
+Unit tests for the SpecsList organism component, covering dual-source rendering.
 
 ## Test Cases
 
-- Test: Renders a SpecCard for each spec
-  - Given: SpecsList with specs=[[mockSpec1, mockSpec2]] (one page, two specs)
+- Test: Renders a SpecCard for each DB spec
+  - Given: SpecsList with specs=[[mockDbSpec1, mockDbSpec2]] and folderOnlySpecs=[]
   - When: The DOM is inspected
   - Then: Two SpecCard elements are rendered (two data-testid="spec-card" elements)
 
 - Test: Passes selectedSpecId to the correct card
-  - Given: SpecsList with specs=[[mockSpec1, mockSpec2]] and selectedSpecId=mockSpec1.id
+  - Given: SpecsList with specs=[[mockDbSpec1, mockDbSpec2]] and selectedSpecId=mockDbSpec1.id
   - When: The cards are inspected
   - Then: The first card has selected styling, the second does not
 
 - Test: Calls onIdClick when a spec ID is clicked
-  - Given: SpecsList with an onIdClick mock
+  - Given: SpecsList with an onIdClick mock and DB specs
   - When: A spec ID in one of the cards is clicked
   - Then: onIdClick is called with the correct spec id
 
 - Test: Calls onCardClick when a card is clicked
-  - Given: SpecsList with an onCardClick mock
+  - Given: SpecsList with an onCardClick mock and DB specs
   - When: A card body is clicked
   - Then: onCardClick is called with the correct spec id
 
@@ -32,15 +32,35 @@ Unit tests for the SpecsList organism component.
   - When: The DOM is inspected
   - Then: A loading indicator (data-testid="specs-list-loading") is visible
 
-- Test: Shows empty state when no specs exist
-  - Given: SpecsList with specs=[[]] (empty page)
+- Test: Shows empty state when no specs exist from either source
+  - Given: SpecsList with specs=[[]] and folderOnlySpecs=[]
   - When: The DOM is inspected
-  - Then: An empty state message is visible
+  - Then: An empty state message is visible (data-testid="specs-list-empty")
+
+- Test: Renders folder-only specs below DB specs
+  - Given: SpecsList with specs=[[mockDbSpec1]] and folderOnlySpecs=[mockFolderSpec1, mockFolderSpec2]
+  - When: The DOM is inspected
+  - Then: Three SpecCard elements total — DB spec first, then two folder-only specs
+
+- Test: Folder-only specs appear after the sentinel element
+  - Given: SpecsList with DB specs and folder-only specs
+  - When: The DOM order is inspected
+  - Then: The sentinel (data-testid="specs-list-sentinel") appears between DB specs and folder-only specs
+
+- Test: Empty folderOnlySpecs renders nothing extra
+  - Given: SpecsList with specs=[[mockDbSpec1]] and folderOnlySpecs=[]
+  - When: The DOM is inspected
+  - Then: Only one SpecCard rendered (the DB spec), no folder section
+
+- Test: Empty DB specs but non-empty folderOnlySpecs still renders folder specs
+  - Given: SpecsList with specs=[[]] and folderOnlySpecs=[mockFolderSpec1]
+  - When: The DOM is inspected
+  - Then: One SpecCard rendered (the folder-only spec), no empty state shown
 
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - Mock SpecCard component if needed to isolate SpecsList behavior
-- Provide complete mock SpecListItem objects
+- Provide complete mock MergedSpecListItem objects for both 'db' and 'folder-only' sources
 - IntersectionObserver may need to be mocked in the test environment

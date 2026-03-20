@@ -15,7 +15,7 @@ Returns: UseInfiniteQueryResult with pages of SpecListItem[]
 - web/src/api/specs/index.ab — getSpecs API function, SpecListItem type
 
 ## Implementation Notes
-- Uses useInfiniteQuery with queryKey ['specs']
+- Uses useInfiniteQuery with queryKey ['specs', 'db']
 - queryFn calls getSpecs with cursor from pageParam
 - getNextPageParam: extracts the created_at of the last item in the last page as the cursor for the next page; returns undefined if the page is empty or has fewer items than the limit (no more pages)
 - initialPageParam is undefined (no cursor for first page)

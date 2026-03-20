@@ -3,14 +3,39 @@
 # Dependencies: [web/src/app/(app)/specs/page.ab]
 
 ## Overview
-Unit tests for the Specs Dashboard page component.
+Unit tests for the Specs Dashboard page component, updated to mock useMergedSpecs.
 
 ## Test Cases
 
 - Test: Renders the page with Create button and specs list
-  - Given: The page is rendered with useSpecs returning mock data
+  - Given: The page is rendered with useMergedSpecs returning mock data (dbSpecPages and folderOnlySpecs)
   - When: The DOM is inspected
   - Then: Page title "Specs", Create button, and specs list are visible
+
+- Test: Renders loading state while data is loading
+  - Given: useMergedSpecs returns isLoading=true
+  - When: The page is rendered
+  - Then: A loading state is displayed
+
+- Test: Renders error state when DB fetch fails
+  - Given: useMergedSpecs returns isError=true with an error
+  - When: The page is rendered
+  - Then: An error state is displayed
+
+- Test: Renders specs list with both DB and folder-only specs
+  - Given: useMergedSpecs returns dbSpecPages with DB specs and folderOnlySpecs with folder specs
+  - When: The DOM is inspected
+  - Then: SpecsList receives both specs and folderOnlySpecs props
+
+- Test: Passes folderOnlySpecs to SpecsList
+  - Given: useMergedSpecs returns folderOnlySpecs=[mockFolderSpec]
+  - When: The SpecsList component is inspected
+  - Then: folderOnlySpecs prop contains the folder-only specs
+
+- Test: Handles graceful degradation when folder query fails
+  - Given: useMergedSpecs returns folderOnlySpecs=[] (folder fetch failed silently)
+  - When: The page is rendered
+  - Then: SpecsList renders with only DB specs, no error state shown
 
 - Test: Opens CreateSpecPanel when Create button is clicked
   - Given: The page is rendered
@@ -18,12 +43,12 @@ Unit tests for the Specs Dashboard page component.
   - Then: The CreateSpecPanel is rendered (data-testid="create-spec-panel" visible)
 
 - Test: Opens SpecDetailPanel when a spec ID is clicked
-  - Given: The page is rendered with specs in the list
+  - Given: The page is rendered with DB specs in the list
   - When: A spec ID in a SpecCard is clicked
   - Then: The SpecDetailPanel opens with the correct specId
 
 - Test: Highlights card when card body is clicked (selection)
-  - Given: The page is rendered with specs in the list
+  - Given: The page is rendered with DB specs in the list
   - When: A card body is clicked
   - Then: The card shows selected styling (isSelected=true passed to SpecCard)
 
@@ -36,7 +61,7 @@ Unit tests for the Specs Dashboard page component.
 Vitest + React Testing Library
 
 ## Notes
-- Mock useSpecs hook to return controlled data
+- Mock useMergedSpecs hook to return controlled data (replaces useSpecs mock)
 - Mock useSpec hook (used inside SpecDetailPanel)
 - Mock useCreateSpec hook (used inside CreateSpecPanel)
 - Use userEvent for click interactions

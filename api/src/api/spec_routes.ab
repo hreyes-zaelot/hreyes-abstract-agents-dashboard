@@ -32,9 +32,21 @@ URL prefix: applied when registered (see routes.ab)
   - Calls spec_service.get_spec(spec_id, owner_id)
   - Returns serialized SpecDetailResponse with HTTP 200
 
+### Endpoint: GET '/folder'
+  - Protected by @jwt_required()
+  - Calls spec_service.list_folder_specs()
+  - Returns JSON array of FolderSpecResponse objects (id, title, sort) with HTTP 200
+  - No space_id or owner_id required — read-only, file-based
+
+### Endpoint: GET '/completed'
+  - Protected by @jwt_required()
+  - Calls spec_service.list_completed_specs()
+  - Returns JSON array of spec ID strings with HTTP 200
+  - No space_id or owner_id required — read-only, file-based
+
 ## Dependencies
-- api/src/services/spec_service.ab — create_spec, get_spec, list_specs business logic
-- api/src/schemas/spec.ab — CreateSpecRequest for input validation
+- api/src/services/spec_service.ab — create_spec, get_spec, list_specs, list_folder_specs, list_completed_specs business logic
+- api/src/schemas/spec.ab — CreateSpecRequest, FolderSpecResponse for validation/serialization
 
 ## Implementation Notes
 - Follow the same thin-handler pattern as auth_routes.ab
@@ -44,8 +56,11 @@ URL prefix: applied when registered (see routes.ab)
 - Keep handlers thin: no business logic, no direct database access
 - Response serialization uses the Pydantic schema's dict/json output
 - List endpoint returns array directly (no envelope) per Flask API wire format conventions
+- The '/folder' and '/completed' routes must be registered BEFORE the '/<spec_id>' route to avoid Flask matching "folder" or "completed" as a spec_id
 
 ## Examples
 # POST /specs {"title": "Auth Flow", "content": "As a user..."} -> 201 {id, title, content, ...}
 # GET /specs?cursor=2026-03-20T10:00:00&limit=20 -> 200 [{id, title, pipeline_status, ...}, ...]
 # GET /specs/660e8400-... -> 200 {id, title, content, pipeline_status, inner_steps, ...}
+# GET /specs/folder -> 200 [{"id": "a1b2...", "title": "My Spec", "sort": 1}, ...]
+# GET /specs/completed -> 200 ["a1b2c3d4-...", "e5f6g7h8-..."]
