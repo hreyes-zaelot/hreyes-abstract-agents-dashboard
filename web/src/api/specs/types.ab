@@ -25,10 +25,14 @@ types:
     created_at: string (ISO 8601 datetime)
     owner_id: string
 
+  FigmaRef:
+    name: string
+    url: string
+
   Spec:
     extends: SpecListItem
     content: string
-    figma: Record<string, unknown> | null
+    figma: FigmaRef[] | null
     sort: number | null
     depends_on: string | null
     inner_steps: InnerStep[]
@@ -52,6 +56,6 @@ types:
   CreateSpecRequest:
     title: string
     content: string
-    figma?: Record<string, unknown> | null
+    figma?: FigmaRef[] | null
     sort?: number | null
     depends_on?: string | null

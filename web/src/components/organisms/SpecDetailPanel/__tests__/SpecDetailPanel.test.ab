@@ -42,6 +42,16 @@ Unit tests for the SpecDetailPanel organism component.
   - When: The inner steps section is inspected
   - Then: "No steps recorded yet" message is visible
 
+- Test: Renders Figma references section when spec has figma entries
+  - Given: SpecDetailPanel with a loaded spec with figma=[{name: "Design overview", url: "https://figma.com/design/abc123"}]
+  - When: The figma section is inspected (data-testid="spec-detail-figma")
+  - Then: "Figma" heading is visible, link with text "Design overview" and href pointing to the figma URL is present
+
+- Test: Does not render Figma section when spec has no figma entries
+  - Given: SpecDetailPanel with a loaded spec with figma=null
+  - When: The DOM is inspected
+  - Then: No element with data-testid="spec-detail-figma" is present
+
 - Test: Calls onClose when panel close button is clicked
   - Given: SpecDetailPanel with specId="123" and onClose mock
   - When: The close button is clicked
@@ -52,5 +62,5 @@ Vitest + React Testing Library
 
 ## Notes
 - Mock useSpec hook with vi.mock()
-- Provide a complete mock Spec object for loaded state tests
+- Provide a complete mock Spec object for loaded state tests — use `figma: [{ name: 'Design', url: 'https://figma.com/...' }]` (FigmaRef[] shape, not Record)
 - Use data-testid attributes for section queries

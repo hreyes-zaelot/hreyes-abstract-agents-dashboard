@@ -45,7 +45,7 @@ to a file on disk with error isolation.
 - api/src/repositories/spec_repository.ab — create_spec, find_by_id, list_by_owner
 - api/src/schemas/spec.ab — CreateSpecRequest, SpecDetailResponse, SpecListItemResponse, FolderSpecResponse
 - api/src/core/errors.ab — ResourceNotFoundError
-- api/src/core/config.ab — load_config to get specs_output_dir, specs_folder_dir, completed_specs_path
+- api/src/core/config.ab — load_config to get specs_dir, specs_output_dir, specs_folder_dir, completed_specs_path
 
 ## Implementation Notes
 - Pipeline-derived fields (pipeline_status, iteration_count, inner_steps_count, cost, inner_steps) are hardcoded to None/0/0.0/[] for now — the pipeline spec will add join/aggregation logic later
@@ -56,13 +56,21 @@ to a file on disk with error isolation.
 - created_at must be serialized as ISO 8601 string in responses
 
 ### File Creation (in create_spec)
-- After the repository creates the spec and returns the persisted instance, attempt to write the spec content to a file
-- File path: `{config.specs_output_dir}/sp-{spec.id}/sp-{spec.id}.md` — create the parent directory if it doesn't exist (use pathlib.Path.mkdir with parents=True, exist_ok=True)
-- File content: the raw spec content string as written by the user
+- After the repository creates the spec and returns the persisted instance, attempt to write a `.spec` file to disk
+- Read `config.specs_dir` and resolve to an absolute path using `os.path.abspath()`
+- Create the directory if it doesn't exist using `os.makedirs(..., exist_ok=True)`
+- File path: `{resolved_specs_dir}/{spec.id}.spec`
+- File format: YAML frontmatter between `---` delimiters, followed by a blank line, then spec content verbatim
+- Build the frontmatter as a Python dict with only non-empty keys:
+  - `id` — always present (the database-generated spec ID)
+  - `title` — always present
+  - `figma` — only if non-null and non-empty list; read from the **saved ORM record** (not the raw request payload); convert each entry to a dict with `name` and `url` keys
+- Serialize the frontmatter dict to YAML using PyYAML `yaml.dump()` (default_flow_style=False)
+- Write file content as: `---\n{yaml_string}---\n\n{spec.content}`
 - Wrap the file write in try/except Exception
-  - On failure: log at ERROR level with structured fields (action='write_spec_file', spec_id=spec.id, error=str(e)). Do NOT re-raise — the spec creation still succeeds
+  - On failure: log at WARNING level with structured fields (action='write_spec_file', spec_id=spec.id, error=str(e)). Do NOT re-raise — the spec creation still succeeds
   - On success: log at INFO level (action='write_spec_file', spec_id=spec.id, status='success')
-- Uses Python stdlib pathlib.Path for file operations — no new .ab file dependencies needed
+- Uses Python stdlib os and pathlib for file operations, PyYAML for serialization (already used by list_folder_specs)
 
 ## Examples
 # result = create_spec(owner_id="550e...", data=CreateSpecRequest(title="Auth", content="..."))

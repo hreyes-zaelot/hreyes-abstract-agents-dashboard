@@ -39,25 +39,60 @@ file creation behavior, folder spec listing, and completed specs index.
   - When: GET /api/specs/{non_existent_uuid}
   - Then: Response is 404
 
-- Test: Creating a spec writes a file to specs_output_dir with the spec content
-  - Given: An authenticated client and specs_output_dir set to a temp directory (tmp_path)
-  - When: POST /api/specs with {"title": "File Test", "content": "Spec content here"}
-  - Then: Response is 201, and a file exists at {tmp_path}/sp-{spec_id}/sp-{spec_id}.md containing "Spec content here"
+- Test: POST /api/specs with figma list creates spec with figma entries
+  - Given: An authenticated client
+  - When: POST /api/specs with {"title": "Design", "content": "...", "figma": [{"name": "Overview", "url": "https://figma.com/design/abc"}]}
+  - Then: Response is 201, body contains figma as a list with the entry
 
-- Test: Creating a spec succeeds even when specs_output_dir is not writable
-  - Given: An authenticated client and specs_output_dir set to a non-writable or non-existent path
+- Test: POST /api/specs with figma validation rejects empty name
+  - Given: An authenticated client
+  - When: POST /api/specs with {"title": "X", "content": "Y", "figma": [{"name": "", "url": "https://figma.com/..."}]}
+  - Then: Response is 422
+
+- Test: POST /api/specs with figma validation rejects empty url
+  - Given: An authenticated client
+  - When: POST /api/specs with {"title": "X", "content": "Y", "figma": [{"name": "Design", "url": ""}]}
+  - Then: Response is 422
+
+- Test: POST /api/specs with figma as empty list succeeds
+  - Given: An authenticated client
+  - When: POST /api/specs with {"title": "X", "content": "Y", "figma": []}
+  - Then: Response is 201
+
+- Test: POST /api/specs with figma as null succeeds
+  - Given: An authenticated client
+  - When: POST /api/specs with {"title": "X", "content": "Y", "figma": null}
+  - Then: Response is 201
+
+- Test: Creating a spec writes a .spec file to specs_dir with YAML frontmatter
+  - Given: An authenticated client and specs_dir set to a temp directory (tmp_path)
+  - When: POST /api/specs with {"title": "File Test", "content": "Spec content here"}
+  - Then: Response is 201, and a file exists at {tmp_path}/{spec_id}.spec containing YAML frontmatter with id and title between --- delimiters, followed by a blank line, then "Spec content here"
+
+- Test: Creating a spec succeeds even when specs_dir is not writable
+  - Given: An authenticated client and specs_dir set to a non-writable or non-existent path
   - When: POST /api/specs with {"title": "Fail File", "content": "Some content"}
   - Then: Response is 201, spec is created in the database despite file write failure
 
-- Test: Spec file is written at the expected path structure
-  - Given: An authenticated client and specs_output_dir set to a temp directory
+- Test: Spec file path uses spec ID directly (flat, no subdirectory)
+  - Given: An authenticated client and specs_dir set to a temp directory
   - When: POST /api/specs with valid body
-  - Then: File path matches pattern {specs_output_dir}/sp-{spec_id}/sp-{spec_id}.md
+  - Then: File path matches pattern {specs_dir}/{spec_id}.spec
 
-- Test: Spec file content matches the spec content from the request
-  - Given: An authenticated client and specs_output_dir set to a temp directory
+- Test: Spec file frontmatter includes figma entries when provided
+  - Given: An authenticated client and specs_dir set to a temp directory
+  - When: POST /api/specs with {"title": "With Figma", "content": "Content", "figma": [{"name": "Design overview", "url": "https://figma.com/design/abc?node-id=1-1"}]}
+  - Then: The written .spec file's YAML frontmatter contains a figma list with the entry's name and url
+
+- Test: Spec file frontmatter omits figma key when figma is null or empty
+  - Given: An authenticated client and specs_dir set to a temp directory
+  - When: POST /api/specs with {"title": "No Figma", "content": "Content"}
+  - Then: The written .spec file's YAML frontmatter contains only id and title (no figma key)
+
+- Test: Spec file content section matches the spec content from the request
+  - Given: An authenticated client and specs_dir set to a temp directory
   - When: POST /api/specs with {"title": "Content Match", "content": "# Heading\n\nBody text"}
-  - Then: The written file content is exactly "# Heading\n\nBody text"
+  - Then: The content section below the closing --- delimiter is exactly "# Heading\n\nBody text"
 
 - Test: GET /api/specs/folder returns parsed folder specs
   - Given: An authenticated client and .spec files in a temp specs_folder_dir with valid YAML frontmatter containing id, title, and sort
@@ -112,7 +147,8 @@ Pytest with Flask test client
 - Create seed specs in fixtures for list/detail/pagination tests
 - Each test should verify both status code and response body shape
 - Pipeline-derived fields should be verified as null/0/[] defaults
-- For file creation tests: use tmp_path fixture, patch or override config.specs_output_dir to point to the temp directory
-- For the failure test: set specs_output_dir to a read-only path or mock pathlib.Path.mkdir to raise an exception
+- For file creation tests: use tmp_path fixture, patch or override config.specs_dir to point to the temp directory
+- For the failure test: set specs_dir to a read-only path or mock os.makedirs to raise an exception
+- YAML frontmatter parsing in file tests: use PyYAML to parse the frontmatter between --- delimiters and verify the dict shape
 - For folder spec tests: use tmp_path fixture to create .spec files with YAML frontmatter; override config.specs_folder_dir to point to the temp directory
 - For completed specs tests: use tmp_path fixture to create completed_specs.json; override config.completed_specs_path to point to the temp file

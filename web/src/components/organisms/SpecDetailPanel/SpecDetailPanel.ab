@@ -24,7 +24,7 @@ and inner steps breakdown. Client component.
 - web/src/components/atoms/Typography/H2.ab — section headings
 - web/src/components/atoms/Typography/Body.ab — content text
 - web/src/components/atoms/Typography/Label.ab — metadata values
-- web/src/api/specs/types.ab — Spec, PipelineStatus types
+- web/src/api/specs/types.ab — Spec, FigmaRef, PipelineStatus types
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
@@ -67,6 +67,15 @@ and inner steps breakdown. Client component.
 - Section heading: "Inner Steps" via H2
 - List/table of inner steps, each showing: step name, step status (Chip), step cost (Label)
 - If inner_steps is empty, show "No steps recorded yet" message
+- Layout: vertical list, gap `--spacing-2` (8px)
+- Padding-top: `--spacing-4` (16px)
+
+### Figma References Section
+- data-testid="spec-detail-figma"
+- Only rendered when `spec.figma` is a non-empty array
+- Section heading: "Figma" via H2
+- Renders each FigmaRef as a named external link: display the `name` as link text, `url` as the href, target="_blank" rel="noopener noreferrer"
+- Use Body atom for each link row
 - Layout: vertical list, gap `--spacing-2` (8px)
 - Padding-top: `--spacing-4` (16px)
 

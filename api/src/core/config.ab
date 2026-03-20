@@ -24,6 +24,7 @@ Fields:
   - db_max_overflow: integer, default 10
   - db_pool_timeout: integer, default 30
   - specs_output_dir: string, default "./specs_output" (env: SPECS_OUTPUT_DIR)
+  - specs_dir: string, default "../specs" (env: SPECS_DIR) — path to the directory where .spec files are written on spec creation; resolved to absolute path at write time via os.path.abspath()
   - specs_folder_dir: string, default "./specs" (env: SPECS_FOLDER_DIR) — path to the directory containing .spec files read by list_folder_specs
   - completed_specs_path: string, default "./.architect/completed_specs.json" (env: COMPLETED_SPECS_PATH) — path to the completed specs index file
 
@@ -32,6 +33,7 @@ Fields:
   - Falls back to defaults when the environment variable is not set
   - Casts numeric strings to integers, boolean strings ("true"/"1") to booleans
   - specs_output_dir read from SPECS_OUTPUT_DIR env var, defaults to "./specs_output"
+  - specs_dir read from SPECS_DIR env var, defaults to "../specs"
   - specs_folder_dir read from SPECS_FOLDER_DIR env var, defaults to "./specs"
   - completed_specs_path read from COMPLETED_SPECS_PATH env var, defaults to "./.architect/completed_specs.json"
 
@@ -48,3 +50,4 @@ config = load_config()
 # config.database_url -> "postgresql://postgres:postgres@localhost:5432/dashboard"
 # config.jwt_access_token_expires_minutes -> 15
 # config.specs_output_dir -> "./specs_output"
+# config.specs_dir -> "../specs"

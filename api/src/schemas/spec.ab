@@ -9,11 +9,16 @@ with no framework dependencies.
 
 ## Interface
 
+### Schema: FigmaRef
+Fields:
+  - name: str, required (min_length=1)
+  - url: str, required (min_length=1)
+
 ### Schema: CreateSpecRequest
 Fields:
-  - title: str, required
-  - content: str, required
-  - figma: dict | None, optional, default None
+  - title: str, required (min_length=1, max_length=255)
+  - content: str, required (min_length=1)
+  - figma: list[FigmaRef] | None, optional, default None
   - sort: int | None, optional, default None
   - depends_on: str | None, optional, default None
 
@@ -37,7 +42,7 @@ Fields:
 ### Schema: SpecDetailResponse (extends SpecListItemResponse)
 Fields (in addition to SpecListItemResponse):
   - content: str
-  - figma: dict | None
+  - figma: list[FigmaRef] | None
   - sort: int | None
   - depends_on: str | None
   - inner_steps: list[InnerStepResponse], default []
@@ -53,6 +58,7 @@ None — these are pure data schemas with no internal imports.
 
 ## Implementation Notes
 - Use Pydantic for validation; schemas are framework-agnostic (no Flask dependency)
+- FigmaRef is a sub-model used within CreateSpecRequest and SpecDetailResponse to validate each Figma file entry
 - CreateSpecRequest validates input from POST request body
 - SpecListItemResponse is used for list endpoints — compact representation with derived pipeline fields
 - SpecDetailResponse extends SpecListItemResponse with full content and pipeline details
@@ -60,7 +66,8 @@ None — these are pure data schemas with no internal imports.
 - created_at should be serialized as an ISO 8601 string
 
 ## Examples
-# CreateSpecRequest(title="Auth Flow", content="As a user...")
+# FigmaRef(name="Design overview", url="https://www.figma.com/design/abc123?node-id=1-1")
+# CreateSpecRequest(title="Auth Flow", content="As a user...", figma=[FigmaRef(name="Design overview", url="...")])
 # SpecListItemResponse(id="...", title="Auth Flow", pipeline_status=None, iteration_count=0, inner_steps_count=0, cost=0.0, created_at="2026-03-20T...", owner_id="...")
 # SpecDetailResponse(id="...", title="Auth Flow", content="As a user...", pipeline_status=None, iteration_count=0, inner_steps_count=0, cost=0.0, created_at="...", owner_id="...", figma=None, sort=None, depends_on=None, inner_steps=[])
 # FolderSpecResponse(id="a1b2c3d4-...", title="Specs Dashboard Screen", sort=1)

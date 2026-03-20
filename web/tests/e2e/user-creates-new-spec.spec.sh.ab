@@ -14,11 +14,13 @@ web/src/app/(app)/specs/page.tsx, web/src/components/organisms/CreateSpecPanel/C
 Authenticated user (logged in, wants to create a spec)
 
 ## Business Goal
-Create a new spec with a title and markdown content
+Create a new spec with a title, markdown content, and optional Figma file references
 
 ## Business Scenarios
 - Scenario A (happy path): User fills in the form and creates a spec successfully
-- Scenario B (validation): User tries to create with empty fields and is blocked
+- Scenario B (happy path with figma): User fills in title, content, and adds Figma references, then creates successfully
+- Scenario C (validation): User tries to create with empty fields and is blocked
+- Scenario D (figma validation): User adds a Figma entry with incomplete fields and is blocked
 
 ## Actor Variants
 - User with no existing specs: creates the first spec, it appears as the only card
@@ -26,12 +28,18 @@ Create a new spec with a title and markdown content
 
 ## Outcome Branches
 - Branch A -> Spec created: panel closes, new card appears at top with 'Backlog' status
-- Branch B -> Validation blocked: Create button is disabled when title or content is empty
+- Branch B -> Spec created with figma: panel closes, spec includes figma references
+- Branch C -> Validation blocked: Create button is disabled when title or content is empty
+- Branch D -> Figma validation blocked: Create button is disabled when a figma entry has empty name or url
 
 ## Business Boundaries
 - Empty title: Create button disabled
 - Empty content: Create button disabled
 - Both fields filled: Create button enabled, submission proceeds
+- Figma entry with empty name: Create button disabled
+- Figma entry with empty url: Create button disabled
+- Figma entry with both name and url filled: Create button enabled
+- Zero figma entries: Create button enabled (figma is optional)
 - After creation: new spec card is the first item in the list (most recent)
 
 ## Acceptance Criteria
@@ -41,6 +49,9 @@ Create a new spec with a title and markdown content
 - AC4: Create submit button is disabled when fields are empty
 - AC5: After filling in title and content via the markdown editor and clicking Create, the panel closes
 - AC6: The new spec card appears at the top of the specs list with 'Backlog' status
+- AC7: User can add a Figma reference with name and link fields
+- AC8: Create button is disabled when a Figma entry has an empty name field
+- AC9: Create button is re-enabled after filling the incomplete Figma entry
 
 ## Implementation Notes
 - pwcli eval output includes "### Result\n" prefix — use grep -qw 'true' not direct string comparison
@@ -61,13 +72,18 @@ Create a new spec with a title and markdown content
 7. Assert AC4: Submit button disabled initially — use grep -qw 'true' on eval "document.querySelector('[data-testid=create-spec-submit]').disabled"
 8. Fill Title using run-code page.fill('input[name="title"]', 'E2E Test Spec')
 9. Fill Content: click into the markdown editor content area and type text — run-code page.click('[data-testid="markdown-editor-content"]') then run-code page.keyboard.type('This is a test specification...')
-10. Take form snapshot -> $E2E_ARTIFACTS_DIR/user-creates-spec/form-filled.yaml
-11. Assert AC4 (negated): Submit now enabled — use grep -qw 'true' on eval "!document.querySelector('[data-testid=create-spec-submit]').disabled"
-12. Submit and wait for panel close: run-code click+waitForSelector('[data-testid=side-panel]', hidden)
-13. Assert AC5: Create panel gone — use grep -qw 'true' on eval "!document.querySelector('[data-testid=create-spec-panel]')"
-14. Assert AC6: New spec card chip text present — use grep -qE '"[A-Za-z]' on eval chip textContent
-15. Take final screenshot -> $E2E_ARTIFACTS_DIR/user-creates-spec/after-create.png
-16. Close the browser
+10. Assert AC7: Click 'Add Figma file' button (data-testid="create-spec-add-figma") — run-code click and waitForSelector to confirm a figma entry row appears
+11. Fill Figma Link first, leave Name empty — run-code page.fill on the Link input of the figma entry with 'https://figma.com/design/test123'
+12. Assert AC8: Submit button disabled with incomplete figma — use grep -qw 'true' on eval "document.querySelector('[data-testid=create-spec-submit]').disabled"
+13. Fill Figma Name — run-code page.fill on the Name input of the figma entry with 'Hero Design'
+14. Assert AC9: Submit now enabled with complete figma — use grep -qw 'true' on eval "!document.querySelector('[data-testid=create-spec-submit]').disabled"
+15. Take form snapshot -> $E2E_ARTIFACTS_DIR/user-creates-spec/form-filled.yaml
+16. Assert AC4 (negated): Submit now enabled — use grep -qw 'true' on eval "!document.querySelector('[data-testid=create-spec-submit]').disabled"
+17. Submit and wait for panel close: run-code click+waitForSelector('[data-testid=side-panel]', hidden)
+18. Assert AC5: Create panel gone — use grep -qw 'true' on eval "!document.querySelector('[data-testid=create-spec-panel]')"
+19. Assert AC6: New spec card chip text present — use grep -qE '"[A-Za-z]' on eval chip textContent
+20. Take final screenshot -> $E2E_ARTIFACTS_DIR/user-creates-spec/after-create.png
+21. Close the browser
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/user-creates-spec/ with explicit filenames.

@@ -33,7 +33,7 @@ Client component.
 - `data-testid="create-spec-panel"`
 
 ### Hook Ordering
-- All hooks (useState for title, useState for content, useCreateSpec) must be called before any conditional return
+- All hooks (useState for title, useState for content, useState for figmaEntries, useCreateSpec) must be called before any conditional return
 
 ### Panel Control
 - SidePanel isOpen = isOpen prop
@@ -60,18 +60,39 @@ Client component.
    - data-testid="create-spec-content" on the wrapper
    - Margin top: `--spacing-4` (16px)
 
+### Figma Section
+- Positioned below the Content field (MarkdownEditor)
+- Section label: "Figma" (using Body atom, weight="medium")
+- data-testid="create-spec-figma-section"
+- Margin top: `--spacing-4` (16px)
+
+#### Add Button
+- Button labeled "Add Figma file" at the top of the Figma section
+- data-testid="create-spec-add-figma"
+- On click: appends a new entry `{ id: crypto.randomUUID(), name: '', url: '' }` to the figmaEntries state array
+
+#### Figma Entry Rows
+- State: `figmaEntries` is an array of `{ id: string, name: string, url: string }` objects
+- Each entry uses its stable `id` as the React key (not array index) to avoid reconciliation bugs on removal
+- Each row contains:
+  - InputField for Name — name="figma-name", label="Name", data-testid="figma-entry-name-{id}"
+  - InputField for Link — name="figma-url", label="Link", data-testid="figma-entry-url-{id}"
+  - Remove button (×) — data-testid="figma-entry-remove-{id}", on click filters the entry out by id
+- Layout per row: horizontal flex, gap `--spacing-3` (12px), items end (to align with input fields)
+- Vertical gap between rows: `--spacing-3` (12px)
+
 ### Action Buttons
 - Positioned at the bottom-right of the panel
 - Layout: horizontal flex, gap `--spacing-3` (12px), justify end
 - **Cancel**: Button with variant="secondary", onClick calls onClose. data-testid="create-spec-cancel"
 - **Create**: Button with variant="primary", type="submit". data-testid="create-spec-submit"
-  - Disabled when useCreateSpec isPending is true, or when title or content is empty
+  - Disabled when useCreateSpec isPending is true, or when title is empty, or when content is empty, or when any figma entry has an empty name or empty url (i.e., `figmaEntries.some(e => !e.name.trim() || !e.url.trim())`). Zero figma entries is valid.
   - Shows loading state when isPending
 
 ### Form Submission
 - Form element wraps the fields and buttons with onSubmit handler
-- onSubmit calls preventDefault, then calls useCreateSpec.mutate with { title, content }
-- On mutation success (onSuccess callback): reset title and content state to empty, call onClose
+- onSubmit calls preventDefault, then calls useCreateSpec.mutate with { title, content, figma: figmaEntries.length > 0 ? figmaEntries.map(e => ({ name: e.name, url: e.url })) : null }
+- On mutation success (onSuccess callback): reset title, content, and figmaEntries state to empty/[], call onClose
 - On mutation error: display error message (could use a simple error text below the form)
 
 ### Error Display

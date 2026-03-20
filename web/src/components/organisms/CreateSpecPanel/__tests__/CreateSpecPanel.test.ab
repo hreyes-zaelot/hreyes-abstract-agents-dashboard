@@ -52,6 +52,46 @@ Unit tests for the CreateSpecPanel organism component.
   - When: The Create button is inspected
   - Then: The button is disabled
 
+- Test: Renders Figma section with Add button when open
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space"
+  - When: The DOM is inspected
+  - Then: A "Figma" section label and "Add Figma file" button (data-testid="create-spec-add-figma") are visible
+
+- Test: Clicking Add Figma file adds an entry row with Name and Link inputs
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space"
+  - When: The "Add Figma file" button is clicked
+  - Then: A row appears with Name input, Link input, and a remove (×) button
+
+- Test: Removing a Figma entry leaves only the remaining entries
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", two figma entries added
+  - When: The remove button on the first entry is clicked
+  - Then: Only the second entry remains (verified by its Name/Link values)
+
+- Test: Create button disabled when a Figma entry has empty Name
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", title and content filled, one figma entry added with Link filled but Name empty
+  - When: The Create button is inspected
+  - Then: The button is disabled
+
+- Test: Create button enabled when all Figma entries have Name and Link filled
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", title and content filled, one figma entry with both Name and Link filled
+  - When: The Create button is inspected
+  - Then: The button is enabled
+
+- Test: Create button enabled with zero Figma entries
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", title and content filled, no figma entries
+  - When: The Create button is inspected
+  - Then: The button is enabled
+
+- Test: Submission includes figma payload
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", title "Auth Flow" typed, content entered, one figma entry with name="Design" and url="https://figma.com/..."
+  - When: The Create button is clicked
+  - Then: useCreateSpec.mutate is called with { title: "Auth Flow", content: "...", figma: [{ name: "Design", url: "https://figma.com/..." }] }
+
+- Test: Form reset clears Figma entries
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", form filled with figma entries, mutation succeeds
+  - When: The mutation onSuccess callback fires
+  - Then: Figma entries are cleared (no entry rows visible)
+
 - Test: Resets form and closes on successful creation
   - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", form filled out, mutation succeeds
   - When: The mutation onSuccess callback fires
