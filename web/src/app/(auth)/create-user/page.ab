@@ -2,8 +2,7 @@ meta:
   type: page
   name: Create User page
   route: /create-user
-  directive: use client
-  description: Account creation page that renders the CreateUserForm organism.
+  description: Account creation page that renders the CreateUserForm organism. Must be a server component (no 'use client') to allow metadata export.
   dependencies:
     - web/src/components/organisms/CreateUserForm/CreateUserForm.ab
 

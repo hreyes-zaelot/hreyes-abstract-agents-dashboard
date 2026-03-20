@@ -1,8 +1,13 @@
 {
   "success": true,
-  "errors_analyzed": 0,
+  "errors_analyzed": 2,
   "ab_files_fixed": [],
-  "fixes_applied": [],
-  "notes": "Build succeeded. No compilation errors.",
+  "fixes_applied": [
+    "Removed 'use client' directive from web/src/app/(auth)/login/page.tsx \u2014 pages that export Next.js metadata must be server components",
+    "Removed 'use client' directive from web/src/app/(auth)/create-user/page.tsx \u2014 same reason",
+    "Updated web/src/app/(auth)/login/page.ab to remove directive: use client and note server component requirement",
+    "Updated web/src/app/(auth)/create-user/page.ab to remove directive: use client and note server component requirement"
+  ],
+  "notes": "Web build now succeeds. API 'python -c import main' fails due to missing psycopg2 in the local venv (environment issue, not a code error \u2014 python -m compileall src passed cleanly). Direct fixes applied to code and .ab files updated to prevent recurrence; no re-translate needed.",
   "next_step": "review_code"
 }
