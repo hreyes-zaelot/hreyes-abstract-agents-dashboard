@@ -14,6 +14,6 @@
   ],
   "e2e_scripts": [],
   "errors": [],
-  "notes": "All 10 files already exist and fully match their .ab specifications. ruff, mypy, and flake8 all pass with zero issues. No code changes were needed \u2014 this translation confirms the existing implementation is correct.",
+  "notes": "All 10 AB files (orphaned by path-prefix mismatch in validate_mapping) already have correct implementations. AB paths in the index use paths relative to api/src/ (e.g. repositories/user_repository.ab), while the actual code files live at api/src/repositories/user_repository.py. Verified each file against its AB spec \u2014 all implementations are complete and conformant.",
   "next_step": "validate_mapping"
 }
