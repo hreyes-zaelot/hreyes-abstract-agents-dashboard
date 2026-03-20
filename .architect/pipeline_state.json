@@ -1,5 +1,5 @@
 {
-  "step": "load_state",
+  "step": "load_external_context",
   "spec_id": "sp-09-create-spec-panel",
   "spec_name": "sp-09-create-spec-panel.spec",
   "iteration": 1,
