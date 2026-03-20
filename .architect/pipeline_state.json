@@ -1,8 +1,8 @@
 {
-  "step": "translate_ab_to_code",
+  "step": "load_state",
   "spec_id": "au-02-refresh-tokens",
   "spec_name": "au-02-refresh-tokens.spec",
   "iteration": 1,
-  "status": "failed",
+  "status": "in_progress",
   "branch_name": "spec/au-02-refresh-tokens-au-02-refresh-tokens-from-au-01-login"
 }

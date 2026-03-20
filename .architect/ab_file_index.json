@@ -827,16 +827,18 @@
         "api/src/api/auth_routes.ab",
         "api/src/services/auth_service.ab"
       ],
-      "action": "create",
-      "purpose": "An authenticated user's session renews transparently after access token expiry"
+      "action": "update",
+      "purpose": "An authenticated user's session renews transparently after access token expiry",
+      "implementation_file": "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh"
     },
     {
       "file_path": "web/src/api/fetch/__tests__/fetch.test.ab",
       "dependencies": [
         "web/src/api/fetch/fetch.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for apiFetch function including 401 interception and silent token refresh"
+      "action": "update",
+      "purpose": "Unit tests for apiFetch function including 401 interception and silent token refresh",
+      "implementation_file": "web/src/api/fetch/__tests__/fetch.test.ts"
     }
   ]
 }
