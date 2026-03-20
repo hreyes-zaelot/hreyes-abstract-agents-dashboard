@@ -1,0 +1,66 @@
+# File: specs.zip.ab
+# Purpose: Archive of product specification (.spec) files describing dashboard features
+# Dependencies: []
+
+## Overview
+A zip archive containing 13 `.spec` files that define the product requirements for the abstract-agents dashboard application. Each file describes a feature, screen, or flow using YAML frontmatter plus BDD-style markdown. These files serve as inputs to the architect pipeline and are also read at runtime by the backend to populate the specs list.
+
+## Interface
+The archive extracts to a `specs/` directory containing the following files:
+
+| ID | File | Sort | Depends On |
+|----|------|------|------------|
+| setup-01-nextjs-setup | setup-01-nextjs-setup.spec | — | — |
+| ds-01-design-system | ds-01-design-system.spec | — | — |
+| ds-02-typography | ds-02-typography.spec | — | — |
+| au-01-login | au-01-login.spec | — | — |
+| au-02-refresh-tokens | au-02-refresh-tokens.spec | — | — |
+| sp-00-summary | sp-00-summary.spec | 7 | au-02-refresh-tokens |
+| sp-01-specs-dashboard | sp-01-specs-dashboard.spec | 8 | sp-00-summary |
+| sp-02-create-spec-flow | sp-02-create-spec-flow.spec | 9 | sp-01-specs-dashboard |
+| sp-03-spec-detail-panel | sp-03-spec-detail-panel.spec | — | — |
+| sp-09-create-spec-panel | sp-09-create-spec-panel.spec | 11 | sp-02-create-spec-flow |
+| sp-10-specs-list | sp-10-specs-list.spec | 12 | sp-09-create-spec-panel |
+| sp-11-create-spec-with-file-and-figma | sp-11-create-spec-with-file-and-figma.spec | — | — |
+| nav-01-sidebar | nav-01-sidebar.spec | 4 | ds-02-typography |
+
+## Spec File Format
+Each `.spec` file has the following structure:
+
+```
+---
+id: <spec-id>         # kebab-case identifier
+sort: <integer>       # display ordering (optional)
+depends_on: <id>      # ID of a prerequisite spec (optional)
+title: <string>       # explicit title (optional; falls back to first H1)
+figma:                # Figma design references (optional)
+  - name: <string>
+    url: <url>
+---
+<Markdown body using BDD-style AT/I SEE/WHEN/GIVEN/THEN language>
+```
+
+## Spec Summaries
+
+- **setup-01-nextjs-setup** — Next.js project scaffolding
+- **ds-01-design-system** — Design system showcase page at `/design-system`
+- **ds-02-typography** — Typography atoms (Display, H1, H2, Body, Label)
+- **au-01-login** — Login screen and authentication flow
+- **au-02-refresh-tokens** — Silent JWT refresh token renewal
+- **sp-00-summary** — Summary Screen (main landing screen per Space)
+- **sp-01-specs-dashboard** — Specs Dashboard at `/specs`; lists all Specs with Spec ID, pipeline status, iterations, inner steps, cost, and created date columns; supports infinite scroll; includes Spec Detail Panel and Create Spec Panel
+- **sp-02-create-spec-flow** — Create Spec flow: Title + content fields, Create/Cancel actions
+- **sp-03-spec-detail-panel** — Spec Detail Panel: header (ID, date, status), spec content, pipeline execution summary, inner steps breakdown
+- **sp-09-create-spec-panel** — Create Spec Panel v2: wider layout, markdown editor with limited toolbar, owner auto-set, defined pipeline statuses (backlog/in_progress/ready/done/failed), automatic `.spec` file creation on save
+- **sp-10-specs-list** — Specs List v2: dual-source merge from DB + `/dashboard/specs/` folder + `dashboard/.architect/completed_specs.json`; new backend endpoints `GET /specs/folder` and `GET /specs/completed`; status derived from completed index
+- **sp-11-create-spec-with-file-and-figma** — Extended Create Spec form with file upload and Figma URL attachment
+- **nav-01-sidebar** — Global navigation sidebar with Space context, navigation buttons, and user avatar menu
+
+## Dependencies
+No external dependencies. The archive is self-contained.
+
+## Implementation Notes
+- The archive is extracted to `dashboard/specs/` at runtime by the backend when serving `GET /specs/folder`
+- If frontmatter does not include a `title` field, the backend derives it from the first Markdown H1 heading; if neither is present, the filename without extension is used
+- The `pipeline_status` for folder-only specs (not in DB) is derived from `dashboard/.architect/completed_specs.json`
+- Specs in the archive are versioned independently of the database; the `sort` field controls display order for folder-only specs in the Specs List

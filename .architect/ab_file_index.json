@@ -1,5 +1,5 @@
 {
-  "total_files": 153,
+  "total_files": 154,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -1187,6 +1187,12 @@
       "dependencies": [],
       "action": "update",
       "implementation_file": "web/src/app/(app)/providers"
+    },
+    {
+      "file_path": "specs.zip.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "specs.zip"
     }
   ]
 }

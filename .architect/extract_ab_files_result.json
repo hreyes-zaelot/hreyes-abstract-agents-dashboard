@@ -1,6 +1,6 @@
 {
-  "files_created": ["web/src/app/(app)/providers.ab"],
+  "files_created": ["specs.zip.ab"],
   "files_modified": [],
   "files_skipped": [],
-  "notes": "Extracted providers.tsx — a 'use client' wrapper component that provides TanStack Query context (QueryClientProvider) to the (app) route group children."
+  "notes": "Created specs.zip.ab describing the archive of 13 product specification (.spec) files for the dashboard application. Each .spec file uses YAML frontmatter (id, sort, depends_on, title, figma) plus BDD-style markdown. The archive covers setup, design system, auth, summary, specs dashboard, spec detail, create spec flow/panel, specs list v2, nav sidebar, and extended spec creation features."
 }
