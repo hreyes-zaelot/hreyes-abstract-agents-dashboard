@@ -1,0 +1,91 @@
+# File: web/src/api/fetch/__tests__/fetch.test.ab
+# Purpose: Unit tests for apiFetch function including 401 interception and silent token refresh
+# Dependencies: [web/src/api/fetch/fetch.ab]
+
+## Overview
+Tests the `apiFetch` function covering base behavior (JSON requests, auth header attachment,
+error handling) and the new 401 interception logic (automatic token refresh, retry,
+concurrent deduplication, and redirect-on-failure).
+
+## Test Cases
+
+### Base behavior
+
+#### test_successful_request_returns_parsed_json
+  - Given: global.fetch mock returns a 200 response with JSON body { id: "1", name: "Test" }
+  - When: apiFetch("/users/1") is called
+  - Then: resolves with { id: "1", name: "Test" }
+
+#### test_attaches_authorization_header_when_token_exists
+  - Given: auth store has token "access-abc"
+  - When: apiFetch("/users") is called
+  - Then: global.fetch was called with Authorization header "Bearer access-abc"
+
+#### test_sets_content_type_json
+  - Given: global.fetch mock returns 200
+  - When: apiFetch("/users", { method: "POST", body: JSON.stringify({}) }) is called
+  - Then: global.fetch was called with Content-Type header "application/json"
+
+#### test_throws_error_with_message_from_response
+  - Given: global.fetch mock returns 400 with JSON body { message: "Bad input" }
+  - When: apiFetch("/users") is called
+  - Then: throws Error with message "Bad input"
+
+### 401 interception — refresh succeeds
+
+#### test_401_with_refresh_token_retries_after_refresh
+  - Given: auth store has token "expired-token", refresh_token "valid-refresh", user { id: "1", ... }
+  - And: global.fetch mock returns 401 for the first call, then 200 with JSON { access_token: "new-token" } for /auth/refresh, then 200 with JSON { data: "ok" } for the retry
+  - When: apiFetch("/protected") is called
+  - Then: the refresh endpoint was called with Authorization "Bearer valid-refresh"
+  - And: setAuth was called with ("new-token", "valid-refresh", user)
+  - And: the retried request used Authorization "Bearer new-token"
+  - And: resolves with { data: "ok" }
+
+### 401 interception — refresh fails
+
+#### test_401_refresh_fails_clears_auth_and_redirects
+  - Given: auth store has token "expired-token", refresh_token "bad-refresh", user { ... }
+  - And: global.fetch mock returns 401 for the first call, then 401 for /auth/refresh
+  - When: apiFetch("/protected") is called
+  - Then: clearAuth was called
+  - And: window.location.href was set to "/login"
+
+### 401 interception — no refresh token
+
+#### test_401_without_refresh_token_clears_auth_and_redirects
+  - Given: auth store has token "expired-token", refresh_token null
+  - And: global.fetch mock returns 401
+  - When: apiFetch("/protected") is called
+  - Then: clearAuth was called
+  - And: window.location.href was set to "/login"
+
+### 401 interception — concurrent deduplication
+
+#### test_concurrent_401s_deduplicate_refresh_call
+  - Given: auth store has token "expired-token", refresh_token "valid-refresh", user { ... }
+  - And: global.fetch mock returns 401 for both initial calls, then 200 with { access_token: "new-token" } for refresh (only one refresh call expected), then 200 for both retries
+  - When: apiFetch("/a") and apiFetch("/b") are called concurrently (Promise.all)
+  - Then: /auth/refresh was called exactly once
+  - And: both requests were retried with the new token
+  - And: both resolve successfully
+
+### 401 interception — infinite loop prevention
+
+#### test_refresh_endpoint_401_does_not_retry
+  - Given: auth store has token "expired-token", refresh_token "valid-refresh"
+  - And: global.fetch mock returns 401 for /auth/refresh
+  - When: apiFetch("/auth/refresh") is called
+  - Then: no second refresh call was made (no infinite loop)
+  - And: clearAuth was called
+  - And: window.location.href was set to "/login"
+
+## Test Framework
+Vitest
+
+## Notes
+- Mock `global.fetch` using vi.fn() to control responses per call
+- Mock the auth store module (lazy import) to control token/refresh_token/user state and spy on setAuth/clearAuth
+- Mock `window.location` by defining a writable property for href assertions
+- Reset the module-level `refreshPromise` between tests by re-importing or resetting module state
+- Each test must be independent — reset all mocks and store state in beforeEach

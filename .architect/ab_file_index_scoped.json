@@ -1,173 +1,160 @@
 {
-  "total_files": 17,
+  "total_files": 23,
   "files": [
     {
-      "file_path": "web/src/app/page.test.ab",
+      "file_path": "web/src/api/fetch/index.ab",
       "dependencies": [
-        "web/src/app/page.ab"
+        "web/src/api/fetch/fetch.ab",
+        "web/src/api/fetch/methods.ab",
+        "web/src/api/fetch/types.ab"
       ],
       "action": "update",
-      "purpose": "Unit tests for the home page component",
-      "implementation_file": "web/src/app/page.test.tsx"
+      "implementation_file": "web/src/api/fetch/index"
     },
     {
-      "file_path": "web/src/app/page.ab",
-      "dependencies": [
-        "web/src/components/atoms/Typography/H1.ab",
-        "web/src/components/atoms/Typography/Body.ab"
-      ],
-      "action": "update",
-      "purpose": "Home page at the root route (/)",
-      "implementation_file": "web/src/app/page.test.tsx"
-    },
-    {
-      "file_path": "web/src/app/globals.test.ab",
-      "dependencies": [
-        "web/src/app/globals.css.ab"
-      ],
-      "action": "update",
-      "purpose": "Unit tests for globals.css content validation",
-      "implementation_file": "web/src/app/globals.test.ts"
-    },
-    {
-      "file_path": "web/src/app/design-system/page.ab",
-      "dependencies": [
-        "web/src/app/globals.css.ab",
-        "web/src/components/atoms/Button/Button.ab",
-        "web/src/components/atoms/Chip/Chip.ab",
-        "web/src/components/atoms/Typography/Display.ab",
-        "web/src/components/atoms/Typography/H1.ab",
-        "web/src/components/atoms/Typography/H2.ab",
-        "web/src/components/atoms/Typography/Body.ab",
-        "web/src/components/atoms/Typography/Label.ab"
-      ],
-      "action": "update",
-      "purpose": "Design System showcase page at /design-system",
-      "implementation_file": "web/src/app/design-system/page.test.tsx"
-    },
-    {
-      "file_path": "web/src/components/atoms/Typography/Label.ab",
-      "dependencies": [
-        "web/src/app/globals.css.ab"
-      ],
-      "action": "update",
-      "purpose": "Typography atom for labels, captions, and metadata",
-      "implementation_file": "web/src/components/atoms/Typography/Label.tsx"
-    },
-    {
-      "file_path": "web/src/components/atoms/Typography/Body.ab",
+      "file_path": "web/src/constants/index.ab",
       "dependencies": [],
       "action": "update",
-      "purpose": "Typography atom for default body text",
-      "implementation_file": "web/src/components/atoms/Typography/Body.tsx"
+      "implementation_file": "web/src/constants/index"
     },
     {
-      "file_path": "web/src/components/atoms/Typography/Display.ab",
-      "dependencies": [
-        "web/src/app/globals.css.ab"
-      ],
-      "action": "update",
-      "purpose": "Typography atom for hero/display text",
-      "implementation_file": "web/src/components/atoms/Typography/Display.tsx"
+      "file_path": "schemas/auth.ab",
+      "dependencies": [],
+      "action": "unchanged"
     },
     {
-      "file_path": "web/src/components/atoms/Chip/Chip.ab",
-      "dependencies": [
-        "web/src/app/globals.css.ab",
-        "web/src/components/atoms/Typography/Label.ab"
-      ],
-      "action": "update",
-      "purpose": "Reusable Chip atom component for status indicators",
-      "implementation_file": "web/src/components/atoms/Chip/Chip.tsx"
-    },
-    {
-      "file_path": "web/src/app/layout.ab",
-      "dependencies": [
-        "web/src/app/globals.css.ab"
-      ],
-      "action": "update",
-      "purpose": "Root layout for the Next.js App Router",
-      "implementation_file": "web/src/app/layout.test.tsx"
-    },
-    {
-      "file_path": "web/src/components/atoms/Button/Button.ab",
-      "dependencies": [
-        "web/src/app/globals.css.ab",
-        "web/src/components/atoms/Typography/Body.ab"
-      ],
-      "action": "update",
-      "purpose": "Reusable Button atom component",
-      "implementation_file": "web/src/components/atoms/Button/Button.tsx"
-    },
-    {
-      "file_path": "web/src/components/atoms/Typography/H2.ab",
-      "dependencies": [
-        "web/src/app/globals.css.ab"
-      ],
-      "action": "update",
-      "purpose": "Typography atom for section headings",
-      "implementation_file": "web/src/components/atoms/Typography/H2.tsx"
-    },
-    {
-      "file_path": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
-      "dependencies": [
-        "web/src/app/page.ab",
-        "web/src/app/design-system/page.ab",
-        "web/src/app/layout.ab",
-        "web/src/components/atoms/Button/Button.ab",
-        "web/src/components/atoms/Chip/Chip.ab",
-        "web/src/components/atoms/Typography/Display.ab",
-        "web/src/components/atoms/Typography/H1.ab",
-        "web/src/components/atoms/Typography/H2.ab",
-        "web/src/components/atoms/Typography/Body.ab",
-        "web/src/components/atoms/Typography/Label.ab"
-      ],
-      "action": "update",
-      "purpose": "A user navigates from the home page to the Design System page and verifies all sections are rendered",
-      "implementation_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh"
-    },
-    {
-      "file_path": "web/src/components/atoms/Typography/H1.ab",
-      "dependencies": [
-        "web/src/app/globals.css.ab"
-      ],
-      "action": "update",
-      "purpose": "Typography atom for page titles",
-      "implementation_file": "web/src/components/atoms/Typography/H1.tsx"
-    },
-    {
-      "file_path": "web/src/components/atoms/Button/index.ab",
-      "dependencies": [
-        "web/src/components/atoms/Button/Button.ab"
-      ],
-      "action": "update",
-      "purpose": "Barrel export for the Button atom",
-      "implementation_file": "web/src/components/atoms/Button/index.ts"
-    },
-    {
-      "file_path": "web/src/app/layout.test.ab",
-      "dependencies": [
-        "web/src/app/layout.ab"
-      ],
-      "action": "update",
-      "purpose": "Unit tests for the root layout component",
-      "implementation_file": "web/src/app/layout.test.tsx"
-    },
-    {
-      "file_path": "web/src/components/atoms/Button/__tests__/Button.test.ab",
-      "dependencies": [
-        "web/src/components/atoms/Button/Button.ab"
-      ],
-      "action": "update",
-      "purpose": "Unit tests for the Button component",
-      "implementation_file": "web/src/components/atoms/Button/__tests__/Button.test.tsx"
-    },
-    {
-      "file_path": "web/src/app/globals.css.ab",
+      "file_path": "web/src/components/organisms/LoginForm/LoginForm.ab",
       "dependencies": [],
       "action": "update",
-      "purpose": "Tailwind CSS v4 global stylesheet and design token entry point",
-      "implementation_file": "web/src/app/globals.css"
+      "implementation_file": "web/src/components/organisms/LoginForm/LoginForm.tsx"
+    },
+    {
+      "file_path": "web/src/store/auth.test.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/store/auth.test.ts"
+    },
+    {
+      "file_path": "api/src/api/auth_routes.ab",
+      "dependencies": [
+        "services/auth_service.ab",
+        "schemas/auth.ab"
+      ],
+      "action": "update",
+      "purpose": "Flask Blueprint for authentication endpoints (login, register)",
+      "implementation_file": "api/src/api/auth_routes.py"
+    },
+    {
+      "file_path": "api/tests/test_auth.ab",
+      "dependencies": [
+        "app.ab",
+        "models/user.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for authentication endpoints (login, register)",
+      "implementation_file": "api/tests/test_auth.py"
+    },
+    {
+      "file_path": "web/src/api/auth/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/auth/index.ts"
+    },
+    {
+      "file_path": "web/src/components/organisms/LoginForm/__tests__/LoginForm.test.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/LoginForm/__tests__/LoginForm.test.tsx"
+    },
+    {
+      "file_path": "services/auth_service.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "repositories/user_repository.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "web/src/store/auth.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/store/auth.test.ts"
+    },
+    {
+      "file_path": "web/src/components/organisms/CreateUserForm/__tests__/CreateUserForm.test.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/CreateUserForm/__tests__/CreateUserForm.test.tsx"
+    },
+    {
+      "file_path": "core/errors.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "models/user.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "web/src/api/auth/auth.api.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/auth/auth.api.ts"
+    },
+    {
+      "file_path": "web/src/api/auth/types.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/auth/types.ts"
+    },
+    {
+      "file_path": "web/src/api/fetch/methods.ab",
+      "dependencies": [
+        "web/src/api/fetch/fetch.ab"
+      ],
+      "action": "update",
+      "implementation_file": "web/src/api/fetch/methods"
+    },
+    {
+      "file_path": "app.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "api/src/services/auth_service.ab",
+      "dependencies": [
+        "repositories/user_repository.ab",
+        "schemas/auth.ab",
+        "core/errors.ab"
+      ],
+      "action": "update",
+      "purpose": "Business logic for authentication (login, register)",
+      "implementation_file": "api/src/services/auth_service.py"
+    },
+    {
+      "file_path": "api/src/schemas/auth.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Pydantic schemas for auth request/response validation and serialization",
+      "implementation_file": "api/src/schemas/auth.py"
+    },
+    {
+      "file_path": "web/src/api/fetch/fetch.ab",
+      "dependencies": [
+        "web/src/constants/index.ab",
+        "web/src/store/auth.ab"
+      ],
+      "action": "update",
+      "implementation_file": "web/src/api/fetch/fetch"
+    },
+    {
+      "file_path": "web/src/components/organisms/CreateUserForm/CreateUserForm.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/CreateUserForm/CreateUserForm.tsx"
     }
   ]
 }

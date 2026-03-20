@@ -1,11 +1,12 @@
 # File: api/src/services/auth_service.ab
-# Purpose: Business logic for authentication (login, register)
+# Purpose: Business logic for authentication (login, register, refresh)
 # Dependencies: [repositories/user_repository.ab, schemas/auth.ab, core/errors.ab]
 
 ## Overview
 Contains the core authentication business logic. Orchestrates user lookup, password
-verification, JWT token issuance, and new user registration. This is the single
-source of truth for auth rules — routes delegate all logic here.
+verification, JWT token issuance (both access and refresh tokens), and new user
+registration. Also handles access token rotation via refresh tokens. This is the
+single source of truth for auth rules — routes delegate all logic here.
 
 ## Interface
 
@@ -14,7 +15,8 @@ source of truth for auth rules — routes delegate all logic here.
   - Verifies the plain password against the stored bcrypt hash
   - If user not found or password mismatch, raises AuthenticationError("Invalid credentials")
   - On success, issues a JWT access token with identity=str(user.id) and additional_claims={email: user.email}
-  - Returns AuthResponse containing the access_token and a UserResponse built from the user
+  - Also issues a JWT refresh token with identity=str(user.id)
+  - Returns AuthResponse containing the access_token, refresh_token, and a UserResponse built from the user
 
 ### Function: register(name: string, email: string, password: string) -> AuthResponse
   - Checks if email already exists via user_repository.find_by_email
@@ -22,26 +24,41 @@ source of truth for auth rules — routes delegate all logic here.
   - Hashes the password using bcrypt
   - Creates the user via user_repository.create_user
   - Issues a JWT access token with identity=str(user.id) and additional_claims={email: user.email}
+  - Also issues a JWT refresh token with identity=str(user.id)
   - Emits a structured audit log entry: {"event": "user_created", "user_id": user.id, "email": user.email}
-  - Returns AuthResponse containing the access_token and a UserResponse built from the new user
+  - Returns AuthResponse containing the access_token, refresh_token, and a UserResponse built from the new user
+
+### Function: refresh(identity: string) -> RefreshResponse
+  - Receives the identity string (user ID) extracted from a validated refresh token by the route handler
+  - Looks up the user by ID to retrieve additional claims (email)
+  - Issues a new JWT access token with identity=identity and additional_claims={email: user.email}
+  - Does NOT issue a new refresh token — only the access token is rotated
+  - Returns RefreshResponse containing the new access_token
 
 ## Dependencies
-- repositories/user_repository.ab — find_by_email, create_user
-- schemas/auth.ab — AuthResponse, UserResponse for return types
+- repositories/user_repository.ab — find_by_email, create_user, find_by_id (for refresh lookup)
+- schemas/auth.ab — AuthResponse, RefreshResponse, UserResponse for return types
 - core/errors.ab — AuthenticationError, DuplicateResourceError
 
 ## Implementation Notes
 - Password hashing uses bcrypt; the service is the only place where hashing and verification occur
-- JWT creation uses flask-jwt-extended's create_access_token with identity and additional_claims
+- JWT creation uses flask-jwt-extended's create_access_token and create_refresh_token
+- create_access_token uses identity=str(user.id) and additional_claims={email: user.email}
+- create_refresh_token uses identity=str(user.id) only — no additional claims needed
+- The refresh function looks up the user by identity (user ID) to populate additional_claims on the new access token
 - The audit log is a structured log message (not a database record) written via the standard logger
 - No direct database access — all persistence goes through the repository layer
-- Both functions return AuthResponse, keeping the contract consistent for callers
 
 ## Examples
 # result = login("john@example.com", "secret123")
 # result.access_token -> "eyJhbGciOi..."
+# result.refresh_token -> "eyJhbGciOi..."
 # result.user.email -> "john@example.com"
 
 # result = register("Jane Doe", "jane@example.com", "strongpass")
 # result.access_token -> "eyJhbGciOi..."
+# result.refresh_token -> "eyJhbGciOi..."
 # result.user.name -> "Jane Doe"
+
+# result = refresh("user-uuid-123")
+# result.access_token -> "eyJhbGciOi..." (new token)

@@ -7,29 +7,32 @@ meta:
     - document.cookie: mock for cookie read/write assertions
 
 tests:
-  - name: initial state has null token and null user
+  - name: initial state has null token, null refresh_token, and null user
     arrange: get fresh store state
     assert:
       - state.token is null
+      - state.refresh_token is null
       - state.user is null
 
-  - name: setAuth stores token and user in state
+  - name: setAuth stores token, refresh_token, and user in state
     arrange: get fresh store
-    act: call setAuth("abc123", { id: "1", name: "Alex", email: "alex@acme.com", created_at: "2026-01-01T00:00:00Z" })
+    act: call setAuth("abc123", "refresh456", { id: "1", name: "Alex", email: "alex@acme.com", created_at: "2026-01-01T00:00:00Z" })
     assert:
       - state.token equals "abc123"
+      - state.refresh_token equals "refresh456"
       - state.user.email equals "alex@acme.com"
 
-  - name: setAuth writes specrun-auth-token cookie
+  - name: setAuth writes specrun-auth-token cookie with access token only
     arrange: get fresh store
-    act: call setAuth("abc123", userObject)
+    act: call setAuth("abc123", "refresh456", userObject)
     assert: document.cookie was set with "specrun-auth-token=abc123" including path=/ and SameSite=Lax
 
-  - name: clearAuth resets state to null
+  - name: clearAuth resets all state to null
     arrange: call setAuth first to populate state
     act: call clearAuth()
     assert:
       - state.token is null
+      - state.refresh_token is null
       - state.user is null
 
   - name: clearAuth removes cookie by setting max-age=0
@@ -38,7 +41,7 @@ tests:
     assert: document.cookie was set with "specrun-auth-token=" and max-age=0
 
   - name: isAuthenticated returns true when token is set
-    arrange: call setAuth("token", userObject)
+    arrange: call setAuth("token", "refresh", userObject)
     assert: isAuthenticated() returns true
 
   - name: isAuthenticated returns false when token is null

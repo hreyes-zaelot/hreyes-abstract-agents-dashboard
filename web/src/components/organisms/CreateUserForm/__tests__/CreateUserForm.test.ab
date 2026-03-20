@@ -47,10 +47,10 @@ tests:
     assert: register called with { name: "Jane Smith", email: "jane@acme.com", password: "password123" }
 
   - name: stores auth and redirects on success
-    arrange: mock register to resolve with { token: "xyz", user: {...} }, render CreateUserForm
+    arrange: mock register to resolve with { access_token: "xyz", refresh_token: "ref456", user: {...} }, render CreateUserForm
     act: fill valid data, click Create Account
     assert:
-      - setAuth called with "xyz" and user object
+      - setAuth called with "xyz", "ref456", and user object
       - router.push called with "/specs"
 
   - name: renders sign in link pointing to /login

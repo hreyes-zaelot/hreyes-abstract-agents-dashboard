@@ -20,6 +20,15 @@ functions:
     returns: Promise<AuthResponse>
     implementation: POST request to "/auth/register" with JSON body, returns parsed AuthResponse.
 
+  refresh:
+    description: Exchange a valid refresh token for a new access token.
+    params:
+      refresh_token: string
+    returns: Promise<{ access_token: string }>
+    implementation: POST request to "/auth/refresh" with Authorization header set to "Bearer <refresh_token>". No request body. Returns parsed response containing the new access_token.
+
 notes:
-  - Both functions throw on non-2xx responses with the error message from the response body.
+  - login and register throw on non-2xx responses with the error message from the response body.
+  - refresh sends the refresh token as a Bearer header, not in the request body.
+  - The primary refresh mechanism is in the fetch wrapper (which calls the endpoint directly to avoid circular imports). This function exists for explicit refresh calls if needed.
   - Uses project-level fetch wrapper (base URL from environment config).

@@ -5,6 +5,6 @@ meta:
 
 exports:
   - source: ./auth.api
-    named: [login, register]
+    named: [login, register, refresh]
   - source: ./types
     named: [LoginRequest, RegisterRequest, AuthResponse, UserResponse]

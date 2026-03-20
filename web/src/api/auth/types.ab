@@ -20,5 +20,6 @@ types:
     created_at: string (ISO 8601 datetime)
 
   AuthResponse:
-    token: string
+    access_token: string
+    refresh_token: string
     user: UserResponse

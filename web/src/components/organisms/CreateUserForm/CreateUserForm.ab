@@ -123,6 +123,6 @@ behavior:
   on_submit:
     1. Set loading true, clear error
     2. Call register API with { name, email, password }
-    3. On success: call setAuth(token, user) from auth store, redirect to /specs
+    3. On success: call setAuth(response.access_token, response.refresh_token, response.user) from auth store, redirect to /specs
     4. On error: set error to API error message (e.g. "Email already in use"), set loading false
   form_disabled: all inputs and button disabled while loading

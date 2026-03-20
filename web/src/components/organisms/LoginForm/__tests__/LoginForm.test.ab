@@ -41,15 +41,15 @@ tests:
     assert: screen contains text "Invalid credentials"
 
   - name: calls login API with correct payload on submit
-    arrange: mock login to resolve with token and user, render LoginForm
+    arrange: mock login to resolve with { access_token, refresh_token, user }, render LoginForm
     act: type "alex@acme.com" in email, type "pass123" in password, click Sign In
     assert: login called with { email: "alex@acme.com", password: "pass123" }
 
   - name: stores auth and redirects on successful login
-    arrange: mock login to resolve with { token: "abc", user: {...} }, render LoginForm
+    arrange: mock login to resolve with { access_token: "abc", refresh_token: "ref123", user: {...} }, render LoginForm
     act: fill valid credentials, click Sign In
     assert:
-      - setAuth called with "abc" and user object
+      - setAuth called with "abc", "ref123", and user object
       - router.push called with "/specs"
 
   - name: SSO button is rendered and disabled

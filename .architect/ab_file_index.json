@@ -1,5 +1,5 @@
 {
-  "total_files": 113,
+  "total_files": 115,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -472,7 +472,7 @@
         "core/errors.ab"
       ],
       "action": "update",
-      "purpose": "Business logic for authentication (login, register)",
+      "purpose": "Business logic for authentication (login, register, refresh)",
       "implementation_file": "api/src/services/auth_service.py"
     },
     {
@@ -605,7 +605,7 @@
         "schemas/auth.ab"
       ],
       "action": "update",
-      "purpose": "Flask Blueprint for authentication endpoints (login, register)",
+      "purpose": "Flask Blueprint for authentication endpoints (login, register, refresh)",
       "implementation_file": "api/src/api/auth_routes.py"
     },
     {
@@ -645,7 +645,7 @@
         "models/user.ab"
       ],
       "action": "update",
-      "purpose": "Integration tests for authentication endpoints (login, register)",
+      "purpose": "Integration tests for authentication endpoints (login, register, refresh)",
       "implementation_file": "api/tests/test_auth.py"
     },
     {
@@ -755,6 +755,7 @@
         "web/src/store/auth.ab"
       ],
       "action": "update",
+      "purpose": "Core authenticated HTTP fetch wrapper with silent token refresh on 401",
       "implementation_file": "web/src/api/fetch/fetch"
     },
     {
@@ -817,6 +818,25 @@
       ],
       "action": "update",
       "implementation_file": "api/src/python_flask_template.egg-info/PKG-INFO"
+    },
+    {
+      "file_path": "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh.ab",
+      "dependencies": [
+        "web/src/api/fetch/fetch.ab",
+        "web/src/store/auth.ab",
+        "api/src/api/auth_routes.ab",
+        "api/src/services/auth_service.ab"
+      ],
+      "action": "create",
+      "purpose": "An authenticated user's session renews transparently after access token expiry"
+    },
+    {
+      "file_path": "web/src/api/fetch/__tests__/fetch.test.ab",
+      "dependencies": [
+        "web/src/api/fetch/fetch.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for apiFetch function including 401 interception and silent token refresh"
     }
   ]
 }

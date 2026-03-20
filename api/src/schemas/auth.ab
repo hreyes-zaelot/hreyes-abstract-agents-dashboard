@@ -30,7 +30,12 @@ Fields:
 ### Schema: AuthResponse
 Fields:
   - access_token: string
+  - refresh_token: string
   - user: UserResponse
+
+### Schema: RefreshResponse
+Fields:
+  - access_token: string
 
 ## Dependencies
 None — these are pure data schemas with no internal imports.
@@ -39,10 +44,12 @@ None — these are pure data schemas with no internal imports.
 - Use Pydantic for validation; schemas are framework-agnostic (no Flask dependency)
 - LoginRequest and RegisterRequest validate input from POST request bodies
 - UserResponse is used to serialize user data without exposing password_hash or deleted_at
-- AuthResponse wraps the JWT token with the user profile for login/register responses
+- AuthResponse wraps both the access token and refresh token with the user profile for login/register responses
+- RefreshResponse is a minimal schema returned by the refresh endpoint — it contains only the new access token
 - created_at in UserResponse should be serialized as an ISO 8601 string
 - Password validation (e.g., minimum length) can be added as a field validator on RegisterRequest
 
 ## Examples
 # LoginRequest(email="user@example.com", password="secret123")
-# AuthResponse(access_token="eyJ...", user=UserResponse(id="...", email="...", name="...", created_at="..."))
+# AuthResponse(access_token="eyJ...", refresh_token="eyJ...", user=UserResponse(id="...", email="...", name="...", created_at="..."))
+# RefreshResponse(access_token="eyJ...")

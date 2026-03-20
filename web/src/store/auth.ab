@@ -1,26 +1,29 @@
 meta:
   type: store
   name: Auth store
-  description: Zustand store for authentication state. Manages token, user, and cookie persistence.
+  description: Zustand store for authentication state. Manages access token, refresh token, user, and cookie persistence.
   dependencies:
     - web/src/api/auth/types.ab
 
 state:
   token: string | null, initial null
+  refresh_token: string | null, initial null
   user: UserResponse | null, initial null
 
 actions:
   setAuth:
     params:
       token: string
+      refresh_token: string
       user: UserResponse
     behavior:
-      - Set token and user in Zustand state.
-      - Write cookie "specrun-auth-token" with token value. Cookie attributes: path=/, SameSite=Lax.
+      - Set token, refresh_token, and user in Zustand state.
+      - Write cookie "specrun-auth-token" with token value (access token only). Cookie attributes: path=/, SameSite=Lax.
+      - The refresh_token is NOT stored in a cookie — it lives only in Zustand state (memory).
 
   clearAuth:
     behavior:
-      - Set token to null and user to null in Zustand state.
+      - Set token to null, refresh_token to null, and user to null in Zustand state.
       - Delete cookie "specrun-auth-token" by setting max-age=0.
 
 selectors:

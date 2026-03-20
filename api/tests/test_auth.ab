@@ -1,11 +1,12 @@
 # File: api/tests/test_auth.ab
-# Purpose: Integration tests for authentication endpoints (login, register)
+# Purpose: Integration tests for authentication endpoints (login, register, refresh)
 # Dependencies: [app.ab, models/user.ab]
 
 ## Overview
 Tests the auth API endpoints end-to-end using the Flask test client. Covers
-successful flows and error cases for both login and registration. Follows TDD
-principles: these test descriptions define the expected behavior before implementation.
+successful flows and error cases for login, registration, and token refresh.
+Follows TDD principles: these test descriptions define the expected behavior
+before implementation.
 
 ## Test Cases
 
@@ -22,6 +23,7 @@ principles: these test descriptions define the expected behavior before implemen
   - When: POST /api/auth/login with {"email": "test@example.com", "password": "correct-password"}
   - Then: response status is 200
   - And: response JSON contains "access_token" (non-empty string)
+  - And: response JSON contains "refresh_token" (non-empty string)
   - And: response JSON contains "user" with matching email, name, and id
 
 #### test_login_wrong_password
@@ -43,6 +45,7 @@ principles: these test descriptions define the expected behavior before implemen
   - When: POST /api/auth/register with {"name": "New User", "email": "new@example.com", "password": "strongpass123"}
   - Then: response status is 201
   - And: response JSON contains "access_token" (non-empty string)
+  - And: response JSON contains "refresh_token" (non-empty string)
   - And: response JSON contains "user" with name "New User" and email "new@example.com"
 
 #### test_register_duplicate_email
@@ -57,6 +60,27 @@ principles: these test descriptions define the expected behavior before implemen
   - Then: response status is 422
   - And: response JSON "code" is "VALIDATION_ERROR"
 
+### POST /auth/refresh
+
+#### test_refresh_valid
+  - Given: seed_user exists and is logged in (POST /auth/login to obtain refresh_token)
+  - When: POST /api/auth/refresh with Authorization: Bearer <refresh_token>
+  - Then: response status is 200
+  - And: response JSON contains "access_token" (non-empty string)
+  - And: the new access_token is different from the original access_token
+
+#### test_refresh_invalid_token
+  - Given: no valid session
+  - When: POST /api/auth/refresh with Authorization: Bearer "garbage-token-value"
+  - Then: response status is 422 or 401
+  - And: response indicates the token is invalid
+
+#### test_refresh_missing_token
+  - Given: no Authorization header provided
+  - When: POST /api/auth/refresh with no Authorization header
+  - Then: response status is 401
+  - And: response indicates authorization is required
+
 ## Test Framework
 pytest
 
@@ -66,3 +90,4 @@ pytest
 - TestingConfig should use a separate test database or SQLite in-memory for isolation
 - Tests do not mock the service layer — they exercise the full stack from route to database
 - Each test is independent and does not depend on execution order
+- The refresh test first performs a login to obtain a valid refresh_token, then uses it
