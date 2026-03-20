@@ -14,6 +14,6 @@
   ],
   "e2e_scripts": [],
   "errors": [],
-  "notes": "All 10 orphan .ab files already had corresponding code files in api/src/. The validate_mapping step reported them as orphans because the ab_index used relative paths (e.g., 'repositories/user_repository.ab') without the 'api/src/' prefix, causing a path-mismatch false positive. Code was verified against each .ab blueprint \u2014 all implementations are complete and correct. Linting: ruff, mypy, and flake8 all pass with zero issues.",
+  "notes": "These short-path .ab entries are alias references to full-path api/src/ files. All 10 corresponding code files already exist and pass linting (ruff check src/ passes). Mapping confirmed iteration 7.",
   "next_step": "validate_mapping"
 }

@@ -1,8 +1,8 @@
 {
-  "step": "validate_mapping",
+  "step": "translate_ab_to_code",
   "spec_id": "sp-02-create-spec-flow",
   "spec_name": "sp-02-create-spec-flow.spec",
-  "iteration": 6,
+  "iteration": 7,
   "status": "in_progress",
   "branch_name": "spec/sp-02-create-spec-flow-sp-02-create-spec-flow-from-sp-01-specs-dashboard"
 }
