@@ -1,11 +1,14 @@
 [
-  "web/src/app/page.test",
-  "web/src/app/layout",
-  "web/src/app/design-system/page.test",
-  "web/src/app/page",
-  "web/src/app/globals.test",
-  "web/src/app/layout.test",
+  "web/src/components/atoms/Button/index",
+  "web/src/app/layout.test.tsx",
+  "web/src/app/design-system/page.test.tsx",
+  "web/src/app/globals.test.ts",
+  "web/src/components/atoms/Chip/index",
+  "web/src/components/atoms/Chip/__tests__/Chip.test",
+  "web/src/app/design-system/page.test.tsx",
   "web/tests/e2e/user-navigates-to-design-system.spec.sh",
-  "web/src/app/design-system/page",
+  "web/src/components/atoms/Button/Button",
+  "web/src/components/atoms/Button/__tests__/Button.test",
+  "web/src/components/atoms/Chip/Chip",
   "web/src/app/globals.css"
 ]

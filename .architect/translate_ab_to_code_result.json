@@ -1,13 +1,16 @@
 {
   "success": true,
   "translated_files": [
-    "web/src/app/page.test.ab",
     "web/src/app/layout.ab",
+    "web/src/components/atoms/Button/index.ab",
     "web/src/app/design-system/page.test.ab",
+    "web/src/components/atoms/Chip/Chip.ab",
     "web/src/app/globals.css.ab",
-    "web/src/app/page.ab",
     "web/src/app/globals.test.ab",
-    "web/src/app/layout.test.ab",
+    "web/src/components/atoms/Chip/index.ab",
+    "web/src/components/atoms/Chip/__tests__/Chip.test.ab",
+    "web/src/components/atoms/Button/Button.ab",
+    "web/src/components/atoms/Button/__tests__/Button.test.ab",
     "web/src/app/design-system/page.ab",
     "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab"
   ],
@@ -18,6 +21,6 @@
     }
   ],
   "errors": [],
-  "notes": "Translation completed successfully. All 4 source files and 4 test files generated. E2E script covers full navigation flow AC1-AC4. Fixed biome.json: added tailwindDirectives: true to CSS parser (required for @theme block), updated schema version to 2.4.8. Lint passes with zero issues.",
+  "notes": "All 53 tests pass. Generated: globals.css with full design token palette (primary/neutral colors, Instrument Sans font, custom font sizes); layout.tsx with font-sans class; Button and Chip atom components with all variants and states; design-system page with 5 sections (Colors, Typography, Borders, Buttons, Chips); E2E spec updated with all 9 acceptance criteria assertions. Biome lint: zero errors.",
   "next_step": "validate_mapping"
 }
