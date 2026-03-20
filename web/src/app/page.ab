@@ -1,0 +1,26 @@
+# File: web/src/app/page.tsx
+# Purpose: Home page at the root route (/)
+# Dependencies: []
+
+## Overview
+The home page of the application. Server Component that renders a welcome heading and a navigation link to the Design System page. Purely static content with no client interactivity.
+
+## Interface
+- Default export: Home page component (no props)
+
+## Dependencies
+- `next/link` — `Link` component for client-side navigation to `/design-system`
+
+## Implementation Notes
+- Server Component — no `'use client'` directive needed
+- Render a welcome heading (`h1` role) with a welcome message for the application (e.g., "Welcome to Dashboard")
+- Render a `Link` component (from `next/link`) pointing to `/design-system` with descriptive link text (e.g., "Design System")
+- Must use the Next.js `Link` component — do NOT use a plain `<a>` tag
+- Use basic Tailwind utility classes for centering and spacing (e.g., centered content with vertical padding)
+- No data fetching, no client state, no interactivity
+
+## Examples
+```
+// Navigating from home to design system
+User visits / → sees welcome heading → clicks "Design System" link → navigates to /design-system
+```

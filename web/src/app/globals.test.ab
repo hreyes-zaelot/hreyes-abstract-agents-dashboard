@@ -1,0 +1,29 @@
+# File: web/src/app/globals.test.ts
+# Purpose: Unit tests for globals.css content validation
+# Dependencies: [web/src/app/globals.css.ab]
+
+## Overview
+Unit tests verifying the globals.css file contains the correct Tailwind v4 entry point structure.
+
+## Test Cases
+- Test: Contains the Tailwind v4 import directive
+  - Given: The globals.css file content is read
+  - When: The content is checked for the import statement
+  - Then: The file contains `@import "tailwindcss"`
+
+- Test: Contains a @theme block
+  - Given: The globals.css file content is read
+  - When: The content is checked for the theme block
+  - Then: The file contains an `@theme` block
+
+- Test: Does not contain old Tailwind v3 directives
+  - Given: The globals.css file content is read
+  - When: The content is checked for v3 directives
+  - Then: The file does NOT contain `@tailwind base`, `@tailwind components`, or `@tailwind utilities`
+
+## Test Framework
+Vitest
+
+## Notes
+- This is a file content validation test — read the CSS file using `fs.readFileSync` and assert on string patterns
+- No React rendering needed; pure string assertions

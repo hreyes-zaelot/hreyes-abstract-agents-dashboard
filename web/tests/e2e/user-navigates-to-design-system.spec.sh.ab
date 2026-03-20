@@ -1,0 +1,49 @@
+# File: web/tests/e2e/user-navigates-to-design-system.spec.sh
+# Purpose: A user navigates from the home page to the Design System page
+# Dependencies: [web/src/app/page.ab, web/src/app/design-system/page.ab, web/src/app/layout.ab]
+
+## Overview
+Business scenario: a user lands on the application home page and navigates to the Design System page to browse available components. This validates that both foundational pages are functional, rendered correctly, and navigable via the provided link.
+
+## Covers
+src/app/page.tsx, src/app/design-system/page.tsx, src/app/layout.tsx
+
+## Business Actor
+Any user (unauthenticated, no prior session required)
+
+## Business Goal
+Navigate from the home page to the Design System page successfully
+
+## Business Scenarios
+- Scenario A (happy path): User lands on home, sees welcome heading, clicks design system link, arrives at design system page with correct heading
+
+## Actor Variants
+- Any user: no authentication required, all users experience the same flow
+
+## Outcome Branches
+- Branch A → Navigation succeeds: user sees "Design System" heading on the target page
+- Branch B → Navigation fails: link is broken or target page does not render (caught by assertion failure)
+
+## Business Boundaries
+- Home page must render a welcome heading and a clickable link to /design-system
+- Design System page must render an h1 with text "Design System"
+
+## Acceptance Criteria
+- AC1: Home page displays a welcome heading
+- AC2: Home page contains a visible link to the Design System page
+- AC3: Clicking the link navigates to /design-system
+- AC4: Design System page displays an h1 heading with text "Design System"
+
+## Steps
+1. Open $E2E_BASE_URL/
+2. Take initial snapshot → $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/home.yaml
+3. Assert AC1: welcome heading is visible: pwcli eval "document.querySelector('h1').textContent"
+4. Assert AC2: link to design system exists: pwcli eval "!!document.querySelector('a[href=\"/design-system\"]')"
+5. Click the link to /design-system
+6. Assert AC3: URL changed to /design-system: pwcli eval "window.location.pathname"
+7. Take arrival snapshot → $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system.yaml
+8. Assert AC4: "Design System" heading is visible: pwcli eval "document.querySelector('h1').textContent"
+9. Close the browser
+
+## Artifacts
+All written to $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/ with explicit filenames.

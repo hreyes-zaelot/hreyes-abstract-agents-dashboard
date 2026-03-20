@@ -1,5 +1,5 @@
 {
-  "step": "plan",
+  "step": "generate_ab_files",
   "spec_id": "setup-01-nextjs-setup",
   "spec_name": "setup-01-nextjs-setup.spec",
   "iteration": 1,

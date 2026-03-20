@@ -1,0 +1,25 @@
+# File: web/src/app/page.test.tsx
+# Purpose: Unit tests for the home page component
+# Dependencies: [web/src/app/page.ab]
+
+## Overview
+Unit tests for the home page verifying it renders the welcome heading and navigation link.
+
+## Test Cases
+- Test: Renders a welcome heading
+  - Given: The home page component is rendered
+  - When: The DOM is queried by role "heading"
+  - Then: A heading with a welcome message is present
+
+- Test: Renders a link to the Design System page
+  - Given: The home page component is rendered
+  - When: The DOM is queried by role "link"
+  - Then: A link with href "/design-system" is present
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use `screen.getByRole('heading')` to find the welcome heading
+- Use `screen.getByRole('link')` and verify the `href` attribute is `/design-system`
+- Mock `next/link` if needed — or rely on the test environment's handling of Next.js components

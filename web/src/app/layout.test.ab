@@ -1,0 +1,29 @@
+# File: web/src/app/layout.test.tsx
+# Purpose: Unit tests for the root layout component
+# Dependencies: [web/src/app/layout.ab]
+
+## Overview
+Unit tests for the root layout component verifying it renders the correct HTML shell structure.
+
+## Test Cases
+- Test: Renders html element with lang attribute set to "en"
+  - Given: The layout is rendered with mock children
+  - When: The document is inspected
+  - Then: `document.documentElement` has `lang="en"`
+
+- Test: Renders a body element
+  - Given: The layout is rendered with mock children
+  - When: The document is inspected
+  - Then: `document.body` exists
+
+- Test: Renders children within the body
+  - Given: The layout is rendered with `<div>Test Child</div>` as children
+  - When: The body content is inspected
+  - Then: The text "Test Child" is present in the document
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use `document.documentElement` and `document.body` for assertions (not container queries) because happy-dom/jsdom hoist `<html>` and `<body>` to the document root
+- Mock `next/font/google` if the font import causes issues in the test environment

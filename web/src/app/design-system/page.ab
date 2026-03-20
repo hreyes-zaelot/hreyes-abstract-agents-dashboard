@@ -1,0 +1,35 @@
+# File: web/src/app/design-system/page.tsx
+# Purpose: Design System showcase page at /design-system
+# Dependencies: []
+
+## Overview
+A dedicated page for rendering all design system components. Server Component that initially displays just a heading. Subsequent specs (ds-01 through ds-09) will progressively add clearly labeled component sections to this page.
+
+## Interface
+- Default export: Design System page component (no props)
+- Named export: `metadata` object with `title: "Design System"`
+
+## Dependencies
+- None (no internal dependencies at this stage)
+
+## Implementation Notes
+- Server Component — no `'use client'` directive needed
+- Render a page heading (`h1` role) with text "Design System"
+- Optionally include a brief description paragraph below the heading (e.g., "Browse and preview all design system components.")
+- Export a `metadata` object with `title: "Design System"`
+- Use basic Tailwind utility classes for layout: max-width container, horizontal padding, vertical spacing
+- This page is a shell — subsequent specs will add component showcase sections, each clearly labeled with the component name
+
+## Examples
+```
+// Future state after design system specs populate it:
+<h1>Design System</h1>
+<section>
+  <h2>Button</h2>
+  <!-- Button variants -->
+</section>
+<section>
+  <h2>Input</h2>
+  <!-- Input variants -->
+</section>
+```

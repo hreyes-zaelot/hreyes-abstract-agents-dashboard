@@ -1,0 +1,35 @@
+# File: web/src/app/layout.tsx
+# Purpose: Root layout for the Next.js App Router
+# Dependencies: [web/src/app/globals.css.ab]
+
+## Overview
+The required App Router root layout that wraps all pages. Server Component (no `'use client'` directive). Renders the HTML shell (`<html>` and `<body>`) and imports global styles. Uses `next/font/google` for optimized font loading. Exports a `metadata` object with default title and description.
+
+## Interface
+- Default export: Root layout component accepting `{ children: React.ReactNode }`
+- Named export: `metadata` object with `title` and `description` fields
+
+## Dependencies
+- `./globals.css` — global Tailwind styles
+- `next/font/google` — font loading (e.g., Inter or Geist Sans)
+- React (for `React.ReactNode` type)
+
+## Implementation Notes
+- Server Component — no `'use client'` directive
+- Render `<html lang="en">` wrapping `<body>`
+- Load a Google font (e.g., Inter) via `next/font/google` and apply its className to `<body>`
+- Import `./globals.css` at the top of the file for Tailwind styles
+- `metadata` export should have a sensible default title (e.g., "Dashboard") and a brief description
+- Keep the layout minimal — no navigation, sidebar, or chrome; just the HTML shell wrapping `{children}`
+- Apply `antialiased` styling to the body for font smoothing
+
+## Examples
+Other pages are automatically wrapped by this layout:
+```
+// Any page.tsx in src/app/ is rendered inside this layout
+<html lang="en">
+  <body className={fontClassName}>
+    {children}  ← page content appears here
+  </body>
+</html>
+```
