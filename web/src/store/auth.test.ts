@@ -13,25 +13,27 @@ const makeUser = () => ({
 });
 
 describe('Auth store', () => {
-  it('initial state has null token and null user', async () => {
+  it('initial state has null token, null refresh_token, and null user', async () => {
     const { useAuthStore } = await import('./auth');
     const state = useAuthStore.getState();
     expect(state.token).toBeNull();
+    expect(state.refresh_token).toBeNull();
     expect(state.user).toBeNull();
   });
 
-  it('setAuth stores token and user in state', async () => {
+  it('setAuth stores token, refresh_token, and user in state', async () => {
     const { useAuthStore } = await import('./auth');
-    useAuthStore.getState().setAuth('abc123', makeUser());
+    useAuthStore.getState().setAuth('abc123', 'refresh456', makeUser());
     const state = useAuthStore.getState();
     expect(state.token).toBe('abc123');
+    expect(state.refresh_token).toBe('refresh456');
     expect(state.user?.email).toBe('alex@acme.com');
   });
 
-  it('setAuth writes specrun-auth-token cookie', async () => {
+  it('setAuth writes specrun-auth-token cookie with access token only', async () => {
     const { useAuthStore } = await import('./auth');
     const cookieSpy = vi.spyOn(document, 'cookie', 'set');
-    useAuthStore.getState().setAuth('abc123', makeUser());
+    useAuthStore.getState().setAuth('abc123', 'refresh456', makeUser());
     expect(cookieSpy).toHaveBeenCalledWith(
       expect.stringContaining('specrun-auth-token=abc123')
     );
@@ -42,18 +44,19 @@ describe('Auth store', () => {
     cookieSpy.mockRestore();
   });
 
-  it('clearAuth resets state to null', async () => {
+  it('clearAuth resets all state to null', async () => {
     const { useAuthStore } = await import('./auth');
-    useAuthStore.getState().setAuth('abc123', makeUser());
+    useAuthStore.getState().setAuth('abc123', 'refresh456', makeUser());
     useAuthStore.getState().clearAuth();
     const state = useAuthStore.getState();
     expect(state.token).toBeNull();
+    expect(state.refresh_token).toBeNull();
     expect(state.user).toBeNull();
   });
 
   it('clearAuth removes cookie by setting max-age=0', async () => {
     const { useAuthStore } = await import('./auth');
-    useAuthStore.getState().setAuth('abc123', makeUser());
+    useAuthStore.getState().setAuth('abc123', 'refresh456', makeUser());
     const cookieSpy = vi.spyOn(document, 'cookie', 'set');
     useAuthStore.getState().clearAuth();
     expect(cookieSpy).toHaveBeenCalledWith(
@@ -67,7 +70,7 @@ describe('Auth store', () => {
 
   it('isAuthenticated returns true when token is set', async () => {
     const { useAuthStore } = await import('./auth');
-    useAuthStore.getState().setAuth('token', makeUser());
+    useAuthStore.getState().setAuth('token', 'refresh', makeUser());
     expect(useAuthStore.getState().isAuthenticated()).toBe(true);
   });
 

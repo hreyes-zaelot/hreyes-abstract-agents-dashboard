@@ -39,6 +39,13 @@ const mockLogin = vi.mocked(login);
 const mockUseAuthStore = vi.mocked(useAuthStore);
 const mockUseRouter = vi.mocked(useRouter);
 
+const makeUser = () => ({
+  id: '1',
+  name: 'Alex',
+  email: 'alex@acme.com',
+  created_at: '',
+});
+
 describe('LoginForm', () => {
   let mockSetAuth: ReturnType<typeof vi.fn>;
   let mockPush: ReturnType<typeof vi.fn>;
@@ -53,6 +60,7 @@ describe('LoginForm', () => {
     ).mockImplementation(selector =>
       (selector as (s: unknown) => unknown)({
         token: null,
+        refresh_token: null,
         user: null,
         setAuth: mockSetAuth,
         clearAuth: vi.fn(),
@@ -128,8 +136,9 @@ describe('LoginForm', () => {
 
   it('calls login API with correct payload on submit', async () => {
     mockLogin.mockResolvedValueOnce({
-      token: 'abc',
-      user: { id: '1', name: 'Alex', email: 'alex@acme.com', created_at: '' },
+      access_token: 'abc',
+      refresh_token: 'ref123',
+      user: makeUser(),
     });
     render(<LoginForm />);
     await userEvent.type(
@@ -147,13 +156,12 @@ describe('LoginForm', () => {
   });
 
   it('stores auth and redirects on successful login', async () => {
-    const user = {
-      id: '1',
-      name: 'Alex',
-      email: 'alex@acme.com',
-      created_at: '',
-    };
-    mockLogin.mockResolvedValueOnce({ token: 'abc', user });
+    const user = makeUser();
+    mockLogin.mockResolvedValueOnce({
+      access_token: 'abc',
+      refresh_token: 'ref123',
+      user,
+    });
     render(<LoginForm />);
     await userEvent.type(
       screen.getByRole('textbox', { name: /email/i }),
@@ -162,7 +170,7 @@ describe('LoginForm', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'pass123');
     await userEvent.click(screen.getByTestId('login-submit-button'));
     await waitFor(() => {
-      expect(mockSetAuth).toHaveBeenCalledWith('abc', user);
+      expect(mockSetAuth).toHaveBeenCalledWith('abc', 'ref123', user);
       expect(mockPush).toHaveBeenCalledWith('/specs');
     });
   });

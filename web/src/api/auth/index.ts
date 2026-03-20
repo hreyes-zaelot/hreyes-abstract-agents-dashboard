@@ -1,4 +1,4 @@
-export { login, register } from './auth.api';
+export { login, refresh, register } from './auth.api';
 export type {
   AuthResponse,
   LoginRequest,

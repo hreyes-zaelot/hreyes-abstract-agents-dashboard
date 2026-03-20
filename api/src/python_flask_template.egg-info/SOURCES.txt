@@ -11,6 +11,7 @@ src/core/errors.py
 src/models/__init__.py
 src/models/user.py
 src/python_flask_template.egg-info/PKG-INFO
+src/python_flask_template.egg-info/PKG-INFO.ab
 src/python_flask_template.egg-info/SOURCES.txt
 src/python_flask_template.egg-info/dependency_links.txt
 src/python_flask_template.egg-info/requires.txt

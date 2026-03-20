@@ -51,7 +51,7 @@ def seed_user(app):
 
 
 def test_login_valid_credentials(client: FlaskClient, seed_user) -> None:
-    """Login with correct credentials returns 200 with access_token and user."""
+    """Login with correct credentials returns 200 with access_token, refresh_token, and user."""
     response = client.post(
         "/api/auth/login",
         json={"email": "test@example.com", "password": "correct-password"},
@@ -59,6 +59,7 @@ def test_login_valid_credentials(client: FlaskClient, seed_user) -> None:
     assert response.status_code == 200
     data = response.get_json()
     assert data["access_token"]
+    assert data["refresh_token"]
     assert data["user"]["email"] == "test@example.com"
     assert data["user"]["id"]
 
@@ -89,7 +90,7 @@ def test_login_nonexistent_email(client: FlaskClient) -> None:
 
 
 def test_register_valid(client: FlaskClient) -> None:
-    """Register with valid data returns 201 with access_token and user."""
+    """Register with valid data returns 201 with access_token, refresh_token, and user."""
     response = client.post(
         "/api/auth/register",
         json={
@@ -101,6 +102,7 @@ def test_register_valid(client: FlaskClient) -> None:
     assert response.status_code == 201
     data = response.get_json()
     assert data["access_token"]
+    assert data["refresh_token"]
     assert data["user"]["name"] == "New User"
     assert data["user"]["email"] == "new@example.com"
 
@@ -131,3 +133,46 @@ def test_register_short_password(client: FlaskClient) -> None:
     )
     assert response.status_code == 422
     assert response.get_json()["code"] == "VALIDATION_ERROR"
+
+
+# ---------------------------------------------------------------------------
+# POST /auth/refresh
+# ---------------------------------------------------------------------------
+
+
+def test_refresh_valid(client: FlaskClient, seed_user) -> None:
+    """Refresh with a valid refresh token returns 200 with a new access_token."""
+    # First, login to obtain tokens
+    login_response = client.post(
+        "/api/auth/login",
+        json={"email": "test@example.com", "password": "correct-password"},
+    )
+    assert login_response.status_code == 200
+    login_data = login_response.get_json()
+    original_access_token = login_data["access_token"]
+    refresh_token = login_data["refresh_token"]
+
+    # Exchange refresh token for a new access token
+    response = client.post(
+        "/api/auth/refresh",
+        headers={"Authorization": f"Bearer {refresh_token}"},
+    )
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["access_token"]
+    assert data["access_token"] != original_access_token
+
+
+def test_refresh_invalid_token(client: FlaskClient) -> None:
+    """Refresh with an invalid token returns 401 or 422."""
+    response = client.post(
+        "/api/auth/refresh",
+        headers={"Authorization": "Bearer garbage-token-value"},
+    )
+    assert response.status_code in (401, 422)
+
+
+def test_refresh_missing_token(client: FlaskClient) -> None:
+    """Refresh without Authorization header returns 401."""
+    response = client.post("/api/auth/refresh")
+    assert response.status_code == 401

@@ -47,10 +47,21 @@ cleanup() {
   if [ "$_app_started_by_runner" = "1" ] && [ -n "$APP_PID" ]; then
     echo "[e2e] Stopping web app (PID $APP_PID)..."
     kill "$APP_PID" 2>/dev/null || true
+    wait "$APP_PID" 2>/dev/null || true
   fi
   if [ "$_api_started_by_runner" = "1" ] && [ -n "$API_PID" ]; then
     echo "[e2e] Stopping API server (PID $API_PID)..."
     kill "$API_PID" 2>/dev/null || true
+    wait "$API_PID" 2>/dev/null || true
+  fi
+  # Safety net: kill any orphan processes still holding the ports
+  local web_port="${E2E_BASE_URL##*:}"
+  web_port="${web_port%%/*}"
+  lsof -ti :"$web_port" | xargs kill 2>/dev/null || true
+  if [ -n "$E2E_API_START_COMMAND" ]; then
+    local api_port="${E2E_API_HEALTHCHECK_URL##*:}"
+    api_port="${api_port%%/*}"
+    lsof -ti :"$api_port" | xargs kill 2>/dev/null || true
   fi
 }
 trap cleanup EXIT

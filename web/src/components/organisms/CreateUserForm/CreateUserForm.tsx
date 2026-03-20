@@ -49,7 +49,7 @@ export const CreateUserForm = () => {
 
     try {
       const result = await register({ name, email, password });
-      setAuth(result.token, result.user);
+      setAuth(result.access_token, result.refresh_token, result.user);
       router.push('/specs');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed');

@@ -1,36 +1,96 @@
 {
-  "total_files": 42,
+  "total_files": 16,
   "files": [
     {
-      "file_path": "web/src/app/page.test.ab",
+      "file_path": "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh.ab",
       "dependencies": [
-        "web/src/app/page.ab"
+        "web/src/api/fetch/fetch.ab",
+        "web/src/store/auth.ab",
+        "api/src/api/auth_routes.ab",
+        "api/src/services/auth_service.ab"
+      ],
+      "action": "create",
+      "purpose": "An authenticated user's session renews transparently after access token expiry"
+    },
+    {
+      "file_path": "web/src/api/fetch/fetch.ab",
+      "dependencies": [
+        "web/src/constants/index.ab",
+        "web/src/store/auth.ab"
       ],
       "action": "update",
-      "purpose": "Unit tests for the home page redirect behavior",
-      "implementation_file": "web/src/app/page.test.tsx"
+      "purpose": "Core authenticated HTTP fetch wrapper with silent token refresh on 401",
+      "implementation_file": "web/src/api/fetch/fetch"
+    },
+    {
+      "file_path": "web/src/store/auth.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/store/auth.test.ts"
+    },
+    {
+      "file_path": "web/src/components/organisms/LoginForm/LoginForm.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/LoginForm/LoginForm.tsx"
+    },
+    {
+      "file_path": "web/src/api/fetch/__tests__/fetch.test.ab",
+      "dependencies": [
+        "web/src/api/fetch/fetch.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for apiFetch function including 401 interception and silent token refresh"
+    },
+    {
+      "file_path": "web/src/store/auth.test.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/store/auth.test.ts"
+    },
+    {
+      "file_path": "web/src/components/organisms/CreateUserForm/__tests__/CreateUserForm.test.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/CreateUserForm/__tests__/CreateUserForm.test.tsx"
+    },
+    {
+      "file_path": "api/src/api/auth_routes.ab",
+      "dependencies": [
+        "services/auth_service.ab",
+        "schemas/auth.ab"
+      ],
+      "action": "update",
+      "purpose": "Flask Blueprint for authentication endpoints (login, register, refresh)",
+      "implementation_file": "api/src/api/auth_routes.py"
+    },
+    {
+      "file_path": "web/src/api/auth/auth.api.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/auth/auth.api.ts"
+    },
+    {
+      "file_path": "api/tests/test_auth.ab",
+      "dependencies": [
+        "app.ab",
+        "models/user.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for authentication endpoints (login, register, refresh)",
+      "implementation_file": "api/tests/test_auth.py"
+    },
+    {
+      "file_path": "web/src/api/auth/types.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/auth/types.ts"
     },
     {
       "file_path": "web/src/components/organisms/LoginForm/__tests__/LoginForm.test.ab",
       "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/app/page.ab",
-      "dependencies": [],
       "action": "update",
-      "purpose": "Root route (/) — redirects to /login",
-      "implementation_file": "web/src/app/page.test.tsx"
-    },
-    {
-      "file_path": "web/src/components/organisms/BrandPanel/__tests__/BrandPanel.test.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/app/(auth)/login/page.ab",
-      "dependencies": [],
-      "action": "create"
+      "implementation_file": "web/src/components/organisms/LoginForm/__tests__/LoginForm.test.tsx"
     },
     {
       "file_path": "api/src/services/auth_service.ab",
@@ -39,227 +99,28 @@
         "schemas/auth.ab",
         "core/errors.ab"
       ],
-      "action": "create",
-      "purpose": "Business logic for authentication (login, register)"
-    },
-    {
-      "file_path": "api/src/repositories/user_repository.ab",
-      "dependencies": [
-        "models/user.ab",
-        "core/database.ab"
-      ],
-      "action": "create",
-      "purpose": "Data access layer for User model"
-    },
-    {
-      "file_path": "web/src/api/auth/index.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/components/organisms/BrandPanel/index.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/app/(auth)/create-user/page.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/api/auth/types.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/app/(auth)/create-user/page.test.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/api/auth/auth.api.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/app/(auth)/layout.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/app/layout.ab",
-      "dependencies": [
-        "web/src/app/globals.css.ab"
-      ],
       "action": "update",
-      "purpose": "Root layout for the Next.js App Router",
-      "implementation_file": "web/src/app/layout.test.tsx"
-    },
-    {
-      "file_path": "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "api/src/app.ab",
-      "dependencies": [
-        "core/config.ab",
-        "core/database.ab",
-        "core/errors.ab",
-        "api/routes.ab"
-      ],
-      "action": "create",
-      "purpose": "Application factory that assembles and configures the Flask application"
-    },
-    {
-      "file_path": "api/src/models/user.ab",
-      "dependencies": [
-        "core/database.ab"
-      ],
-      "action": "create",
-      "purpose": "SQLAlchemy ORM model for the users table"
-    },
-    {
-      "file_path": "web/src/components/organisms/CreateUserForm/index.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/components/organisms/BrandPanel/BrandPanel.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/components/atoms/Button/Button.ab",
-      "dependencies": [
-        "web/src/app/globals.css.ab",
-        "web/src/components/atoms/Typography/Body.ab"
-      ],
-      "action": "update",
-      "purpose": "Reusable Button atom component",
-      "implementation_file": "web/src/components/atoms/Button/Button.tsx"
-    },
-    {
-      "file_path": "api/src/core/errors.ab",
-      "dependencies": [],
-      "action": "create",
-      "purpose": "Custom domain exception classes for structured API error handling"
-    },
-    {
-      "file_path": "api/src/api/auth_routes.ab",
-      "dependencies": [
-        "services/auth_service.ab",
-        "schemas/auth.ab"
-      ],
-      "action": "create",
-      "purpose": "Flask Blueprint for authentication endpoints (login, register)"
-    },
-    {
-      "file_path": "web/tests/e2e/user-logs-in-with-valid-credentials.spec.sh.ab",
-      "dependencies": [],
-      "action": "create"
+      "purpose": "Business logic for authentication (login, register, refresh)",
+      "implementation_file": "api/src/services/auth_service.py"
     },
     {
       "file_path": "api/src/schemas/auth.ab",
       "dependencies": [],
-      "action": "create",
-      "purpose": "Pydantic schemas for auth request/response validation and serialization"
+      "action": "update",
+      "purpose": "Pydantic schemas for auth request/response validation and serialization",
+      "implementation_file": "api/src/schemas/auth.py"
     },
     {
-      "file_path": "web/src/components/molecules/InputField/__tests__/InputField.test.ab",
+      "file_path": "web/src/api/auth/index.ab",
       "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/app/(auth)/login/page.test.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "api/tests/test_auth.ab",
-      "dependencies": [
-        "app.ab",
-        "models/user.ab"
-      ],
-      "action": "create",
-      "purpose": "Integration tests for authentication endpoints (login, register)"
+      "action": "update",
+      "implementation_file": "web/src/api/auth/index.ts"
     },
     {
       "file_path": "web/src/components/organisms/CreateUserForm/CreateUserForm.ab",
       "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/components/organisms/CreateUserForm/__tests__/CreateUserForm.test.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/store/auth.test.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/middleware.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/store/auth.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/components/molecules/InputField/index.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/components/organisms/LoginForm/index.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/components/molecules/InputField/InputField.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "api/src/core/database.ab",
-      "dependencies": [],
-      "action": "create",
-      "purpose": "SQLAlchemy database instance and Base declarative model with audit columns"
-    },
-    {
-      "file_path": "web/src/middleware.test.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/components/organisms/LoginForm/LoginForm.ab",
-      "dependencies": [],
-      "action": "create"
-    },
-    {
-      "file_path": "web/src/app/globals.css.ab",
-      "dependencies": [],
       "action": "update",
-      "purpose": "Tailwind CSS v4 global stylesheet and design token entry point",
-      "implementation_file": "web/src/app/globals.css"
-    },
-    {
-      "file_path": "api/src/api/routes.ab",
-      "dependencies": [
-        "api/auth_routes.ab"
-      ],
-      "action": "create",
-      "purpose": "Main API blueprint that registers all sub-blueprints and the health endpoint"
-    },
-    {
-      "file_path": "api/src/core/config.ab",
-      "dependencies": [],
-      "action": "create",
-      "purpose": "Application configuration dataclass with environment variable loading"
+      "implementation_file": "web/src/components/organisms/CreateUserForm/CreateUserForm.tsx"
     }
   ]
 }

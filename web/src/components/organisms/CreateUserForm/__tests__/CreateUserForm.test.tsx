@@ -39,6 +39,13 @@ const mockRegister = vi.mocked(register);
 const mockUseAuthStore = vi.mocked(useAuthStore);
 const mockUseRouter = vi.mocked(useRouter);
 
+const makeUser = () => ({
+  id: '1',
+  name: 'Jane Smith',
+  email: 'jane@acme.com',
+  created_at: '',
+});
+
 describe('CreateUserForm', () => {
   let mockSetAuth: ReturnType<typeof vi.fn>;
   let mockPush: ReturnType<typeof vi.fn>;
@@ -53,6 +60,7 @@ describe('CreateUserForm', () => {
     ).mockImplementation(selector =>
       (selector as (s: unknown) => unknown)({
         token: null,
+        refresh_token: null,
         user: null,
         setAuth: mockSetAuth,
         clearAuth: vi.fn(),
@@ -132,13 +140,9 @@ describe('CreateUserForm', () => {
 
   it('calls register API with correct payload', async () => {
     mockRegister.mockResolvedValueOnce({
-      token: 'xyz',
-      user: {
-        id: '1',
-        name: 'Jane Smith',
-        email: 'jane@acme.com',
-        created_at: '',
-      },
+      access_token: 'xyz',
+      refresh_token: 'ref456',
+      user: makeUser(),
     });
     render(<CreateUserForm />);
     await userEvent.type(screen.getByLabelText('Name'), 'Jane Smith');
@@ -158,13 +162,12 @@ describe('CreateUserForm', () => {
   });
 
   it('stores auth and redirects on success', async () => {
-    const user = {
-      id: '1',
-      name: 'Jane Smith',
-      email: 'jane@acme.com',
-      created_at: '',
-    };
-    mockRegister.mockResolvedValueOnce({ token: 'xyz', user });
+    const user = makeUser();
+    mockRegister.mockResolvedValueOnce({
+      access_token: 'xyz',
+      refresh_token: 'ref456',
+      user,
+    });
     render(<CreateUserForm />);
     await userEvent.type(screen.getByLabelText('Name'), 'Jane Smith');
     await userEvent.type(
@@ -174,7 +177,7 @@ describe('CreateUserForm', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'password123');
     await userEvent.click(screen.getByTestId('create-user-submit-button'));
     await waitFor(() => {
-      expect(mockSetAuth).toHaveBeenCalledWith('xyz', user);
+      expect(mockSetAuth).toHaveBeenCalledWith('xyz', 'ref456', user);
       expect(mockPush).toHaveBeenCalledWith('/specs');
     });
   });

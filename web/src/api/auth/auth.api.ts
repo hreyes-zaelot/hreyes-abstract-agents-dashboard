@@ -1,24 +1,22 @@
-import { post } from '@/api/fetch';
-import type {
-  AuthResponse,
-  LoginRequest,
-  RegisterRequest,
-  UserResponse,
-} from './types';
+import { apiFetch } from '@/api/fetch';
+import type { AuthResponse, LoginRequest, RegisterRequest } from './types';
 
-interface ApiAuthResponse {
-  access_token: string;
-  user: UserResponse;
-}
+export const login = async (body: LoginRequest): Promise<AuthResponse> =>
+  apiFetch<AuthResponse>('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
 
-export const login = async (body: LoginRequest): Promise<AuthResponse> => {
-  const data = await post<ApiAuthResponse>('/api/auth/login', body);
-  return { token: data.access_token, user: data.user };
-};
+export const register = async (body: RegisterRequest): Promise<AuthResponse> =>
+  apiFetch<AuthResponse>('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
 
-export const register = async (
-  body: RegisterRequest
-): Promise<AuthResponse> => {
-  const data = await post<ApiAuthResponse>('/api/auth/register', body);
-  return { token: data.access_token, user: data.user };
-};
+export const refresh = async (
+  refresh_token: string
+): Promise<{ access_token: string }> =>
+  apiFetch<{ access_token: string }>('/api/auth/refresh', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${refresh_token}` },
+  });

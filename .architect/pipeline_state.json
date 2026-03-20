@@ -1,5 +1,5 @@
 {
-  "step": "generate_ab_files",
+  "step": "translate_ab_to_code",
   "spec_id": "au-02-refresh-tokens",
   "spec_name": "au-02-refresh-tokens.spec",
   "iteration": 1,
