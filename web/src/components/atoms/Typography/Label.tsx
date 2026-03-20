@@ -22,11 +22,14 @@ export const Label = <T extends ElementType = 'span'>({
   as: Tag = 'span' as T,
   className,
   ...rest
-}: LabelProps<T> & Omit<ComponentPropsWithoutRef<T>, keyof LabelProps<T>>) => (
-  <Tag
-    className={`text-label leading-none ${weightClasses[weight]}${className ? ` ${className}` : ''}`}
-    {...rest}
-  >
-    {children}
-  </Tag>
-);
+}: LabelProps<T> & Omit<ComponentPropsWithoutRef<T>, keyof LabelProps<T>>) => {
+  const Component = Tag as ElementType;
+  return (
+    <Component
+      className={`text-label leading-none ${weightClasses[weight]}${className ? ` ${className}` : ''}`}
+      {...rest}
+    >
+      {children}
+    </Component>
+  );
+};

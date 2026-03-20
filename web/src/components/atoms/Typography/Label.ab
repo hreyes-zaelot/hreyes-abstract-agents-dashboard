@@ -31,6 +31,7 @@ interface LabelProps<T extends ElementType = 'span'> {
 - Named arrow function export: `export const Label = <T extends ElementType = 'span'>(props: LabelProps<T> & Omit<ComponentPropsWithoutRef<T>, keyof LabelProps<T>>) => { ... }`
 - Spreads remaining props (`...rest`) onto the underlying element so HTML attributes like `data-testid` are forwarded
 - Renders the element specified by `as` prop (default `span`)
+- IMPORTANT: To avoid TypeScript generic JSX resolution errors, assign `const Component = Tag as ElementType` inside the function body and render `<Component>` instead of `<Tag>` directly
 - Typography: `--font-size-label` (11px), default `--font-weight-semibold` (600)
 - Line height: `leading-none` (line-height: 1) — differs from all other Typography components which use `leading-tight`
 - Color: `currentColor` (inherits from parent)
