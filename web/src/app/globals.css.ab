@@ -32,8 +32,10 @@ The single source of truth for all design tokens in the project. Uses Tailwind C
 - `--color-neutral-50: #F7F7F7`
 - `--color-neutral-100: #EFEFEF`
 - `--color-neutral-200: #DEDEDE`
+- `--color-neutral-300: #C4C4C4`
 - `--color-neutral-400: #9D9D9D`
 - `--color-neutral-500: #6B6B6B`
+- `--color-neutral-600: #3D3D3D`
 - `--color-neutral-700: #1A1A1A`
 - `--color-neutral-950: #111111`
 

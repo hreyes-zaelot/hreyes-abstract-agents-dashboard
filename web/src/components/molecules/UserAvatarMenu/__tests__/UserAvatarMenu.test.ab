@@ -1,0 +1,68 @@
+# File: web/src/components/molecules/UserAvatarMenu/__tests__/UserAvatarMenu.test.tsx
+# Purpose: Unit tests for UserAvatarMenu molecule
+# Dependencies: [web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab]
+
+## Overview
+Unit tests for the UserAvatarMenu molecule covering avatar rendering, initials generation, menu interaction, and auth states.
+
+## Test Cases
+- Test: When logged in, renders avatar with correct initials for two-part name
+  - Given: Auth store has user with name "John Smith"
+  - When: The component is rendered
+  - Then: The avatar displays "JS"
+
+- Test: When logged in, renders avatar with correct initials for three-part name
+  - Given: Auth store has user with name "Ana Clara Lopez"
+  - When: The component is rendered
+  - Then: The avatar displays "AL"
+
+- Test: Clicking avatar opens the menu
+  - Given: User is logged in and component is rendered
+  - When: The avatar (data-testid="user-avatar") is clicked
+  - Then: The menu (data-testid="avatar-menu") becomes visible
+
+- Test: Menu shows space name when provided
+  - Given: Component is rendered with spaceName="Acme Corp" and menu is opened
+  - When: The menu content is inspected
+  - Then: "Acme Corp" text is visible in the menu
+
+- Test: Menu shows Profile and Logout options
+  - Given: User is logged in and menu is opened
+  - When: The menu content is inspected
+  - Then: "Profile" and "Logout" text options are visible
+
+- Test: Clicking Logout calls clearAuth and navigates to /login
+  - Given: User is logged in and menu is opened
+  - When: "Logout" option is clicked
+  - Then: clearAuth was called and router.push was called with "/login"
+
+- Test: Clicking outside the menu closes it
+  - Given: User is logged in and menu is opened
+  - When: A mousedown event fires on the document body (outside the menu)
+  - Then: The menu is no longer visible
+
+- Test: Pressing Escape closes the menu
+  - Given: User is logged in and menu is opened
+  - When: An Escape keydown event fires
+  - Then: The menu is no longer visible
+
+- Test: When not logged in, renders Login button instead of avatar
+  - Given: Auth store has user as null
+  - When: The component is rendered
+  - Then: No element with data-testid="user-avatar" is present
+  - And: A button with text "Login" is visible
+
+- Test: Clicking Login button navigates to /login
+  - Given: User is not logged in and Login button is visible
+  - When: The Login button is clicked
+  - Then: router.push was called with "/login"
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock `web/src/store/auth` with `vi.mock` to control user state (return mocked useAuthStore)
+- Mock `next/navigation` for `useRouter` (provide mock push function)
+- Use `userEvent` for click interactions
+- For click-outside test, use `fireEvent.mouseDown(document.body)`
+- For Escape test, use `fireEvent.keyDown(document, { key: 'Escape' })`

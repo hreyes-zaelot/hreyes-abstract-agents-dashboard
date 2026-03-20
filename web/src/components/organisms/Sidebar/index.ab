@@ -1,0 +1,9 @@
+# File: web/src/components/organisms/Sidebar/index.ts
+# Purpose: Barrel export for Sidebar organism
+# Dependencies: [web/src/components/organisms/Sidebar/Sidebar.ab]
+
+## Overview
+Re-exports `Sidebar` and `SidebarProps` from `./Sidebar`.
+
+## Interface
+- Re-exports: `Sidebar`, `SidebarProps`

@@ -1,0 +1,61 @@
+# File: web/src/components/organisms/Sidebar/__tests__/Sidebar.test.tsx
+# Purpose: Unit tests for Sidebar organism
+# Dependencies: [web/src/components/organisms/Sidebar/Sidebar.ab]
+
+## Overview
+Unit tests for the Sidebar organism verifying navigation items, logo, active state, user section, and responsive behavior.
+
+## Test Cases
+- Test: Renders all five navigation buttons
+  - Given: Sidebar is rendered with pathname "/summary"
+  - When: The DOM is inspected
+  - Then: Text for "Summary", "Specs", "Runs", "Board", and "Space" are all present
+
+- Test: Renders the SpecRun logo
+  - Given: Sidebar is rendered
+  - When: The DOM is inspected
+  - Then: "SR" text and "SpecRun" text are both present
+
+- Test: Logo links to /space
+  - Given: Sidebar is rendered
+  - When: The logo link is inspected
+  - Then: It has href="/space"
+
+- Test: Highlights the correct nav button based on current pathname
+  - Given: Sidebar is rendered with pathname "/specs"
+  - When: The nav buttons are inspected
+  - Then: The Specs button has active styling and others do not
+
+- Test: Highlights nav button for nested paths
+  - Given: Sidebar is rendered with pathname "/specs/123"
+  - When: The nav buttons are inspected
+  - Then: The Specs button has active styling
+
+- Test: Renders the user avatar section
+  - Given: Sidebar is rendered (with auth store providing a user)
+  - When: The DOM is inspected
+  - Then: The UserAvatarMenu component is rendered (data-testid="user-avatar" is present)
+
+- Test: Has data-testid="sidebar"
+  - Given: Sidebar is rendered
+  - When: The DOM is inspected
+  - Then: An element with data-testid="sidebar" is present
+
+- Test: On small screens, renders hamburger button
+  - Given: Sidebar is rendered at a narrow viewport (below lg breakpoint)
+  - When: The DOM is inspected
+  - Then: An element with data-testid="sidebar-hamburger" is present
+
+- Test: Clicking hamburger opens mobile nav menu
+  - Given: Sidebar is rendered at a narrow viewport and hamburger is visible
+  - When: The hamburger button is clicked
+  - Then: The sidebar slide-over panel becomes visible with all nav items
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock `next/navigation` to control `usePathname()` return value for different test cases
+- Mock `next/link` to render a plain anchor tag
+- Mock `web/src/store/auth` to provide a test user for avatar rendering
+- For responsive tests, may need to mock window.matchMedia or test the hamburger button's presence in the DOM (it's always rendered but hidden/shown via CSS breakpoints — test by checking element existence)

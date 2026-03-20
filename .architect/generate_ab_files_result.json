@@ -1,0 +1,38 @@
+{
+  "files_created": [
+    "web/src/components/molecules/NavButton/NavButton.ab",
+    "web/src/components/molecules/NavButton/index.ab",
+    "web/src/components/molecules/NavButton/__tests__/NavButton.test.ab",
+    "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+    "web/src/components/molecules/UserAvatarMenu/index.ab",
+    "web/src/components/molecules/UserAvatarMenu/__tests__/UserAvatarMenu.test.ab",
+    "web/src/components/organisms/Sidebar/Sidebar.ab",
+    "web/src/components/organisms/Sidebar/index.ab",
+    "web/src/components/organisms/Sidebar/__tests__/Sidebar.test.ab",
+    "web/tests/e2e/user-navigates-via-sidebar.spec.sh.ab"
+  ],
+  "files_modified": [
+    "web/src/app/(app)/layout.ab",
+    "web/src/app/(app)/layout.test.ab",
+    "web/src/app/globals.css.ab"
+  ],
+  "files_skipped": [],
+  "files_deleted": [],
+  "notes": "Implemented Navigation Sidebar spec with 3 new components (NavButton molecule, UserAvatarMenu molecule, Sidebar organism) plus barrel exports, unit tests, and one E2E scenario. Modified the (app) layout to integrate the sidebar in a row-based flex container, updated its tests for sidebar presence, and added two new neutral palette tokens (--color-neutral-300: #C4C4C4, --color-neutral-600: #3D3D3D) to globals.css for sidebar design fidelity. All design values are tokenized per the Figma artifact. Spec labels are authoritative over Figma labels.",
+  "ab_files": [
+    "web/src/components/molecules/NavButton/NavButton.ab",
+    "web/src/components/molecules/UserAvatarMenu/index.ab",
+    "web/src/components/organisms/Sidebar/index.ab",
+    "web/tests/e2e/user-navigates-via-sidebar.spec.sh.ab",
+    "web/src/app/globals.css.ab",
+    "web/src/components/organisms/Sidebar/__tests__/Sidebar.test.ab",
+    "web/src/components/molecules/NavButton/__tests__/NavButton.test.ab",
+    "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+    "web/src/components/molecules/UserAvatarMenu/__tests__/UserAvatarMenu.test.ab",
+    "web/src/components/molecules/NavButton/index.ab",
+    "web/src/app/(app)/layout.ab",
+    "web/src/components/organisms/Sidebar/Sidebar.ab",
+    "web/src/app/(app)/layout.test.ab"
+  ],
+  "next_step": "translate_ab_to_code"
+}

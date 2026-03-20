@@ -3,7 +3,7 @@
 # Dependencies: [web/src/app/(app)/layout.ab]
 
 ## Overview
-Unit tests for the authenticated app shell layout verifying it renders children correctly within the expected container structure.
+Unit tests for the authenticated app shell layout verifying it renders children correctly within the expected container structure alongside the navigation sidebar.
 
 ## Test Cases
 - Test: Renders children within the layout
@@ -11,13 +11,30 @@ Unit tests for the authenticated app shell layout verifying it renders children 
   - When: The document is inspected
   - Then: The text "App Content" is present in the rendered output
 
-- Test: Renders a container with min-height full screen
+- Test: Renders a container with min-height full screen and row direction
   - Given: The layout is rendered with mock children
   - When: The outermost wrapper element is inspected
-  - Then: It has min-height 100vh styling applied (flex column, min-h-screen)
+  - Then: It has min-height 100vh styling applied with flex row direction
+
+- Test: Renders the Sidebar component
+  - Given: The layout is rendered with mock children
+  - When: The DOM is inspected
+  - Then: An element with data-testid="sidebar" is present
+
+- Test: Renders children in the main content area alongside the sidebar
+  - Given: The layout is rendered with `<div>Page Content</div>` as children
+  - When: The main content area is inspected
+  - Then: The main element contains "Page Content" and has flex-1 styling
+
+- Test: Main content area fills remaining space
+  - Given: The layout is rendered
+  - When: The main content area element is inspected
+  - Then: It has flex-1 class to fill remaining width after sidebar
 
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - The (app) layout does not render `<html>` or `<body>` — those belong to the root layout. Use standard container queries on the render result.
+- Mock the Sidebar component to render a simple div with data-testid="sidebar" to isolate layout testing from sidebar internals.
+- Mock QueryClientProvider/Providers to avoid needing TanStack Query in test setup.

@@ -1,0 +1,45 @@
+# File: web/src/components/molecules/NavButton/__tests__/NavButton.test.tsx
+# Purpose: Unit tests for NavButton molecule
+# Dependencies: [web/src/components/molecules/NavButton/NavButton.ab]
+
+## Overview
+Unit tests for the NavButton navigation button molecule.
+
+## Test Cases
+- Test: Renders the label text
+  - Given: NavButton is rendered with label "Summary"
+  - When: The DOM is inspected
+  - Then: The text "Summary" is visible
+
+- Test: Renders the icon
+  - Given: NavButton is rendered with an icon element
+  - When: The DOM is inspected
+  - Then: The icon element is present in the output
+
+- Test: Links to the correct href
+  - Given: NavButton is rendered with href "/specs"
+  - When: The link element is inspected
+  - Then: It has href="/specs"
+
+- Test: Applies active styling when isActive is true
+  - Given: NavButton is rendered with isActive={true}
+  - When: The container is inspected
+  - Then: The accent bar element is present and the container has active background styling
+
+- Test: Applies inactive styling when isActive is false
+  - Given: NavButton is rendered with isActive={false}
+  - When: The container is inspected
+  - Then: No accent bar is present and the container has transparent background
+
+- Test: Has correct data-testid attribute
+  - Given: NavButton is rendered with label "Specs"
+  - When: The DOM is inspected
+  - Then: An element with data-testid="nav-button-specs" is present
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock `next/link` to render a plain anchor tag for test simplicity
+- No need to mock navigation — just verify the href attribute
+- Use `screen.getByTestId` and `screen.getByText` for queries

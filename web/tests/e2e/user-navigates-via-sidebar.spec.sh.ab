@@ -1,0 +1,60 @@
+# File: web/tests/e2e/user-navigates-via-sidebar.spec.sh
+# Purpose: Authenticated user navigates between screens via the sidebar and observes active state
+# Dependencies: [web/src/components/organisms/Sidebar/Sidebar.ab, web/src/components/molecules/NavButton/NavButton.ab, web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab, web/src/app/(app)/layout.ab]
+
+## Overview
+Business scenario: an authenticated user uses the persistent sidebar navigation to move between primary screens and verifies that visual feedback (active state) updates correctly.
+
+## Covers
+web/src/components/organisms/Sidebar/Sidebar.tsx, web/src/components/molecules/NavButton/NavButton.tsx, web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx, web/src/app/(app)/layout.tsx
+
+## Business Actor
+Authenticated user (logged in with valid session)
+
+## Business Goal
+Navigate between primary screens using the sidebar and receive correct visual feedback about current location
+
+## Business Scenarios
+- Scenario A (happy path): User clicks nav buttons to move between screens; active state follows correctly
+- Scenario B (avatar menu): User opens avatar menu and sees profile/logout options
+
+## Actor Variants
+- Authenticated user: has valid session, sees full sidebar with avatar and initials
+- Unauthenticated user: no session, sees Login button instead of avatar (not covered in this scenario — requires separate auth flow E2E)
+
+## Outcome Branches
+- Branch A -> Navigation succeeds: URL changes, active state updates to match destination
+- Branch B -> Avatar menu opens: menu displays space info, profile, and logout options
+- Branch C -> Menu dismissal: clicking outside or pressing Escape closes the avatar menu
+
+## Business Boundaries
+- At exactly one active button: only one nav button shows active state at any time
+- At navigation transition: active state transfers from source to destination button
+
+## Acceptance Criteria
+- AC1: Sidebar is visible on authenticated pages with all 5 nav buttons (Summary, Specs, Runs, Board, Space)
+- AC2: The nav button matching the current route shows active state (highlighted)
+- AC3: Clicking a different nav button changes the URL and transfers the active state
+- AC4: User avatar displays the authenticated user's initials
+- AC5: Clicking the avatar opens a menu with Profile and Logout options
+- AC6: Clicking outside the menu closes it
+
+## Steps
+1. Open $E2E_BASE_URL/summary
+2. Take initial snapshot -> $E2E_ARTIFACTS_DIR/user-navigates-sidebar/initial-summary.yaml
+3. Assert AC1: sidebar visible with all nav buttons: pwcli eval "!!document.querySelector('[data-testid=sidebar]') && !!document.querySelector('[data-testid=nav-button-summary]') && !!document.querySelector('[data-testid=nav-button-specs]') && !!document.querySelector('[data-testid=nav-button-runs]') && !!document.querySelector('[data-testid=nav-button-board]') && !!document.querySelector('[data-testid=nav-button-space]')"
+4. Assert AC2: Summary button is in active state: pwcli eval "document.querySelector('[data-testid=nav-button-summary]').closest('a').getAttribute('data-active')"
+5. Click the Specs nav button: pwcli eval "document.querySelector('[data-testid=nav-button-specs]').click()"
+6. Assert AC3: URL changed to /specs: pwcli eval "window.location.pathname"
+7. Assert AC3: Specs button is now active: pwcli eval "document.querySelector('[data-testid=nav-button-specs]').closest('a').getAttribute('data-active')"
+8. Take navigation snapshot -> $E2E_ARTIFACTS_DIR/user-navigates-sidebar/after-specs-nav.yaml
+9. Assert AC4: User avatar is visible with initials: pwcli eval "document.querySelector('[data-testid=user-avatar]').textContent"
+10. Click the avatar to open menu: pwcli eval "document.querySelector('[data-testid=user-avatar]').click()"
+11. Assert AC5: Menu shows Profile and Logout: pwcli eval "!!document.querySelector('[data-testid=avatar-menu]') && document.querySelector('[data-testid=avatar-menu]').textContent.includes('Profile') && document.querySelector('[data-testid=avatar-menu]').textContent.includes('Logout')"
+12. Click outside the menu to close it: pwcli eval "document.body.click()"
+13. Assert AC6: Menu is closed: pwcli eval "!document.querySelector('[data-testid=avatar-menu]')"
+14. Take final screenshot -> $E2E_ARTIFACTS_DIR/user-navigates-sidebar/final-state.png
+15. Close the browser
+
+## Artifacts
+All written to $E2E_ARTIFACTS_DIR/user-navigates-sidebar/ with explicit filenames.

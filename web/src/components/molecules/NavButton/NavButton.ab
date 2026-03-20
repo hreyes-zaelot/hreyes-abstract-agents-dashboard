@@ -1,0 +1,65 @@
+# File: web/src/components/molecules/NavButton/NavButton.tsx
+# Purpose: Reusable navigation button molecule for sidebar navigation items
+# Dependencies: [web/src/app/globals.css.ab, web/src/components/atoms/Typography/Body.ab]
+
+## Overview
+A navigation button molecule used in the sidebar. Each instance renders a clickable link with an icon, label, and active state indicator. Used 5 times in the Sidebar with different configurations (Summary, Specs, Runs, Board, Space).
+
+## Interface
+- Named export: `NavButton`
+- Named export: `NavButtonProps` (TypeScript interface)
+
+```
+interface NavButtonProps {
+  icon: React.ReactNode
+  label: string
+  href: string
+  isActive: boolean
+}
+```
+
+## Dependencies
+- `web/src/components/atoms/Typography/Body.ab` — use Body with `as="span"` for label text rendering
+- `web/src/app/globals.css.ab` — design tokens
+- `next/link` — client-side navigation
+
+## Implementation Notes
+- Client component — `'use client'` directive at top
+- Named arrow function export
+- Renders as a Next.js Link wrapping the button content
+- `data-testid="nav-button"` on the link element, plus `data-testid="nav-button-{label-lowercase}"` for specific targeting
+
+### Layout
+- Container: horizontal flex, items centered vertically
+- Corner radius: `--radius-lg` (8px)
+- Height: 40px
+- Full width of sidebar content area
+- Gap between icon and label: `--spacing-3` (12px)
+- Padding: `--spacing-3` (12px) horizontal
+
+### Active State
+- Background: `--color-neutral-700`
+- 4px left accent bar with `--color-primary-400`, corner radius 2px
+- Text color: white
+- Label rendered via Body with `weight="semibold"`, `as="span"`
+- Font size: `--font-size-caption` (13px) — applied via className on Body
+
+### Inactive State
+- Background: transparent (no background)
+- No accent bar
+- Text color: `--color-neutral-400`
+- Label rendered via Body with default weight (regular), `as="span"`
+- Font size: `--font-size-caption` (13px) — applied via className on Body
+
+### Icon
+- 14px size
+- Same color as text (inherits `currentColor`)
+
+### Pressed State
+- Slight opacity reduction on click (active pseudo-state)
+
+## Examples
+```
+<NavButton icon={<ChartIcon />} label="Summary" href="/summary" isActive={true} />
+<NavButton icon={<DocIcon />} label="Specs" href="/specs" isActive={false} />
+```

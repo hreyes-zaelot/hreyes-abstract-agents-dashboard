@@ -1,0 +1,126 @@
+{
+  "total_files": 13,
+  "files": [
+    {
+      "file_path": "web/src/components/atoms/Button/Button.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Body.ab"
+      ],
+      "action": "update",
+      "purpose": "Reusable Button atom component",
+      "implementation_file": "web/src/components/atoms/Button/Button.tsx"
+    },
+    {
+      "file_path": "web/src/app/globals.css.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Tailwind CSS v4 global stylesheet and design token entry point",
+      "implementation_file": "web/src/app/globals.css"
+    },
+    {
+      "file_path": "web/src/app/layout.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Root layout for the Next.js App Router",
+      "implementation_file": "web/src/app/layout.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/H1.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for page titles",
+      "implementation_file": "web/src/components/atoms/Typography/H1.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Chip/Chip.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Label.ab"
+      ],
+      "action": "update",
+      "purpose": "Reusable Chip atom component for status indicators",
+      "implementation_file": "web/src/components/atoms/Chip/Chip.tsx"
+    },
+    {
+      "file_path": "web/src/app/globals.test.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for globals.css content validation",
+      "implementation_file": "web/src/app/globals.test.ts"
+    },
+    {
+      "file_path": "web/src/app/(app)/layout.test.ab",
+      "dependencies": [
+        "web/src/app/(app)/layout.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for the (app) layout component",
+      "implementation_file": "web/src/app/(app)/layout.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/Label.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for labels, captions, and metadata",
+      "implementation_file": "web/src/components/atoms/Typography/Label.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/H2.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for section headings",
+      "implementation_file": "web/src/components/atoms/Typography/H2.tsx"
+    },
+    {
+      "file_path": "web/src/app/design-system/page.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Display.ab",
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab"
+      ],
+      "action": "update",
+      "purpose": "Design System showcase page at /design-system",
+      "implementation_file": "web/src/app/design-system/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/app/(app)/layout.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/app/(app)/layout.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/Display.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for hero/display text",
+      "implementation_file": "web/src/components/atoms/Typography/Display.tsx"
+    },
+    {
+      "file_path": "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Rich Markdown editor molecule with constrained formatting toolbar",
+      "implementation_file": "web/src/components/molecules/MarkdownEditor/MarkdownEditor.tsx"
+    }
+  ]
+}

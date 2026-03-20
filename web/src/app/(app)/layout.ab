@@ -2,16 +2,20 @@ meta:
   type: layout
   name: App layout
   directive: server component
-  description: Authenticated app shell layout for all pages under the (app) route group. Wraps children in a QueryClientProvider (via a 'use client' Providers component) and a full-height flex container. Future home of the navigation sidebar (nav-01-sidebar).
+  description: Authenticated app shell layout with persistent navigation sidebar and main content area, wrapped in QueryClientProvider.
   dependencies:
     - web/src/app/globals.css.ab
     - "@tanstack/react-query"
+    - web/src/components/organisms/Sidebar/Sidebar.ab
 
 layout:
   container:
-    display: flex column
+    display: flex row
     min_height: 100vh
-    children: renders {children} slot wrapped in Providers
+    children:
+      - Sidebar component (fixed width left)
+      - main content area (flex-grow, flex column, min-h-screen, overflow auto) containing {children} slot
+    wrapped_in: Providers
 
 implementation_notes: |
   Since this is a server component but TanStack Query requires a client-side QueryClientProvider,
@@ -30,7 +34,10 @@ implementation_notes: |
     export default function AppLayout({ children }) {
       return (
         <Providers>
-          <div className="flex flex-col min-h-screen">{children}</div>
+          <div className="flex flex-row min-h-screen">
+            <Sidebar />
+            <main className="flex-1 flex flex-col min-h-screen overflow-auto">{children}</main>
+          </div>
         </Providers>
       )
     }
@@ -39,6 +46,13 @@ implementation_notes: |
   since a single file cannot mix server and client directives. Create:
     web/src/app/(app)/providers.tsx  — 'use client', exports Providers with QueryClientProvider
     web/src/app/(app)/layout.tsx     — server component, imports and uses Providers
+
+  The Sidebar component is imported from '@/components/organisms/Sidebar'.
+  It is a client component so it can be used directly in the server layout.
+
+  On mobile (below lg breakpoint), the Sidebar hides itself and shows a hamburger button.
+  The main content area takes full width. This responsive behavior is handled within
+  the Sidebar component itself — no responsive styling needed in the layout.
 
 props:
   children: ReactNode (page content)

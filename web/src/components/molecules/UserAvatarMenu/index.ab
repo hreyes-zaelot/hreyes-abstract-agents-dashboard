@@ -1,0 +1,9 @@
+# File: web/src/components/molecules/UserAvatarMenu/index.ts
+# Purpose: Barrel export for UserAvatarMenu molecule
+# Dependencies: [web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab]
+
+## Overview
+Re-exports `UserAvatarMenu` and `UserAvatarMenuProps` from `./UserAvatarMenu`.
+
+## Interface
+- Re-exports: `UserAvatarMenu`, `UserAvatarMenuProps`

@@ -1,0 +1,9 @@
+# File: web/src/components/molecules/NavButton/index.ts
+# Purpose: Barrel export for NavButton molecule
+# Dependencies: [web/src/components/molecules/NavButton/NavButton.ab]
+
+## Overview
+Re-exports `NavButton` and `NavButtonProps` from `./NavButton`.
+
+## Interface
+- Re-exports: `NavButton`, `NavButtonProps`
