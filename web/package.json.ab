@@ -26,6 +26,7 @@ No exported interface — configuration file consumed by `pnpm`.
 - `@types/react`: ^19 — React type definitions
 - `@types/react-dom`: ^19 — React DOM type definitions
 - `@vitejs/plugin-react`: ^4.5.0 — Vite/Vitest React plugin
+- `happy-dom`: ^16.0.0 — DOM implementation required by Vitest's `happy-dom` test environment
 - `vitest`: ^3.0.0 — Unit test framework
 - `@vitest/coverage-v8`: ^3.0.0 — V8 coverage provider for Vitest
 - `@testing-library/react`: ^16.3.0 — React component testing utilities
