@@ -1,0 +1,81 @@
+# File: web/src/components/atoms/Chip/__tests__/Chip.test.tsx
+# Purpose: Unit tests for the Chip component
+# Dependencies: [web/src/components/atoms/Chip/Chip.ab]
+
+## Overview
+Unit tests for the Chip component covering all status variants, interaction states, and the deselectable behavior.
+
+## Test Cases
+- Test: Renders backlog status with correct styling
+  - Given: Chip is rendered with status="backlog" and children "Backlog"
+  - When: The chip element is queried
+  - Then: The chip has neutral background, border, and text color classes
+
+- Test: Renders in-progress status with correct styling
+  - Given: Chip is rendered with status="in-progress" and children "In Progress"
+  - When: The chip element is queried
+  - Then: The chip has blue background, border, and text color classes
+
+- Test: Renders ready-for-review status with correct styling
+  - Given: Chip is rendered with status="ready-for-review" and children "Ready for Review"
+  - When: The chip element is queried
+  - Then: The chip has violet background, border, and text color classes
+
+- Test: Renders need-attention status with correct styling
+  - Given: Chip is rendered with status="need-attention" and children "Need Attention"
+  - When: The chip element is queried
+  - Then: The chip has red background, border, and text color classes
+
+- Test: Renders done status with correct styling
+  - Given: Chip is rendered with status="done" and children "Done"
+  - When: The chip element is queried
+  - Then: The chip has green background, border, and text color classes
+
+- Test: Renders children text content
+  - Given: Chip is rendered with children "My Status"
+  - When: The DOM is queried for text "My Status"
+  - Then: The text is present inside the chip
+
+- Test: Renders colored dot indicator
+  - Given: Chip is rendered with status="in-progress"
+  - When: The chip's internal structure is inspected
+  - Then: A small round dot element is present with the appropriate color class
+
+- Test: Disabled state shows reduced opacity
+  - Given: Chip is rendered with disabled=true
+  - When: The chip element's classes are inspected
+  - Then: The chip has reduced opacity class
+
+- Test: Disabled state prevents interaction on remove button
+  - Given: Chip is rendered with disabled=true and onRemove handler
+  - When: The user attempts to click the remove button
+  - Then: The onRemove handler is NOT called
+
+- Test: Renders close button when onRemove is provided
+  - Given: Chip is rendered with an onRemove handler
+  - When: The DOM is queried for a button with aria-label "Remove"
+  - Then: A remove button is present
+
+- Test: Clicking close button calls onRemove
+  - Given: Chip is rendered with an onRemove handler
+  - When: The user clicks the remove button
+  - Then: The onRemove handler is called once
+
+- Test: Does not render close button when onRemove is not provided
+  - Given: Chip is rendered without an onRemove prop
+  - When: The DOM is queried for a button with aria-label "Remove"
+  - Then: No remove button is present
+
+- Test: Selected state applies emphasis styling
+  - Given: Chip is rendered with selected=true
+  - When: The chip element's classes are inspected
+  - Then: The chip has a stronger border indicating selection
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use `screen.getByText()` for chip text queries
+- Use `screen.getByTestId('chip')` for chip container queries
+- Use `userEvent.click()` for click interactions
+- Use `userEvent.setup()` before interactions for proper event handling

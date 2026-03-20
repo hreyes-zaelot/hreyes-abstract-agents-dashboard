@@ -1,35 +1,94 @@
 # File: web/src/app/design-system/page.tsx
 # Purpose: Design System showcase page at /design-system
-# Dependencies: []
+# Dependencies: [web/src/app/globals.css.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Chip/Chip.ab]
 
 ## Overview
-A dedicated page for rendering all design system components. Server Component that initially displays just a heading. Subsequent specs (ds-01 through ds-09) will progressively add clearly labeled component sections to this page.
+A dedicated page for rendering all design system tokens and component variants. Server Component that displays 5 labeled sections: Colors, Typography, Borders, Buttons, and Chips. Each section showcases the respective tokens or components with labels and key properties. Imports Button and Chip client components from the atoms layer.
 
 ## Interface
-- Default export: Design System page component (no props)
+- Default export: DesignSystemPage component (no props)
 - Named export: `metadata` object with `title: "Design System"`
 
 ## Dependencies
-- None (no internal dependencies at this stage)
+- `@/components/atoms/Button` — Button component for the Buttons section
+- `@/components/atoms/Chip` — Chip component for the Chips section
+- `globals.css` — all design tokens consumed via Tailwind utility classes
 
 ## Implementation Notes
 - Server Component — no `'use client'` directive needed
+- Page has a max-width container, horizontal padding, and vertical spacing
 - Render a page heading (`h1` role) with text "Design System"
-- Optionally include a brief description paragraph below the heading (e.g., "Browse and preview all design system components.")
-- Export a `metadata` object with `title: "Design System"`
-- Use basic Tailwind utility classes for layout: max-width container, horizontal padding, vertical spacing
-- This page is a shell — subsequent specs will add component showcase sections, each clearly labeled with the component name
+- Below the heading, render 5 sections in order:
+
+### 1. Colors Section (`data-testid="colors-section"`)
+- Section heading: `h2` with text "Colors"
+- Render a grid/row of color swatches
+- Each swatch is a card with:
+  - A colored rectangle showing the actual color (64px height area)
+  - The token name below (e.g., "primary-400", "neutral-950")
+  - The hex value below the name (e.g., "#E8C030")
+- Swatches to display:
+  - primary-50, primary-400, primary-500
+  - neutral-50, neutral-100, neutral-200, neutral-400, neutral-500, neutral-700, neutral-950
+  - White (#FFFFFF)
+- Swatch card has `--radius-xl` (12px) corner rounding and 1px `--color-neutral-200` border
+- Token name: `--font-size-label` (11px), `--font-weight-semibold` (600), `--color-neutral-950`
+- Hex value: `--font-size-label` (11px) or 8px, `--font-weight-normal` (400), `--color-neutral-400`
+
+### 2. Typography Section (`data-testid="typography-section"`)
+- Section heading: `h2` with text "Typography"
+- Render each type style as a labeled sample:
+  - **Display**: Sample text "SpecRun Platform" rendered at `--font-size-display` (52px), `--font-weight-bold` (700). Label: "Display  52px · Bold"
+  - **H1**: Sample text "Spec Dashboard" rendered at `--font-size-h1` (32px), `--font-weight-bold` (700). Label: "H1  32px · Bold"
+  - **H2**: Sample text "Run Dashboard" rendered at `--font-size-h2` (22px), `--font-weight-semibold` (600). Label: "H2  22px · SemiBold"
+  - **Body**: Sample text "The quick brown fox" rendered at `text-sm` (14px), `--font-weight-normal` (400). Label: "Body  14px · Regular"
+  - **Label**: Sample text "SPEC STATUS" rendered at `--font-size-label` (11px), `--font-weight-semibold` (600). Label: "Label  11px · SemiBold"
+- Each sample has the label above or beside it in a muted color (`--color-neutral-400`)
+- Sample text uses `--color-neutral-950`
+
+### 3. Borders Section (`data-testid="borders-section"`)
+- Section heading: `h2` with text "Borders"
+- Render 5 rectangles demonstrating each border radius value:
+  - XS (4px) — `rounded` (Tailwind default)
+  - SM (6px) — `rounded-md`
+  - MD (8px) — `rounded-lg`
+  - LG (12px) — `rounded-xl`
+  - Pill (999px) — `rounded-full`
+- Each rectangle is a 64px x 64px box with `--color-neutral-100` background and 1px `--color-neutral-200` border
+- Below each rectangle, a label showing name and pixel value (e.g., "XS 4px")
+- Label: `--font-size-label` (11px), `--font-weight-semibold` (600), `--color-neutral-500`
+
+### 4. Buttons Section (`data-testid="buttons-section"`)
+- Section heading: `h2` with text "Buttons"
+- Render Button component in all variants and states:
+  - `<Button variant="primary">Primary Button</Button>`
+  - `<Button variant="secondary">Secondary Button</Button>`
+  - `<Button variant="tertiary">Outline Button</Button>`
+  - `<Button variant="ghost">Ghost Button</Button>`
+  - `<Button variant="primary" disabled>Disabled</Button>`
+  - `<Button variant="primary" loading>Loading</Button>`
+- Buttons displayed in a horizontal flex row with gap `--spacing-4` (16px), wrapping allowed
+
+### 5. Chips Section (`data-testid="chips-section"`)
+- Section heading: `h2` with text "Chips"
+- Render Chip component in all status variants plus disabled state:
+  - `<Chip status="backlog">Backlog</Chip>`
+  - `<Chip status="in-progress">In Progress</Chip>`
+  - `<Chip status="ready-for-review">Ready for Review</Chip>`
+  - `<Chip status="need-attention">Need Attention</Chip>`
+  - `<Chip status="done">Done</Chip>`
+  - `<Chip status="backlog" disabled>Disabled</Chip>`
+- Chips displayed in a horizontal flex row with gap `--spacing-3` (12px), wrapping allowed
+
+### Page Layout
+- Max-width container centered on page
+- Horizontal padding: 24px (`px-6`)
+- Vertical padding: 48px (`py-12`)
+- Gap between sections: 48px (`gap-12` or `space-y-12`)
+- Section headings (h2): `--font-size-h2` (22px), `--font-weight-semibold` (600), `--color-neutral-950`, with `--spacing-4` (16px) margin-bottom
 
 ## Examples
 ```
-// Future state after design system specs populate it:
-<h1>Design System</h1>
-<section>
-  <h2>Button</h2>
-  <!-- Button variants -->
-</section>
-<section>
-  <h2>Input</h2>
-  <!-- Input variants -->
-</section>
+// Accessible at /design-system route
+// Renders all tokens and components for visual reference
 ```

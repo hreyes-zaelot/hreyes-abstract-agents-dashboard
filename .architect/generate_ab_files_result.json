@@ -1,28 +1,35 @@
 {
   "files_created": [
+    "web/src/components/atoms/Button/Button.ab",
+    "web/src/components/atoms/Button/index.ab",
+    "web/src/components/atoms/Button/__tests__/Button.test.ab",
+    "web/src/components/atoms/Chip/Chip.ab",
+    "web/src/components/atoms/Chip/index.ab",
+    "web/src/components/atoms/Chip/__tests__/Chip.test.ab"
+  ],
+  "files_modified": [
     "web/src/app/globals.css.ab",
-    "web/src/app/layout.ab",
-    "web/src/app/page.ab",
-    "web/src/app/design-system/page.ab",
-    "web/src/app/layout.test.ab",
-    "web/src/app/page.test.ab",
     "web/src/app/globals.test.ab",
+    "web/src/app/layout.ab",
+    "web/src/app/design-system/page.ab",
     "web/src/app/design-system/page.test.ab",
     "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab"
   ],
-  "files_modified": [],
   "files_skipped": [],
   "files_deleted": [],
-  "notes": "Created all 9 .ab files for the foundational Next.js setup. Source files: globals.css (Tailwind v4 entry point with empty @theme block), root layout (HTML shell with font loading), home page (welcome heading + Link to /design-system), and design system page (heading shell for future component sections). Unit tests cover: layout HTML structure, home page heading and link, globals.css content validation, and design system page heading. E2E scenario covers the full navigation flow from home to design system page.",
+  "notes": "Implemented the full design system foundation: (1) globals.css.ab updated with all color tokens (primary-50/400/500, neutral-50/100/200/400/500/700/950), font-sans override to Instrument Sans via Google Fonts @import, and custom font-size tokens (display/h1/h2/label/chip). No custom border-radius tokens needed \u2014 all map to Tailwind defaults. (2) layout.ab updated to apply font-sans class to body. (3) Button atom created with 5 variants (primary, secondary, tertiary, ghost, icon) plus disabled/loading states, all using pill shape and 16px/24px padding from Figma. (4) Chip atom created with 5 status variants (backlog, in-progress, ready-for-review, need-attention, done) using Tailwind built-in color palettes for non-backlog statuses, plus disabled/selected/deselectable states. (5) design-system page expanded from shell to full showcase with 5 labeled sections (Colors, Typography, Borders, Buttons, Chips) with data-testid attributes. (6) All test .ab files created/updated. (7) E2E spec updated with assertions for all 5 sections.",
   "ab_files": [
-    "web/src/app/page.test.ab",
+    "web/src/components/atoms/Button/index.ab",
     "web/src/app/layout.ab",
     "web/src/app/design-system/page.test.ab",
-    "web/src/app/page.ab",
     "web/src/app/globals.test.ab",
-    "web/src/app/layout.test.ab",
-    "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
+    "web/src/components/atoms/Chip/index.ab",
+    "web/src/components/atoms/Chip/__tests__/Chip.test.ab",
     "web/src/app/design-system/page.ab",
+    "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
+    "web/src/components/atoms/Button/Button.ab",
+    "web/src/components/atoms/Button/__tests__/Button.test.ab",
+    "web/src/components/atoms/Chip/Chip.ab",
     "web/src/app/globals.css.ab"
   ],
   "next_step": "translate_ab_to_code"

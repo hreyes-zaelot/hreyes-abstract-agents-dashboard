@@ -1,0 +1,91 @@
+# File: web/src/components/atoms/Button/Button.tsx
+# Purpose: Reusable Button atom component
+# Dependencies: [web/src/app/globals.css.ab]
+
+## Overview
+A reusable button component supporting multiple visual variants, disabled state, and loading state. Client component with interactive states (hover, focus, click). All variants use pill shape and consistent padding from the Figma design.
+
+## Interface
+- Named export: `Button`
+- Named export: `ButtonProps` (TypeScript interface)
+
+```
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'icon'
+  loading?: boolean
+  children: React.ReactNode
+}
+```
+
+- `variant` defaults to `'primary'`
+- `loading` defaults to `false`
+- `disabled` is inherited from `ButtonHTMLAttributes`
+- All standard HTML button attributes are passed through
+
+## Dependencies
+- `globals.css` (consumes `--color-primary-400`, `--color-neutral-950`, `--color-neutral-50`, `--color-neutral-200`, `--color-neutral-500`, `--color-neutral-700` tokens)
+- React (for types and component definition)
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export: `export const Button = (props: ButtonProps) => { ... }`
+- Renders a `<button>` element with `data-testid="button"`
+- All variants use pill shape: `--radius-full` (999px / `rounded-full`)
+- All variants use 16px vertical padding, 24px horizontal padding (Tailwind `py-4 px-6` — 16px/24px)
+- Content is centered horizontally and vertically within the button
+- Button width is sized to content (not full-width)
+
+### Variant Styles
+
+**Primary:**
+- Background: `--color-primary-400` (#E8C030)
+- Text: `--color-neutral-950` (#111111)
+- Font: `text-sm` (14px), `--font-weight-bold` (700)
+
+**Secondary:**
+- Background: `--color-neutral-950` (#111111)
+- Text: white (#FFFFFF)
+- Font: `text-sm` (14px), `--font-weight-bold` (700)
+
+**Tertiary (Outline):**
+- Background: white (#FFFFFF)
+- Border: 1.5px solid `--color-neutral-200` (#DEDEDE)
+- Text: `--color-neutral-700` (#1A1A1A) /* Approx: design value #3D3D3D; nearest token --color-neutral-700 (#1A1A1A) */
+- Font: `text-sm` (14px), `--font-weight-medium` (500)
+
+**Ghost:**
+- Background: `--color-neutral-50` (#F7F7F7)
+- Text: `--color-neutral-500` (#6B6B6B)
+- Font: `text-sm` (14px), `--font-weight-normal` (400)
+
+**Icon:**
+- Same styling as ghost variant but with equal padding on all sides (16px) for a square shape
+- Designed for icon-only content
+
+### States
+
+**Disabled** (applies to any variant):
+- Reduced opacity (50%)
+- Cursor: not-allowed
+- Pointer events disabled
+
+**Loading** (applies to any variant):
+- Shows a small spinning indicator before the text content
+- Button is functionally disabled (no clicks, not-allowed cursor)
+- Text remains visible alongside the spinner
+
+### Accessibility
+- Uses native `<button>` element for keyboard and screen reader support
+- `disabled` attribute set when `disabled` or `loading` is true
+- `aria-busy="true"` when loading
+
+## Examples
+```
+<Button>Primary Button</Button>
+<Button variant="secondary">Secondary Button</Button>
+<Button variant="tertiary">Outline Button</Button>
+<Button variant="ghost">Ghost Button</Button>
+<Button variant="icon" aria-label="Settings"><SettingsIcon /></Button>
+<Button disabled>Disabled</Button>
+<Button loading>Loading...</Button>
+```

@@ -1,0 +1,16 @@
+# File: web/src/components/atoms/Button/index.ts
+# Purpose: Barrel export for the Button atom
+# Dependencies: [web/src/components/atoms/Button/Button.ab]
+
+## Overview
+Re-exports the Button component and ButtonProps type from the Button module.
+
+## Interface
+- Re-exports: `Button` (component), `ButtonProps` (type)
+
+## Dependencies
+- `./Button` — the Button component module
+
+## Implementation Notes
+- Single-line barrel export: `export { Button } from './Button'`
+- Type re-export: `export type { ButtonProps } from './Button'`

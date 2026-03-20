@@ -3,21 +3,63 @@
 # Dependencies: []
 
 ## Overview
-The single source of truth for all design tokens in the project. Uses the Tailwind CSS v4 `@import "tailwindcss"` directive (NOT the old v3 `@tailwind base/components/utilities` pattern). Contains an empty `@theme { }` block as a placeholder that subsequent design system specs (ds-01 through ds-09) will populate with color, spacing, typography, and other design tokens.
+The single source of truth for all design tokens in the project. Uses Tailwind CSS v4 `@import "tailwindcss"` directive. Contains the `@theme` block with all color, typography, and font tokens. Also imports the Instrument Sans font from Google Fonts via a CSS `@import` rule.
 
 ## Interface
 - Imported by the root layout (`layout.tsx`) to apply global styles
-- Exports CSS custom properties via the `@theme` block (none initially)
+- Exports CSS custom properties via the `@theme` block for colors, typography, and font family
 
 ## Dependencies
 - Tailwind CSS v4 (external package)
+- Google Fonts (Instrument Sans, loaded at runtime via CSS `@import`)
 
 ## Implementation Notes
-- File must begin with `@import "tailwindcss";`
-- Follow with an empty `@theme { }` block containing only a comment indicating future tokens go here
+- File must begin with `@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');`
+- Followed by `@import "tailwindcss";`
+- Then the `@theme { }` block containing all tokens below
 - No `:root` block — `@theme` registers CSS custom properties automatically
 - No old v3 directives (`@tailwind base`, `@tailwind components`, `@tailwind utilities`)
-- No additional styles beyond the import and empty theme block at this stage
+- No semantic alias tokens (no `--color-background`, `--color-text`, etc.)
+
+### Color Tokens (inside `@theme`)
+
+**Primary palette (Zaelow brand gold):**
+- `--color-primary-50: #FEF9E0`
+- `--color-primary-400: #E8C030`
+- `--color-primary-500: #C9A41F`
+
+**Neutral palette (Thunder gray):**
+- `--color-neutral-50: #F7F7F7`
+- `--color-neutral-100: #EFEFEF`
+- `--color-neutral-200: #DEDEDE`
+- `--color-neutral-400: #9D9D9D`
+- `--color-neutral-500: #6B6B6B`
+- `--color-neutral-700: #1A1A1A`
+- `--color-neutral-950: #111111`
+
+White (#FFFFFF) and Black (#111111 = neutral-950) use existing tokens — no additional tokens needed. Status chip colors (blue, violet, red, green) use Tailwind built-in defaults — no custom tokens needed.
+
+### Typography Tokens (inside `@theme`)
+
+**Font family override:**
+- `--font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif`
+
+**Custom font sizes (only for sizes without Tailwind equivalents):**
+- `--font-size-display: 52px` (Display heading)
+- `--font-size-h1: 32px` (H1 heading)
+- `--font-size-h2: 22px` (H2 heading)
+- `--font-size-label: 11px` (Label text)
+
+Body at 14px maps to Tailwind's built-in `text-sm` — no custom token needed.
+Chip text at 10px maps to Tailwind's built-in `text-xs` (12px) — closest match; use `--font-size-chip: 10px` as a custom token since 10px has no Tailwind equivalent and is used across all status chips.
+
+### Border Radius
+No custom tokens needed — all values match Tailwind v4 defaults:
+- 4px → `rounded` (XS)
+- 6px → `rounded-md` (SM)
+- 8px → `rounded-lg` (MD)
+- 12px → `rounded-xl` (LG)
+- 999px → `rounded-full` (Pill)
 
 ## Examples
 This file is imported by the root layout:

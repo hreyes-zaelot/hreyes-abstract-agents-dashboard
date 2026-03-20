@@ -1,0 +1,16 @@
+# File: web/src/components/atoms/Chip/index.ts
+# Purpose: Barrel export for the Chip atom
+# Dependencies: [web/src/components/atoms/Chip/Chip.ab]
+
+## Overview
+Re-exports the Chip component and ChipProps type from the Chip module.
+
+## Interface
+- Re-exports: `Chip` (component), `ChipProps` (type)
+
+## Dependencies
+- `./Chip` — the Chip component module
+
+## Implementation Notes
+- Single-line barrel export: `export { Chip } from './Chip'`
+- Type re-export: `export type { ChipProps } from './Chip'`

@@ -1,38 +1,46 @@
 # File: web/tests/e2e/user-navigates-to-design-system.spec.sh
-# Purpose: A user navigates from the home page to the Design System page
-# Dependencies: [web/src/app/page.ab, web/src/app/design-system/page.ab, web/src/app/layout.ab]
+# Purpose: A user navigates from the home page to the Design System page and verifies all sections are rendered
+# Dependencies: [web/src/app/page.ab, web/src/app/design-system/page.ab, web/src/app/layout.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Chip/Chip.ab]
 
 ## Overview
-Business scenario: a user lands on the application home page and navigates to the Design System page to browse available components. This validates that both foundational pages are functional, rendered correctly, and navigable via the provided link.
+Business scenario: a user lands on the application home page and navigates to the Design System page to browse available components and tokens. This validates that both foundational pages are functional, rendered correctly, navigable via the provided link, and that all 5 design system sections (Colors, Typography, Borders, Buttons, Chips) are present with content.
 
 ## Covers
-src/app/page.tsx, src/app/design-system/page.tsx, src/app/layout.tsx
+src/app/page.tsx, src/app/design-system/page.tsx, src/app/layout.tsx, src/components/atoms/Button/Button.tsx, src/components/atoms/Chip/Chip.tsx
 
 ## Business Actor
 Any user (unauthenticated, no prior session required)
 
 ## Business Goal
-Navigate from the home page to the Design System page successfully
+Navigate from the home page to the Design System page and verify all design system sections are rendered with their content
 
 ## Business Scenarios
-- Scenario A (happy path): User lands on home, sees welcome heading, clicks design system link, arrives at design system page with correct heading
+- Scenario A (happy path): User lands on home, sees welcome heading, clicks design system link, arrives at design system page with correct heading and all 5 sections visible
+- Scenario B (content validation): User confirms that Buttons and Chips sections contain actual component instances
 
 ## Actor Variants
 - Any user: no authentication required, all users experience the same flow
 
 ## Outcome Branches
-- Branch A → Navigation succeeds: user sees "Design System" heading on the target page
+- Branch A → Navigation succeeds and all sections rendered: user sees "Design System" heading and all 5 section headings (Colors, Typography, Borders, Buttons, Chips)
 - Branch B → Navigation fails: link is broken or target page does not render (caught by assertion failure)
+- Branch C → Sections incomplete: page renders but one or more sections are missing (caught by section assertions)
 
 ## Business Boundaries
 - Home page must render a welcome heading and a clickable link to /design-system
 - Design System page must render an h1 with text "Design System"
+- Each of the 5 sections (Colors, Typography, Borders, Buttons, Chips) must be present with content
 
 ## Acceptance Criteria
 - AC1: Home page displays a welcome heading
 - AC2: Home page contains a visible link to the Design System page
 - AC3: Clicking the link navigates to /design-system
 - AC4: Design System page displays an h1 heading with text "Design System"
+- AC5: Colors section is visible with section heading
+- AC6: Typography section is visible with section heading
+- AC7: Borders section is visible with section heading
+- AC8: Buttons section is visible with at least one button rendered (e.g., "Primary Button")
+- AC9: Chips section is visible with at least one chip rendered (e.g., "Backlog")
 
 ## Steps
 1. Open $E2E_BASE_URL/
@@ -43,7 +51,13 @@ Navigate from the home page to the Design System page successfully
 6. Assert AC3: URL changed to /design-system: pwcli eval "window.location.pathname" — check that eval output contains "/design-system" (pwcli eval returns markdown-wrapped output; use grep to check the Result value)
 7. Take arrival snapshot → $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system.yaml
 8. Assert AC4: "Design System" heading is visible: pwcli eval "document.querySelector('h1').textContent"
-9. Close the browser
+9. Assert AC5: Colors section heading is visible: pwcli eval "document.querySelector('[data-testid=\"colors-section\"] h2').textContent" — check output contains "Colors"
+10. Assert AC6: Typography section heading is visible: pwcli eval "document.querySelector('[data-testid=\"typography-section\"] h2').textContent" — check output contains "Typography"
+11. Assert AC7: Borders section heading is visible: pwcli eval "document.querySelector('[data-testid=\"borders-section\"] h2').textContent" — check output contains "Borders"
+12. Assert AC8: Buttons section contains at least one button: pwcli eval "document.querySelector('[data-testid=\"buttons-section\"] button').textContent" — check output contains "Primary Button"
+13. Assert AC9: Chips section contains at least one chip: pwcli eval "document.querySelector('[data-testid=\"chips-section\"]').textContent" — check output contains "Backlog"
+14. Take final screenshot → $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system-full.png
+15. Close the browser
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/ with explicit filenames.

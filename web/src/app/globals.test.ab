@@ -3,7 +3,7 @@
 # Dependencies: [web/src/app/globals.css.ab]
 
 ## Overview
-Unit tests verifying the globals.css file contains the correct Tailwind v4 entry point structure.
+Unit tests verifying the globals.css file contains the correct Tailwind v4 entry point structure, all required design tokens, and no prohibited patterns.
 
 ## Test Cases
 - Test: Contains the Tailwind v4 import directive
@@ -20,6 +20,36 @@ Unit tests verifying the globals.css file contains the correct Tailwind v4 entry
   - Given: The globals.css file content is read
   - When: The content is checked for v3 directives
   - Then: The file does NOT contain `@tailwind base`, `@tailwind components`, or `@tailwind utilities`
+
+- Test: Contains primary color tokens in @theme
+  - Given: The globals.css file content is read
+  - When: The content is checked for primary palette tokens
+  - Then: The file contains `--color-primary-50`, `--color-primary-400`, and `--color-primary-500`
+
+- Test: Contains all neutral color tokens in @theme
+  - Given: The globals.css file content is read
+  - When: The content is checked for neutral palette tokens
+  - Then: The file contains `--color-neutral-50`, `--color-neutral-100`, `--color-neutral-200`, `--color-neutral-400`, `--color-neutral-500`, `--color-neutral-700`, and `--color-neutral-950`
+
+- Test: Contains font-sans override with Instrument Sans
+  - Given: The globals.css file content is read
+  - When: The content is checked for the font family override
+  - Then: The file contains `--font-sans` with `Instrument Sans`
+
+- Test: Contains custom font size tokens
+  - Given: The globals.css file content is read
+  - When: The content is checked for font size tokens
+  - Then: The file contains `--font-size-display`, `--font-size-h1`, `--font-size-h2`, and `--font-size-label`
+
+- Test: Contains Google Fonts import for Instrument Sans
+  - Given: The globals.css file content is read
+  - When: The content is checked for the font import
+  - Then: The file contains an `@import` with `fonts.googleapis.com` and `Instrument+Sans`
+
+- Test: Does not contain a separate :root block
+  - Given: The globals.css file content is read
+  - When: The content is checked for a :root block
+  - Then: The file does NOT contain `:root`
 
 ## Test Framework
 Vitest

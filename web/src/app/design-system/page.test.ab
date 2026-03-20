@@ -3,7 +3,7 @@
 # Dependencies: [web/src/app/design-system/page.ab]
 
 ## Overview
-Unit tests for the Design System page verifying it renders the correct heading.
+Unit tests for the Design System showcase page, verifying all sections render correctly with proper headings, labels, and component instances.
 
 ## Test Cases
 - Test: Renders a heading with text "Design System"
@@ -16,8 +16,63 @@ Unit tests for the Design System page verifying it renders the correct heading.
   - When: The DOM is queried by role "heading" with level 1
   - Then: The heading element exists and has level 1
 
+- Test: Renders Colors section heading
+  - Given: The Design System page component is rendered
+  - When: The DOM is queried for "Colors" heading
+  - Then: An h2 heading with text "Colors" is present inside the colors-section
+
+- Test: Renders Typography section heading
+  - Given: The Design System page component is rendered
+  - When: The DOM is queried for "Typography" heading
+  - Then: An h2 heading with text "Typography" is present inside the typography-section
+
+- Test: Renders Borders section heading
+  - Given: The Design System page component is rendered
+  - When: The DOM is queried for "Borders" heading
+  - Then: An h2 heading with text "Borders" is present inside the borders-section
+
+- Test: Renders Buttons section heading
+  - Given: The Design System page component is rendered
+  - When: The DOM is queried for "Buttons" heading
+  - Then: An h2 heading with text "Buttons" is present inside the buttons-section
+
+- Test: Renders Chips section heading
+  - Given: The Design System page component is rendered
+  - When: The DOM is queried for "Chips" heading
+  - Then: An h2 heading with text "Chips" is present inside the chips-section
+
+- Test: Renders color swatches with labels
+  - Given: The Design System page component is rendered
+  - When: The colors-section is queried for text content
+  - Then: At least "primary-400" and "neutral-950" labels are present
+
+- Test: Renders typography samples at each defined level
+  - Given: The Design System page component is rendered
+  - When: The typography-section is queried for text content
+  - Then: Sample texts "SpecRun Platform", "Spec Dashboard", "Run Dashboard", "The quick brown fox", and "SPEC STATUS" are present
+
+- Test: Renders border radius examples with labels
+  - Given: The Design System page component is rendered
+  - When: The borders-section is queried for text content
+  - Then: Labels "XS 4px", "SM 6px", "MD 8px", "LG 12px", and "Pill 999px" are present
+
+- Test: Renders button variants
+  - Given: The Design System page component is rendered
+  - When: The buttons-section is queried for buttons
+  - Then: Buttons with text "Primary Button", "Secondary Button", "Outline Button", and "Ghost Button" are present
+
+- Test: Renders chip status variants
+  - Given: The Design System page component is rendered
+  - When: The chips-section is queried for text content
+  - Then: Chips with text "Backlog", "In Progress", "Ready for Review", "Need Attention", and "Done" are present
+
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
-- Use `screen.getByRole('heading', { name: 'Design System', level: 1 })` for precise assertion
+- Use `screen.getByRole('heading', { name: 'Design System', level: 1 })` for main heading assertion
+- Use `screen.getByTestId('colors-section')`, etc. for section queries
+- Mock the Button and Chip components since this is a unit test of the page layout, not an integration test:
+  - `vi.mock('@/components/atoms/Button', () => ({ Button: (props) => <button>{props.children}</button> }))`
+  - `vi.mock('@/components/atoms/Chip', () => ({ Chip: (props) => <span>{props.children}</span> }))`
+- This ensures tests focus on the page's rendering logic, not on Button/Chip internals

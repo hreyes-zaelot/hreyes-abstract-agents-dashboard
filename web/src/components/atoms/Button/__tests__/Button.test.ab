@@ -1,0 +1,85 @@
+# File: web/src/components/atoms/Button/__tests__/Button.test.tsx
+# Purpose: Unit tests for the Button component
+# Dependencies: [web/src/components/atoms/Button/Button.ab]
+
+## Overview
+Unit tests for the Button component covering all variants, states, and interactions.
+
+## Test Cases
+- Test: Renders with default (primary) variant
+  - Given: Button is rendered with children "Click me"
+  - When: The DOM is queried by role "button"
+  - Then: A button with text "Click me" is present
+
+- Test: Renders primary variant with correct styling classes
+  - Given: Button is rendered with variant="primary"
+  - When: The button element's classes are inspected
+  - Then: The button has primary background color and dark text color classes
+
+- Test: Renders secondary variant
+  - Given: Button is rendered with variant="secondary"
+  - When: The button element's classes are inspected
+  - Then: The button has dark background and white text color classes
+
+- Test: Renders tertiary (outline) variant
+  - Given: Button is rendered with variant="tertiary"
+  - When: The button element's classes are inspected
+  - Then: The button has white background, border, and neutral text color classes
+
+- Test: Renders ghost variant
+  - Given: Button is rendered with variant="ghost"
+  - When: The button element's classes are inspected
+  - Then: The button has light gray background and muted text color classes
+
+- Test: Renders icon variant with square padding
+  - Given: Button is rendered with variant="icon" and an icon child
+  - When: The button element's classes are inspected
+  - Then: The button has equal padding on all sides
+
+- Test: Renders children text content
+  - Given: Button is rendered with children "Submit"
+  - When: The DOM is queried for text "Submit"
+  - Then: The text is present inside the button
+
+- Test: Handles click events
+  - Given: Button is rendered with an onClick handler
+  - When: The user clicks the button
+  - Then: The onClick handler is called once
+
+- Test: Disabled state prevents clicks
+  - Given: Button is rendered with disabled=true and an onClick handler
+  - When: The user attempts to click the button
+  - Then: The onClick handler is NOT called and the button has disabled attribute
+
+- Test: Disabled state shows correct styling
+  - Given: Button is rendered with disabled=true
+  - When: The button element's classes are inspected
+  - Then: The button has reduced opacity and not-allowed cursor classes
+
+- Test: Loading state shows loading indicator
+  - Given: Button is rendered with loading=true
+  - When: The DOM is inspected
+  - Then: A loading indicator (spinner) is visible alongside the button text
+
+- Test: Loading state disables interaction
+  - Given: Button is rendered with loading=true and an onClick handler
+  - When: The user attempts to click the button
+  - Then: The onClick handler is NOT called and the button has disabled attribute
+
+- Test: Loading state sets aria-busy
+  - Given: Button is rendered with loading=true
+  - When: The button's attributes are inspected
+  - Then: The button has aria-busy="true"
+
+- Test: Passes through additional HTML button attributes
+  - Given: Button is rendered with type="submit" and aria-label="Send form"
+  - When: The button element's attributes are inspected
+  - Then: The button has type="submit" and aria-label="Send form"
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use `screen.getByRole('button')` for button queries
+- Use `userEvent.click()` for click interactions
+- Use `userEvent.setup()` before interactions for proper event handling

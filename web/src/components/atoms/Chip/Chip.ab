@@ -1,0 +1,106 @@
+# File: web/src/components/atoms/Chip/Chip.tsx
+# Purpose: Reusable Chip atom component for status indicators
+# Dependencies: [web/src/app/globals.css.ab]
+
+## Overview
+A reusable chip/badge component for displaying status information. Each chip has a colored dot indicator, text label, pill shape, and 1px border. Supports 5 status variants mapped to distinct color palettes, plus disabled, selected, and deselectable interaction states. Client component with interactive capabilities.
+
+## Interface
+- Named export: `Chip`
+- Named export: `ChipProps` (TypeScript interface)
+
+```
+interface ChipProps {
+  status: 'backlog' | 'in-progress' | 'ready-for-review' | 'need-attention' | 'done'
+  selected?: boolean
+  disabled?: boolean
+  onRemove?: () => void
+  children: React.ReactNode
+}
+```
+
+- `selected` defaults to `false`
+- `disabled` defaults to `false`
+- When `onRemove` is provided, a close/remove button is rendered after the text, making the chip deselectable
+
+## Dependencies
+- `globals.css` (consumes `--color-neutral-*` tokens for the backlog variant; other status colors use Tailwind built-in blue, violet, red, green palettes)
+- React (for types and component definition)
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export: `export const Chip = (props: ChipProps) => { ... }`
+- Renders a `<span>` element with `data-testid="chip"`
+- All chips use pill shape: `rounded-full` (999px)
+- All chips have 1px border (`strokeWeight: 1`)
+- Layout: horizontal flex container, items centered vertically
+- Gap between dot and text: 6px (`gap-1.5`)
+- Vertical padding: 6px (`py-1.5`) /* Approx: design is ~5px; nearest Tailwind spacing is 6px */
+- Horizontal padding: 8px (`px-2`)
+
+### Chip Elements
+1. **Colored dot**: 7px x 7px circle (use `--spacing-1.5` width/height approximation, or explicit 7px via a small rounded-full element). Dot color varies by status.
+2. **Text label**: `--font-size-chip` (10px), `--font-weight-semibold` (600). Text color varies by status.
+3. **Remove button** (conditional): Small close/x icon, only rendered when `onRemove` is provided. Clicking calls `onRemove`.
+
+### Status Color Mapping (all use Tailwind built-in colors except backlog)
+
+**Backlog:**
+- Background: `--color-neutral-50` (#F7F7F7)
+- Border: `--color-neutral-200` (#DEDEDE)
+- Dot: `--color-neutral-400` (#9D9D9D)
+- Text: `--color-neutral-500` (#6B6B6B)
+
+**In Progress:**
+- Background: Tailwind `blue-50` (#EFF6FF)
+- Border: Tailwind `blue-200` (#BFDBFE)
+- Dot: Tailwind `blue-500` (#3B82F6)
+- Text: Tailwind `blue-700` (#1D4ED8)
+
+**Ready for Review:**
+- Background: Tailwind `violet-50` (#F5F3FF)
+- Border: Tailwind `violet-200` (#DDD6FE)
+- Dot: Tailwind `violet-500` (#8B5CF6)
+- Text: Tailwind `violet-700` (#6D28D9)
+
+**Need Attention:**
+- Background: Tailwind `red-50` (#FEF2F2)
+- Border: Tailwind `red-200` (#FECACA)
+- Dot: Tailwind `red-500` (#EF4444)
+- Text: Tailwind `red-700` (#B91C1C)
+
+**Done:**
+- Background: Tailwind `green-50` (#F0FDF4)
+- Border: Tailwind `green-200` (#BBF7D0)
+- Dot: Tailwind `green-500` (#22C55E)
+- Text: Tailwind `green-700` (#15803D)
+
+### States
+
+**Disabled:**
+- Reduced opacity (50%)
+- Pointer events disabled
+
+**Selected:**
+- Slightly stronger border (e.g., border width increases to 2px or border color intensifies one step in the palette)
+
+**Deselectable (onRemove provided):**
+- Renders a small close/x button after the text label
+- Close button click calls `onRemove`
+- Close button has appropriate `aria-label="Remove"`
+
+### Accessibility
+- Chip element is a `<span>` (non-interactive by default)
+- When `onRemove` is provided, the close button is a `<button>` with `aria-label="Remove"`
+
+## Examples
+```
+<Chip status="backlog">Backlog</Chip>
+<Chip status="in-progress">In Progress</Chip>
+<Chip status="ready-for-review">Ready for Review</Chip>
+<Chip status="need-attention">Need Attention</Chip>
+<Chip status="done">Done</Chip>
+<Chip status="done" disabled>Done</Chip>
+<Chip status="in-progress" selected>In Progress</Chip>
+<Chip status="done" onRemove={() => handleRemove()}>Done</Chip>
+```
