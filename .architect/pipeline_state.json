@@ -1,5 +1,5 @@
 {
-  "step": "lint_code",
+  "step": "fix_compilation_errors",
   "spec_id": "ds-02-typography",
   "spec_name": "ds-02-typography.spec",
   "iteration": 1,
