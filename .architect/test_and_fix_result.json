@@ -1,22 +1,17 @@
 {
   "success": true,
-  "total_tests": 17,
-  "passed": 17,
+  "total_tests": 225,
+  "passed": 225,
   "failed": 0,
   "failed_tests": [],
   "ab_files_fixed": [],
   "fixes_applied": [
     {
-      "file": "api/src/models/spec.py",
+      "file": "web/src/components/atoms/Typography/Label.tsx",
       "type": "direct_fix",
-      "description": "Replaced PostgreSQL-specific JSONB with SQLAlchemy's JSON type so the model works with SQLite in tests. Also removed redundant `index=True` on owner_id column which duplicated the explicit Index in __table_args__, causing a SQLite error."
-    },
-    {
-      "file": "api/src/models/spec.ab",
-      "type": "ab_update",
-      "description": "Updated Implementation Notes to use `sqlalchemy.JSON` (not JSONB) and to not set index=True on owner_id since the index is already defined in __table_args__."
+      "description": "Made Label component generic with ComponentPropsWithoutRef spread so HTML attributes like data-testid are forwarded to the underlying element. Also updated Label.ab Implementation Notes to document this."
     }
   ],
-  "summary": "All 17 unit tests passing. Fixed two issues in api/src/models/spec.py: (1) JSONB \u2192 JSON to support SQLite test database, (2) removed duplicate index declaration on owner_id.",
+  "summary": "All 214 web unit tests and 11 API tests pass. Fixed Label component to forward HTML attributes (data-testid) to underlying DOM element \u2014 SpecCard tests were failing because Label did not spread rest props.",
   "next_step": "install_and_start"
 }

@@ -10,11 +10,12 @@ A typography atom component for rendering labels, captions, and metadata text. R
 - Named export: `LabelProps` (TypeScript interface)
 
 ```
-interface LabelProps {
+interface LabelProps<T extends ElementType = 'span'> {
   children: React.ReactNode
   weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-  as?: React.ElementType
+  as?: T
   className?: string
+  // Plus all HTML attributes of the underlying element (via ComponentPropsWithoutRef<T>)
 }
 ```
 
@@ -27,7 +28,8 @@ interface LabelProps {
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
-- Named arrow function export: `export const Label = (props: LabelProps) => { ... }`
+- Named arrow function export: `export const Label = <T extends ElementType = 'span'>(props: LabelProps<T> & Omit<ComponentPropsWithoutRef<T>, keyof LabelProps<T>>) => { ... }`
+- Spreads remaining props (`...rest`) onto the underlying element so HTML attributes like `data-testid` are forwarded
 - Renders the element specified by `as` prop (default `span`)
 - Typography: `--font-size-label` (11px), default `--font-weight-semibold` (600)
 - Line height: `leading-none` (line-height: 1) — differs from all other Typography components which use `leading-tight`

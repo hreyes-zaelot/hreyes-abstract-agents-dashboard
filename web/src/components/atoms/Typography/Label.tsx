@@ -1,11 +1,11 @@
 'use client';
 
-import type { ElementType, ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, ElementType } from 'react';
 
-export interface LabelProps {
-  children: ReactNode;
+export interface LabelProps<T extends ElementType = 'span'> {
+  children: React.ReactNode;
   weight?: 'regular' | 'medium' | 'semibold' | 'bold';
-  as?: ElementType;
+  as?: T;
   className?: string;
 }
 
@@ -16,14 +16,16 @@ const weightClasses = {
   bold: 'font-bold',
 } as const;
 
-export const Label = ({
+export const Label = <T extends ElementType = 'span'>({
   children,
   weight = 'semibold',
-  as: Tag = 'span',
+  as: Tag = 'span' as T,
   className,
-}: LabelProps) => (
+  ...rest
+}: LabelProps<T> & Omit<ComponentPropsWithoutRef<T>, keyof LabelProps<T>>) => (
   <Tag
     className={`text-label leading-none ${weightClasses[weight]}${className ? ` ${className}` : ''}`}
+    {...rest}
   >
     {children}
   </Tag>
