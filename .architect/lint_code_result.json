@@ -1,0 +1,28 @@
+{
+  "success": false,
+  "linters_run": [
+    "ruff",
+    "mypy",
+    "flake8",
+    "pnpm lint:fix",
+    "tsc"
+  ],
+  "summary": {
+    "total_files": 0,
+    "total_issues": 0,
+    "by_severity": {
+      "error": 0,
+      "warning": 0,
+      "info": 0
+    }
+  },
+  "issues": [],
+  "auto_fixes_applied": [],
+  "recommendations": [
+    "API project: mypy requires src/ directory to exist. Generate Python source files to enable type checking.",
+    "API project: flake8 is not installed in the environment. Install with: pip install flake8",
+    "Web project: TypeScript compiler (tsc) is not available in PATH. Ensure TypeScript is installed with: pnpm install -D typescript"
+  ],
+  "notes": "No generated source files found yet (only .ab template files exist). The translate_ab_to_code step should generate actual source files. Once source files are generated, re-run lint to validate code quality. Current state: ruff check passed with no Python files, pnpm lint:fix ran successfully with 16 files checked (likely node_modules and config files).",
+  "next_step": "fix_compilation_errors"
+}
