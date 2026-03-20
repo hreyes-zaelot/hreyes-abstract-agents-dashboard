@@ -8,5 +8,6 @@
   "sp-01-specs-dashboard",
   "sp-02-create-spec-flow",
   "sp-09-create-spec-panel",
-  "sp-10-specs-list"
+  "sp-10-specs-list",
+  "sp-11-create-spec-with-file-and-figma"
 ]
