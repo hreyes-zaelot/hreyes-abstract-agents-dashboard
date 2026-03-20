@@ -1,8 +1,8 @@
 {
-  "step": "e2e_test_and_fix",
-  "spec_id": "sp-00-summary",
-  "spec_name": "sp-00-summary.spec",
-  "iteration": 2,
+  "step": "load_state",
+  "spec_id": "sp-01-specs-dashboard",
+  "spec_name": "sp-01-specs-dashboard.spec",
+  "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/sp-00-summary-sp-00-summary-from-au-02-refresh-tokens"
+  "branch_name": "spec/sp-01-specs-dashboard-sp-01-specs-dashboard-from-sp-00-summary"
 }
