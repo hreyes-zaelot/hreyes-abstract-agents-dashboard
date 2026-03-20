@@ -13,6 +13,6 @@
   "issues": [],
   "auto_fixes_applied": [],
   "recommendations": [],
-  "notes": "No files have been generated yet \u2014 no linters were run. Pipeline can proceed to next step.",
+  "notes": "No active projects to lint. The active_projects list contains no valid project directories, or no files have been generated yet.",
   "next_step": "fix_compilation_errors"
 }
