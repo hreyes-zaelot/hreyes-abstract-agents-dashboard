@@ -1,11 +1,11 @@
 {
   "success": true,
-  "total_tests": 82,
-  "passed": 82,
+  "total_tests": 153,
+  "passed": 153,
   "failed": 0,
   "failed_tests": [],
   "ab_files_fixed": [],
   "fixes_applied": [],
-  "summary": "All 82 unit tests passing across 9 test files (Typography, Button, Chip, and page components).",
+  "summary": "All 153 tests passing (147 web + 6 api). No fixes required.",
   "next_step": "e2e_test_and_fix"
 }
