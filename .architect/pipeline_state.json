@@ -1,8 +1,8 @@
 {
-  "step": "translate_ab_to_code",
+  "step": "validate_mapping",
   "spec_id": "au-01-login",
   "spec_name": "au-01-login.spec",
   "iteration": 1,
-  "status": "complete",
+  "status": "in_progress",
   "branch_name": "spec/au-01-login-au-01-login-from-ds-02-typography"
 }
