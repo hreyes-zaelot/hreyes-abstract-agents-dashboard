@@ -3,23 +3,62 @@
   "linters_run": [
     "ruff",
     "mypy",
-    "biome",
+    "flake8",
+    "pnpm lint:fix (biome)",
     "tsc"
   ],
   "summary": {
-    "total_files": 79,
-    "total_issues": 0,
+    "total_files": 64,
+    "total_issues": 5,
     "by_severity": {
-      "error": 0,
+      "error": 5,
       "warning": 0,
       "info": 0
     }
   },
-  "issues": [],
+  "issues": [
+    {
+      "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
+      "line": 8,
+      "severity": "error",
+      "rule": "I001",
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
+      "line": 10,
+      "severity": "error",
+      "rule": "UP035",
+      "message": "Import from `collections.abc` instead: `Sequence`"
+    },
+    {
+      "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
+      "line": 18,
+      "severity": "error",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations instead of Union[str, None]"
+    },
+    {
+      "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
+      "line": 19,
+      "severity": "error",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations instead of Union[str, Sequence[str], None]"
+    },
+    {
+      "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
+      "line": 20,
+      "severity": "error",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations instead of Union[str, Sequence[str], None]"
+    }
+  ],
   "auto_fixes_applied": [],
   "recommendations": [
-    "Install flake8 in api/ environment: pip install flake8. The lint_command for api includes flake8, but the tool is not available."
+    "The api project has 5 ruff violations, all in the Alembic migration file. These are fixable with ruff's --fix option.",
+    "The web project passed linting with no issues.",
+    "All issues are concentrated in a single file: api/migrations/versions/39f0a9b23df5_initial_users_table.py"
   ],
-  "notes": "api/ linters (ruff, mypy) passed with no issues found in 17 source files. web/ linters (biome via pnpm lint:fix, tsc) passed with no issues found in 62 source files. However, the api/ lint_command failed to complete because flake8 is missing from the environment. Mark as success: false due to tool availability issue, not code quality issues. Total 79 files checked across both projects.",
+  "notes": "Lint issues found in api project \u2014 pipeline will re-translate the affected .ab file.",
   "next_step": "fix_compilation_errors"
 }
