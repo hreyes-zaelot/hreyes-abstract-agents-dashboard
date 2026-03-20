@@ -1,5 +1,5 @@
 {
-  "step": "review_code",
+  "step": "test_and_fix",
   "spec_id": "ds-02-typography",
   "spec_name": "ds-02-typography.spec",
   "iteration": 1,

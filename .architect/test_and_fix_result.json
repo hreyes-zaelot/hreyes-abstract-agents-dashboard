@@ -1,11 +1,11 @@
 {
   "success": true,
-  "total_tests": 51,
-  "passed": 51,
+  "total_tests": 82,
+  "passed": 82,
   "failed": 0,
   "failed_tests": [],
   "ab_files_fixed": [],
   "fixes_applied": [],
-  "summary": "All 51 unit tests passing across 5 test files (Button, Chip, layout, design-system page, globals).",
+  "summary": "All 82 unit tests passing across 9 test files (Typography, Button, Chip, and page components).",
   "next_step": "e2e_test_and_fix"
 }
