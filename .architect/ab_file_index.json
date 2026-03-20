@@ -4,67 +4,67 @@
     {
       "file_path": "web/postcss.config.mjs.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "web/postcss.config.mjs"
     },
     {
       "file_path": "web/package.json.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "web/package.json"
     },
     {
       "file_path": "web/tsconfig.json.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "web/tsconfig.json"
     },
     {
       "file_path": "web/biome.json.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "web/biome.json"
     },
     {
       "file_path": "web/vitest.config.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "web/vitest.config"
     },
     {
       "file_path": "web/vitest.setup.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "web/vitest.setup"
     },
     {
       "file_path": "web/next.config.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "web/next.config"
     },
     {
       "file_path": "web/next-env.d.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "web/next-env.d"
     },
     {
       "file_path": "api/.gitignore.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "api/.gitignore"
     },
     {
       "file_path": "web/public/robots.txt.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "web/public/robots.txt"
     },
     {
       "file_path": "web/tests/e2e/_lib/playwright-wrapper.sh.ab",
       "dependencies": [],
-      "action": "create",
+      "action": "update",
       "implementation_file": "web/tests/e2e/_lib/playwright-wrapper.sh"
     },
     {
@@ -72,66 +72,74 @@
       "dependencies": [
         "web/tests/e2e/_lib/playwright-wrapper.sh.ab"
       ],
-      "action": "create",
+      "action": "update",
       "implementation_file": "web/tests/e2e/run-pwcli.sh"
     },
     {
       "file_path": "web/src/app/page.ab",
       "dependencies": [],
       "action": "update",
-      "purpose": "Home page at the root route (/)"
+      "purpose": "Home page at the root route (/)",
+      "implementation_file": "web/src/app/page.test.tsx"
     },
     {
       "file_path": "web/src/app/page.test.ab",
       "dependencies": [
         "web/src/app/page.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the home page component"
+      "action": "update",
+      "purpose": "Unit tests for the home page component",
+      "implementation_file": "web/src/app/page.test.tsx"
     },
     {
       "file_path": "web/src/app/globals.css.ab",
       "dependencies": [],
       "action": "update",
-      "purpose": "Tailwind CSS v4 global stylesheet and design token entry point"
+      "purpose": "Tailwind CSS v4 global stylesheet and design token entry point",
+      "implementation_file": "web/src/app/globals.css"
     },
     {
       "file_path": "web/src/app/layout.ab",
       "dependencies": [
         "web/src/app/globals.css.ab"
       ],
-      "action": "create",
-      "purpose": "Root layout for the Next.js App Router"
+      "action": "update",
+      "purpose": "Root layout for the Next.js App Router",
+      "implementation_file": "web/src/app/layout.test.tsx"
     },
     {
       "file_path": "web/src/app/design-system/page.ab",
       "dependencies": [],
       "action": "update",
-      "purpose": "Design System showcase page at /design-system"
+      "purpose": "Design System showcase page at /design-system",
+      "implementation_file": "web/src/app/design-system/page.test.tsx"
     },
     {
       "file_path": "web/src/app/design-system/page.test.ab",
       "dependencies": [
         "web/src/app/design-system/page.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the Design System page component"
+      "action": "update",
+      "purpose": "Unit tests for the Design System page component",
+      "implementation_file": "web/src/app/design-system/page.test.tsx"
     },
     {
       "file_path": "web/src/app/globals.test.ab",
       "dependencies": [
         "web/src/app/globals.css.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for globals.css content validation"
+      "action": "update",
+      "purpose": "Unit tests for globals.css content validation",
+      "implementation_file": "web/src/app/globals.test.ts"
     },
     {
       "file_path": "web/src/app/layout.test.ab",
       "dependencies": [
         "web/src/app/layout.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the root layout component"
+      "action": "update",
+      "purpose": "Unit tests for the root layout component",
+      "implementation_file": "web/src/app/layout.test.tsx"
     },
     {
       "file_path": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
@@ -140,8 +148,9 @@
         "web/src/app/design-system/page.ab",
         "web/src/app/layout.ab"
       ],
-      "action": "create",
-      "purpose": "A user navigates from the home page to the Design System page"
+      "action": "update",
+      "purpose": "A user navigates from the home page to the Design System page",
+      "implementation_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh"
     }
   ]
 }

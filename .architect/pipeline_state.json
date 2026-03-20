@@ -1,8 +1,8 @@
 {
-  "step": "e2e_test_and_fix",
-  "spec_id": "setup-01-nextjs-setup",
-  "spec_name": "setup-01-nextjs-setup.spec",
+  "step": "load_state",
+  "spec_id": "ds-01-design-system",
+  "spec_name": "ds-01-design-system.spec",
   "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/setup-01-nextjs-setup-setup-01-nextjs-setup"
+  "branch_name": "spec/ds-01-design-system-ds-01-design-system-from-setup-01-nextjs-setup"
 }
