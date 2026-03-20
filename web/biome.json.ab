@@ -1,0 +1,61 @@
+# File: web/biome.json
+# Purpose: Biome linter and formatter configuration for the web project
+# Dependencies: []
+
+## Overview
+Biome v2 configuration file for the `web/` Next.js project. Configures linting rules, code formatting style, CSS processing, and file inclusion/exclusion patterns. Replaces ESLint and Prettier in this project.
+
+## Interface
+No exported interface — consumed by Biome CLI via `pnpm lint` / `pnpm lint:fix` / `pnpm format`.
+
+## Dependencies
+- External: `@biomejs/biome` ^2.0.0
+- Schema: `https://biomejs.dev/schemas/2.4.4/schema.json`
+
+## Implementation Notes
+
+### Assist (auto-actions)
+- `organizeImports`: `on` — automatically sorts and organizes import statements
+
+### Linter rules
+- `recommended`: `true` — enables all recommended Biome rules
+
+#### Complexity rules
+- `noForEach`: `warn` — warns when `.forEach` is used instead of `for...of`
+- `useOptionalChain`: `error` — requires optional chaining (`?.`) over manual null checks
+- `useArrowFunction`: `error` — requires arrow functions instead of function expressions
+
+#### Correctness rules
+- `noUnusedImports`: `error` — errors on unused import statements
+- `noUnusedVariables`: `error` — errors on unused variables
+- `useExhaustiveDependencies`: `warn` — warns on missing React hook dependencies
+
+#### Style rules
+- `noNonNullAssertion`: `warn` — warns on `!` non-null assertions
+- `useConst`: `error` — requires `const` for non-reassigned variables
+- `useImportType`: `error` — requires `import type` for type-only imports
+- `useTemplate`: `error` — requires template literals instead of string concatenation
+
+#### Suspicious rules
+- `noExplicitAny`: `warn` — warns on use of `any` type
+- `noConsole`: `warn` — warns on `console.*` calls
+
+### Formatter settings
+- `indentStyle`: `space`
+- `indentWidth`: `2`
+- `lineWidth`: `80`
+- `lineEnding`: `lf`
+
+### JavaScript formatter
+- `quoteStyle`: `single`
+- `trailingCommas`: `es5`
+- `semicolons`: `always`
+- `arrowParentheses`: `asNeeded`
+
+### CSS settings
+- `cssModules`: `false` — CSS Modules not used
+- CSS linting and formatting: both enabled
+
+### File inclusion/exclusion
+- Includes all files (`**`)
+- Excludes: `node_modules/**`, `.next/**`, `out/**`, `build/**`, `dist/**`, `.vercel/**`, `coverage/**`, `test-results/**`, `playwright-report/**`, `pnpm-lock.yaml`

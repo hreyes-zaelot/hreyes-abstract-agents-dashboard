@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local config and artifacts
+.env
+.env.*
+*.log
+coverage.xml
+htmlcov/
+.coverage
+*.sqlite3

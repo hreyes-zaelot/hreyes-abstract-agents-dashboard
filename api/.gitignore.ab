@@ -1,0 +1,35 @@
+# File: api/.gitignore
+# Purpose: Git ignore rules for the api/ Python Flask sub-project
+# Dependencies: []
+
+## Overview
+Git ignore configuration for the `api/` Python Flask sub-project. Excludes Python bytecode caches, virtual environments, tool caches, environment variable files, test artifacts, coverage reports, log files, and SQLite databases from version control.
+
+## Interface
+No exported interface — consumed by Git.
+
+## Implementation Notes
+
+### Python artifacts
+- `__pycache__/` — Python bytecode cache directories
+- `*.py[cod]` — compiled Python files (`.pyc`, `.pyo`, `.pyd`)
+
+### Tool caches
+- `.pytest_cache/` — pytest cache
+- `.mypy_cache/` — mypy type checker cache
+- `.ruff_cache/` — ruff linter cache
+
+### Virtual environments
+- `.venv/` — common virtual environment directory
+- `venv/` — alternative virtual environment directory
+
+### Local config and secrets
+- `.env` — environment variable file
+- `.env.*` — any environment-specific variant (`.env.local`, `.env.production`, etc.)
+
+### Logs and artifacts
+- `*.log` — log files
+- `coverage.xml` — pytest XML coverage report
+- `htmlcov/` — pytest HTML coverage report directory
+- `.coverage` — pytest coverage data file
+- `*.sqlite3` — SQLite database files

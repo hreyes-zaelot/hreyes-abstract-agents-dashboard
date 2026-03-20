@@ -1,0 +1,19 @@
+{
+  "files_created": [
+    "web/postcss.config.mjs.ab",
+    "web/package.json.ab",
+    "web/tsconfig.json.ab",
+    "web/biome.json.ab",
+    "web/vitest.config.ab",
+    "web/vitest.setup.ab",
+    "web/next.config.ab",
+    "web/next-env.d.ab",
+    "api/.gitignore.ab",
+    "web/public/robots.txt.ab",
+    "web/tests/e2e/run-pwcli.sh.ab",
+    "web/tests/e2e/_lib/playwright-wrapper.sh.ab"
+  ],
+  "files_modified": [],
+  "files_skipped": [],
+  "notes": "Extracted 12 .ab files covering the initial Next.js project scaffold: config files (package.json, tsconfig.json, biome.json, postcss.config.mjs, next.config.ts, next-env.d.ts), test infrastructure (vitest.config.ts, vitest.setup.ts), E2E runner and library scripts (run-pwcli.sh, playwright-wrapper.sh), a static asset (robots.txt), and the api .gitignore. The ab_index was empty so all files were newly created with no skips."
+}

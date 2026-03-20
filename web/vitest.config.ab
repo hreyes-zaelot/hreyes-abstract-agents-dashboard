@@ -1,0 +1,42 @@
+# File: web/vitest.config.ts
+# Purpose: Vitest configuration for unit and integration tests in the web project
+# Dependencies: []
+
+## Overview
+Vitest configuration for the `web/` Next.js project. Sets up the React plugin, path alias resolution, test environment, file discovery patterns, worker pool settings, and coverage thresholds.
+
+## Interface
+Default export: a Vitest config object created with `defineConfig`.
+
+## Dependencies
+- External: `vitest` ^3.0.0 — test framework
+- External: `@vitejs/plugin-react` ^4.5.0 — React JSX transform plugin
+- External: `@vitest/coverage-v8` ^3.0.0 — V8 coverage provider
+- File: `web/vitest.setup.ts` — global test setup (jest-dom matchers, mocks)
+
+## Implementation Notes
+
+### Plugin
+- Uses `@vitejs/plugin-react` to handle JSX/TSX transformation
+
+### Path alias
+- `@` → `./src` — mirrors the `tsconfig.json` path alias so imports resolve correctly in tests
+
+### Test environment
+- `environment`: `happy-dom` — lightweight DOM implementation for component tests
+
+### Test file discovery
+- Includes: `src/**/*.{test,spec}.{ts,tsx}` and `tests/unit/**/*.{test,spec}.{ts,tsx}`
+- Excludes: `node_modules`, `.next`, `tests/e2e/**` — E2E specs are not run by Vitest
+
+### Worker pool
+- `pool`: `forks` — uses forked processes for test isolation
+- `maxForks`: 2, `minForks`: 1
+
+### Coverage configuration
+- Provider: `v8`
+- Covers: `src/**/*.{ts,tsx}`
+- Excludes from coverage: `*.d.ts` files, barrel `index.ts` files, Storybook stories, `src/app/layout.tsx`, `src/app/page.tsx`
+- Thresholds: 80% for branches, functions, lines, and statements
+- Reporters: `text` (console), `lcov` (for CI), `html` (for browsing)
+- Output directory: `coverage/`

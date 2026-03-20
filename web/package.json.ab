@@ -1,0 +1,56 @@
+# File: web/package.json
+# Purpose: NPM package manifest for the Next.js web project
+# Dependencies: []
+
+## Overview
+Package manifest for the `web/` sub-project in the monorepo. Declares all runtime and development dependencies, and defines the scripts used for development, building, testing, linting, and formatting.
+
+## Interface
+No exported interface — configuration file consumed by `pnpm`.
+
+## Dependencies
+
+### Runtime dependencies
+- `next`: 15.5.2 — Next.js framework
+- `react`: 19.1.0 — React library
+- `react-dom`: 19.1.0 — React DOM renderer
+- `@tanstack/react-query`: ^5.75.0 — Server state management and data fetching
+- `zustand`: ^5.0.0 — Client-side state management
+
+### Dev dependencies
+- `@biomejs/biome`: ^2.0.0 — Linter and formatter (replaces ESLint + Prettier)
+- `@tailwindcss/postcss`: ^4 — Tailwind CSS v4 PostCSS plugin
+- `tailwindcss`: ^4 — Tailwind CSS utility framework
+- `typescript`: ^5 — TypeScript compiler
+- `@types/node`: ^20 — Node.js type definitions
+- `@types/react`: ^19 — React type definitions
+- `@types/react-dom`: ^19 — React DOM type definitions
+- `@vitejs/plugin-react`: ^4.5.0 — Vite/Vitest React plugin
+- `vitest`: ^3.0.0 — Unit test framework
+- `@vitest/coverage-v8`: ^3.0.0 — V8 coverage provider for Vitest
+- `@testing-library/react`: ^16.3.0 — React component testing utilities
+- `@testing-library/jest-dom`: ^6.8.0 — Custom DOM matchers for Vitest/Jest
+- `@testing-library/user-event`: ^14.6.1 — User interaction simulation for tests
+- `@playwright/cli`: latest — Playwright CLI for E2E tests
+
+## Implementation Notes
+
+### Scripts
+- `dev`: `next dev --turbopack` — starts development server with Turbopack
+- `build`: `next build --turbopack` — production build with Turbopack
+- `start`: `next start` — starts production server
+- `lint`: `biome check .` — runs Biome linter (check only)
+- `lint:fix`: `biome check --fix .` — runs Biome linter with auto-fix
+- `format`: `biome format --write .` — formats all files in-place
+- `format:check`: `biome format .` — checks formatting without writing
+- `type-check`: `tsc --noEmit` — TypeScript type checking without emitting files
+- `test`: `vitest run` — runs unit tests once
+- `test:watch`: `vitest` — runs unit tests in watch mode
+- `test:coverage`: `vitest run --coverage` — runs tests with V8 coverage report
+- `test:e2e`: `bash tests/e2e/run-pwcli.sh` — runs E2E scenarios via playwright-cli
+- `test:all`: `pnpm test && pnpm test:e2e` — runs all tests sequentially
+
+### Package metadata
+- `name`: `template`
+- `version`: `0.1.0`
+- `private`: `true` — not published to npm

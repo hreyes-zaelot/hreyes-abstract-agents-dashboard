@@ -1,0 +1,18 @@
+# File: web/postcss.config.mjs
+# Purpose: PostCSS configuration enabling Tailwind CSS v4 processing
+# Dependencies: []
+
+## Overview
+PostCSS configuration file for the Next.js web project. Registers the Tailwind CSS v4 PostCSS plugin so that Tailwind utility classes are processed and injected during the build pipeline.
+
+## Interface
+Default export: a PostCSS config object with a `plugins` array containing the Tailwind CSS plugin.
+
+## Dependencies
+- External: `@tailwindcss/postcss` (^4) — the official Tailwind CSS v4 PostCSS plugin
+
+## Implementation Notes
+- Uses ES module syntax (`import` / `export default`)
+- Single plugin: `tailwindcss` imported from `@tailwindcss/postcss`
+- No additional PostCSS plugins (no autoprefixer, cssnano, etc.)
+- Tailwind v4 handles vendor prefixing internally, so autoprefixer is not needed

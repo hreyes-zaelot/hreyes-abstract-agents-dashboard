@@ -1,0 +1,24 @@
+# File: web/tests/e2e/_lib/playwright-wrapper.sh
+# Purpose: Shared library providing the `pwcli` command wrapper for E2E scenario scripts
+# Dependencies: []
+
+## Overview
+Thin wrapper script sourced at the top of every `*.spec.sh` E2E scenario file. Resolves the correct `playwright-cli` binary (either globally installed or via `npx @playwright/cli`) and exposes a `pwcli` function that delegates all arguments to it. Scenarios use `pwcli` instead of calling `playwright-cli` directly to ensure portability.
+
+## Interface
+Exported bash function:
+- `pwcli [args...]` — invokes `playwright-cli` (or `npx @playwright/cli`) with all provided arguments
+
+## Dependencies
+- External: `playwright-cli` global binary (optional — falls back to `npx @playwright/cli`)
+- External: `npx` / `@playwright/cli` — fallback when global binary is not installed
+- Package: `@playwright/cli` latest (listed in `web/package.json` devDependencies)
+
+## Implementation Notes
+- Must be sourced (not executed) by each scenario: `source "$(dirname "$0")/_lib/playwright-wrapper.sh"`
+- Binary resolution order:
+  1. Checks for a globally installed `playwright-cli` command via `command -v`
+  2. Falls back to `npx --yes @playwright/cli` if the global binary is not found
+  3. Exits with error code `1` and an installation message if neither is available
+- `pwcli` is exported with `export -f pwcli` so sub-shells started by scenario scripts inherit it
+- `set -euo pipefail` ensures any resolution failure causes an immediate exit

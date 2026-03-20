@@ -1,0 +1,50 @@
+# File: web/tests/e2e/run-pwcli.sh
+# Purpose: E2E test runner that manages app lifecycle and executes playwright-cli scenario scripts
+# Dependencies: [web/tests/e2e/_lib/playwright-wrapper.sh.ab]
+
+## Overview
+Main entry point for E2E testing. Orchestrates the full E2E test lifecycle: optionally starts the Next.js development server, waits for it to become ready, discovers and runs all `*.spec.sh` scenario files in the E2E directory, and produces a pass/fail summary. Invoked via `pnpm test:e2e` or `bash tests/e2e/run-pwcli.sh`.
+
+## Interface
+Executable shell script. No exported functions — meant to be run directly.
+
+Exit codes:
+- `0` — all scenarios passed
+- `1` — one or more scenarios failed, or the app did not become ready within the timeout
+
+## Dependencies
+- External: `curl` — used to health-check the app before running scenarios
+- External: `bash` — shell interpreter
+- Files: `*.spec.sh` scenario files in the same directory (discovered at runtime, excluding `_lib/`)
+
+## Implementation Notes
+
+### Environment variables
+All have sensible defaults:
+- `E2E_BASE_URL` (default: `http://localhost:3000`) — base URL for the running application
+- `E2E_ARTIFACTS_DIR` (default: `.artifacts/playwright-cli`) — output directory for test artifacts (screenshots, etc.)
+- `E2E_SCENARIOS` — optional space-separated list of specific scenario filenames to run; if unset, all `*.spec.sh` files are discovered
+- `E2E_APP_START_COMMAND` (default: `pnpm dev`) — command to start the app
+- `E2E_APP_START_TIMEOUT_SECONDS` (default: `60`) — seconds to wait for the app to become ready
+- `E2E_APP_HEALTHCHECK_URL` (default: `$E2E_BASE_URL`) — URL polled for app readiness
+- `E2E_REUSE_SERVER` (default: `0`) — set to `1` to skip auto-start and reuse a running server
+
+### App lifecycle management
+- Checks if the app is already running by polling `E2E_APP_HEALTHCHECK_URL` via `curl`
+- If `E2E_REUSE_SERVER=1` or the app is already ready, skips starting a new server
+- Otherwise, starts the app with `eval "$E2E_APP_START_COMMAND" &` and records the PID
+- Polls the healthcheck URL every 2 seconds until ready or timeout is exceeded
+- Registers a `trap cleanup EXIT` that kills the app process (if started by this script) on exit
+
+### Scenario discovery
+- If `E2E_SCENARIOS` is set: resolves each named scenario relative to the script directory
+- Otherwise: discovers all `*.spec.sh` files in the same directory via `find -maxdepth 1`, sorted alphabetically; files in `_lib/` are excluded by the `-maxdepth 1` constraint
+
+### Scenario execution
+- Runs each scenario via `bash "$scenario"`
+- Tracks `PASSED` and `FAILED` counts along with names of failed scenarios
+- Prints a summary table at the end
+- Exits with code `1` if any scenario failed
+
+### Script settings
+- `set -euo pipefail` — strict error handling

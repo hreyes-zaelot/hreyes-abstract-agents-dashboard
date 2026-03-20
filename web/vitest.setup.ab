@@ -1,0 +1,31 @@
+# File: web/vitest.setup.ts
+# Purpose: Global test setup file for Vitest — configures matchers, mocks, and DOM polyfills
+# Dependencies: []
+
+## Overview
+Global setup file loaded by Vitest before each test suite (referenced via `setupFiles` in `vitest.config.ts`). Registers `@testing-library/jest-dom` matchers, performs explicit DOM cleanup after each test, and mocks browser APIs and Next.js navigation hooks that are unavailable in the `happy-dom` environment.
+
+## Interface
+No exported interface — side-effectful setup file, executed automatically by Vitest.
+
+## Dependencies
+- External: `@testing-library/jest-dom/vitest` — extends Vitest matchers with DOM assertions
+- External: `@testing-library/react` — provides `cleanup` function
+- External: `vitest` — provides `afterEach`, `vi`
+
+## Implementation Notes
+
+### Explicit cleanup
+- Calls `cleanup()` in an `afterEach` hook to unmount rendered components and clear the DOM after every test
+- Necessary because RTL's auto-cleanup is unreliable with `happy-dom` and the `forks` pool
+
+### Next.js navigation mocks
+- `next/navigation` module is mocked via `vi.mock()`
+- `useRouter()` returns a mock router object with `push`, `replace`, `prefetch`, `back`, `forward`, `refresh` as `vi.fn()`
+- `useSearchParams()` returns an empty `URLSearchParams` instance
+- `usePathname()` returns `'/'`
+
+### Browser API mocks
+- `IntersectionObserver` — mocked globally with no-op `observe`, `disconnect`, `unobserve` methods
+- `ResizeObserver` — mocked globally with no-op `observe`, `disconnect`, `unobserve` methods
+- `window.matchMedia` — mocked with `vi.fn()` returning a mock `MediaQueryList` object; `matches` always returns `false`

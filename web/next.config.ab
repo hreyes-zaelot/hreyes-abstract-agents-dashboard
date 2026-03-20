@@ -1,0 +1,18 @@
+# File: web/next.config.ts
+# Purpose: Next.js framework configuration for the web project
+# Dependencies: []
+
+## Overview
+Next.js configuration for the `web/` project. Sets Turbopack root and output file tracing root to the project directory to suppress monorepo-related warnings. Provides an empty `experimental` block as a placeholder for future experimental features.
+
+## Interface
+Default export: a `NextConfig` typed configuration object.
+
+## Dependencies
+- External: `next` — provides the `NextConfig` type
+
+## Implementation Notes
+- `turbopack.root`: set to `__dirname` — resolves the Turbopack workspace root warning that appears when running from a monorepo
+- `outputFileTracingRoot`: set to `__dirname` — fixes lockfile detection issues in monorepo setups where pnpm-lock.yaml lives at the repo root rather than in `web/`
+- `experimental`: empty object — reserved for future experimental Next.js features; no options currently enabled
+- Uses `import type { NextConfig }` for type-safe configuration

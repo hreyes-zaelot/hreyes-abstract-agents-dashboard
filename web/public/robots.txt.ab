@@ -1,0 +1,14 @@
+# File: web/public/robots.txt
+# Purpose: Web crawler access rules for search engine bots
+# Dependencies: []
+
+## Overview
+Standard `robots.txt` file served at `GET /robots.txt` by Next.js from the `public/` directory. Instructs all web crawlers that the entire site is crawlable and provides the sitemap URL.
+
+## Interface
+No exported interface — static text file consumed by web crawlers.
+
+## Implementation Notes
+- `User-agent: *` — rules apply to all crawlers
+- `Allow: /` — all paths are allowed for indexing
+- `Sitemap: https://yourdomain.com/sitemap.xml` — placeholder sitemap URL; must be updated to the actual production domain before deployment

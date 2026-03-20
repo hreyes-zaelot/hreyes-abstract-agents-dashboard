@@ -1,0 +1,38 @@
+# File: web/tsconfig.json
+# Purpose: TypeScript compiler configuration for the Next.js web project
+# Dependencies: []
+
+## Overview
+TypeScript configuration for the `web/` Next.js project. Enables strict type checking, sets up module resolution for bundlers, configures the path alias `@/*` → `src/*`, and includes the Next.js TypeScript plugin for IDE support.
+
+## Interface
+No exported interface — consumed by `tsc` and the Next.js build pipeline.
+
+## Dependencies
+- External: `next` TypeScript plugin (declared under `plugins`)
+- File: `next-env.d.ts` — included in compilation
+
+## Implementation Notes
+
+### Compiler options
+- `target`: `ES2017` — output JavaScript target
+- `lib`: `["dom", "dom.iterable", "esnext"]` — available type libraries
+- `allowJs`: `true` — allows importing JavaScript files
+- `skipLibCheck`: `true` — skips type checking of declaration files in node_modules
+- `strict`: `true` — enables all strict type checks
+- `noEmit`: `true` — does not emit output files (Next.js handles compilation)
+- `esModuleInterop`: `true` — enables CommonJS/ESM interop
+- `module`: `esnext` — module format
+- `moduleResolution`: `bundler` — resolves modules as a modern bundler would
+- `resolveJsonModule`: `true` — allows importing `.json` files
+- `isolatedModules`: `true` — ensures each file can be transpiled in isolation
+- `jsx`: `preserve` — preserves JSX for Next.js to transform
+- `incremental`: `true` — enables incremental compilation cache
+- `plugins`: `[{ "name": "next" }]` — enables Next.js TypeScript plugin for IDE support
+
+### Path alias
+- `@/*` → `./src/*` — maps `@/` imports to the `src/` directory
+
+### Include/Exclude
+- Included: `next-env.d.ts`, `**/*.ts`, `**/*.tsx`, `.next/types/**/*.ts`
+- Excluded: `node_modules`

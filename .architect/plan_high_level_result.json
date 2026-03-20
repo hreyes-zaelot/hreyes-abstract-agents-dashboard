@@ -1,0 +1,46 @@
+{
+  "scaffolding_files_to_copy": [
+    "postcss.config.mjs",
+    "package.json",
+    "tsconfig.json",
+    "biome.json",
+    "vitest.config.ts",
+    "vitest.setup.ts",
+    "next.config.ts",
+    "next-env.d.ts",
+    ".gitignore",
+    "public/robots.txt",
+    "tests/e2e/run-pwcli.sh",
+    "tests/e2e/_lib/playwright-wrapper.sh"
+  ],
+  "files_to_move": [],
+  "files_to_create": [
+    "web/src/app/globals.css.ab",
+    "web/src/app/layout.ab",
+    "web/src/app/page.ab",
+    "web/src/app/design-system/page.ab",
+    "web/src/app/layout.test.ab",
+    "web/src/app/page.test.ab",
+    "web/src/app/globals.test.ab",
+    "web/src/app/design-system/page.test.ab",
+    "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab"
+  ],
+  "files_to_modify": [],
+  "files_to_delete": [],
+  "folders_needed": [
+    "web/src/app/design-system",
+    "web/tests/e2e"
+  ],
+  "rationale": "This is the foundational setup spec — the very first spec in the project. The AB index is empty (0 files), so everything must be created from scratch.\n\n## Architectural Approach\n\nThe spec requires two pages (Home and Design System) using the Next.js App Router. Since this is a monorepo, all files are prefixed with `web/`. The plan creates the minimal set of files needed for the pages to build and render:\n\n1. **globals.css** — Tailwind v4 entry point (`@import \"tailwindcss\"` with an empty `@theme` block). This is the foundation for all styling. Later design system specs (ds-01 through ds-09) will extend the `@theme` block with design tokens. Created as an `.ab` file because it will be modified by subsequent specs.\n\n2. **Root layout** (`layout.ab`) — The required App Router root layout wrapping `<html>` and `<body>`. Imports `globals.css`. This is a Server Component (no `'use client'` directive needed). It provides the shell for all pages.\n\n3. **Home page** (`page.ab`) — Server Component at `/`. Renders a welcome heading and a `next/link` `Link` component pointing to `/design-system`. Simple, static content — no client interactivity needed.\n\n4. **Design System page** (`design-system/page.ab`) — Server Component at `/design-system`. Renders a heading \"Design System\". This page is intentionally minimal as a shell — subsequent specs (ds-01 through ds-09) will add component showcase sections to it. Each section added later must be clearly labeled with the component name.\n\n## Why No Additional Source Files\n\nThe template includes utilities (`cn.ts`), API layer (`src/api/`), barrel exports, constants, and component directories. None of these are required by this spec — the two pages are static Server Components with no data fetching, no client state, and no shared components. Following the conservative principle, these files will be introduced by later specs when they are actually needed.\n\n## Scaffolding Strategy\n\nConfig files are copied as-is from the template: Next.js config, TypeScript config, Biome linter config, Vitest setup, PostCSS config, and the E2E runner scripts. These establish the build/test/lint toolchain without any `.ab` abstraction layer — they don't change between specs.\n\n## Dependency Graph\n\nThe dependency flow is simple and acyclic:\n- `globals.css` ← imported by `layout`\n- `layout` ← wraps all pages (implicit Next.js parent)\n- `page` (home) — uses `next/link` (external dep only)\n- `design-system/page` — no dependencies beyond layout\n\n## Testing Strategy\n\n- **Unit tests** for all four source files: layout renders html/body structure correctly, globals.css contains Tailwind v4 import, home page renders heading and link, design system page renders heading.\n- **E2E test** (`user-navigates-to-design-system.spec.sh.ab`): Covers the core user flow — user lands on home page, sees welcome heading, clicks the design system link, arrives at `/design-system`, sees the Design System heading. This validates the pages are functional and navigable as required by the spec.",
+  "file_notes": {
+    "web/src/app/globals.css.ab": "Tailwind CSS v4 global stylesheet. Must use `@import \"tailwindcss\"` (NOT the old v3 `@tailwind base/components/utilities` directives). Include an empty `@theme { }` block as a placeholder — subsequent design system specs will populate it with color, spacing, typography, and other design tokens. No `:root` block needed; `@theme` registers CSS custom properties automatically. This file is the single source of truth for all design tokens in the project.",
+    "web/src/app/layout.ab": "Root layout for the Next.js App Router. Server Component (no 'use client'). Must export a default function that renders `<html lang=\"en\">` and `<body>` wrapping `{children}`. Imports `./globals.css` for Tailwind styles. Should use `next/font/google` for font loading (e.g., Inter or Geist Sans) applied to the body via className. Export a `metadata` object with a sensible default title and description. The layout wraps all pages — keep it minimal with no navigation or chrome, as the spec doesn't require shared UI elements beyond the HTML shell.",
+    "web/src/app/page.ab": "Home page at `/`. Server Component (no 'use client' needed — purely static content). Renders: (1) a welcome heading for the application (e.g., `<h1>` with a welcome message), (2) a navigation link to `/design-system` using the `next/link` `Link` component (this is explicitly required by the spec — do NOT use a plain `<a>` tag). Keep the page simple and clean. Use Tailwind utility classes for basic styling (centering, spacing). No data fetching, no client state.",
+    "web/src/app/design-system/page.ab": "Design System showcase page at `/design-system`. Server Component. Renders a page heading: \"Design System\" as an `<h1>`. This page serves as a shell that will be progressively populated by subsequent specs (ds-01 through ds-09). Each future spec will add a clearly labeled section for its component. For now, the page should just have the heading and perhaps a brief description paragraph. Export a `metadata` object with title \"Design System\". Use Tailwind utility classes for basic layout (max-width container, padding, spacing).",
+    "web/src/app/layout.test.ab": "Unit test for the root layout. Test that it renders an html element with lang='en' and a body element. Use the Next.js layout testing pattern: render the layout with mock children, then assert on `document.documentElement` and `document.body` (not container queries, since html/body are hoisted by the DOM). Verify the children are rendered within the body. Mock `next/font/google` if needed.",
+    "web/src/app/page.test.ab": "Unit test for the home page. Test: (1) renders a welcome heading (query by role 'heading'), (2) renders a link to `/design-system` (query by role 'link' and verify href attribute). Use React Testing Library's `screen` and `render`. Mock `next/link` if needed for the test environment.",
+    "web/src/app/globals.test.ab": "Unit test for globals.css. Verify the CSS file contains the Tailwind v4 import (`@import \"tailwindcss\"`) and an `@theme` block. This is a simple content validation test — read the file content and assert on expected patterns. Ensures the Tailwind entry point is correctly structured.",
+    "web/src/app/design-system/page.test.ab": "Unit test for the Design System page. Test: (1) renders a heading with text 'Design System' (query by role 'heading', verify text content), (2) the heading is an h1 element. Use React Testing Library's `screen` and `render`.",
+    "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab": "E2E scenario covering the core navigation flow required by the spec. Steps: (1) Navigate to `/` (home page), (2) Verify the welcome heading is visible, (3) Click the link to `/design-system`, (4) Verify the URL changed to `/design-system`, (5) Verify the 'Design System' heading is visible. This scenario validates that both pages are functional and navigable. Sources `tests/e2e/_lib/playwright-wrapper.sh` for the `pwcli` function. Must include a `## Covers` section listing: `src/app/page.tsx`, `src/app/design-system/page.tsx`, `src/app/layout.tsx`."
+  }
+}
