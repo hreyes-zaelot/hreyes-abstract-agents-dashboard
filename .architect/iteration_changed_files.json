@@ -1,3 +1,6 @@
 [
-  "web/src/api/fetch/fetch"
+  "web/src/app/(app)/layout",
+  "web/src/app/(app)/summary/page",
+  "web/src/app/(app)/layout.test",
+  "web/src/app/(app)/summary/page.test"
 ]

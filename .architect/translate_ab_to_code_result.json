@@ -1,25 +1,13 @@
 {
   "success": true,
   "translated_files": [
-    "web/src/api/fetch/fetch.ab",
-    "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh.ab",
-    "api/tests/test_auth.ab",
-    "web/src/components/organisms/CreateUserForm/__tests__/CreateUserForm.test.ab",
-    "web/src/components/organisms/LoginForm/__tests__/LoginForm.test.ab",
-    "web/src/components/organisms/LoginForm/LoginForm.ab",
-    "api/src/services/auth_service.ab",
-    "web/src/store/auth.test.ab",
-    "web/src/api/auth/types.ab",
-    "api/src/api/auth_routes.ab",
-    "web/src/api/fetch/__tests__/fetch.test.ab",
-    "api/src/schemas/auth.ab",
-    "web/src/api/auth/auth.api.ab",
-    "web/src/components/organisms/CreateUserForm/CreateUserForm.ab",
-    "web/src/store/auth.ab",
-    "web/src/api/auth/index.ab"
+    "web/src/app/(app)/layout.ab",
+    "web/src/app/(app)/summary/page.ab",
+    "web/src/app/(app)/layout.test.ab",
+    "web/src/app/(app)/summary/page.test.ab"
   ],
   "e2e_scripts": [],
   "errors": [],
-  "notes": "Cleaned up fetch.ts: removed debug console.error statements and simplified concurrent 401 deduplication logic to match the ab spec. The refreshPromise pattern now captures a local reference before awaiting so concurrent requests share the same in-flight refresh promise. Zero lint and TypeScript errors.",
+  "notes": "Translation completed successfully. All 7 new tests pass (163 total). Zero lint or TypeScript errors. The layout uses flex flex-col min-h-screen. The summary page uses built-in Tailwind spacing (p-6, lg:p-8, gap-8) and imports H1/H2/Body from the Typography barrel. Biome auto-merged the three separate Typography imports into one combined import.",
   "next_step": "validate_mapping"
 }

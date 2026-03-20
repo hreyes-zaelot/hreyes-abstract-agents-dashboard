@@ -1,15 +1,31 @@
 {
-  "total_files": 1,
+  "total_files": 4,
   "files": [
     {
-      "file_path": "web/src/api/fetch/fetch.ab",
+      "file_path": "web/src/app/(app)/layout.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/app/(app)/summary/page.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/app/(app)/layout.test.ab",
       "dependencies": [
-        "web/src/constants/index.ab",
-        "web/src/store/auth.ab"
+        "web/src/app/(app)/layout.ab"
       ],
-      "action": "update",
-      "purpose": "Core authenticated HTTP fetch wrapper with silent token refresh on 401",
-      "implementation_file": "web/src/api/fetch/fetch"
+      "action": "create",
+      "purpose": "Unit tests for the (app) layout component"
+    },
+    {
+      "file_path": "web/src/app/(app)/summary/page.test.ab",
+      "dependencies": [
+        "web/src/app/(app)/summary/page.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for the Summary page"
     }
   ]
 }
