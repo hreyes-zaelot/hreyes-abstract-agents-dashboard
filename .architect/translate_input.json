@@ -1,6 +1,0 @@
-{
-  "files_to_translate": [
-    "web/src/app/(app)/layout.ab"
-  ],
-  "source_step": "fix_compilation_errors"
-}

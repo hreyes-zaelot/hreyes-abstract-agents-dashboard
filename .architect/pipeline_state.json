@@ -1,8 +1,8 @@
 {
-  "step": "fix_compilation_errors",
+  "step": "translate_ab_to_code",
   "spec_id": "sp-01-specs-dashboard",
   "spec_name": "sp-01-specs-dashboard.spec",
-  "iteration": 1,
+  "iteration": 2,
   "status": "in_progress",
   "branch_name": "spec/sp-01-specs-dashboard-sp-01-specs-dashboard-from-sp-00-summary"
 }

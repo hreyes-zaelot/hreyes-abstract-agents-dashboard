@@ -1,52 +1,10 @@
 {
   "success": true,
   "translated_files": [
-    "web/src/components/molecules/SidePanel/__tests__/SidePanel.test.ab",
-    "api/src/models/__init__.ab",
-    "web/src/hooks/queries/useSpecs.ab",
-    "web/src/api/specs/index.ab",
-    "web/src/api/specs/types.ab",
-    "web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.ab",
-    "api/src/api/spec_routes.ab",
-    "api/src/schemas/spec.ab",
-    "web/src/components/molecules/SpecCard/SpecCard.ab",
-    "web/src/components/molecules/SidePanel/index.ab",
-    "web/src/components/molecules/SpecCard/index.ab",
-    "api/src/models/spec.ab",
-    "api/tests/test_specs.ab",
-    "api/src/repositories/spec_repository.ab",
-    "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
-    "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
-    "api/src/api/routes.ab",
-    "web/src/app/(app)/specs/page.ab",
-    "web/src/components/organisms/SpecsList/SpecsList.ab",
-    "web/src/app/(app)/specs/page.test.ab",
-    "web/src/components/organisms/CreateSpecPanel/index.ab",
-    "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
-    "web/src/api/specs/specs.api.ab",
-    "web/src/components/organisms/SpecsList/index.ab",
-    "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.ab",
-    "web/src/components/organisms/SpecsList/__tests__/SpecsList.test.ab",
-    "api/src/services/spec_service.ab",
-    "web/src/components/molecules/SpecCard/__tests__/SpecCard.test.ab",
-    "web/src/components/organisms/SpecDetailPanel/index.ab",
-    "web/src/components/molecules/SidePanel/SidePanel.ab",
-    "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
-    "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.ab",
-    "web/src/hooks/mutations/useCreateSpec.ab",
-    "web/src/hooks/queries/useSpec.ab"
+    "web/src/app/(app)/layout.ab"
   ],
-  "e2e_scripts": [
-    {
-      "ab_file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh"
-    },
-    {
-      "ab_file": "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-creates-new-spec.spec.sh"
-    }
-  ],
+  "e2e_scripts": [],
   "errors": [],
-  "notes": "Translation completed successfully. All 34 AB files translated to production-ready code. Web: biome lint + tsc both pass with zero issues. API: ruff check passes with zero issues. Generated: Spec ORM model, Alembic migration, Pydantic schemas, spec repository, service, Flask blueprint, API routes update, TypeScript types, API client functions, TanStack Query hooks (useSpec, useSpecs, useCreateSpec), SidePanel molecule, SpecCard molecule, SpecsList organism, SpecDetailPanel organism, CreateSpecPanel organism, Specs page, and 2 E2E bash scripts.",
+  "notes": "Created web/src/app/(app)/providers.tsx ('use client' Providers component with QueryClientProvider) and updated web/src/app/(app)/layout.tsx to wrap children with <Providers>. This fixes the 'No QueryClient set' error during prerendering of pages that use TanStack Query hooks. Zero lint issues after biome check.",
   "next_step": "validate_mapping"
 }
