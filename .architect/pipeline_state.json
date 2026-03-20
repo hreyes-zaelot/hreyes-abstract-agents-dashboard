@@ -1,5 +1,5 @@
 {
-  "step": "lint_code",
+  "step": "fix_compilation_errors",
   "spec_id": "nav-01-sidebar",
   "spec_name": "nav-01-sidebar.spec",
   "iteration": 2,

@@ -59,3 +59,4 @@ Vitest + React Testing Library
 - Mock `next/link` to render a plain anchor tag
 - Mock `web/src/store/auth` to provide a test user for avatar rendering
 - For responsive tests, may need to mock window.matchMedia or test the hamburger button's presence in the DOM (it's always rendered but hidden/shown via CSS breakpoints — test by checking element existence)
+- When mocking `useAuthStore` with `vi.mocked(...).mockImplementation(...)`, use `(selector: any)` for the selector parameter (with a biome-ignore comment). Do NOT define a local `AuthStateSlice` type — it causes TS type incompatibility with the full `AuthState` type from the store. Only provide the state fields used by the component (`user` and `clearAuth`).

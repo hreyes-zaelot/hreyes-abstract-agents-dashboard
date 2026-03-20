@@ -33,11 +33,6 @@ vi.mock('@/store/auth', () => ({
 import type { UserResponse } from '@/api/auth/types';
 import { useAuthStore } from '@/store/auth';
 
-type AuthStateSlice = {
-  user: UserResponse | null;
-  clearAuth: () => void;
-};
-
 const mockUser: UserResponse = {
   id: '1',
   name: 'Test User',
@@ -45,9 +40,9 @@ const mockUser: UserResponse = {
   created_at: '2024-01-01',
 };
 
-vi.mocked(useAuthStore).mockImplementation(
-  (selector: (state: AuthStateSlice) => unknown) =>
-    selector({ user: mockUser, clearAuth: vi.fn() })
+// biome-ignore lint/suspicious/noExplicitAny: test mock — only partial state needed
+vi.mocked(useAuthStore).mockImplementation((selector: any) =>
+  selector({ user: mockUser, clearAuth: vi.fn() })
 );
 
 vi.mock('next/navigation', () => ({

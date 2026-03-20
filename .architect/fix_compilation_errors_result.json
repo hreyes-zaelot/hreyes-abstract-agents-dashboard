@@ -1,8 +1,13 @@
 {
   "success": true,
-  "errors_analyzed": 0,
+  "errors_analyzed": 3,
   "ab_files_fixed": [],
-  "fixes_applied": [],
-  "notes": "Build succeeded with no compilation errors. All 9 static pages generated successfully.",
+  "fixes_applied": [
+    "UserAvatarMenu.test.tsx: Removed local AuthStateSlice type and replaced typed selector parameter with `(selector: any)` in mockImplementation calls (setupLoggedIn, setupLoggedOut) to fix TS2345 incompatibility with UseBoundStore<StoreApi<AuthState>>",
+    "Sidebar.test.tsx: Removed local AuthStateSlice type and replaced typed selector parameter with `(selector: any)` in mockImplementation call to fix TS2345 incompatibility with UseBoundStore<StoreApi<AuthState>>",
+    "Updated UserAvatarMenu.test.ab Notes section to document the correct mock pattern",
+    "Updated Sidebar.test.ab Notes section to document the correct mock pattern"
+  ],
+  "notes": "Fixed 3 TypeScript TS2345 errors in test files. The errors were caused by a local AuthStateSlice type that only included {user, clearAuth} being used as the selector parameter type in vi.mocked(useAuthStore).mockImplementation(), while AuthState includes token, refresh_token, setAuth, isAuthenticated. Fix: removed the local type and used (selector: any) with a biome-ignore comment. Direct code fixes were applied (ab_files_fixed is empty \u2014 no re-translate needed). The `next build` command fails due to an environment issue: @tailwindcss/oxide native bindings were compiled for a different Node.js version than the one available (Node 18.17.1 is too old for Next.js 15.5.2, and Node 22 causes a native binding mismatch for installed packages). This is not a code error.",
   "next_step": "review_code"
 }

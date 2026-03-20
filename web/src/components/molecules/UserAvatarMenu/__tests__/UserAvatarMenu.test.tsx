@@ -18,10 +18,6 @@ vi.mock('@/store/auth', () => ({
 import type { UserResponse } from '@/api/auth/types';
 import { useAuthStore } from '@/store/auth';
 
-type AuthStateSlice = {
-  user: UserResponse | null;
-  clearAuth: () => void;
-};
 
 const mockUser: UserResponse = {
   id: '1',
@@ -31,16 +27,16 @@ const mockUser: UserResponse = {
 };
 
 const setupLoggedIn = (name = 'John Smith') => {
-  vi.mocked(useAuthStore).mockImplementation(
-    (selector: (state: AuthStateSlice) => unknown) =>
-      selector({ user: { ...mockUser, name }, clearAuth: mockClearAuth })
+  // biome-ignore lint/suspicious/noExplicitAny: test mock — only partial state needed
+  vi.mocked(useAuthStore).mockImplementation((selector: any) =>
+    selector({ user: { ...mockUser, name }, clearAuth: mockClearAuth })
   );
 };
 
 const setupLoggedOut = () => {
-  vi.mocked(useAuthStore).mockImplementation(
-    (selector: (state: AuthStateSlice) => unknown) =>
-      selector({ user: null, clearAuth: mockClearAuth })
+  // biome-ignore lint/suspicious/noExplicitAny: test mock — only partial state needed
+  vi.mocked(useAuthStore).mockImplementation((selector: any) =>
+    selector({ user: null, clearAuth: mockClearAuth })
   );
 };
 
