@@ -1,0 +1,6 @@
+{
+  "files_to_translate": [
+    "web/vitest.config.ab"
+  ],
+  "source_step": "test_and_fix"
+}

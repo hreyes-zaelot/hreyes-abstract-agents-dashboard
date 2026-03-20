@@ -4,12 +4,16 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
+  css: {
+    postcss: {},
+  },
   resolve: {
     alias: {
       '@': resolve(__dirname, './src'),
     },
   },
   test: {
+    css: false,
     environment: 'happy-dom',
     setupFiles: ['./vitest.setup.ts'],
     pool: 'forks',

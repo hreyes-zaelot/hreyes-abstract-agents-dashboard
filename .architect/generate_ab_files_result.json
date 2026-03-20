@@ -31,6 +31,7 @@
     "web/src/components/molecules/UserAvatarMenu/__tests__/UserAvatarMenu.test.ab",
     "web/src/components/molecules/NavButton/index.ab",
     "web/src/app/(app)/layout.ab",
+    "web/vitest.config.ab",
     "web/src/components/organisms/Sidebar/Sidebar.ab",
     "web/src/app/(app)/layout.test.ab"
   ],

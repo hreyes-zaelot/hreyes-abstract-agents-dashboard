@@ -16,6 +16,10 @@ Default export: a Vitest config object created with `defineConfig`.
 
 ## Implementation Notes
 
+### CSS handling
+- Set `css.postcss: {}` (empty PostCSS config) at the top-level Vite config to prevent Vite from loading `postcss.config.mjs` during test runs. The project's PostCSS plugin (`@tailwindcss/postcss`) depends on `lightningcss` native bindings that are not available in the test environment.
+- Set `test.css: false` to skip CSS transformation in tests entirely.
+
 ### Plugin
 - Uses `@vitejs/plugin-react` to handle JSX/TSX transformation
 

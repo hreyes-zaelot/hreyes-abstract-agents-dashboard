@@ -30,6 +30,7 @@
       "file_path": "web/vitest.config.ab",
       "dependencies": [],
       "action": "update",
+      "purpose": "Vitest configuration for unit and integration tests in the web project",
       "implementation_file": "web/vitest.config"
     },
     {
