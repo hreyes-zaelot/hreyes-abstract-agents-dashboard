@@ -1,8 +1,8 @@
 {
-  "step": "e2e_test_and_fix",
-  "spec_id": "ds-02-typography",
-  "spec_name": "ds-02-typography.spec",
+  "step": "load_state",
+  "spec_id": "au-01-login",
+  "spec_name": "au-01-login.spec",
   "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/ds-02-typography-ds-02-typography-from-ds-01-design-system"
+  "branch_name": "spec/au-01-login-au-01-login-from-ds-02-typography"
 }

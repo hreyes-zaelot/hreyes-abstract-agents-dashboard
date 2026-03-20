@@ -241,15 +241,17 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Typography atom for labels, captions, and metadata"
+      "purpose": "Typography atom for labels, captions, and metadata",
+      "implementation_file": "web/src/components/atoms/Typography/Label.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Typography/__tests__/Label.test.ab",
       "dependencies": [
         "web/src/components/atoms/Typography/Label.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the Label typography component"
+      "action": "update",
+      "purpose": "Unit tests for the Label typography component",
+      "implementation_file": "web/src/components/atoms/Typography/__tests__/Label.test.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Typography/H1.ab",
@@ -257,13 +259,15 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Typography atom for page titles"
+      "purpose": "Typography atom for page titles",
+      "implementation_file": "web/src/components/atoms/Typography/H1.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Typography/Body.ab",
       "dependencies": [],
       "action": "update",
-      "purpose": "Typography atom for default body text"
+      "purpose": "Typography atom for default body text",
+      "implementation_file": "web/src/components/atoms/Typography/Body.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Typography/H2.ab",
@@ -271,15 +275,17 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Typography atom for section headings"
+      "purpose": "Typography atom for section headings",
+      "implementation_file": "web/src/components/atoms/Typography/H2.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Typography/__tests__/H2.test.ab",
       "dependencies": [
         "web/src/components/atoms/Typography/H2.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the H2 typography component"
+      "action": "update",
+      "purpose": "Unit tests for the H2 typography component",
+      "implementation_file": "web/src/components/atoms/Typography/__tests__/H2.test.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Typography/Display.ab",
@@ -287,7 +293,8 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Typography atom for hero/display text"
+      "purpose": "Typography atom for hero/display text",
+      "implementation_file": "web/src/components/atoms/Typography/Display.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Typography/index.ab",
@@ -298,32 +305,36 @@
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/components/atoms/Typography/Label.ab"
       ],
-      "action": "create",
-      "purpose": "Barrel export re-exporting all 5 Typography components"
+      "action": "update",
+      "purpose": "Barrel export re-exporting all 5 Typography components",
+      "implementation_file": "web/src/components/atoms/Typography/index.ts"
     },
     {
       "file_path": "web/src/components/atoms/Typography/__tests__/H1.test.ab",
       "dependencies": [
         "web/src/components/atoms/Typography/H1.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the H1 typography component"
+      "action": "update",
+      "purpose": "Unit tests for the H1 typography component",
+      "implementation_file": "web/src/components/atoms/Typography/__tests__/H1.test.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Typography/__tests__/Body.test.ab",
       "dependencies": [
         "web/src/components/atoms/Typography/Body.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the Body typography component"
+      "action": "update",
+      "purpose": "Unit tests for the Body typography component",
+      "implementation_file": "web/src/components/atoms/Typography/__tests__/Body.test.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Typography/__tests__/Display.test.ab",
       "dependencies": [
         "web/src/components/atoms/Typography/Display.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the Display typography component"
+      "action": "update",
+      "purpose": "Unit tests for the Display typography component",
+      "implementation_file": "web/src/components/atoms/Typography/__tests__/Display.test.tsx"
     }
   ]
 }
