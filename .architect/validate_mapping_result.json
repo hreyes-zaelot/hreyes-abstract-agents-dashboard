@@ -1,5 +1,16 @@
 {
-  "orphan_ab_files": [],
-  "checked": 2,
-  "next_step": "lint_code"
+  "orphan_ab_files": [
+    "repositories/user_repository.ab",
+    "schemas/auth.ab",
+    "core/errors.ab",
+    "models/user.ab",
+    "core/database.ab",
+    "core/config.ab",
+    "api/routes.ab",
+    "services/auth_service.ab",
+    "app.ab",
+    "api/auth_routes.ab"
+  ],
+  "checked": 33,
+  "next_step": "translate_ab_to_code"
 }
