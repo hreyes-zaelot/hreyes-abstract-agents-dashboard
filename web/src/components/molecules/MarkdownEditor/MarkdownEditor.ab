@@ -1,0 +1,87 @@
+# File: web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab
+# Purpose: Rich Markdown editor molecule with constrained formatting toolbar
+# Dependencies: [web/src/app/globals.css.ab]
+
+## Overview
+A reusable controlled form element for editing markdown content with a visual toolbar.
+Uses @tiptap/react as the headless editor engine. Provides exactly 10 formatting options
+in a horizontal toolbar above the editor content area. Client component.
+
+## Interface
+
+### Props
+  - value: string — markdown content (controlled)
+  - onChange: (value: string) => void — called when content changes
+  - label?: string — shown above the editor
+  - placeholder?: string — shown when editor is empty
+  - disabled?: boolean — disables the editor when true
+
+### Named Exports
+  - MarkdownEditor
+  - MarkdownEditorProps (TypeScript interface)
+
+## Dependencies
+- web/src/app/globals.css.ab — design tokens for styling
+- @tiptap/react — React bindings for the TipTap editor (external package)
+- @tiptap/starter-kit — provides bold, italic, strike, code, codeBlock, bulletList, orderedList, heading, blockquote extensions (external package)
+- @tiptap/extension-link — link insertion extension, not included in starter-kit (external package)
+- @tiptap/pm — ProseMirror utilities (external package)
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export: `export const MarkdownEditor = (props: MarkdownEditorProps) => { ... }`
+- `data-testid="markdown-editor"` on the outer wrapper
+- `data-testid="markdown-editor-toolbar"` on the toolbar container
+- `data-testid="markdown-editor-content"` on the editor content area
+
+### TipTap Setup
+- Create editor instance using useEditor hook with extensions: StarterKit (configures heading, bold, italic, strike, code, codeBlock, bulletList, orderedList, blockquote), Link extension
+- On mount or when value prop changes externally, update editor content (avoid infinite loop by comparing current editor content with prop value)
+- On editor change via onUpdate callback, call onChange with markdown string output
+
+### Toolbar
+- Exactly 10 buttons in this order: Heading, Bold, Italic, Strikethrough, Code, Code block, Bullet list, Numbered list, Link, Blockquote
+- No other formatting options available
+- Each button toggles the corresponding TipTap extension command
+- Active state visually indicated with highlighted background using `--color-neutral-100`
+- Layout: horizontal flex row, gap `--spacing-1` (4px)
+- Buttons are small text buttons with `--font-size-caption` (13px)
+- Toolbar has border-bottom `1px solid --color-neutral-200` separating it from the content area
+- Toolbar padding: `--spacing-2` (8px) horizontal and vertical
+
+### Editor Area
+- Renders below the toolbar within the same bordered container
+- Minimum height: 200px
+- Full width, vertically scrollable if content exceeds height
+- Padding: `--spacing-3` (12px)
+- Font size: 14px (body size, text-sm)
+- Text color: `--color-neutral-950`
+
+### Outer Container Styling
+- Border: 1.5px solid `--color-neutral-200`
+- Focus-within border: `--color-primary-400`
+- Border radius: rounded-md (6px)
+- Background: white
+- Transition: border-color 150ms ease
+
+### Label
+- If label prop is provided, render label text above the editor container
+- Font size: `--font-size-caption` (13px)
+- Font weight: 500
+- Color: `--color-neutral-500`
+- Margin bottom: 4px
+
+### Disabled State
+- Opacity: 0.5
+- Cursor: not-allowed
+- Editor is not editable when disabled
+
+### Controlled Behavior
+- On mount, set editor content from value prop
+- When value prop changes externally, update editor content if it differs from current
+- On editor content change (onUpdate), serialize to markdown and call onChange
+
+## Examples
+# <MarkdownEditor value={content} onChange={setContent} label="Spec" />
+# <MarkdownEditor value="" onChange={handleChange} placeholder="Write your spec..." />
+# <MarkdownEditor value={draft} onChange={setDraft} disabled={isSubmitting} />

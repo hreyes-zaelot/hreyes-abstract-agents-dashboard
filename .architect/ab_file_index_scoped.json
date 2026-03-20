@@ -1,36 +1,192 @@
 {
-  "total_files": 4,
+  "total_files": 19,
   "files": [
     {
-      "file_path": "api/src/models/__init__.ab",
+      "file_path": "web/src/app/(app)/specs/page.ab",
       "dependencies": [
-        "api/src/models/user.ab"
+        "web/src/components/organisms/SpecsList/SpecsList.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/hooks/queries/useSpecs.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Typography/H1.ab"
       ],
       "action": "update",
-      "implementation_file": "api/src/models/__init__"
+      "purpose": "Specs Dashboard page at /specs route under the (app) group",
+      "implementation_file": "web/src/app/(app)/specs/page.test.tsx"
     },
     {
-      "file_path": "api/src/models/user.ab",
+      "file_path": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
       "dependencies": [
-        "core/database.ab"
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/molecules/InputField/InputField.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/hooks/mutations/useCreateSpec.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab"
       ],
       "action": "update",
-      "purpose": "SQLAlchemy ORM model for the users table",
-      "implementation_file": "api/src/models/user.py"
+      "purpose": "Create spec form panel with title and content fields",
+      "implementation_file": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx"
     },
     {
-      "file_path": "api/src/api/routes.ab",
-      "dependencies": [
-        "api/auth_routes.ab"
-      ],
-      "action": "update",
-      "purpose": "Main API blueprint that registers all sub-blueprints and the health endpoint",
-      "implementation_file": "api/src/api/routes.py"
-    },
-    {
-      "file_path": "api/auth_routes.ab",
+      "file_path": "api/src/core/errors.ab",
       "dependencies": [],
-      "action": "unchanged"
+      "action": "update",
+      "purpose": "Custom domain exception classes for structured API error handling",
+      "implementation_file": "api/src/core/errors.py"
+    },
+    {
+      "file_path": "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab"
+      ],
+      "action": "update",
+      "purpose": "Authenticated user creates a new spec via the Create Spec panel",
+      "implementation_file": "web/tests/e2e/user-creates-new-spec.spec.sh"
+    },
+    {
+      "file_path": "api/src/schemas/spec.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Pydantic schemas for spec CRUD request/response validation and serialization",
+      "implementation_file": "api/src/schemas/spec.py"
+    },
+    {
+      "file_path": "web/src/components/molecules/InputField/InputField.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/molecules/InputField/InputField.tsx"
+    },
+    {
+      "file_path": "api/src/repositories/spec_repository.ab",
+      "dependencies": [
+        "api/src/models/spec.ab",
+        "api/src/core/database.ab"
+      ],
+      "action": "update",
+      "purpose": "Data access layer for Spec model",
+      "implementation_file": "api/src/repositories/spec_repository.py"
+    },
+    {
+      "file_path": "web/src/hooks/mutations/useCreateSpec.ab",
+      "dependencies": [
+        "web/src/api/specs/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query mutation hook for creating a spec",
+      "implementation_file": "web/src/hooks/mutations/useCreateSpec.ts"
+    },
+    {
+      "file_path": "api/src/api/spec_routes.ab",
+      "dependencies": [
+        "api/src/services/spec_service.ab",
+        "api/src/schemas/spec.ab"
+      ],
+      "action": "update",
+      "purpose": "Flask Blueprint for spec endpoints (list, detail, create)",
+      "implementation_file": "api/src/api/spec_routes.py"
+    },
+    {
+      "file_path": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/SpecsList/SpecsList.ab",
+        "web/src/components/molecules/SpecCard/SpecCard.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab"
+      ],
+      "action": "update",
+      "purpose": "Authenticated user views the specs list and opens a spec detail panel",
+      "implementation_file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh"
+    },
+    {
+      "file_path": "web/src/components/atoms/Button/Button.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Body.ab"
+      ],
+      "action": "update",
+      "purpose": "Reusable Button atom component",
+      "implementation_file": "web/src/components/atoms/Button/Button.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/H2.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for section headings",
+      "implementation_file": "web/src/components/atoms/Typography/H2.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for CreateSpecPanel component",
+      "implementation_file": "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.tsx"
+    },
+    {
+      "file_path": "api/src/core/config.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Application configuration dataclass with environment variable loading",
+      "implementation_file": "api/src/core/config.py"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/Body.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Typography atom for default body text",
+      "implementation_file": "web/src/components/atoms/Typography/Body.tsx"
+    },
+    {
+      "file_path": "api/tests/test_specs.ab",
+      "dependencies": [
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab",
+        "api/src/schemas/spec.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for spec endpoints",
+      "implementation_file": "api/tests/test_specs.py"
+    },
+    {
+      "file_path": "web/src/components/molecules/SidePanel/SidePanel.ab",
+      "dependencies": [
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/app/globals.css"
+      ],
+      "action": "update",
+      "purpose": "Reusable slide-in panel component from the right side of the screen",
+      "implementation_file": "web/src/components/molecules/SidePanel/SidePanel.tsx"
+    },
+    {
+      "file_path": "api/src/services/spec_service.ab",
+      "dependencies": [
+        "api/src/repositories/spec_repository.ab",
+        "api/src/schemas/spec.ab",
+        "api/src/core/errors.ab"
+      ],
+      "action": "update",
+      "purpose": "Business logic for spec operations",
+      "implementation_file": "api/src/services/spec_service.py"
+    },
+    {
+      "file_path": "web/package.json.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/package.json"
     }
   ]
 }

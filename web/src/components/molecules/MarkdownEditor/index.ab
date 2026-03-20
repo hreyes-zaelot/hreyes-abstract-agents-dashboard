@@ -1,0 +1,8 @@
+meta:
+  type: barrel
+  name: MarkdownEditor barrel export
+  description: Re-exports MarkdownEditor component and props type.
+
+exports:
+  - source: ./MarkdownEditor
+    named: [MarkdownEditor, MarkdownEditorProps]

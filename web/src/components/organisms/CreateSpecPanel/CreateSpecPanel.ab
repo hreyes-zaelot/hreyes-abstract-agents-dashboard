@@ -1,17 +1,19 @@
 # File: web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab
-# Purpose: Create spec form panel with title and content fields
-# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/molecules/InputField/InputField.ab, web/src/components/atoms/Button/Button.ab, web/src/hooks/mutations/useCreateSpec.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab]
+# Purpose: Create spec form panel with title, space context, and markdown editor
+# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/molecules/InputField/InputField.ab, web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab, web/src/components/atoms/Button/Button.ab, web/src/hooks/mutations/useCreateSpec.ab, web/src/components/atoms/Typography/Body.ab]
 
 ## Overview
 An organism that provides a form for creating a new spec. Renders inside a SidePanel
-with half-width variant. Contains title input, content textarea, and action buttons.
-Uses the useCreateSpec mutation hook. Client component.
+with half-width variant. Contains a read-only space context row, title input,
+markdown editor for content, and action buttons. Uses the useCreateSpec mutation hook.
+Client component.
 
 ## Interface
 
 ### Props
   - isOpen: boolean — controls panel visibility
   - onClose: () => void — called when the panel should close
+  - spaceName: string — name of the current space, displayed read-only
 
 ### Named Exports
   - CreateSpecPanel
@@ -20,10 +22,10 @@ Uses the useCreateSpec mutation hook. Client component.
 ## Dependencies
 - web/src/components/molecules/SidePanel/SidePanel.ab — use SidePanel wrapper with variant='half'
 - web/src/components/molecules/InputField/InputField.ab — use InputField for the title field
+- web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab — use MarkdownEditor for the spec content field
 - web/src/components/atoms/Button/Button.ab — use Button for Cancel and Create actions
 - web/src/hooks/mutations/useCreateSpec.ab — useCreateSpec hook for the mutation
-- web/src/components/atoms/Typography/H2.ab — not needed directly, SidePanel handles header
-- web/src/components/atoms/Typography/Body.ab — for label text
+- web/src/components/atoms/Typography/Body.ab — for space context label and value text
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
@@ -39,18 +41,24 @@ Uses the useCreateSpec mutation hook. Client component.
 - SidePanel variant = 'half'
 - SidePanel title = "Create Spec"
 
+### Space Context Row
+- First element in the panel body, below the SidePanel header
+- Displays label "Space" (using Body atom, weight="medium", `--color-neutral-500`) and the spaceName value (using Body atom)
+- Read-only, no interaction
+- `data-testid="create-spec-space-name"`
+- Margin bottom: `--spacing-4` (16px)
+
 ### Form Fields
 1. **Title Field**: use InputField molecule
    - name="title", label="Title", type="text"
    - value and onChange bound to local state
    - data-testid="create-spec-title"
 
-2. **Content Field**: plain textarea (not InputField — it's a multiline rich text area)
-   - Label "Spec" shown above the textarea via Label atom
-   - Full-width textarea, minimum height ~200px
-   - value and onChange bound to local state
-   - data-testid="create-spec-content"
-   - Styling: same border/focus pattern as InputField (1.5px border `--color-neutral-200`, focus border `--color-primary-400`, rounded-md, `--font-size` body size, padding `--spacing-3`)
+2. **Content Field**: use MarkdownEditor molecule (replaces the previous plain textarea)
+   - label="Spec"
+   - value and onChange bound to local content state
+   - data-testid="create-spec-content" on the wrapper
+   - Margin top: `--spacing-4` (16px)
 
 ### Action Buttons
 - Positioned at the bottom-right of the panel

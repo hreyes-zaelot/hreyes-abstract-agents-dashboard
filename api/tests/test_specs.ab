@@ -1,10 +1,11 @@
 # File: api/tests/test_specs.ab
 # Purpose: Integration tests for spec endpoints
-# Dependencies: [api/src/api/spec_routes.ab, api/src/services/spec_service.ab, api/src/repositories/spec_repository.ab, api/src/schemas/spec.ab]
+# Dependencies: [api/src/api/spec_routes.ab, api/src/services/spec_service.ab, api/src/repositories/spec_repository.ab, api/src/schemas/spec.ab, api/src/core/config.ab]
 
 ## Overview
 Integration tests for spec API endpoints using Flask test client and pytest fixtures.
-Tests cover CRUD operations, authentication enforcement, pagination, and error handling.
+Tests cover CRUD operations, authentication enforcement, pagination, error handling,
+and file creation behavior.
 
 ## Test Cases
 
@@ -38,6 +39,26 @@ Tests cover CRUD operations, authentication enforcement, pagination, and error h
   - When: GET /api/specs/{non_existent_uuid}
   - Then: Response is 404
 
+- Test: Creating a spec writes a file to specs_output_dir with the spec content
+  - Given: An authenticated client and specs_output_dir set to a temp directory (tmp_path)
+  - When: POST /api/specs with {"title": "File Test", "content": "Spec content here"}
+  - Then: Response is 201, and a file exists at {tmp_path}/sp-{spec_id}/sp-{spec_id}.md containing "Spec content here"
+
+- Test: Creating a spec succeeds even when specs_output_dir is not writable
+  - Given: An authenticated client and specs_output_dir set to a non-writable or non-existent path
+  - When: POST /api/specs with {"title": "Fail File", "content": "Some content"}
+  - Then: Response is 201, spec is created in the database despite file write failure
+
+- Test: Spec file is written at the expected path structure
+  - Given: An authenticated client and specs_output_dir set to a temp directory
+  - When: POST /api/specs with valid body
+  - Then: File path matches pattern {specs_output_dir}/sp-{spec_id}/sp-{spec_id}.md
+
+- Test: Spec file content matches the spec content from the request
+  - Given: An authenticated client and specs_output_dir set to a temp directory
+  - When: POST /api/specs with {"title": "Content Match", "content": "# Heading\n\nBody text"}
+  - Then: The written file content is exactly "# Heading\n\nBody text"
+
 ## Test Framework
 Pytest with Flask test client
 
@@ -46,3 +67,5 @@ Pytest with Flask test client
 - Create seed specs in fixtures for list/detail/pagination tests
 - Each test should verify both status code and response body shape
 - Pipeline-derived fields should be verified as null/0/[] defaults
+- For file creation tests: use tmp_path fixture, patch or override config.specs_output_dir to point to the temp directory
+- For the failure test: set specs_output_dir to a read-only path or mock pathlib.Path.mkdir to raise an exception

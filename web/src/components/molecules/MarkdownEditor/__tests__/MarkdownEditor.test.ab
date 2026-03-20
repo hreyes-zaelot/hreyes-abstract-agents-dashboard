@@ -1,0 +1,56 @@
+# File: web/src/components/molecules/MarkdownEditor/__tests__/MarkdownEditor.test.ab
+# Purpose: Unit tests for MarkdownEditor molecule
+# Dependencies: [web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab]
+
+## Overview
+Unit tests for the MarkdownEditor molecule component.
+
+## Test Cases
+
+- Test: Renders with label text when label prop is provided
+  - Given: MarkdownEditor with label="Spec"
+  - When: The DOM is inspected
+  - Then: Text "Spec" is visible above the editor
+
+- Test: Renders all 10 toolbar buttons
+  - Given: MarkdownEditor is mounted
+  - When: The toolbar is inspected
+  - Then: Buttons for Heading, Bold, Italic, Strikethrough, Code, Code block, Bullet list, Numbered list, Link, Blockquote are present
+
+- Test: Renders no toolbar buttons beyond the specified 10
+  - Given: MarkdownEditor is mounted
+  - When: The toolbar buttons are counted
+  - Then: Exactly 10 buttons are present in the toolbar
+
+- Test: Calls onChange when content is edited
+  - Given: MarkdownEditor with onChange mock
+  - When: Text is typed into the editor content area
+  - Then: onChange is called with the updated markdown content
+
+- Test: Displays initial value from the value prop
+  - Given: MarkdownEditor with value="Hello world"
+  - When: The editor content area is inspected
+  - Then: "Hello world" text is visible in the editor
+
+- Test: Toolbar buttons toggle formatting
+  - Given: MarkdownEditor is mounted with text selected
+  - When: The Bold button is clicked
+  - Then: The selected text receives bold formatting and onChange is called
+
+- Test: Editor is disabled when disabled prop is true
+  - Given: MarkdownEditor with disabled={true}
+  - When: The editor is inspected
+  - Then: The editor content area is not editable
+
+- Test: Renders placeholder when editor is empty and placeholder prop is provided
+  - Given: MarkdownEditor with value="" and placeholder="Write something..."
+  - When: The editor content area is inspected
+  - Then: Placeholder text "Write something..." is visible
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock TipTap editor if needed for unit test isolation
+- Use data-testid attributes for querying: 'markdown-editor', 'markdown-editor-toolbar', 'markdown-editor-content'
+- Use userEvent for clicking toolbar buttons and typing

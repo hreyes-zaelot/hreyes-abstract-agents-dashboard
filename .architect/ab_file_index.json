@@ -1,5 +1,5 @@
 {
-  "total_files": 154,
+  "total_files": 157,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -11,6 +11,7 @@
       "file_path": "web/package.json.ab",
       "dependencies": [],
       "action": "update",
+      "purpose": "NPM package manifest for the Next.js web project",
       "implementation_file": "web/package.json"
     },
     {
@@ -952,10 +953,11 @@
       "dependencies": [
         "api/src/repositories/spec_repository.ab",
         "api/src/schemas/spec.ab",
-        "api/src/core/errors.ab"
+        "api/src/core/errors.ab",
+        "api/src/core/config.ab"
       ],
       "action": "update",
-      "purpose": "Business logic for spec operations",
+      "purpose": "Business logic for spec operations including file creation",
       "implementation_file": "api/src/services/spec_service.py"
     },
     {
@@ -1021,7 +1023,8 @@
         "api/src/api/spec_routes.ab",
         "api/src/services/spec_service.ab",
         "api/src/repositories/spec_repository.ab",
-        "api/src/schemas/spec.ab"
+        "api/src/schemas/spec.ab",
+        "api/src/core/config.ab"
       ],
       "action": "update",
       "purpose": "Integration tests for spec endpoints",
@@ -1080,13 +1083,13 @@
       "dependencies": [
         "web/src/components/molecules/SidePanel/SidePanel.ab",
         "web/src/components/molecules/InputField/InputField.ab",
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
         "web/src/components/atoms/Button/Button.ab",
         "web/src/hooks/mutations/useCreateSpec.ab",
-        "web/src/components/atoms/Typography/H2.ab",
         "web/src/components/atoms/Typography/Body.ab"
       ],
       "action": "update",
-      "purpose": "Create spec form panel with title and content fields",
+      "purpose": "Create spec form panel with title, space context, and markdown editor",
       "implementation_file": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx"
     },
     {
@@ -1165,6 +1168,7 @@
         "web/src/app/(app)/specs/page.ab",
         "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
         "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
         "api/src/api/spec_routes.ab",
         "api/src/services/spec_service.ab",
         "api/src/repositories/spec_repository.ab"
@@ -1193,6 +1197,27 @@
       "dependencies": [],
       "action": "update",
       "implementation_file": "specs.zip"
+    },
+    {
+      "file_path": "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Rich Markdown editor molecule with constrained formatting toolbar"
+    },
+    {
+      "file_path": "web/src/components/molecules/MarkdownEditor/index.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/components/molecules/MarkdownEditor/__tests__/MarkdownEditor.test.ab",
+      "dependencies": [
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for MarkdownEditor molecule"
     }
   ]
 }

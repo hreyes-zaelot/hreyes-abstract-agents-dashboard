@@ -23,11 +23,13 @@ Fields:
   - db_pool_size: integer, default 5
   - db_max_overflow: integer, default 10
   - db_pool_timeout: integer, default 30
+  - specs_output_dir: string, default "./specs_output" (env: SPECS_OUTPUT_DIR)
 
 ### Function: load_config() -> AppConfig
   - Reads each field from a corresponding environment variable (uppercased field name)
   - Falls back to defaults when the environment variable is not set
   - Casts numeric strings to integers, boolean strings ("true"/"1") to booleans
+  - specs_output_dir read from SPECS_OUTPUT_DIR env var, defaults to "./specs_output"
 
 ## Dependencies
 None — this is a leaf module with no internal imports.
@@ -41,3 +43,4 @@ None — this is a leaf module with no internal imports.
 config = load_config()
 # config.database_url -> "postgresql://postgres:postgres@localhost:5432/dashboard"
 # config.jwt_access_token_expires_minutes -> 15
+# config.specs_output_dir -> "./specs_output"

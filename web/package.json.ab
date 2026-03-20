@@ -16,6 +16,10 @@ No exported interface — configuration file consumed by `pnpm`.
 - `react-dom`: 19.1.0 — React DOM renderer
 - `@tanstack/react-query`: ^5.75.0 — Server state management and data fetching
 - `zustand`: ^5.0.0 — Client-side state management
+- `@tiptap/react`: ^2 — React bindings for TipTap editor
+- `@tiptap/starter-kit`: ^2 — Bundle of common TipTap extensions (bold, italic, strike, code, codeBlock, heading, bulletList, orderedList, blockquote)
+- `@tiptap/extension-link`: ^2 — TipTap Link extension (not included in starter-kit)
+- `@tiptap/pm`: ^2 — ProseMirror utilities needed by TipTap
 
 ### Dev dependencies
 - `@biomejs/biome`: ^2.0.0 — Linter and formatter (replaces ESLint + Prettier)

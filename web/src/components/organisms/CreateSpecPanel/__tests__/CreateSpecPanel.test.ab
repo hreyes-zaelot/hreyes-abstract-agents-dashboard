@@ -8,42 +8,52 @@ Unit tests for the CreateSpecPanel organism component.
 ## Test Cases
 
 - Test: Renders nothing when isOpen is false
-  - Given: CreateSpecPanel with isOpen={false}
+  - Given: CreateSpecPanel with isOpen={false}, spaceName="Test Space"
   - When: The DOM is inspected
   - Then: No panel element is present
 
-- Test: Renders form fields (Title, Spec content) when open
-  - Given: CreateSpecPanel with isOpen={true}
+- Test: Renders form fields (Title, MarkdownEditor) when open
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space"
   - When: The DOM is inspected
-  - Then: Title input field and Spec content textarea are visible
+  - Then: Title input field and MarkdownEditor are visible
+
+- Test: Renders the Space Context row with the provided space name
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="My Project"
+  - When: The DOM is inspected
+  - Then: A row with label "Space" and value "My Project" is visible (data-testid="create-spec-space-name")
+
+- Test: Renders MarkdownEditor instead of a plain textarea
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space"
+  - When: The DOM is inspected
+  - Then: A MarkdownEditor component is rendered (data-testid="markdown-editor"), no plain textarea element exists
 
 - Test: Calls onClose when Cancel is clicked
-  - Given: CreateSpecPanel with isOpen={true} and onClose mock
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", and onClose mock
   - When: The Cancel button is clicked
   - Then: onClose is called once
 
 - Test: Calls onClose when panel close button is clicked
-  - Given: CreateSpecPanel with isOpen={true} and onClose mock
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", and onClose mock
   - When: The SidePanel close button (X) is clicked
   - Then: onClose is called once
 
 - Test: Submits form with title and content when Create is clicked
-  - Given: CreateSpecPanel with isOpen={true}, title "Auth Flow" typed, content "As a user..." typed
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", title "Auth Flow" typed, content entered via MarkdownEditor
   - When: The Create button is clicked
   - Then: useCreateSpec.mutate is called with { title: "Auth Flow", content: "As a user..." }
 
 - Test: Disables Create button while mutation is pending
-  - Given: CreateSpecPanel with isOpen={true} and useCreateSpec returning isPending=true
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", and useCreateSpec returning isPending=true
   - When: The Create button is inspected
   - Then: The button is disabled
 
 - Test: Disables Create button when title is empty
-  - Given: CreateSpecPanel with isOpen={true} and empty title
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", and empty title
   - When: The Create button is inspected
   - Then: The button is disabled
 
 - Test: Resets form and closes on successful creation
-  - Given: CreateSpecPanel with isOpen={true}, form filled out, mutation succeeds
+  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", form filled out, mutation succeeds
   - When: The mutation onSuccess callback fires
   - Then: Form fields are reset to empty, onClose is called
 
@@ -52,5 +62,7 @@ Vitest + React Testing Library
 
 ## Notes
 - Mock useCreateSpec hook with vi.mock()
+- Mock MarkdownEditor if needed to simplify content interaction in tests
 - Use userEvent for typing and clicking
+- All renders must include spaceName prop
 - Verify form reset by checking field values after success
