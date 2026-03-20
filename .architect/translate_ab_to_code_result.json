@@ -1,0 +1,19 @@
+{
+  "success": true,
+  "translated_files": [
+    "core/config.ab",
+    "core/database.ab",
+    "repositories/user_repository.ab",
+    "models/user.ab",
+    "core/errors.ab",
+    "api/routes.ab",
+    "app.ab",
+    "api/auth_routes.ab",
+    "schemas/auth.ab",
+    "services/auth_service.ab"
+  ],
+  "e2e_scripts": [],
+  "errors": [],
+  "notes": "All 10 files already existed and matched their .ab specifications. No regeneration needed. Ruff lint passed with zero issues on all files.",
+  "next_step": "validate_mapping"
+}
