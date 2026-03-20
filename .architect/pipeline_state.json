@@ -1,5 +1,5 @@
 {
-  "step": "load_external_context",
+  "step": "plan",
   "spec_id": "sp-01-specs-dashboard",
   "spec_name": "sp-01-specs-dashboard.spec",
   "iteration": 1,
