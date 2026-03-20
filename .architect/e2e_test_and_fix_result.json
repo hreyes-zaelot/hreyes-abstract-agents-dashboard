@@ -1,12 +1,6 @@
 {
   "success": true,
   "skipped": true,
-  "total_scenarios": 0,
-  "passed_scenarios": 0,
-  "failed_scenarios": 0,
-  "failed_e2e_scenarios": [],
-  "ab_files_fixed": [],
-  "fixes_applied": [],
   "summary": "No e2e_command configured \u2014 skipping E2E",
   "next_step": null
 }
