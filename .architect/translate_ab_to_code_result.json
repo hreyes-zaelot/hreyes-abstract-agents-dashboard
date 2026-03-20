@@ -1,19 +1,19 @@
 {
   "success": true,
   "translated_files": [
-    "core/database.ab",
-    "repositories/user_repository.ab",
-    "api/routes.ab",
-    "api/auth_routes.ab",
-    "core/errors.ab",
-    "models/user.ab",
-    "services/auth_service.ab",
-    "core/config.ab",
     "schemas/auth.ab",
-    "app.ab"
+    "core/errors.ab",
+    "api/routes.ab",
+    "models/user.ab",
+    "core/config.ab",
+    "core/database.ab",
+    "app.ab",
+    "services/auth_service.ab",
+    "api/auth_routes.ab",
+    "repositories/user_repository.ab"
   ],
   "e2e_scripts": [],
   "errors": [],
-  "notes": "All 10 AB files (orphaned by path-prefix mismatch in validate_mapping) already have correct implementations. AB paths in the index use paths relative to api/src/ (e.g. repositories/user_repository.ab), while the actual code files live at api/src/repositories/user_repository.py. Verified each file against its AB spec \u2014 all implementations are complete and conformant.",
+  "notes": "All 10 ab files had corresponding Python implementations already present under api/src/. The validate_mapping step flagged them as orphans due to a path prefix mismatch (the mapping validator searched for paths without the api/src/ prefix, e.g. 'repositories/user_repository.py', while the actual files live at 'api/src/repositories/user_repository.py'). All implementations were verified against their ab specs: core/config.py, core/database.py, core/errors.py, models/user.py, repositories/user_repository.py, schemas/auth.py, services/auth_service.py, api/auth_routes.py, api/routes.py, and app.py are complete and consistent with their blueprints. No code changes were required.",
   "next_step": "validate_mapping"
 }
