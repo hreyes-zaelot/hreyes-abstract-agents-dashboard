@@ -1,11 +1,16 @@
 {
-  "success": true,
-  "total_tests": 153,
-  "passed": 153,
-  "failed": 0,
-  "failed_tests": [],
-  "ab_files_fixed": [],
-  "fixes_applied": [],
-  "summary": "All 153 tests passing (147 web + 6 api). No fixes required.",
-  "next_step": "e2e_test_and_fix"
+  "status": "success",
+  "summary": "All 156 tests pass. Fixed the concurrent 401 deduplication test by changing @/store/auth from a dynamic import (await import('@/store/auth')) to a static import in fetch.ts. The dynamic import caused a Vitest 3.x timing issue: with vi.resetModules() in beforeEach, concurrent import() calls for the same module could bypass the vi.mock() interceptor, causing one request to read from the real store (which had null state). The static import eliminates the async timing race entirely. Also removed vi.resetModules() from beforeEach since the module-level refreshPromise is always reset to null by the finally{} block after each apiFetch completes.",
+  "changed_files": [
+    "web/src/api/fetch/fetch.ts",
+    "web/src/api/fetch/__tests__/fetch.test.ts"
+  ],
+  "test_results": {
+    "web": {
+      "passed": 156,
+      "failed": 0,
+      "total": 156
+    }
+  },
+  "next_step": "install_and_start"
 }

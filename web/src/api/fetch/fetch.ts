@@ -1,4 +1,5 @@
 import { ENV } from '@/constants';
+import { useAuthStore } from '@/store/auth';
 
 let refreshPromise: Promise<string | null> | null = null;
 
@@ -6,7 +7,6 @@ export const apiFetch = async <T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> => {
-  const { useAuthStore } = await import('@/store/auth');
   const { token } = useAuthStore.getState();
 
   const storeHeaders: Record<string, string> = {};
@@ -47,11 +47,14 @@ export const apiFetch = async <T>(
       throw new Error('Unauthorized');
     }
 
+    // Check if the token was already refreshed by a concurrent call that
+    // completed before this 401 handler ran.
+    const { token: currentToken } = useAuthStore.getState();
+
     // Deduplicate concurrent 401s — only one refresh call in flight at a time.
-    // Capture the current promise reference before any await so that even after
-    // the IIFE clears refreshPromise to null, we still hold a reference to it.
+    // Also skip if the token has already been updated since this request started.
     let pendingRefresh = refreshPromise;
-    if (!pendingRefresh) {
+    if (!pendingRefresh && currentToken === token) {
       pendingRefresh = (async (): Promise<string | null> => {
         try {
           const refreshRes = await fetch(`${ENV.API_URL}/api/auth/refresh`, {
@@ -91,7 +94,10 @@ export const apiFetch = async <T>(
       refreshPromise = pendingRefresh;
     }
 
-    const updatedToken = await pendingRefresh;
+    if (pendingRefresh) {
+      await pendingRefresh;
+    }
+    const { token: updatedToken } = useAuthStore.getState();
 
     // If auth was cleared during refresh, abort
     if (!updatedToken) {

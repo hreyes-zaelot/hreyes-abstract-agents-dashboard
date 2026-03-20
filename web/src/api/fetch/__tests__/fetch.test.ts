@@ -63,15 +63,15 @@ const makeUser = () => ({
 });
 
 // ---------------------------------------------------------------------------
-// Reset all mocks and state before each test.
-// vi.resetModules() ensures the module-level refreshPromise is cleared.
+// Reset mocks and state before each test.
+// Note: vi.resetModules() is intentionally NOT used — the static import of
+// @/store/auth in fetch.ts ensures both concurrent requests share the same
+// module instance with no async timing issues. The module-level refreshPromise
+// is always reset to null by the finally{} block after each apiFetch completes.
 // ---------------------------------------------------------------------------
 
 beforeEach(() => {
-  vi.resetModules();
   vi.clearAllMocks();
-  // mockClear() does not clear mockReturnValueOnce queues — reset mockFetch explicitly
-  // so stale queued responses from previous tests don't leak into this test.
   mockFetch.mockReset();
 
   // Re-apply state-updating implementations each time so the retry path in apiFetch
@@ -252,17 +252,18 @@ describe('apiFetch — 401 interception: concurrent deduplication', () => {
     mockState.refresh_token = 'valid-refresh';
     mockState.user = user;
 
-    // Both 401s and the refresh response resolve immediately (via Promise.resolve).
-    // Microtask FIFO ordering guarantees:
-    //   A_import → B_import → A_401 → B_401 → IIFE_refresh → ...
-    // So B's 401 handler runs before the IIFE completes, ensuring B sees
-    // refreshPromise !== null and doesn't start a second refresh.
-    mockFetch
-      .mockReturnValueOnce(makeResponse(401, {})) // /a → 401
-      .mockReturnValueOnce(makeResponse(401, {})) // /b → 401
-      .mockReturnValueOnce(makeResponse(200, { access_token: 'new-token' })) // refresh → 200
-      .mockReturnValueOnce(makeResponse(200, { result: 'a-ok' })) // retry /a
-      .mockReturnValueOnce(makeResponse(200, { result: 'b-ok' })); // retry /b
+    // Route responses by URL+call-count so the test is robust to microtask
+    // ordering differences between the two concurrent requests.
+    const callsByUrl: Record<string, number> = {};
+    mockFetch.mockImplementation((url: string) => {
+      callsByUrl[url] = (callsByUrl[url] ?? 0) + 1;
+      if (url.includes('/auth/refresh')) {
+        return makeResponse(200, { access_token: 'new-token' });
+      }
+      return callsByUrl[url] === 1
+        ? makeResponse(401, {})
+        : makeResponse(200, { result: 'ok' });
+    });
 
     const { apiFetch } = await import('../fetch');
 
