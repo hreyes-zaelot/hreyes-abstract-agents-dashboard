@@ -1,0 +1,53 @@
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/atoms/Button';
+import { H1 } from '@/components/atoms/Typography';
+import { CreateSpecPanel } from '@/components/organisms/CreateSpecPanel';
+import { SpecDetailPanel } from '@/components/organisms/SpecDetailPanel';
+import { SpecsList } from '@/components/organisms/SpecsList';
+import { useSpecs } from '@/hooks/queries/useSpecs';
+
+export default function SpecsPage() {
+  const [selectedSpecId, setSelectedSpecId] = useState<string | null>(null);
+  const [detailSpecId, setDetailSpecId] = useState<string | null>(null);
+  const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
+
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useSpecs();
+
+  return (
+    <div data-testid="specs-page" className="flex flex-col h-full">
+      <H1>Specs</H1>
+
+      <div data-testid="specs-filter-row" className="flex justify-end py-3">
+        <Button
+          variant="primary"
+          data-testid="specs-create-button"
+          onClick={() => setIsCreatePanelOpen(true)}
+        >
+          Create
+        </Button>
+      </div>
+
+      <SpecsList
+        specs={data?.pages ?? []}
+        selectedSpecId={selectedSpecId}
+        onCardClick={specId => setSelectedSpecId(specId)}
+        onIdClick={specId => setDetailSpecId(specId)}
+        hasNextPage={hasNextPage ?? false}
+        isFetchingNextPage={isFetchingNextPage}
+        fetchNextPage={fetchNextPage}
+      />
+
+      <SpecDetailPanel
+        specId={detailSpecId}
+        onClose={() => setDetailSpecId(null)}
+      />
+
+      <CreateSpecPanel
+        isOpen={isCreatePanelOpen}
+        onClose={() => setIsCreatePanelOpen(false)}
+      />
+    </div>
+  );
+}

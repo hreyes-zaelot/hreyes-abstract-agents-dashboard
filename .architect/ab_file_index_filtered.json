@@ -1,23 +1,297 @@
 {
-  "total_files": 1,
+  "total_files": 34,
   "files": [
     {
-      "file_path": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
+      "file_path": "web/src/components/molecules/SidePanel/__tests__/SidePanel.test.ab",
       "dependencies": [
-        "web/src/app/page.ab",
-        "web/src/app/design-system/page.ab",
-        "web/src/app/layout.ab",
-        "web/src/components/atoms/Button/Button.ab",
-        "web/src/components/atoms/Chip/Chip.ab",
-        "web/src/components/atoms/Typography/Display.ab",
-        "web/src/components/atoms/Typography/H1.ab",
-        "web/src/components/atoms/Typography/H2.ab",
-        "web/src/components/atoms/Typography/Body.ab",
-        "web/src/components/atoms/Typography/Label.ab"
+        "web/src/components/molecules/SidePanel/SidePanel.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for SidePanel component"
+    },
+    {
+      "file_path": "api/src/models/__init__.ab",
+      "dependencies": [
+        "api/src/models/user.ab",
+        "api/src/models/spec.ab"
       ],
       "action": "update",
-      "purpose": "A user navigates from the home page to the Design System page and verifies all sections are rendered",
-      "implementation_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh"
+      "purpose": "Package initialiser that registers all ORM models with SQLAlchemy metadata",
+      "implementation_file": "api/src/models/__init__"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useSpecs.ab",
+      "dependencies": [
+        "web/src/api/specs/index.ab"
+      ],
+      "action": "create",
+      "purpose": "TanStack Query hook for fetching paginated specs list"
+    },
+    {
+      "file_path": "web/src/api/specs/index.ab",
+      "dependencies": [],
+      "action": "update"
+    },
+    {
+      "file_path": "web/src/api/specs/types.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for SpecDetailPanel component"
+    },
+    {
+      "file_path": "api/src/api/spec_routes.ab",
+      "dependencies": [
+        "api/src/services/spec_service.ab",
+        "api/src/schemas/spec.ab"
+      ],
+      "action": "create",
+      "purpose": "Flask Blueprint for spec endpoints (list, detail, create)"
+    },
+    {
+      "file_path": "api/src/schemas/spec.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Pydantic schemas for spec CRUD request/response validation and serialization"
+    },
+    {
+      "file_path": "web/src/components/molecules/SpecCard/SpecCard.ab",
+      "dependencies": [
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/api/specs/types.ab",
+        "web/src/app/globals.css"
+      ],
+      "action": "create",
+      "purpose": "Spec card row component displaying spec summary columns"
+    },
+    {
+      "file_path": "web/src/components/molecules/SidePanel/index.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/components/molecules/SpecCard/index.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "api/src/models/spec.ab",
+      "dependencies": [
+        "core/database.ab",
+        "api/src/models/user.ab"
+      ],
+      "action": "update",
+      "purpose": "SQLAlchemy ORM model for the specs table"
+    },
+    {
+      "file_path": "api/tests/test_specs.ab",
+      "dependencies": [
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab",
+        "api/src/schemas/spec.ab"
+      ],
+      "action": "create",
+      "purpose": "Integration tests for spec endpoints"
+    },
+    {
+      "file_path": "api/src/repositories/spec_repository.ab",
+      "dependencies": [
+        "api/src/models/spec.ab",
+        "api/src/core/database.ab"
+      ],
+      "action": "update",
+      "purpose": "Data access layer for Spec model"
+    },
+    {
+      "file_path": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/SpecsList/SpecsList.ab",
+        "web/src/components/molecules/SpecCard/SpecCard.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab"
+      ],
+      "action": "create",
+      "purpose": "Authenticated user views the specs list and opens a spec detail panel"
+    },
+    {
+      "file_path": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+      "dependencies": [
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/molecules/InputField/InputField.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/hooks/mutations/useCreateSpec.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab"
+      ],
+      "action": "create",
+      "purpose": "Create spec form panel with title and content fields"
+    },
+    {
+      "file_path": "api/src/api/routes.ab",
+      "dependencies": [
+        "api/auth_routes.ab",
+        "api/src/api/spec_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "Main API blueprint that registers all sub-blueprints and the health endpoint",
+      "implementation_file": "api/src/api/routes.py"
+    },
+    {
+      "file_path": "web/src/app/(app)/specs/page.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpecsList/SpecsList.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/hooks/queries/useSpecs.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Typography/H1.ab"
+      ],
+      "action": "update",
+      "purpose": "Specs Dashboard page at /specs route under the (app) group"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecsList/SpecsList.ab",
+      "dependencies": [
+        "web/src/components/molecules/SpecCard/SpecCard.ab",
+        "web/src/api/specs/types.ab"
+      ],
+      "action": "update",
+      "purpose": "Specs list container with infinite scroll"
+    },
+    {
+      "file_path": "web/src/app/(app)/specs/page.test.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for the Specs Dashboard page"
+    },
+    {
+      "file_path": "web/src/components/organisms/CreateSpecPanel/index.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+      "dependencies": [
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/hooks/queries/useSpec.ab",
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/api/specs/types.ab"
+      ],
+      "action": "update",
+      "purpose": "Spec detail slide-in panel showing full spec information"
+    },
+    {
+      "file_path": "web/src/api/specs/specs.api.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecsList/index.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.ab",
+      "dependencies": [
+        "api/migrations/versions/39f0a9b23df5_initial_users_table.ab",
+        "api/src/models/spec.ab"
+      ],
+      "action": "create",
+      "purpose": "Alembic migration that creates the specs table"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecsList/__tests__/SpecsList.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpecsList/SpecsList.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for SpecsList component"
+    },
+    {
+      "file_path": "api/src/services/spec_service.ab",
+      "dependencies": [
+        "api/src/repositories/spec_repository.ab",
+        "api/src/schemas/spec.ab",
+        "api/src/core/errors.ab"
+      ],
+      "action": "update",
+      "purpose": "Business logic for spec operations"
+    },
+    {
+      "file_path": "web/src/components/molecules/SpecCard/__tests__/SpecCard.test.ab",
+      "dependencies": [
+        "web/src/components/molecules/SpecCard/SpecCard.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for SpecCard component"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecDetailPanel/index.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/components/molecules/SidePanel/SidePanel.ab",
+      "dependencies": [
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/app/globals.css"
+      ],
+      "action": "update",
+      "purpose": "Reusable slide-in panel component from the right side of the screen"
+    },
+    {
+      "file_path": "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab"
+      ],
+      "action": "create",
+      "purpose": "Authenticated user creates a new spec via the Create Spec panel"
+    },
+    {
+      "file_path": "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for CreateSpecPanel component"
+    },
+    {
+      "file_path": "web/src/hooks/mutations/useCreateSpec.ab",
+      "dependencies": [
+        "web/src/api/specs/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query mutation hook for creating a spec"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useSpec.ab",
+      "dependencies": [
+        "web/src/api/specs/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching a single spec by ID"
     }
   ]
 }
