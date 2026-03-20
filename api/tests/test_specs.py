@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
+from unittest.mock import patch
 
 import bcrypt
 import pytest
@@ -207,3 +209,91 @@ def test_get_spec_not_found(client: FlaskClient, auth_headers: dict) -> None:
         headers=auth_headers,
     )
     assert response.status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# File creation tests
+# ---------------------------------------------------------------------------
+
+
+def test_create_spec_writes_file(
+    client: FlaskClient,
+    auth_headers: dict,
+    seed_user,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Creating a spec writes the content to {specs_output_dir}/sp-{id}/sp-{id}.md."""
+    monkeypatch.setenv("SPECS_OUTPUT_DIR", str(tmp_path))
+    response = client.post(
+        "/api/specs",
+        json={"title": "File Test", "content": "Spec content here"},
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    spec_id = response.get_json()["id"]
+    spec_file = tmp_path / f"sp-{spec_id}" / f"sp-{spec_id}.md"
+    assert spec_file.exists()
+    assert spec_file.read_text() == "Spec content here"
+
+
+def test_create_spec_succeeds_when_file_write_fails(
+    client: FlaskClient,
+    auth_headers: dict,
+    seed_user,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Spec creation succeeds even when the file write raises an exception."""
+    monkeypatch.setenv("SPECS_OUTPUT_DIR", str(tmp_path))
+    with patch("pathlib.Path.mkdir", side_effect=PermissionError("Permission denied")):
+        response = client.post(
+            "/api/specs",
+            json={"title": "Fail File", "content": "Some content"},
+            headers=auth_headers,
+        )
+    assert response.status_code == 201
+    data = response.get_json()
+    assert data["id"]
+    assert data["title"] == "Fail File"
+
+
+def test_spec_file_path_structure(
+    client: FlaskClient,
+    auth_headers: dict,
+    seed_user,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Spec file is created at {specs_output_dir}/sp-{id}/sp-{id}.md."""
+    monkeypatch.setenv("SPECS_OUTPUT_DIR", str(tmp_path))
+    response = client.post(
+        "/api/specs",
+        json={"title": "Path Test", "content": "path content"},
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    spec_id = response.get_json()["id"]
+    expected_path = tmp_path / f"sp-{spec_id}" / f"sp-{spec_id}.md"
+    assert expected_path.exists(), f"Expected file at {expected_path}"
+
+
+def test_spec_file_content_matches(
+    client: FlaskClient,
+    auth_headers: dict,
+    seed_user,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Written file content matches the spec content from the request exactly."""
+    monkeypatch.setenv("SPECS_OUTPUT_DIR", str(tmp_path))
+    content = "# Heading\n\nBody text"
+    response = client.post(
+        "/api/specs",
+        json={"title": "Content Match", "content": content},
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    spec_id = response.get_json()["id"]
+    spec_file = tmp_path / f"sp-{spec_id}" / f"sp-{spec_id}.md"
+    assert spec_file.read_text() == content

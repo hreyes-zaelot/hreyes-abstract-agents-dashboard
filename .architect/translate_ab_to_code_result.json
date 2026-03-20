@@ -1,19 +1,24 @@
 {
   "success": true,
   "translated_files": [
-    "core/config.ab",
-    "core/database.ab",
-    "repositories/user_repository.ab",
-    "models/user.ab",
-    "core/errors.ab",
-    "api/routes.ab",
-    "app.ab",
-    "api/auth_routes.ab",
-    "schemas/auth.ab",
-    "services/auth_service.ab"
+    "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+    "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
+    "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+    "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.ab",
+    "web/src/components/molecules/MarkdownEditor/index.ab",
+    "api/src/core/config.ab",
+    "api/tests/test_specs.ab",
+    "web/src/components/molecules/MarkdownEditor/__tests__/MarkdownEditor.test.ab",
+    "api/src/services/spec_service.ab",
+    "web/package.json.ab"
   ],
-  "e2e_scripts": [],
+  "e2e_scripts": [
+    {
+      "ab_file": "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
+      "script_file": "web/tests/e2e/user-creates-new-spec.spec.sh"
+    }
+  ],
   "errors": [],
-  "notes": "All 10 files already existed and matched their .ab specifications. No regeneration needed. Ruff lint passed with zero issues on all files.",
+  "notes": "Translation completed successfully with zero lint errors. Key changes: (1) Created MarkdownEditor molecule with TipTap (10 toolbar buttons, controlled value/onChange, data-testids). (2) Created MarkdownEditor barrel index.ts. (3) Updated CreateSpecPanel to add spaceName prop, Space Context row, replace textarea with MarkdownEditor. (4) Updated CreateSpecPanel tests with spaceName prop, MarkdownEditor mock, and new Space Context / MarkdownEditor test cases. (5) Added specs_output_dir field to AppConfig and load_config(). (6) Added file-writing logic to spec_service.create_spec with error isolation. (7) Added 4 new file-creation integration tests to test_specs.py. (8) Added TipTap dependencies to package.json. (9) Updated E2E script to add Space Context assertion (AC3) and MarkdownEditor content filling via click+keyboard.type.",
   "next_step": "validate_mapping"
 }

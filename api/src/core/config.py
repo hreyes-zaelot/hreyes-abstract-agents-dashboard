@@ -28,6 +28,9 @@ class AppConfig:
     db_pool_size: int = 5
     db_max_overflow: int = 10
     db_pool_timeout: int = 30
+    specs_output_dir: str = field(
+        default_factory=lambda: os.environ.get("SPECS_OUTPUT_DIR", "./specs_output")
+    )
 
 
 def load_config() -> AppConfig:
@@ -51,4 +54,5 @@ def load_config() -> AppConfig:
         db_pool_size=int(os.environ.get("DB_POOL_SIZE", "5")),
         db_max_overflow=int(os.environ.get("DB_MAX_OVERFLOW", "10")),
         db_pool_timeout=int(os.environ.get("DB_POOL_TIMEOUT", "30")),
+        specs_output_dir=os.environ.get("SPECS_OUTPUT_DIR", "./specs_output"),
     )

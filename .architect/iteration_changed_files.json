@@ -1,12 +1,12 @@
 [
-  "repositories/user_repository",
-  "schemas/auth",
-  "core/errors",
-  "models/user",
-  "core/database",
-  "core/config",
-  "api/routes",
-  "services/auth_service",
-  "app",
-  "api/auth_routes"
+  "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx",
+  "web/tests/e2e/user-creates-new-spec.spec.sh",
+  "web/src/components/molecules/MarkdownEditor/MarkdownEditor.tsx",
+  "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.tsx",
+  "web/src/components/molecules/MarkdownEditor/index.ts",
+  "api/src/core/config.py",
+  "api/tests/test_specs.py",
+  "web/src/components/molecules/MarkdownEditor/__tests__/MarkdownEditor.test.tsx",
+  "api/src/services/spec_service.py",
+  "web/package.json"
 ]

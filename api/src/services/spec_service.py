@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
+from pathlib import Path
 
+from src.core.config import load_config
 from src.core.errors import ResourceNotFoundError
 from src.repositories import spec_repository
 from src.schemas.spec import (
@@ -38,6 +40,23 @@ def create_spec(owner_id: str, data: CreateSpecRequest) -> SpecDetailResponse:
         owner_id,
         datetime.now(UTC).isoformat(),
     )
+
+    config = load_config()
+    spec_dir = Path(config.specs_output_dir) / f"sp-{spec.id}"
+    try:
+        spec_dir.mkdir(parents=True, exist_ok=True)
+        spec_file = spec_dir / f"sp-{spec.id}.md"
+        spec_file.write_text(data.content)
+        logger.info(
+            "action=write_spec_file spec_id=%s status=success",
+            spec.id,
+        )
+    except Exception as e:
+        logger.error(
+            "action=write_spec_file spec_id=%s error=%s",
+            spec.id,
+            str(e),
+        )
 
     return SpecDetailResponse(
         id=spec.id,

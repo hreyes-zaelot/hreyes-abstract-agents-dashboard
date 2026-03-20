@@ -2,54 +2,102 @@
   "total_files": 10,
   "files": [
     {
-      "file_path": "repositories/user_repository.ab",
-      "dependencies": [],
-      "action": "unchanged"
+      "file_path": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+      "dependencies": [
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/molecules/InputField/InputField.ab",
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/hooks/mutations/useCreateSpec.ab",
+        "web/src/components/atoms/Typography/Body.ab"
+      ],
+      "action": "update",
+      "purpose": "Create spec form panel with title, space context, and markdown editor",
+      "implementation_file": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx"
     },
     {
-      "file_path": "schemas/auth.ab",
-      "dependencies": [],
-      "action": "unchanged"
+      "file_path": "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab"
+      ],
+      "action": "update",
+      "purpose": "Authenticated user creates a new spec via the Create Spec panel",
+      "implementation_file": "web/tests/e2e/user-creates-new-spec.spec.sh"
     },
     {
-      "file_path": "core/errors.ab",
-      "dependencies": [],
-      "action": "unchanged"
+      "file_path": "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Rich Markdown editor molecule with constrained formatting toolbar"
     },
     {
-      "file_path": "models/user.ab",
-      "dependencies": [],
-      "action": "unchanged"
+      "file_path": "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for CreateSpecPanel component",
+      "implementation_file": "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.tsx"
     },
     {
-      "file_path": "core/database.ab",
+      "file_path": "web/src/components/molecules/MarkdownEditor/index.ab",
       "dependencies": [],
-      "action": "unchanged"
+      "action": "create"
     },
     {
-      "file_path": "core/config.ab",
+      "file_path": "api/src/core/config.ab",
       "dependencies": [],
-      "action": "unchanged"
+      "action": "update",
+      "purpose": "Application configuration dataclass with environment variable loading",
+      "implementation_file": "api/src/core/config.py"
     },
     {
-      "file_path": "api/routes.ab",
-      "dependencies": [],
-      "action": "unchanged"
+      "file_path": "api/tests/test_specs.ab",
+      "dependencies": [
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab",
+        "api/src/schemas/spec.ab",
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for spec endpoints",
+      "implementation_file": "api/tests/test_specs.py"
     },
     {
-      "file_path": "services/auth_service.ab",
-      "dependencies": [],
-      "action": "unchanged"
+      "file_path": "web/src/components/molecules/MarkdownEditor/__tests__/MarkdownEditor.test.ab",
+      "dependencies": [
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for MarkdownEditor molecule"
     },
     {
-      "file_path": "app.ab",
-      "dependencies": [],
-      "action": "unchanged"
+      "file_path": "api/src/services/spec_service.ab",
+      "dependencies": [
+        "api/src/repositories/spec_repository.ab",
+        "api/src/schemas/spec.ab",
+        "api/src/core/errors.ab",
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Business logic for spec operations including file creation",
+      "implementation_file": "api/src/services/spec_service.py"
     },
     {
-      "file_path": "api/auth_routes.ab",
+      "file_path": "web/package.json.ab",
       "dependencies": [],
-      "action": "unchanged"
+      "action": "update",
+      "purpose": "NPM package manifest for the Next.js web project",
+      "implementation_file": "web/package.json"
     }
   ]
 }
