@@ -1,11 +1,212 @@
 {
-  "total_files": 1,
+  "total_files": 33,
   "files": [
     {
-      "file_path": "web/src/app/(app)/layout.ab",
+      "file_path": "web/vitest.config.ab",
       "dependencies": [],
       "action": "update",
-      "implementation_file": "web/src/app/(app)/layout.test.tsx"
+      "implementation_file": "web/vitest.config"
+    },
+    {
+      "file_path": "web/vitest.setup.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/vitest.setup"
+    },
+    {
+      "file_path": "web/next.config.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/next.config"
+    },
+    {
+      "file_path": "web/next-env.d.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/next-env.d"
+    },
+    {
+      "file_path": "api/main.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/main"
+    },
+    {
+      "file_path": "api/wsgi.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/wsgi"
+    },
+    {
+      "file_path": "api/migrations/env.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/migrations/env"
+    },
+    {
+      "file_path": "api/tests/conftest.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/tests/conftest"
+    },
+    {
+      "file_path": "api/tests/test_health.ab",
+      "dependencies": [
+        "api/tests/conftest.ab"
+      ],
+      "action": "update",
+      "implementation_file": "api/tests/test_health"
+    },
+    {
+      "file_path": "api/src/__init__.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/src/__init__"
+    },
+    {
+      "file_path": "api/src/core/__init__.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/src/core/__init__"
+    },
+    {
+      "file_path": "api/src/api/__init__.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/src/api/__init__"
+    },
+    {
+      "file_path": "repositories/user_repository.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "schemas/auth.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "core/errors.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "models/user.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "core/database.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "core/config.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "api/routes.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "services/auth_service.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "app.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "api/auth_routes.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "web/src/constants/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/constants/index"
+    },
+    {
+      "file_path": "web/src/api/fetch/types.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/fetch/types"
+    },
+    {
+      "file_path": "web/src/api/fetch/fetch.ab",
+      "dependencies": [
+        "web/src/constants/index.ab",
+        "web/src/store/auth.ab"
+      ],
+      "action": "update",
+      "purpose": "Core authenticated HTTP fetch wrapper with silent token refresh on 401",
+      "implementation_file": "web/src/api/fetch/fetch"
+    },
+    {
+      "file_path": "web/src/api/fetch/methods.ab",
+      "dependencies": [
+        "web/src/api/fetch/fetch.ab"
+      ],
+      "action": "update",
+      "implementation_file": "web/src/api/fetch/methods"
+    },
+    {
+      "file_path": "web/src/api/fetch/index.ab",
+      "dependencies": [
+        "web/src/api/fetch/fetch.ab",
+        "web/src/api/fetch/methods.ab",
+        "web/src/api/fetch/types.ab"
+      ],
+      "action": "update",
+      "implementation_file": "web/src/api/fetch/index"
+    },
+    {
+      "file_path": "api/src/repositories/__init__.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/src/repositories/__init__"
+    },
+    {
+      "file_path": "api/src/models/__init__.ab",
+      "dependencies": [
+        "api/src/models/user.ab",
+        "api/src/models/spec.ab"
+      ],
+      "action": "update",
+      "purpose": "Package initialiser that registers all ORM models with SQLAlchemy metadata",
+      "implementation_file": "api/src/models/__init__"
+    },
+    {
+      "file_path": "api/src/schemas/__init__.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/src/schemas/__init__"
+    },
+    {
+      "file_path": "api/src/services/__init__.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/src/services/__init__"
+    },
+    {
+      "file_path": "api/migrations/versions/39f0a9b23df5_initial_users_table.ab",
+      "dependencies": [
+        "api/src/models/user.ab",
+        "api/src/core/database.ab"
+      ],
+      "action": "update",
+      "implementation_file": "api/migrations/versions/39f0a9b23df5_initial_users_table"
+    },
+    {
+      "file_path": "web/src/app/(app)/providers.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/app/(app)/providers"
     }
   ]
 }
