@@ -1,5 +1,5 @@
 {
-  "step": "review_code",
+  "step": "test_and_fix",
   "spec_id": "ds-01-design-system",
   "spec_name": "ds-01-design-system.spec",
   "iteration": 1,
