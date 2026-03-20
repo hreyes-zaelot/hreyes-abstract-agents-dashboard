@@ -6,6 +6,7 @@ import { Body } from '@/components/atoms/Typography';
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'icon';
   loading?: boolean;
+  fullWidth?: boolean;
   children: ReactNode;
 }
 
@@ -32,6 +33,7 @@ const variantBodyWeight: Record<Variant, BodyWeight> = {
 export const Button = ({
   variant = 'primary',
   loading = false,
+  fullWidth = false,
   disabled,
   children,
   ...props
@@ -40,6 +42,7 @@ export const Button = ({
   const disabledClasses = isDisabled
     ? ' opacity-50 cursor-not-allowed pointer-events-none'
     : '';
+  const widthClass = fullWidth ? ' w-full' : '';
 
   const textContent =
     variant === 'icon' ? (
@@ -55,7 +58,7 @@ export const Button = ({
       data-testid="button"
       disabled={isDisabled}
       aria-busy={loading ? true : undefined}
-      className={`inline-flex items-center justify-center rounded-full ${variantClasses[variant]}${disabledClasses}`}
+      className={`inline-flex items-center justify-center rounded-full ${variantClasses[variant]}${widthClass}${disabledClasses}`}
       {...props}
     >
       {loading && (

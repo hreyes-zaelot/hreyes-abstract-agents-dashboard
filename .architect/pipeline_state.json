@@ -1,8 +1,8 @@
 {
-  "step": "generate_ab_files",
+  "step": "translate_ab_to_code",
   "spec_id": "au-01-login",
   "spec_name": "au-01-login.spec",
   "iteration": 1,
-  "status": "in_progress",
+  "status": "complete",
   "branch_name": "spec/au-01-login-au-01-login-from-ds-02-typography"
 }

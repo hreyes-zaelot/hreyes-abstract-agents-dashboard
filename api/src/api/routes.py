@@ -1,0 +1,19 @@
+"""Main API blueprint that registers all sub-blueprints and the health endpoint."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from flask import Blueprint, jsonify
+
+from src.api.auth_routes import auth_bp
+
+api_bp = Blueprint("api", __name__)
+
+api_bp.register_blueprint(auth_bp, url_prefix="/auth")
+
+
+@api_bp.get("/health")
+def health() -> tuple[Any, int]:
+    """Liveness/readiness health check endpoint."""
+    return jsonify({"status": "healthy"}), 200

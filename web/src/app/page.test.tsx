@@ -1,22 +1,20 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import Home from './page';
 
+vi.mock('next/navigation', () => ({
+  redirect: vi.fn(() => {
+    throw new Error('NEXT_REDIRECT');
+  }),
+}));
+
 describe('Home page', () => {
-  it('renders a welcome heading', () => {
-    render(<Home />);
-    expect(screen.getByRole('heading')).toBeInTheDocument();
-  });
-
-  it('renders a link to the Design System page', () => {
-    render(<Home />);
-    const link = screen.getByRole('link');
-    expect(link).toHaveAttribute('href', '/design-system');
-  });
-
-  it('link text is visible', () => {
-    render(<Home />);
-    const link = screen.getByRole('link');
-    expect(link).toHaveTextContent('Design System');
+  it('redirects to /login', async () => {
+    const { redirect } = await import('next/navigation');
+    try {
+      Home();
+    } catch {
+      // redirect throws in Next.js
+    }
+    expect(redirect).toHaveBeenCalledWith('/login');
   });
 });

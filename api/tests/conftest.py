@@ -6,6 +6,7 @@ from collections.abc import Generator
 
 import pytest
 from flask.testing import FlaskClient
+
 from src.app import create_app
 from src.core.config import AppConfig
 

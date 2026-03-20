@@ -23,6 +23,11 @@
   --font-size-display: 52px;
   --font-size-h1: 32px;
   --font-size-h2: 22px;
+  --font-size-h3: 28px;
   --font-size-label: 11px;
+  --font-size-caption: 13px;
   --font-size-chip: 10px;
+
+  /* Shadow tokens */
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
