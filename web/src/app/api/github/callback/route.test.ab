@@ -1,0 +1,59 @@
+# File: web/src/app/api/github/callback/route.test.ab
+# Purpose: Unit tests for the GitHub OAuth callback Route Handler
+# Dependencies: [web/src/app/api/github/callback/route.ab]
+
+## Overview
+Unit tests for the GitHub OAuth callback Route Handler. Verifies all branches: missing
+params, missing auth cookie, backend failure, and success path.
+
+## Test Cases
+
+- Test: Redirects to /settings?error=missing_params when code is missing
+  - Given: A request to /api/github/callback?state=abc (no code param)
+  - When: GET handler is called
+  - Then: Returns a redirect to /settings?error=missing_params
+
+- Test: Redirects to /settings?error=missing_params when state is missing
+  - Given: A request to /api/github/callback?code=abc (no state param)
+  - When: GET handler is called
+  - Then: Returns a redirect to /settings?error=missing_params
+
+- Test: Redirects to /login when auth cookie is missing
+  - Given: A request with both code and state params but no specrun-auth-token cookie
+  - When: GET handler is called
+  - Then: Returns a redirect to /login
+
+- Test: Redirects to /settings?error=connect_failed when backend returns error
+  - Given: A request with code, state, and valid specrun-auth-token cookie
+  - And: fetch is mocked to return { ok: false, status: 500 }
+  - When: GET handler is called
+  - Then: Returns a redirect to /settings?error=connect_failed
+
+- Test: Redirects to /settings on successful backend response
+  - Given: A request with code, state, and valid specrun-auth-token cookie
+  - And: fetch is mocked to return { ok: true, status: 200 }
+  - When: GET handler is called
+  - Then: Returns a redirect to /settings
+
+- Test: Forwards Authorization Bearer header to backend
+  - Given: A request with code=test_code, state=test_state, and specrun-auth-token=my_jwt
+  - And: fetch is mocked to return { ok: true }
+  - When: GET handler is called
+  - Then: fetch was called with Authorization: Bearer my_jwt header
+
+- Test: Forwards code and state as query params to backend
+  - Given: A request with code=test_code and state=test_state
+  - And: specrun-auth-token cookie is set
+  - And: fetch is mocked to return { ok: true }
+  - When: GET handler is called
+  - Then: fetch was called with URL containing code=test_code and state=test_state as query params
+
+## Test Framework
+Vitest with vi.mock() for fetch
+
+## Notes
+- Create NextRequest instances with appropriate URL and cookies for each test case
+- Mock global fetch using vi.fn() or vi.mock()
+- Assert redirect URLs by checking the Location header or response URL of the NextResponse
+- Use `new NextRequest('http://localhost:3000/api/github/callback?code=x&state=y')` pattern
+- Set cookies on NextRequest via the cookies API or by constructing with appropriate headers

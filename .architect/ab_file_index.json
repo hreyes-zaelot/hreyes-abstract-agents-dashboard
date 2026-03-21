@@ -1,5 +1,5 @@
 {
-  "total_files": 218,
+  "total_files": 220,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -369,6 +369,7 @@
       "file_path": "api/main.ab",
       "dependencies": [],
       "action": "update",
+      "purpose": "Development entrypoint — bootstraps and runs the Flask app locally",
       "implementation_file": "api/main"
     },
     {
@@ -381,6 +382,7 @@
       "file_path": "api/wsgi.ab",
       "dependencies": [],
       "action": "update",
+      "purpose": "WSGI entry point for production servers (gunicorn)",
       "implementation_file": "api/wsgi"
     },
     {
@@ -1576,9 +1578,7 @@
     },
     {
       "file_path": "api/src/services/github_service.ab",
-      "dependencies": [
-        "api/src/core/config.ab"
-      ],
+      "dependencies": [],
       "action": "update",
       "purpose": "Service encapsulating all GitHub API interaction for OAuth, repository listing, and pipeline status",
       "implementation_file": "api/src/services/github_service.py"
@@ -1664,7 +1664,8 @@
         "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
         "web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab",
         "web/src/components/organisms/Sidebar/Sidebar.ab",
-        "api/src/api/github_routes.ab"
+        "api/src/api/github_routes.ab",
+        "web/src/app/api/github/callback/route.ab"
       ],
       "action": "update",
       "purpose": "A user navigates to Settings, connects GitHub, selects a repository, and disconnects",
@@ -1788,6 +1789,20 @@
       "dependencies": [],
       "action": "update",
       "implementation_file": "reports/report-20260320-234349.json"
+    },
+    {
+      "file_path": "web/src/app/api/github/callback/route.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Next.js Route Handler that intercepts the GitHub OAuth provider redirect and forwards to backend"
+    },
+    {
+      "file_path": "web/src/app/api/github/callback/route.test.ab",
+      "dependencies": [
+        "web/src/app/api/github/callback/route.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for the GitHub OAuth callback Route Handler"
     }
   ]
 }

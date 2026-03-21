@@ -1,12 +1,12 @@
 # File: web/tests/e2e/user-connects-github-integration.spec.sh.ab
 # Purpose: A user navigates to Settings, connects GitHub, selects a repository, and disconnects
-# Dependencies: [web/src/app/(app)/settings/page.ab, web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab, web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab, web/src/components/organisms/Sidebar/Sidebar.ab, api/src/api/github_routes.ab]
+# Dependencies: [web/src/app/(app)/settings/page.ab, web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab, web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab, web/src/components/organisms/Sidebar/Sidebar.ab, api/src/api/github_routes.ab, web/src/app/api/github/callback/route.ab]
 
 ## Overview
-Business scenario: a user manages their GitHub integration through the Settings page — connecting their account, selecting a repository, and disconnecting when needed.
+Business scenario: a user manages their GitHub integration through the Settings page — connecting their account, selecting a repository, and disconnecting when needed. The OAuth callback flows through the frontend Route Handler at `/api/github/callback`, which reads the JWT from the `specrun-auth-token` cookie and forwards the authorization code to the backend API.
 
 ## Covers
-web/src/app/(app)/settings/page.tsx, web/src/components/organisms/GitHubIntegration/GitHubIntegration.tsx, web/src/components/molecules/ConfirmDialog/ConfirmDialog.tsx, api/src/api/github_routes.py
+web/src/app/(app)/settings/page.tsx, web/src/components/organisms/GitHubIntegration/GitHubIntegration.tsx, web/src/components/molecules/ConfirmDialog/ConfirmDialog.tsx, web/src/app/api/github/callback/route.ts, api/src/api/github_routes.py
 
 ## Business Actor
 Authenticated user (logged in, no prior GitHub connection)
@@ -15,21 +15,24 @@ Authenticated user (logged in, no prior GitHub connection)
 Connect a GitHub account, select a repository for pipeline data, and be able to disconnect cleanly
 
 ## Business Scenarios
-- Scenario A (happy path): User connects GitHub, selects a repo, sees success confirmation
+- Scenario A (happy path): User connects GitHub via OAuth flow routed through frontend callback, selects a repo, sees success confirmation
 - Scenario B (disconnect): Connected user disconnects, returns to not-connected state
+- Scenario C (callback error): OAuth callback fails, user sees error on settings page
 
 ## Actor Variants
 - New user: no GitHub connection → sees connect button
 - Connected user: has GitHub token → sees connected state with username and repo dropdown
 
 ## Outcome Branches
-- Branch A → Connection succeeds: user sees connected state with username displayed
+- Branch A → Connection succeeds: GitHub redirects to frontend /api/github/callback, frontend forwards to backend, user sees connected state with username displayed
 - Branch B → Repository selected: success indicator appears, repo is stored
 - Branch C → Disconnect confirmed: all GitHub data cleared, returns to connect state
+- Branch D → Callback error: backend returns error during code exchange, user lands on /settings?error=connect_failed
 
 ## Business Boundaries
 - No repositories available: dropdown shows empty list
 - Repository already selected: changing selection replaces the previous one
+- Missing auth cookie during callback: user is redirected to /login
 
 ## Acceptance Criteria
 - AC1: Settings page is accessible via sidebar navigation
@@ -39,6 +42,7 @@ Connect a GitHub account, select a repository for pipeline data, and be able to 
 - AC5: Selecting a repository shows success indicator
 - AC6: Disconnect button opens confirmation dialog
 - AC7: Confirming disconnect returns to not-connected state
+- AC8: OAuth callback routes through frontend /api/github/callback before reaching backend
 
 ## Steps
 1. Open $E2E_BASE_URL/specs (start from main page)
@@ -47,7 +51,7 @@ Connect a GitHub account, select a repository for pipeline data, and be able to 
 4. Assert AC1: Settings page loaded: pwcli eval "document.querySelector('h1').textContent"
 5. Assert AC2: Connect button present: pwcli eval "!!document.querySelector('[data-testid=github-integration] button')"
 6. Take not-connected snapshot → $E2E_ARTIFACTS_DIR/github-integration/not-connected.png
-7. Click 'Connect GitHub' button (mock OAuth flow — seed the user with a GitHub token)
+7. Click 'Connect GitHub' button (mock OAuth flow — seed the user with a GitHub token via backend; the real flow would redirect to GitHub → frontend /api/github/callback → backend /api/github/callback)
 8. Assert AC3: Connected state shows username: pwcli eval "document.querySelector('[data-testid=github-integration]').textContent.includes('Connected as')"
 9. Assert AC4: Repository dropdown is present: pwcli eval "!!document.querySelector('select, [role=listbox], [data-testid=repo-select]')"
 10. Select a repository from the dropdown

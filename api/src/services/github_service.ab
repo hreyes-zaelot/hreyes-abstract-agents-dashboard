@@ -1,6 +1,6 @@
 # File: api/src/services/github_service.ab
 # Purpose: Service encapsulating all GitHub API interaction for OAuth, repository listing, and pipeline status
-# Dependencies: [api/src/core/config.ab]
+# Dependencies: []
 
 ## Overview
 Provides functions that communicate with the GitHub REST API to support OAuth authentication,
@@ -10,26 +10,32 @@ name parsing, file content fetching, and short-TTL caching to avoid rate limitin
 
 ## Interface
 
-### Function: exchange_code_for_token(code: str) -> str
+### Function: exchange_code_for_token(code: str, client_id: str, client_secret: str) -> str
   - Sends a POST request to https://github.com/login/oauth/access_token
-  - Includes client_id, client_secret (from AppConfig), and the provided code
+  - Includes client_id, client_secret (passed as parameters), and the provided code in the request body
   - Sets Accept header to application/json
   - Returns the access_token string from the response
   - Raises an error if the response contains an error field or the request fails
 
 ### Function: get_user_info(access_token: str) -> str
   - Sends a GET request to https://api.github.com/user with Authorization: Bearer header
+  - Sets Accept header to application/vnd.github+json
+  - Sets X-GitHub-Api-Version header to 2022-11-28
   - Returns the "login" field (GitHub username) from the response
   - Raises an error if the request fails
 
 ### Function: list_repositories(access_token: str) -> list[dict]
   - Sends a GET request to https://api.github.com/user/repos with params: type=all, sort=updated, per_page=100
   - Uses Authorization: Bearer header
+  - Sets Accept header to application/vnd.github+json
+  - Sets X-GitHub-Api-Version header to 2022-11-28
   - Returns a list of dicts, each containing: full_name, private, default_branch
   - Only returns the three relevant fields, discarding the rest of the GitHub response
 
 ### Function: get_specs_pipeline_summary(access_token: str, repo_full_name: str) -> dict
   - Lists all branches in the repository via GET /repos/{repo_full_name}/branches (paginated if needed)
+  - Sets Accept header to application/vnd.github+json
+  - Sets X-GitHub-Api-Version header to 2022-11-28
   - Filters branches whose name starts with "spec/" prefix
   - For each matching branch, parses the branch name to extract the spec_id using the pattern "spec/{spec_id}-" (the spec_id is the portion between "spec/" and the first hyphen after it, e.g., "spec/SP-01-some-description" yields spec_id "SP-01")
   - When multiple branches match the same spec_id, selects the most recently updated branch
@@ -55,6 +61,8 @@ name parsing, file content fetching, and short-TTL caching to avoid rate limitin
 ### Internal: _fetch_file_content(access_token: str, repo_full_name: str, branch: str, file_path: str) -> dict | None
   - Fetches a single file's content from the GitHub contents API
   - GET /repos/{repo_full_name}/contents/{file_path}?ref={branch}
+  - Sets Accept header to application/vnd.github+json
+  - Sets X-GitHub-Api-Version header to 2022-11-28
   - Decodes the base64-encoded content field from the response
   - Parses the decoded content as JSON and returns the resulting dict
   - Returns None if the file is not found (HTTP 404)
@@ -66,18 +74,20 @@ name parsing, file content fetching, and short-TTL caching to avoid rate limitin
   - Cache is in-memory (dict-based with timestamp expiry) — no external cache dependency
 
 ## Dependencies
-- api/src/core/config.ab — AppConfig for github_client_id, github_client_secret
+None — config values (client_id, client_secret) are now passed as parameters by the route layer
 
 ## Implementation Notes
 - All GitHub API requests must include a User-Agent header (GitHub API requirement)
-- Accept header should be set to "application/vnd.github.v3+json" for API calls
+- Accept header must be set to "application/vnd.github+json" for all GitHub API calls (not the old "application/vnd.github.v3+json")
+- All GitHub API requests must include header X-GitHub-Api-Version: 2022-11-28
 - Rate limiting: GitHub allows 5000 requests/hour for authenticated users; the caching strategy helps stay well within limits
 - Error handling: network errors and non-2xx responses should raise descriptive exceptions that the route layer can translate to appropriate HTTP error codes
 - The 14 pipeline steps are: initialize, load_specs, load_state, load_external_context, plan, generate_ab_files, generate_templates, generate_skills, validate, build, test, review, report, finalize
 - File content from the GitHub contents API is base64-encoded and must be decoded before JSON parsing
+- exchange_code_for_token receives client_id and client_secret as explicit parameters from the caller (the route), keeping this service decoupled from the app config
 
 ## Examples
-# exchange_code_for_token("abc123") -> "gho_xxxxxxxxxxxx"
+# exchange_code_for_token("abc123", "my_client_id", "my_secret") -> "gho_xxxxxxxxxxxx"
 # get_user_info("gho_xxxxxxxxxxxx") -> "octocat"
 # list_repositories("gho_xxx") -> [{"full_name": "octocat/hello-world", "private": false, "default_branch": "main"}]
 # get_specs_pipeline_summary("gho_xxx", "octocat/my-project") -> {"SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1}, "SP-13": {"step": "build", "status": "RUNNING", "iteration": 2}}

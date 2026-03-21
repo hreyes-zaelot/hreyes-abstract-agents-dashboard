@@ -1,0 +1,155 @@
+{
+  "total_files": 15,
+  "files": [
+    {
+      "file_path": "api/src/models/user.ab",
+      "dependencies": [
+        "api/src/core/database.ab"
+      ],
+      "action": "update",
+      "purpose": "SQLAlchemy ORM model for the users table",
+      "implementation_file": "api/src/models/user.py"
+    },
+    {
+      "file_path": "web/src/app/(app)/settings/page.ab",
+      "dependencies": [
+        "web/src/components/organisms/GitHubIntegration/index.ab",
+        "web/src/components/atoms/Typography/H1.ab"
+      ],
+      "action": "update",
+      "purpose": "Settings page at /settings route under the (app) group",
+      "implementation_file": "web/src/app/(app)/settings/page.test.tsx"
+    },
+    {
+      "file_path": "api/main.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/main"
+    },
+    {
+      "file_path": "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/settings/page.ab",
+        "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
+        "web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab",
+        "web/src/components/organisms/Sidebar/Sidebar.ab",
+        "api/src/api/github_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "A user navigates to Settings, connects GitHub, selects a repository, and disconnects",
+      "implementation_file": "web/tests/e2e/user-connects-github-integration.spec.sh"
+    },
+    {
+      "file_path": "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
+      "dependencies": [
+        "web/src/hooks/queries/useGitHubConnection.ab",
+        "web/src/hooks/queries/useRepositories.ab",
+        "web/src/hooks/mutations/useGitHubActions.ab",
+        "web/src/components/molecules/ConfirmDialog/index.ab",
+        "web/src/components/atoms/Button/Button.ab"
+      ],
+      "action": "update",
+      "purpose": "GitHub Integration settings section organism with connect/disconnect and repository selection",
+      "implementation_file": "web/src/components/organisms/GitHubIntegration/GitHubIntegration.tsx"
+    },
+    {
+      "file_path": "api/tests/test_github.ab",
+      "dependencies": [
+        "api/src/api/github_routes.ab",
+        "api/src/services/github_service.ab",
+        "api/src/schemas/github.ab",
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for GitHub routes covering OAuth flow, repository operations, and pipeline status",
+      "implementation_file": "api/tests/test_github.py"
+    },
+    {
+      "file_path": "web/src/components/organisms/Sidebar/Sidebar.ab",
+      "dependencies": [
+        "web/src/components/molecules/NavButton/NavButton.ab",
+        "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Persistent navigation sidebar organism with logo, nav buttons, and user section",
+      "implementation_file": "web/src/components/organisms/Sidebar/Sidebar.tsx"
+    },
+    {
+      "file_path": "web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/SpecsList/SpecsList.ab",
+        "web/src/components/molecules/SpecCard/SpecCard.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab",
+        "api/src/api/github_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "A user with GitHub connected views pipeline status on specs list and opens detail panel for full breakdown",
+      "implementation_file": "web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh"
+    },
+    {
+      "file_path": "api/src/api/routes.ab",
+      "dependencies": [
+        "api/src/api/auth_routes.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/api/github_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "Main API blueprint that registers all sub-blueprints and the health endpoint",
+      "implementation_file": "api/src/api/routes.py"
+    },
+    {
+      "file_path": "api/src/core/config.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Application configuration dataclass with environment variable loading",
+      "implementation_file": "api/src/core/config.py"
+    },
+    {
+      "file_path": "api/wsgi.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "api/wsgi"
+    },
+    {
+      "file_path": "web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab",
+      "dependencies": [
+        "web/src/components/atoms/Button/Button.ab"
+      ],
+      "action": "update",
+      "purpose": "Reusable confirmation dialog molecule with configurable variant",
+      "implementation_file": "web/src/components/molecules/ConfirmDialog/ConfirmDialog.tsx"
+    },
+    {
+      "file_path": "api/src/services/github_service.ab",
+      "dependencies": [
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Service encapsulating all GitHub API interaction for OAuth, repository listing, and pipeline status",
+      "implementation_file": "api/src/services/github_service.py"
+    },
+    {
+      "file_path": "api/src/schemas/github.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Pydantic schemas for GitHub integration request/response validation",
+      "implementation_file": "api/src/schemas/github.py"
+    },
+    {
+      "file_path": "api/src/api/github_routes.ab",
+      "dependencies": [
+        "api/src/services/github_service.ab",
+        "api/src/schemas/github.ab",
+        "api/src/models/user.ab"
+      ],
+      "action": "update",
+      "purpose": "Flask blueprint for GitHub integration endpoints (OAuth, repository selection, pipeline status)",
+      "implementation_file": "api/src/api/github_routes.py"
+    }
+  ]
+}

@@ -12,6 +12,17 @@ selecting repositories, and retrieving pipeline status for specs.
 ### Blueprint: github_bp
 URL prefix: /github
 
+### Private Function: _make_state_token(user_id: str) -> str
+  - Generates an HMAC-SHA256 CSRF state token tied to the user
+  - Uses JWT_SECRET_KEY from current_app.config as the HMAC secret
+  - Computes hmac.new(secret.encode(), user_id.encode(), hashlib.sha256).hexdigest()
+  - Returns the hex digest string
+
+### Private Function: _verify_state_token(user_id: str, state: str) -> bool
+  - Verifies a CSRF state token by computing the expected HMAC and comparing
+  - Uses hmac.compare_digest for constant-time comparison
+  - Returns True if the state matches, False otherwise
+
 ### Endpoint: GET /status
   - Returns the current user's GitHub connection status
   - Reads github_access_token, github_username, and selected_repository from the User model
@@ -22,19 +33,19 @@ URL prefix: /github
 ### Endpoint: GET /connect
   - Generates a GitHub OAuth authorization URL
   - Constructs the URL using config github_client_id, github_redirect_uri, scope='repo read:user'
-  - Generates a CSRF state token derived from the current JWT identity (e.g., a signed hash of the user ID)
-  - Stores the state token in the user's session or a short-lived cache for later validation
+  - Generates a CSRF state token using _make_state_token(user_id) with the current JWT identity
   - Response body: GitHubConnectResponse { url: str }
   - HTTP 200
 
 ### Endpoint: GET /callback
-  - Handles the OAuth callback from GitHub after user authorizes
-  - Validates the state query parameter against the expected CSRF token
-  - If state is invalid, returns HTTP 400
-  - Calls github_service.exchange_code_for_token(code) to get an access token
+  - Handles the OAuth callback — called by the frontend Route Handler, NOT by a direct browser redirect
+  - Validates the state query parameter using _verify_state_token(user_id, state)
+  - If state is missing or invalid, returns HTTP 400 with { "message": "Invalid state parameter" }
+  - If code is missing, returns HTTP 400 with { "message": "Missing code parameter" }
+  - Calls github_service.exchange_code_for_token(code, client_id=config.github_client_id, client_secret=config.github_client_secret) to get an access token
   - Calls github_service.get_user_info(access_token) to fetch the GitHub username
   - Stores github_access_token and github_username on the current User model and commits
-  - Redirects (HTTP 302) to /settings on the frontend
+  - Returns HTTP 200 with { "message": "Connected", "username": "..." }
 
 ### Endpoint: POST /disconnect
   - Clears github_access_token, github_username, and selected_repository on the current User model
@@ -82,14 +93,17 @@ URL prefix: /github
 - All endpoints are decorated with @jwt_required() to enforce authentication
 - The current user is resolved from the JWT identity and loaded from the database
 - Error responses from GitHub API calls should be caught and returned as HTTP 502 with a descriptive message
-- The /callback endpoint is the only one that performs a redirect rather than returning JSON
-- The state parameter for OAuth uses a signed token to prevent CSRF attacks
+- The /callback endpoint returns JSON (HTTP 200), not a redirect — because the caller is the frontend Route Handler (which includes JWT), not the browser directly
+- CSRF state protection uses HMAC-SHA256 with JWT_SECRET_KEY as the signing secret, binding the state to the user_id
+- The connect endpoint passes client_id and client_secret explicitly to exchange_code_for_token, following the OAuth skill pattern where the route reads config and the service is a pure API caller
 
 ## Examples
 # GET /api/github/status -> 200 {"connected": false, "username": null, "selected_repository": null}
 # GET /api/github/status -> 200 {"connected": true, "username": "octocat", "selected_repository": "octocat/my-project"}
 # GET /api/github/connect -> 200 {"url": "https://github.com/login/oauth/authorize?client_id=...&redirect_uri=...&scope=repo+read:user&state=..."}
-# GET /api/github/callback?code=abc123&state=xyz -> 302 Redirect to /settings
+# GET /api/github/callback?code=abc123&state=valid_hmac -> 200 {"message": "Connected", "username": "octocat"}
+# GET /api/github/callback?code=abc123&state=invalid -> 400 {"message": "Invalid state parameter"}
+# GET /api/github/callback?state=valid_hmac -> 400 {"message": "Missing code parameter"}
 # POST /api/github/disconnect -> 200 {"message": "GitHub account disconnected"}
 # GET /api/github/repositories -> 200 [{"full_name": "octocat/hello-world", "private": false, "default_branch": "main"}]
 # PUT /api/github/repository {"repository": "octocat/hello-world"} -> 200 {"selected_repository": "octocat/hello-world"}

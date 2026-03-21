@@ -4,9 +4,9 @@
 
 ## Overview
 Provides comprehensive integration tests for all GitHub blueprint endpoints. Tests cover
-the OAuth connection flow, repository listing and selection, pipeline status retrieval,
-error handling, and JWT authentication enforcement. GitHub API calls are mocked to avoid
-external dependencies.
+the OAuth connection flow (with HMAC state validation and JSON callback response),
+repository listing and selection, pipeline status retrieval, error handling, and JWT
+authentication enforcement. GitHub API calls are mocked to avoid external dependencies.
 
 ## Interface
 
@@ -22,23 +22,44 @@ external dependencies.
   - Asserts HTTP 200
   - Asserts response body: { connected: true, username: "octocat", selected_repository: "octocat/my-project" }
 
-### Test: test_get_connect_returns_oauth_url
+### Test: test_get_connect_returns_oauth_url_with_hmac_state
   - Authenticated user
   - GET /api/github/connect
   - Asserts HTTP 200
   - Asserts response body contains "url" field
   - Asserts the URL contains github.com/login/oauth/authorize, the configured client_id, scope=repo+read:user, and a state parameter
+  - Extracts the state parameter from the URL and verifies it matches _make_state_token(user_id) computed with JWT_SECRET_KEY and the test user's ID
 
-### Test: test_callback_exchanges_code_and_stores_token
+### Test: test_callback_exchanges_code_and_returns_json
+  - Generates a valid HMAC state token for the test user using _make_state_token(user_id)
   - Mocks github_service.exchange_code_for_token to return "gho_test_token"
   - Mocks github_service.get_user_info to return "testuser"
-  - GET /api/github/callback?code=test_code&state=valid_state (with valid CSRF state)
-  - Asserts HTTP 302 redirect to /settings
+  - GET /api/github/callback?code=test_code&state=<valid_hmac> (with JWT Authorization header)
+  - Asserts HTTP 200 (not 302)
+  - Asserts response body: { "message": "Connected", "username": "testuser" }
   - Asserts user model now has github_access_token="gho_test_token" and github_username="testuser"
 
+### Test: test_callback_passes_client_credentials_to_service
+  - Generates a valid HMAC state token
+  - Mocks github_service.exchange_code_for_token
+  - GET /api/github/callback?code=test_code&state=<valid_hmac>
+  - Asserts exchange_code_for_token was called with (code, client_id=config.github_client_id, client_secret=config.github_client_secret)
+
 ### Test: test_callback_rejects_invalid_state
-  - GET /api/github/callback?code=test_code&state=invalid_state
+  - GET /api/github/callback?code=test_code&state=invalid_state (with JWT Authorization header)
   - Asserts HTTP 400
+  - Asserts response body contains: { "message": "Invalid state parameter" }
+
+### Test: test_callback_rejects_missing_state
+  - GET /api/github/callback?code=test_code (no state param, with JWT Authorization header)
+  - Asserts HTTP 400
+  - Asserts response body contains: { "message": "Invalid state parameter" }
+
+### Test: test_callback_rejects_missing_code
+  - Generates a valid HMAC state token
+  - GET /api/github/callback?state=<valid_hmac> (no code param, with JWT Authorization header)
+  - Asserts HTTP 400
+  - Asserts response body contains: { "message": "Missing code parameter" }
 
 ### Test: test_disconnect_clears_github_fields
   - Authenticated user with GitHub fields populated
@@ -104,7 +125,9 @@ external dependencies.
 ## Implementation Notes
 - Uses pytest fixtures from conftest.ab for test client, database session, and authenticated user
 - All github_service functions are mocked using unittest.mock.patch or pytest-mock
-- The CSRF state validation in callback tests requires generating a valid state token matching the test user's JWT identity
+- CSRF state tokens are generated using _make_state_token helper imported from github_routes module or computed directly via hmac.new(jwt_secret.encode(), user_id.encode(), hashlib.sha256).hexdigest()
+- The callback test must generate a valid HMAC state matching the test user's JWT identity and the app's JWT_SECRET_KEY
+- exchange_code_for_token mock must accept client_id and client_secret keyword arguments
 - Database assertions verify that User model fields are actually persisted, not just returned in the response
 - Each test is independent and does not rely on state from other tests
 - The test for JWT enforcement iterates over all endpoints to ensure none are accidentally left unprotected
@@ -113,8 +136,12 @@ external dependencies.
 # pytest api/tests/test_github.py -v
 # test_get_status_not_connected PASSED
 # test_get_status_connected PASSED
-# test_get_connect_returns_oauth_url PASSED
-# test_callback_exchanges_code_and_stores_token PASSED
+# test_get_connect_returns_oauth_url_with_hmac_state PASSED
+# test_callback_exchanges_code_and_returns_json PASSED
+# test_callback_passes_client_credentials_to_service PASSED
+# test_callback_rejects_invalid_state PASSED
+# test_callback_rejects_missing_state PASSED
+# test_callback_rejects_missing_code PASSED
 # test_disconnect_clears_github_fields PASSED
 # test_get_repositories_returns_list PASSED
 # test_put_repository_stores_selection PASSED

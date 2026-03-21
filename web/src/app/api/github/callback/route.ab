@@ -1,0 +1,45 @@
+# File: web/src/app/api/github/callback/route.ab
+# Purpose: Next.js Route Handler that intercepts the GitHub OAuth provider redirect and forwards to backend
+# Dependencies: []
+
+## Overview
+Server-side GET handler at `/api/github/callback`. GitHub redirects the browser here after
+the user authorizes. This file bridges the browser redirect (which has no JWT) to an
+authenticated backend API call (with JWT from cookie). It extracts `code` and `state` from
+query params, reads the JWT from the `specrun-auth-token` cookie, forwards both to the
+backend callback endpoint, and redirects the user to `/settings` on success or an error
+page on failure.
+
+## Interface
+
+### Export: GET(request) -> Response
+  - Async function exported as a named export `GET`
+  - Accepts a NextRequest object
+  - Returns a NextResponse (always a redirect)
+
+## Dependencies
+- None (standalone Route Handler)
+- Uses `NEXT_PUBLIC_API_URL` environment variable for backend URL (defaults to `http://localhost:5000`)
+- Reads `specrun-auth-token` cookie for the JWT token
+
+## Implementation Notes
+- This is a server-side Route Handler (no 'use client' directive)
+- Uses NextRequest and NextResponse from 'next/server'
+- Extract `code` and `state` from `request.url` searchParams
+- If either `code` or `state` is missing, redirect to `/settings?error=missing_params`
+- Read the JWT token from the `specrun-auth-token` cookie via `request.cookies.get('specrun-auth-token')?.value`
+- If no token is found, redirect to `/login`
+- Forward code and state to backend: `GET ${API_URL}/api/github/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}` with `Authorization: Bearer ${token}` header
+- If backend returns a non-ok response, redirect to `/settings?error=connect_failed`
+- On success, redirect to `/settings`
+- All redirects use `NextResponse.redirect(new URL(path, request.url))`
+
+## Examples
+# Browser: GET /api/github/callback?code=abc123&state=hmac_hash
+#   → reads specrun-auth-token cookie
+#   → calls backend GET /api/github/callback?code=abc123&state=hmac_hash with Authorization header
+#   → redirects to /settings on success
+# Browser: GET /api/github/callback?code=abc123 (missing state)
+#   → redirects to /settings?error=missing_params
+# Browser: GET /api/github/callback?code=abc123&state=xyz (no cookie)
+#   → redirects to /login

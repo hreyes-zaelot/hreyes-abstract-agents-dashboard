@@ -3,19 +3,25 @@
 # Dependencies: []
 
 ## Overview
-Minimal development entrypoint for the Flask application. Adds the project root to `sys.path`, loads configuration via `load_config()`, creates the Flask app via `create_app(config)`, and starts the development server when executed directly. Not used in production (production uses `wsgi.py` + gunicorn).
+Minimal development entrypoint for the Flask application. Loads environment variables from
+`.env` via `load_dotenv()`, adds the project root to `sys.path`, loads configuration via
+`load_config()`, creates the Flask app via `create_app(config)`, and starts the development
+server when executed directly. Not used in production (production uses `wsgi.py` + gunicorn).
 
 ## Interface
 No exported interface. Module-level side effects when run directly:
+- Calls `load_dotenv()` before any config loading to ensure `.env` file values are available
 - Inserts parent directory into `sys.path` so relative imports resolve correctly
 - Creates and stores `app` at module scope (also used if the file is imported directly instead of `wsgi.py`)
 - When executed as `__main__`: calls `app.run(host, port, debug)` using values from config
 
 ## Dependencies
+- `dotenv.load_dotenv` — loads `.env` file into environment variables
 - `src.app.create_app` — application factory
 - `src.core.config.load_config` — reads environment and returns `AppConfig`
 
 ## Implementation Notes
+- `load_dotenv()` must be called FIRST, before `load_config()` or `create_app()`, to ensure environment variables like GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, and other `.env` values are loaded
 - Uses `sys.path.insert(0, ...)` with `Path(__file__).resolve().parent` to handle execution from any working directory
 - `config.host`, `config.port`, and `config.debug` drive the development server parameters
 - The `app` module-level variable is available for import by development tools (e.g., Flask CLI `flask run`)
