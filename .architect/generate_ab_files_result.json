@@ -16,13 +16,13 @@
   "notes": "Implemented OAuth standards alignment across frontend and backend. Key changes: (1) Created new Next.js Route Handler at web/src/app/api/github/callback/route.ab to intercept GitHub OAuth redirects and forward to backend with JWT from specrun-auth-token cookie. (2) Updated github_routes.ab callback endpoint to return JSON 200 instead of 302 redirect, added _make_state_token/_verify_state_token HMAC-SHA256 functions, and pass client_id/client_secret explicitly to service. (3) Updated github_service.ab to accept client_id/client_secret as parameters (removing config dependency), updated Accept header to application/vnd.github+json, and added X-GitHub-Api-Version: 2022-11-28 header to all GitHub API calls. (4) Added load_dotenv() calls to both main.ab and wsgi.ab before config loading. (5) Updated test_github.ab to expect JSON responses from callback, test HMAC state validation, and verify client credential passing. (6) Updated E2E test to reflect the frontend callback routing flow and added dependency on the new route handler.",
   "ab_files": [
     "web/src/app/api/github/callback/route.test.ab",
-    "web/src/app/api/github/callback/route.ab",
-    "api/main.ab",
     "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
     "api/tests/test_github.ab",
     "api/wsgi.ab",
+    "api/src/api/github_routes.ab",
+    "web/src/app/api/github/callback/route.ab",
     "api/src/services/github_service.ab",
-    "api/src/api/github_routes.ab"
+    "api/main.ab"
   ],
   "next_step": "translate_ab_to_code"
 }

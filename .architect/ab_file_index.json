@@ -1662,13 +1662,12 @@
       "dependencies": [
         "web/src/app/(app)/settings/page.ab",
         "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
-        "web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab",
         "web/src/components/organisms/Sidebar/Sidebar.ab",
         "api/src/api/github_routes.ab",
         "web/src/app/api/github/callback/route.ab"
       ],
       "action": "update",
-      "purpose": "A user navigates to Settings, connects GitHub, selects a repository, and disconnects",
+      "purpose": "A user navigates to Settings and initiates GitHub connection via OAuth",
       "implementation_file": "web/tests/e2e/user-connects-github-integration.spec.sh"
     },
     {
