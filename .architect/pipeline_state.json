@@ -1,5 +1,5 @@
 {
-  "step": "test_and_fix",
+  "step": "install_and_start",
   "spec_id": "sp-15-spec-branch-commits",
   "spec_name": "sp-15-spec-branch-commits.spec",
   "iteration": 1,

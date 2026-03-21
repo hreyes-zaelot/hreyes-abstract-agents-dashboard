@@ -2,25 +2,25 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+
+class FigmaRef(BaseModel):
+    """Represents a single Figma file reference."""
+
+    name: str = Field(min_length=1)
+    url: str = Field(min_length=1)
 
 
 class CreateSpecRequest(BaseModel):
     """Input schema for creating a new spec."""
 
-    title: str
-    content: str
-    figma: dict | None = None
+    title: str = Field(min_length=1, max_length=255)
+    content: str = Field(min_length=1)
+    figma: list[FigmaRef] | None = None
     sort: int | None = None
     depends_on: str | None = None
-
-
-class InnerStepResponse(BaseModel):
-    """Serialization schema for a single pipeline inner step."""
-
-    name: str
-    status: str
-    cost: float
+    branch_name: str | None = None
 
 
 class SpecListItemResponse(BaseModel):
@@ -28,6 +28,7 @@ class SpecListItemResponse(BaseModel):
 
     id: str
     title: str
+    branch_name: str | None = None
     pipeline_status: str | None
     iteration_count: int = 0
     inner_steps_count: int = 0
@@ -40,7 +41,14 @@ class SpecDetailResponse(SpecListItemResponse):
     """Full spec representation including content and pipeline details."""
 
     content: str
-    figma: dict | None
+    figma: list[FigmaRef] | None
     sort: int | None
     depends_on: str | None
-    inner_steps: list[InnerStepResponse] = []
+
+
+class FolderSpecResponse(BaseModel):
+    """Serialization schema for a spec parsed from the folder."""
+
+    id: str
+    title: str
+    sort: int | None = None

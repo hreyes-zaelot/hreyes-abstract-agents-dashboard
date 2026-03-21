@@ -128,6 +128,42 @@ def list_repositories(access_token: str) -> list[dict[str, Any]]:
     return result
 
 
+_PIPELINE_STEPS = [
+    "initialize",
+    "load_specs",
+    "load_state",
+    "load_external_context",
+    "plan",
+    "generate_ab_files",
+    "translate_ab_to_code",
+    "validate_mapping",
+    "lint_code",
+    "fix_compilation_errors",
+    "review_code",
+    "test_and_fix",
+    "install_and_start",
+    "e2e_test_and_fix",
+    "final_report",
+]
+
+_STEP_NUMBERS: dict[str, str] = {
+    "initialize": "01",
+    "load_specs": "02",
+    "load_state": "03",
+    "load_external_context": "04",
+    "plan": "05",
+    "generate_ab_files": "06",
+    "translate_ab_to_code": "07",
+    "validate_mapping": "08",
+    "lint_code": "09",
+    "fix_compilation_errors": "10",
+    "review_code": "11",
+    "test_and_fix": "12",
+    "install_and_start": "13",
+    "e2e_test_and_fix": "14",
+}
+
+
 def _parse_spec_id_from_branch(branch_name: str) -> str | None:
     """Extract spec_id from branch names matching spec/{spec_id}-... pattern.
 
@@ -144,6 +180,20 @@ def _parse_spec_id_from_branch(branch_name: str) -> str | None:
     if match:
         return match.group(1)
     return None
+
+
+def _parse_commit_message(message: str) -> tuple[str | None, str | None, str | None]:
+    """Parse a commit message against the pipeline pattern: [STATUS] step_name - description.
+
+    Returns (status, step_name, description) if the pattern matches, else (None, None, None).
+    """
+    import re
+
+    first_line = message.split("\n")[0].strip()
+    match = re.match(r"^\[([A-Z]+)\]\s+(\w+)\s+-\s+(.+)$", first_line)
+    if match:
+        return match.group(1), match.group(2), match.group(3)
+    return None, None, None
 
 
 def _fetch_file_content(
@@ -244,6 +294,129 @@ def get_specs_pipeline_summary(access_token: str, repo_full_name: str) -> dict[s
         }
 
     return result
+
+
+def get_branch_commits(
+    access_token: str,
+    repo_full_name: str,
+    branch_name: str,
+) -> dict[str, Any]:
+    """Return branch commits with pipeline metrics for a given branch.
+
+    Returns a dict with:
+      - commits: list of commit data (including parsed pipeline info and metrics)
+      - summary: aggregated metrics across all pipeline commits
+    """
+    resp = requests.get(
+        f"https://api.github.com/repos/{repo_full_name}/commits",
+        params={"sha": branch_name, "per_page": 100},
+        headers=_github_headers(access_token),
+        timeout=15,
+    )
+    resp.raise_for_status()
+    raw_commits = resp.json()
+
+    pipeline_step_set = set(_PIPELINE_STEPS)
+
+    commits_out: list[dict[str, Any]] = []
+    summary_input_tokens = 0
+    summary_output_tokens = 0
+    summary_cost = 0.0
+    summary_files_added = 0
+    summary_files_modified = 0
+    summary_files_deleted = 0
+
+    for raw in raw_commits:
+        sha = raw["sha"]
+        message = raw["commit"]["message"]
+        date = raw["commit"]["committer"]["date"]
+        author = raw["commit"].get("author", {}).get("name", "unknown")
+
+        parsed_status, step_name, parsed_description = _parse_commit_message(message)
+        is_pipeline_step = step_name in pipeline_step_set if step_name else False
+
+        metrics: dict[str, Any] | None = None
+
+        if is_pipeline_step:
+            input_tokens = 0
+            output_tokens = 0
+            total_cost_usd = 0.0
+
+            # Fetch token metrics from step result file (not for final_report)
+            if step_name != "final_report" and step_name in _STEP_NUMBERS:
+                num = _STEP_NUMBERS[step_name]
+                file_path = f".architect/steps/{num}_{step_name}_result.json"
+                step_data = _fetch_file_content(
+                    access_token, repo_full_name, branch_name, file_path
+                )
+                if step_data:
+                    input_tokens = step_data.get("input_tokens", 0) or 0
+                    output_tokens = step_data.get("output_tokens", 0) or 0
+                    total_cost_usd = step_data.get("total_cost_usd", 0.0) or 0.0
+
+            # Fetch file metrics from commit detail
+            files_added = 0
+            files_modified = 0
+            files_deleted = 0
+            try:
+                detail_resp = requests.get(
+                    f"https://api.github.com/repos/{repo_full_name}/commits/{sha}",
+                    headers=_github_headers(access_token),
+                    timeout=15,
+                )
+                if detail_resp.status_code == 200:
+                    detail = detail_resp.json()
+                    files_list = detail.get("files", [])
+                    for f in files_list:
+                        status_val = f.get("status", "")
+                        if status_val == "added":
+                            files_added += 1
+                        elif status_val == "removed":
+                            files_deleted += 1
+                        else:
+                            files_modified += 1
+            except Exception:  # noqa: BLE001
+                logger.warning("Failed to fetch commit detail for sha %s", sha)
+
+            metrics = {
+                "files_added": files_added,
+                "files_modified": files_modified,
+                "files_deleted": files_deleted,
+                "input_tokens": input_tokens,
+                "output_tokens": output_tokens,
+                "total_cost_usd": total_cost_usd,
+            }
+
+            summary_input_tokens += input_tokens
+            summary_output_tokens += output_tokens
+            summary_cost += total_cost_usd
+            summary_files_added += files_added
+            summary_files_modified += files_modified
+            summary_files_deleted += files_deleted
+
+        commits_out.append({
+            "sha": sha,
+            "message": message,
+            "author": author,
+            "date": date,
+            "is_pipeline_step": is_pipeline_step,
+            "parsed_status": parsed_status,
+            "parsed_step_name": step_name,
+            "parsed_description": parsed_description,
+            "metrics": metrics,
+        })
+
+    return {
+        "commits": commits_out,
+        "summary": {
+            "files_added": summary_files_added,
+            "files_modified": summary_files_modified,
+            "files_deleted": summary_files_deleted,
+            "total_input_tokens": summary_input_tokens,
+            "total_output_tokens": summary_output_tokens,
+            "total_cost_usd": summary_cost,
+        },
+    }
 
 
 def get_spec_pipeline_detail(
