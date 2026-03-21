@@ -7,8 +7,8 @@ const mockReport = {
   completed_at: '2026-03-20T11:02:02Z',
   duration_seconds: 3722,
   status: 'completed',
-  files_created: new Array(52).fill('file.ts'),
-  files_updated: new Array(3).fill('other.ts'),
+  files_created: 52,
+  files_updated: 3,
   tokens_by_skill: {
     code_generation: 45000,
     planning: 12000,

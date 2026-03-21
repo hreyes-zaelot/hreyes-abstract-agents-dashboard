@@ -3,10 +3,14 @@ meta:
   name: GitHubIntegration tests
   subject: web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab
   framework: vitest + react-testing-library
-  mocks:
-    - web/src/hooks/queries/useGitHubConnection: mock connection state (isConnected, username, isLoading)
-    - web/src/hooks/queries/useRepositories: mock repository list
-    - web/src/hooks/mutations/useGitHubActions: mock connectGitHub, disconnectGitHub, useSelectRepository
+
+## Implementation Notes
+- When mocking `useDisconnectGitHub` and `useSelectRepository` (which return `UseMutationResult`), cast partial mocks through `unknown` first: `{ mutate: mockFn } as unknown as ReturnType<typeof useDisconnectGitHub>`. Direct `as ReturnType<...>` cast will fail TypeScript's overlap check.
+
+mocks:
+  - web/src/hooks/queries/useGitHubConnection: mock connection state (isConnected, username, isLoading)
+  - web/src/hooks/queries/useRepositories: mock repository list
+  - web/src/hooks/mutations/useGitHubActions: mock connectGitHub, disconnectGitHub, useSelectRepository
 
 tests:
   - name: renders not-connected state with connect button

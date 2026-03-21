@@ -4,6 +4,10 @@ meta:
   subject: web/src/components/molecules/PipelineStepsTable/PipelineStepsTable.ab
   framework: vitest + react-testing-library
 
+## Implementation Notes
+- StepRowData fields use snake_case: `step_number` (not `number`), `step_name` (not `name`), `input_tokens` (not `inputTokens`), `output_tokens` (not `outputTokens`)
+- Always use snake_case for all StepRowData fields in test data and Partial<StepRowData> overrides
+
 tests:
   - name: renders 14 step rows in correct order
     arrange: render PipelineStepsTable with 14 steps array

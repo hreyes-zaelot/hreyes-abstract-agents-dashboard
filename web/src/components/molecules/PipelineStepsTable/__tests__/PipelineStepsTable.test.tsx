@@ -22,11 +22,11 @@ const PIPELINE_STEPS = [
 ];
 
 const makePendingStep = (name: string, num: number): StepRowData => ({
-  number: num,
-  name,
+  step_number: num,
+  step_name: name,
   status: 'pending',
-  inputTokens: null,
-  outputTokens: null,
+  input_tokens: null,
+  output_tokens: null,
   cost: null,
   error: null,
   isCurrentStep: false,
@@ -37,11 +37,11 @@ const makeCompletedStep = (
   num: number,
   overrides: Partial<StepRowData> = {}
 ): StepRowData => ({
-  number: num,
-  name,
+  step_number: num,
+  step_name: name,
   status: 'success',
-  inputTokens: 1000,
-  outputTokens: 500,
+  input_tokens: 1000,
+  output_tokens: 500,
   cost: 0.1,
   error: null,
   isCurrentStep: false,
@@ -66,8 +66,8 @@ describe('PipelineStepsTable', () => {
   it('completed steps show formatted tokens and cost', () => {
     const steps: StepRowData[] = PIPELINE_STEPS.map((name, i) =>
       makeCompletedStep(name, i + 1, {
-        inputTokens: 12345,
-        outputTokens: 6789,
+        input_tokens: 12345,
+        output_tokens: 6789,
         cost: 0.42,
       })
     );
@@ -91,8 +91,8 @@ describe('PipelineStepsTable', () => {
         ? makeCompletedStep(name, i + 1, {
             status: 'in_progress',
             isCurrentStep: true,
-            inputTokens: null,
-            outputTokens: null,
+            input_tokens: null,
+            output_tokens: null,
             cost: null,
           })
         : makePendingStep(name, i + 1)
@@ -159,8 +159,8 @@ describe('PipelineStepsTable', () => {
     const steps: StepRowData[] = PIPELINE_STEPS.map((name, i) =>
       i < 2
         ? makeCompletedStep(name, i + 1, {
-            inputTokens: 1000,
-            outputTokens: 2000,
+            input_tokens: 1000,
+            output_tokens: 2000,
             cost: 0.1,
           })
         : makePendingStep(name, i + 1)
@@ -185,7 +185,7 @@ describe('PipelineStepsTable', () => {
   it('comma formatting is correct for large token numbers', () => {
     const steps: StepRowData[] = PIPELINE_STEPS.map((name, i) =>
       i === 0
-        ? makeCompletedStep(name, i + 1, { inputTokens: 1234567 })
+        ? makeCompletedStep(name, i + 1, { input_tokens: 1234567 })
         : makePendingStep(name, i + 1)
     );
     render(<PipelineStepsTable steps={steps} pipelineStatus="completed" />);

@@ -4,6 +4,9 @@ meta:
   subject: web/src/components/molecules/ExecutionReport/ExecutionReport.ab
   framework: vitest + react-testing-library
 
+## Implementation Notes
+- `files_created` and `files_updated` in the report prop are NUMBER types (counts), not arrays. Use literal numbers in test data (e.g., `files_created: 52`, not `new Array(52).fill(...)`)
+
 tests:
   - name: renders all 6 report grid cells with correct labels
     arrange: render ExecutionReport with full report data

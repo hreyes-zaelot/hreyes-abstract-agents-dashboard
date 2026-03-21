@@ -38,10 +38,10 @@ const setupNotConnected = () => {
   vi.mocked(useConnectGitHub).mockReturnValue({ connect: mockConnect });
   vi.mocked(useDisconnectGitHub).mockReturnValue({
     mutate: mockDisconnect,
-  } as ReturnType<typeof useDisconnectGitHub>);
+  } as unknown as ReturnType<typeof useDisconnectGitHub>);
   vi.mocked(useSelectRepository).mockReturnValue({
     mutate: mockSelectRepo,
-  } as ReturnType<typeof useSelectRepository>);
+  } as unknown as ReturnType<typeof useSelectRepository>);
 };
 
 const setupConnected = (username = 'octocat', repos: string[] = []) => {
@@ -59,10 +59,10 @@ const setupConnected = (username = 'octocat', repos: string[] = []) => {
   vi.mocked(useConnectGitHub).mockReturnValue({ connect: mockConnect });
   vi.mocked(useDisconnectGitHub).mockReturnValue({
     mutate: mockDisconnect,
-  } as ReturnType<typeof useDisconnectGitHub>);
+  } as unknown as ReturnType<typeof useDisconnectGitHub>);
   vi.mocked(useSelectRepository).mockReturnValue({
     mutate: mockSelectRepo,
-  } as ReturnType<typeof useSelectRepository>);
+  } as unknown as ReturnType<typeof useSelectRepository>);
 };
 
 describe('GitHubIntegration', () => {
