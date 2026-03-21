@@ -1,0 +1,189 @@
+{
+  "success": false,
+  "linters_run": [
+    "ruff (api)",
+    "biome + tsc (web)"
+  ],
+  "summary": {
+    "total_files": 144,
+    "total_issues": 23,
+    "by_severity": {
+      "error": 8,
+      "warning": 15,
+      "info": 0
+    }
+  },
+  "issues": [
+    {
+      "file": "api/build/lib/api/github_routes.py",
+      "line": 1,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (102 > 100)"
+    },
+    {
+      "file": "api/build/lib/api/github_routes.py",
+      "line": 23,
+      "severity": "error",
+      "rule": "F401",
+      "message": "`src.schemas.github.SpecPipelineDetailResponse` imported but unused"
+    },
+    {
+      "file": "api/build/lib/api/github_routes.py",
+      "line": 24,
+      "severity": "error",
+      "rule": "F401",
+      "message": "`src.schemas.github.SpecsPipelineSummaryResponse` imported but unused"
+    },
+    {
+      "file": "api/build/lib/services/github_service.py",
+      "line": 1,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (106 > 100)"
+    },
+    {
+      "file": "api/build/lib/services/github_service.py",
+      "line": 11,
+      "severity": "error",
+      "rule": "F401",
+      "message": "`urllib.parse.urlencode` imported but unused"
+    },
+    {
+      "file": "api/build/lib/services/github_service.py",
+      "line": 84,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (104 > 100)"
+    },
+    {
+      "file": "api/main.py",
+      "line": 14,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "api/main.py",
+      "line": 15,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
+      "line": 8,
+      "severity": "warning",
+      "rule": "I001",
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
+      "line": 10,
+      "severity": "warning",
+      "rule": "UP035",
+      "message": "Import from `collections.abc` instead: `Sequence`"
+    },
+    {
+      "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
+      "line": 18,
+      "severity": "warning",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations"
+    },
+    {
+      "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
+      "line": 19,
+      "severity": "warning",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations"
+    },
+    {
+      "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
+      "line": 20,
+      "severity": "warning",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations"
+    },
+    {
+      "file": "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.py",
+      "line": 10,
+      "severity": "warning",
+      "rule": "UP035",
+      "message": "Import from `collections.abc` instead: `Sequence`"
+    },
+    {
+      "file": "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.py",
+      "line": 17,
+      "severity": "warning",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations"
+    },
+    {
+      "file": "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.py",
+      "line": 18,
+      "severity": "warning",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations"
+    },
+    {
+      "file": "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.py",
+      "line": 19,
+      "severity": "warning",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations"
+    },
+    {
+      "file": "api/migrations/versions/fe8fcb9085d5_add_github_fields_to_users.py",
+      "line": 11,
+      "severity": "warning",
+      "rule": "UP035",
+      "message": "Import from `collections.abc` instead: `Sequence`"
+    },
+    {
+      "file": "api/migrations/versions/fe8fcb9085d5_add_github_fields_to_users.py",
+      "line": 18,
+      "severity": "warning",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations"
+    },
+    {
+      "file": "api/migrations/versions/fe8fcb9085d5_add_github_fields_to_users.py",
+      "line": 19,
+      "severity": "warning",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations"
+    },
+    {
+      "file": "api/migrations/versions/fe8fcb9085d5_add_github_fields_to_users.py",
+      "line": 20,
+      "severity": "warning",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations"
+    },
+    {
+      "file": "api/src/models/spec.py",
+      "line": 3,
+      "severity": "warning",
+      "rule": "I001",
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "file": "api/wsgi.py",
+      "line": 9,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    }
+  ],
+  "auto_fixes_applied": [],
+  "recommendations": [
+    "Fix unused imports in api/ (github_routes.py, github_service.py)",
+    "Reorder module-level imports in api/main.py and api/wsgi.py (should come before sys.path.insert calls)",
+    "Update type annotations in migration files to use Python 3.10+ syntax (X | Y instead of Union)",
+    "Update imports in migration files to use collections.abc instead of typing module",
+    "Reduce line lengths in api/ files to fit within 100 character limit"
+  ],
+  "notes": "Linting found 23 issues in the api/ project. The web/ project passed linting successfully. Issues are primarily fixable code style violations and unused imports. Pipeline will re-translate affected api/ files.",
+  "next_step": "fix_compilation_errors"
+}
