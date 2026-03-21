@@ -1,5 +1,5 @@
 {
-  "step": "test_and_fix",
+  "step": "install_and_start",
   "spec_id": "std-02-oauth-standards-alignment",
   "spec_name": "std-02-oauth-standards-alignment.spec",
   "iteration": 2,
