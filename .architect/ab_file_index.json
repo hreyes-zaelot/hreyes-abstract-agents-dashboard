@@ -1814,8 +1814,9 @@
       "dependencies": [
         "api/src/models/spec.ab"
       ],
-      "action": "create",
-      "purpose": "Alembic migration to add branch_name column to specs table"
+      "action": "update",
+      "purpose": "Alembic migration to add branch_name column to specs table",
+      "implementation_file": "api/migrations/versions/add_branch_name_to_specs.py"
     },
     {
       "file_path": "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab",
@@ -1826,7 +1827,8 @@
         "web/src/components/molecules/CommitRow/index.ab"
       ],
       "action": "update",
-      "purpose": "Data-fetching organism for branch commits with pipeline metrics"
+      "purpose": "Data-fetching organism for branch commits with pipeline metrics",
+      "implementation_file": "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.tsx"
     },
     {
       "file_path": "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab",
@@ -1835,7 +1837,8 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Presentational molecule displaying 6 metric cards in a horizontal bar"
+      "purpose": "Presentational molecule displaying 6 metric cards in a horizontal bar",
+      "implementation_file": "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.tsx"
     },
     {
       "file_path": "web/src/components/molecules/CommitRow/CommitRow.ab",
@@ -1844,7 +1847,8 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Interactive molecule for a single commit row with expand/collapse"
+      "purpose": "Interactive molecule for a single commit row with expand/collapse",
+      "implementation_file": "web/src/components/molecules/CommitRow/CommitRow.tsx"
     },
     {
       "file_path": "web/tests/e2e/user-views-spec-branch-commits.spec.sh.ab",
@@ -1855,8 +1859,9 @@
         "web/src/components/molecules/CommitRow/CommitRow.ab",
         "api/src/api/github_routes.ab"
       ],
-      "action": "create",
-      "purpose": "E2E scenario for viewing branch commits with pipeline metrics on spec detail"
+      "action": "update",
+      "purpose": "E2E scenario for viewing branch commits with pipeline metrics on spec detail",
+      "implementation_file": "web/tests/e2e/user-views-spec-branch-commits.spec.sh"
     },
     {
       "file_path": "web/src/components/atoms/Typography/H3.ab",
@@ -1864,15 +1869,17 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Typography atom for subtitle-level headings"
+      "purpose": "Typography atom for subtitle-level headings",
+      "implementation_file": "web/src/components/atoms/Typography/H3.tsx"
     },
     {
       "file_path": "web/src/components/atoms/Typography/__tests__/H3.test.ab",
       "dependencies": [
         "web/src/components/atoms/Typography/H3.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the H3 typography component"
+      "action": "update",
+      "purpose": "Unit tests for the H3 typography component",
+      "implementation_file": "web/src/components/atoms/Typography/__tests__/H3.test.tsx"
     },
     {
       "file_path": "web/src/components/organisms/BranchCommitsSection/index.ab",
@@ -1880,15 +1887,17 @@
         "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab"
       ],
       "action": "update",
-      "purpose": "Barrel export for BranchCommitsSection"
+      "purpose": "Barrel export for BranchCommitsSection",
+      "implementation_file": "web/src/components/organisms/BranchCommitsSection/index.ts"
     },
     {
       "file_path": "web/src/components/molecules/CommitRow/index.ab",
       "dependencies": [
         "web/src/components/molecules/CommitRow/CommitRow.ab"
       ],
-      "action": "create",
-      "purpose": "Barrel export for CommitRow"
+      "action": "update",
+      "purpose": "Barrel export for CommitRow",
+      "implementation_file": "web/src/components/molecules/CommitRow/index.ts"
     },
     {
       "file_path": "web/src/hooks/queries/useSpecBranchCommits.ab",
@@ -1896,7 +1905,8 @@
         "web/src/api/github/index.ab"
       ],
       "action": "update",
-      "purpose": "TanStack Query hook for fetching branch commits for a spec"
+      "purpose": "TanStack Query hook for fetching branch commits for a spec",
+      "implementation_file": "web/src/hooks/queries/useSpecBranchCommits.ts"
     },
     {
       "file_path": "web/src/components/molecules/MetricsSummaryBar/index.ab",
@@ -1904,39 +1914,44 @@
         "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab"
       ],
       "action": "update",
-      "purpose": "Barrel export for MetricsSummaryBar"
+      "purpose": "Barrel export for MetricsSummaryBar",
+      "implementation_file": "web/src/components/molecules/MetricsSummaryBar/index.ts"
     },
     {
       "file_path": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ab",
       "dependencies": [
         "web/src/hooks/queries/useSpecBranchCommits.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for useSpecBranchCommits hook"
+      "action": "update",
+      "purpose": "Unit tests for useSpecBranchCommits hook",
+      "implementation_file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts"
     },
     {
       "file_path": "web/src/components/molecules/MetricsSummaryBar/__tests__/MetricsSummaryBar.test.ab",
       "dependencies": [
         "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for MetricsSummaryBar component"
+      "action": "update",
+      "purpose": "Unit tests for MetricsSummaryBar component",
+      "implementation_file": "web/src/components/molecules/MetricsSummaryBar/__tests__/MetricsSummaryBar.test.tsx"
     },
     {
       "file_path": "web/src/components/organisms/BranchCommitsSection/__tests__/BranchCommitsSection.test.ab",
       "dependencies": [
         "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for BranchCommitsSection organism"
+      "action": "update",
+      "purpose": "Unit tests for BranchCommitsSection organism",
+      "implementation_file": "web/src/components/organisms/BranchCommitsSection/__tests__/BranchCommitsSection.test.tsx"
     },
     {
       "file_path": "web/src/components/molecules/CommitRow/__tests__/CommitRow.test.ab",
       "dependencies": [
         "web/src/components/molecules/CommitRow/CommitRow.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for CommitRow component"
+      "action": "update",
+      "purpose": "Unit tests for CommitRow component",
+      "implementation_file": "web/src/components/molecules/CommitRow/__tests__/CommitRow.test.tsx"
     }
   ]
 }
