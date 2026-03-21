@@ -1,8 +1,8 @@
 {
-  "step": "translate_ab_to_code",
+  "step": "validate_mapping",
   "spec_id": "std-01-standards-alignment",
   "spec_name": "std-01-standards-alignment.spec",
   "iteration": 1,
-  "status": "success",
+  "status": "in_progress",
   "branch_name": "spec/std-01-standards-alignment-std-01-standards-alignment-from-sp-13-github-pipeline-status"
 }
