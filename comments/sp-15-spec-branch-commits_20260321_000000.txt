@@ -1,0 +1,124 @@
+================================================================================
+ARCHITECTURE EXECUTION REPORT
+Spec: sp-15-spec-branch-commits.spec
+Date: 2026-03-21T00:00:00Z
+Status: SUCCESS
+================================================================================
+
+SUMMARY
+-------
+Successfully implemented SP-15: Spec Branch Commits & Pipeline Metrics.
+This spec replaces the previous 14-step pipeline breakdown view in the Spec
+Detail Panel with a branch-linked commits view showing pipeline step commits
+with per-step token/file metrics and an aggregated summary bar.
+
+CHANGES OVERVIEW
+----------------
+Files Created:   15 AB files → 37 generated code files
+Files Modified:  20 AB files
+Files Deleted:   15 AB files (dead code cleanup)
+
+BACKEND CHANGES (api/)
+- Added `branch_name` column to Spec model (nullable String(255))
+- New Alembic migration chaining after a1b2c3d4e5f6 (create_specs_table)
+- New endpoint: GET /api/github/specs/<spec_id>/commits
+  - Fetches branch commits from GitHub API
+  - Parses pipeline step commit messages ([STATUS] step_name - description)
+  - Collects token metrics from .architect/steps/ result files on branch
+  - Collects file diff stats from GitHub commit detail endpoint
+  - Returns aggregated summary metrics
+- New schemas: BranchCommitResponse, CommitMetricsResponse,
+  CommitsSummaryResponse, BranchCommitsResponse
+- Removed dead code: GET /pipeline/specs/<spec_id> endpoint,
+  get_spec_pipeline_detail function, InnerStepResponse schema,
+  inner_steps field from SpecDetailResponse
+
+FRONTEND CHANGES (web/)
+New components:
+  - H3 (typography atom) — subtitle heading
+  - MetricsSummaryBar (molecule) — 6 metric cards with loading skeleton
+  - CommitRow (molecule) — expandable pipeline step commit row
+  - BranchCommitsSection (organism) — data-fetching container with
+    loading/error/success states
+  - useSpecBranchCommits hook — TanStack Query wrapper
+  - getSpecBranchCommits API function
+
+Modified:
+  - SpecDetailPanel restructured into 3 sections:
+    Header | Spec Detail | Branch Commits (replaces Pipeline Execution)
+  - Added branch_name to Spec/SpecListItem types
+  - Updated barrel exports throughout component tree
+
+Deleted (dead code):
+  PipelineBreakdown, PipelineSummaryRow, PipelineStepsTable,
+  ExecutionReport organisms/molecules and all associated tests,
+  useSpecPipeline hook, getSpecPipeline API function, related types
+
+PIPELINE STAGES
+---------------
+Planning:    SUCCESS — Architectural plan with 15 files to create,
+                       20 to modify, 15 to delete
+Generation:  SUCCESS — All 35 AB files generated (1 skipped: globals.css,
+                       all tokens already present)
+Translation: SUCCESS — 37 code files written, biome + ruff lint clean
+Review:      SKIPPED
+Linting:     FAILED (initial) → Fixed by fix_compilation_errors stage
+             Issues resolved:
+             - Removed stale imports for deleted components in barrel files
+             - Fixed mock data field names in API tests
+             - Resolved TypeScript type mismatches
+Testing:     SUCCESS — 80/80 tests passing after 1 minor mock data fix
+             - API: 30 tests (Python/pytest)
+             - Web: 50 tests (Vitest)
+Install:     SUCCESS — Both api/ and web/ projects installed and started
+E2E:         SUCCESS — User views spec branch commits scenario passing
+
+TEST RESULTS
+------------
+Total:  80
+Passed: 80
+Failed: 0
+
+Fixes applied during test_and_fix:
+- api/tests/test_github.py: Fixed mock response field names to match actual
+  get_branch_commits return shape (parsed_status, parsed_step_name,
+  files_added/modified/deleted vs old incorrect names)
+
+TOKEN USAGE
+-----------
+Total Tokens:    4,905,896
+Input Tokens:    4,633,206
+Output Tokens:      76,214
+
+By Skill:
+  plan:                   1,653,500
+  e2e_test_and_fix:         892,148
+  test_and_fix:             670,322
+  generate_ab_files:        711,473
+  fix_compilation_errors:   535,424
+  lint_code:                196,476
+  install_and_start:        175,961
+  translate_ab_to_code:      70,592
+
+Total Cost: $11.39 USD
+
+ISSUES ENCOUNTERED
+------------------
+1. Lint stage found stale imports for deleted components (PipelineBreakdown,
+   PipelineSummaryRow, PipelineStepsTable, ExecutionReport, useSpecPipeline)
+   in barrel index files — fixed by fix_compilation_errors stage.
+2. Test mock data in test_github.py used incorrect field names for the
+   new BranchCommitsResponse shape — fixed during test_and_fix.
+3. globals.css: Spec referenced --color-neutral-850 (non-existent token);
+   used --color-neutral-900 as nearest allowed value instead.
+
+RECOMMENDATIONS
+---------------
+- Consider adding --color-neutral-850 to the design token palette if the
+  visual distinction between expanded card and row background is insufficient
+  with --color-neutral-900.
+- Migration warnings (UP007, UP035) in older migration files are pre-existing
+  and not introduced by this spec; consider a cleanup pass.
+- The E402 import order issues in api/main.py and api/wsgi.py are pre-existing.
+
+================================================================================

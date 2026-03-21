@@ -1,38 +1,50 @@
 {
-  "spec_name": "std-02-oauth-standards-alignment",
+  "spec_name": "sp-15-spec-branch-commits.spec",
   "timestamp": "2026-03-21T00:00:00Z",
-  "status": "FAILED",
-  "summary": "Pipeline failed at install_and_start stage due to Node.js version incompatibility (18.17.1 incompatible with Next.js requirement in web/)",
+  "status": "SUCCESS",
+  "summary": "Successfully implemented SP-15: Spec Branch Commits & Pipeline Metrics. Replaced the pipeline breakdown view with a branch-linked commits section showing pipeline step commits with per-step token/file metrics. All 80 tests passing.",
   "metrics": {
-    "iterations": 1,
-    "ab_files_created": 220,
-    "code_files_generated": 0,
-    "tests_run": 0,
-    "tests_passed": 0,
-    "total_tokens": 0,
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "tokens_by_skill": {},
-    "total_cost_usd": 0.0
+    "iterations": 2,
+    "ab_files_created": 15,
+    "code_files_generated": 37,
+    "tests_run": 80,
+    "tests_passed": 80,
+    "total_tokens": 4905896,
+    "input_tokens": 4633206,
+    "output_tokens": 76214,
+    "tokens_by_skill": {
+      "plan": 1653500,
+      "generate_ab_files": 711473,
+      "translate_ab_to_code": 70592,
+      "lint_code": 196476,
+      "fix_compilation_errors": 535424,
+      "test_and_fix": 670322,
+      "install_and_start": 175961,
+      "e2e_test_and_fix": 892148
+    },
+    "total_cost_usd": 11.393263349999996
   },
   "stages": {
-    "planning": "unknown",
-    "generation": "unknown",
-    "translation": "unknown",
-    "review": "unknown",
-    "linting": "unknown",
-    "testing": "failed"
+    "planning": "success",
+    "generation": "success",
+    "translation": "success",
+    "review": "skipped",
+    "linting": "fixed",
+    "testing": "success",
+    "install": "success",
+    "e2e": "success"
   },
   "issues": [
-    "install_and_start failed: Node.js version 18.17.1 is incompatible with the Next.js version required by the web/ project",
-    "Pipeline terminated early; no code generation or translation stages completed in this run"
+    "Lint stage found stale imports for deleted components in barrel index files (PipelineBreakdown, PipelineSummaryRow, PipelineStepsTable, ExecutionReport, useSpecPipeline) \u2014 fixed by fix_compilation_errors stage",
+    "Test mock data in test_github.py used incorrect field names for BranchCommitsResponse shape \u2014 fixed during test_and_fix",
+    "Spec referenced non-existent --color-neutral-850 token; used --color-neutral-900 as nearest allowed value"
   ],
   "recommendations": [
-    "Upgrade Node.js in the execution environment to a version compatible with the Next.js version declared in web/package.json",
-    "Add a pre-flight Node.js version check to the pipeline before attempting install/start",
-    "Declare required Node.js version in web/package.json engines field",
-    "Use nvm or volta to pin Node.js version for this project"
+    "Consider adding --color-neutral-850 to design token palette if visual distinction is insufficient with --color-neutral-900",
+    "Pre-existing migration warnings (UP007, UP035) in older migration files warrant a cleanup pass",
+    "Pre-existing E402 import order issues in api/main.py and api/wsgi.py should be addressed"
   ],
-  "needs_human_review": true,
-  "report_file": "comments/unknown_20260321_000000.txt"
+  "needs_human_review": false,
+  "report_file": "comments/sp-15-spec-branch-commits_20260321_000000.txt",
+  "next_step": null
 }
