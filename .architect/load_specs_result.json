@@ -147,8 +147,82 @@
       "content": "# Spec: OAuth Standards Alignment\n\n## Purpose\n\nThe OAuth technology skill has been added and the GitHub technology skill has been updated. This spec brings the existing OAuth and GitHub integration implementation into full conformance with the current standards.\n\n## Scope\n\nReview the frontend and backend OAuth flow \u2014 GitHub connect button, redirect URI construction, callback handling, token exchange, and credential storage \u2014 against the current `oauth` and `github` technology skill definitions. Identify any deviation from the documented conventions and update the implementation to match.\n\nThe technology skills are the single source of truth. Do not invent patterns \u2014 apply exactly what the skills prescribe.\n\n## Acceptance Criteria\n\n### AC1 \u2014 Full OAuth conformance\n\nGIVEN the current `oauth` and `github` technology skills\nWHEN the implementation is compared against them\nTHEN every file, pattern, and convention related to the OAuth flow matches the current standards\nAND no deviations remain\n\n### AC2 \u2014 GitHub callback routed through frontend\n\nGIVEN the OAuth redirect URI points to the frontend (`/api/github/callback`)\nWHEN GitHub redirects after authorization\nTHEN the frontend handles the callback, extracts `code` and `state` params, and forwards them to the backend API with the user's JWT token\nAND the backend exchanges the code for an access token and stores the credentials\n\n### AC3 \u2014 Environment variables loaded correctly\n\nGIVEN `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are defined in the backend `.env` file\nWHEN the backend constructs the OAuth authorize URL or exchanges the code\nTHEN those values are read from the environment\nAND the `.env` file is loaded via `python-dotenv` at startup\n\n### AC4 \u2014 Existing behavior preserved\n\nGIVEN the project has existing functionality\nWHEN OAuth standards are applied\nTHEN all existing features continue to work as specified by their original specs\nAND all existing tests pass\n",
       "depends_on": "std-01-standards-alignment",
       "figma": []
+    },
+    {
+      "id": "613be281-e4fc-4f1e-bfbf-7d4723ef0d63",
+      "name": "613be281-e4fc-4f1e-bfbf-7d4723ef0d63.spec",
+      "sort": null,
+      "content": "...",
+      "depends_on": null,
+      "figma": [
+        {
+          "name": "Overview",
+          "url": "https://figma.com/design/abc"
+        }
+      ]
+    },
+    {
+      "id": "9f534a35-eaab-4224-9cbb-3e564c6e6f05",
+      "name": "9f534a35-eaab-4224-9cbb-3e564c6e6f05.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "a0b92f4b-0253-4124-8ab7-fb6fc13f57b8",
+      "name": "a0b92f4b-0253-4124-8ab7-fb6fc13f57b8.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "a9d1902b-9691-48ea-8912-7dc0a7f49c96",
+      "name": "a9d1902b-9691-48ea-8912-7dc0a7f49c96.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "ac489af1-84d4-4ad6-844d-b3c9d87b7f86",
+      "name": "ac489af1-84d4-4ad6-844d-b3c9d87b7f86.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "b73c4db9-ac80-4ffd-a60d-533d37ff4f10",
+      "name": "b73c4db9-ac80-4ffd-a60d-533d37ff4f10.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "bda09acd-a2d8-4b6c-a865-e376cb7487dd",
+      "name": "bda09acd-a2d8-4b6c-a865-e376cb7487dd.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "c07f4c1a-21eb-4b58-9a11-4c233ebb3caa",
+      "name": "c07f4c1a-21eb-4b58-9a11-4c233ebb3caa.spec",
+      "sort": null,
+      "content": "...",
+      "depends_on": null,
+      "figma": [
+        {
+          "name": "Overview",
+          "url": "https://figma.com/design/abc"
+        }
+      ]
     }
   ],
-  "specs_count": 16,
+  "specs_count": 24,
   "next_step": "load_state"
 }
