@@ -1,5 +1,5 @@
 {
-  "step": "validate_mapping",
+  "step": "lint_code",
   "spec_id": "sp-13-github-pipeline-status",
   "spec_name": "sp-13-github-pipeline-status.spec",
   "iteration": 1,
