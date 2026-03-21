@@ -11,10 +11,10 @@ concurrent deduplication, and redirect-on-failure).
 
 ### Base behavior
 
-#### test_successful_request_returns_parsed_json
+#### test_successful_request_returns_api_response_with_data
   - Given: global.fetch mock returns a 200 response with JSON body { id: "1", name: "Test" }
   - When: apiFetch("/users/1") is called
-  - Then: resolves with { id: "1", name: "Test" }
+  - Then: resolves with { ok: true, status: 200, error: null, details: null, data: { id: "1", name: "Test" } }
 
 #### test_attaches_authorization_header_when_token_exists
   - Given: auth store has token "access-abc"
@@ -26,10 +26,20 @@ concurrent deduplication, and redirect-on-failure).
   - When: apiFetch("/users", { method: "POST", body: JSON.stringify({}) }) is called
   - Then: global.fetch was called with Content-Type header "application/json"
 
-#### test_throws_error_with_message_from_response
-  - Given: global.fetch mock returns 400 with JSON body { message: "Bad input" }
+#### test_error_returns_api_response_with_error_and_details
+  - Given: global.fetch mock returns 400 with JSON body { code: "BAD_REQUEST", message: "Bad input", details: null }
   - When: apiFetch("/users") is called
-  - Then: throws Error with message "Bad input"
+  - Then: resolves with { ok: false, status: 400, error: "Bad input", details: null, data: null }
+
+#### test_validation_error_returns_field_level_details
+  - Given: global.fetch mock returns 422 with JSON body { code: "VALIDATION_ERROR", message: "Invalid input", details: [{ field: "email", error: "Invalid format" }] }
+  - When: apiFetch("/users") is called
+  - Then: resolves with { ok: false, status: 422, error: "Invalid input", details: [{ field: "email", error: "Invalid format" }], data: null }
+
+#### test_non_json_error_returns_generic_message
+  - Given: global.fetch mock returns 500 with non-JSON body
+  - When: apiFetch("/users") is called
+  - Then: resolves with { ok: false, status: 500, error: "Request failed with status 500", details: null, data: null }
 
 ### 401 interception — refresh succeeds
 
@@ -40,7 +50,7 @@ concurrent deduplication, and redirect-on-failure).
   - Then: the refresh endpoint was called with Authorization "Bearer valid-refresh"
   - And: setAuth was called with ("new-token", "valid-refresh", user)
   - And: the retried request used Authorization "Bearer new-token"
-  - And: resolves with { data: "ok" }
+  - And: resolves with { ok: true, status: 200, error: null, details: null, data: { data: "ok" } }
 
 ### 401 interception — refresh fails
 

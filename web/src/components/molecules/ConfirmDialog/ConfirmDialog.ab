@@ -9,31 +9,32 @@ A reusable modal confirmation dialog molecule. Displays a centered dialog box ov
 - Named export: `ConfirmDialog`
 - Named export: `ConfirmDialogProps` (TypeScript interface)
 
-```
-interface ConfirmDialogProps {
-  isOpen: boolean
-  onConfirm: () => void
-  onCancel: () => void
-  title: string
-  message: string
-  confirmLabel?: string    // default: 'Confirm'
-  cancelLabel?: string     // default: 'Cancel'
-  variant?: 'default' | 'destructive'  // default: 'default'
-}
-```
+### Props
+  - open: boolean — controls dialog visibility
+  - onConfirm: () => void — called when confirm button is clicked
+  - onCancel: () => void — called when cancel button or Escape key is pressed
+  - title: string — dialog heading text
+  - message: string — dialog body text
+  - confirmLabel?: string — label for confirm button (default: 'Confirm')
+  - cancelLabel?: string — label for cancel button (default: 'Cancel')
+  - variant?: 'default' | 'destructive' — affects confirm button styling (default: 'default')
 
 ## Dependencies
 - web/src/components/atoms/Button/Button.ab — use Button atom for cancel (secondary variant) and confirm (primary or destructive variant) actions
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
-- `data-testid="confirm-dialog"`
-- When isOpen is false, the component renders nothing
+- `data-testid="confirm-dialog"` on the native `<dialog>` element
+- Uses the native HTML `<dialog>` element — the component always renders the `<dialog>` in the DOM
+- Visibility is controlled via `dialog.showModal()` / `dialog.close()` methods, NOT via conditional rendering or CSS display toggle
+- Use a `useRef` to obtain the dialog element reference
+- Use a `useEffect` that watches the `open` prop: when `open` becomes true, call `dialogRef.current.showModal()`; when `open` becomes false, call `dialogRef.current.close()`
 
-### Modal Overlay
-- Full-screen fixed overlay, centered content
-- Semi-transparent backdrop (dark overlay behind the dialog)
+### Native Dialog Backdrop
+- The native `<dialog>` element provides a `::backdrop` pseudo-element when opened via `showModal()`
+- Style the backdrop with semi-transparent dark overlay via CSS (the `::backdrop` pseudo-element)
 - Clicking the backdrop area does not close the dialog (only Cancel button or Escape key)
+- To prevent the native Escape key from closing the dialog without calling onCancel, listen for the `cancel` event on the dialog element and call `event.preventDefault()`, then call `onCancel()` instead
 
 ### Dialog Box
 - `--color-neutral-800` background
@@ -50,23 +51,13 @@ interface ConfirmDialogProps {
   - Confirm button: use Button atom with primary variant (default) or destructive styling (when variant is 'destructive'), label from confirmLabel prop
 
 ### Keyboard Handling
-- Escape key press calls onCancel
-- Register keydown listener when dialog is open, clean up when closed
+- The native `<dialog>` element handles Escape key via the `cancel` event
+- Intercept the `cancel` event to call `onCancel` (see above)
 
 ### Accessibility
-- Dialog should trap focus within itself when open
-- Use appropriate ARIA role="dialog" and aria-modal="true"
+- The native `<dialog>` element with `showModal()` provides built-in modal semantics (role="dialog", aria-modal="true", focus trapping, inert background)
 - aria-labelledby pointing to the title element
 
 ## Examples
-```
-<ConfirmDialog
-  isOpen={true}
-  onConfirm={handleConfirm}
-  onCancel={handleCancel}
-  title="Delete Item"
-  message="Are you sure you want to delete this item? This action cannot be undone."
-  variant="destructive"
-  confirmLabel="Delete"
-/>
-```
+- Open a destructive confirmation: pass open=true, variant='destructive', title="Delete Item", message="Are you sure?", confirmLabel="Delete"
+- Default confirmation: pass open=true, title="Confirm Action", message="Proceed?"

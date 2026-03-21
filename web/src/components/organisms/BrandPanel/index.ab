@@ -5,5 +5,4 @@ meta:
 
 exports:
   - source: ./BrandPanel
-    named: [BrandPanel]
-    default: BrandPanel
+    named: [BrandPanel, BrandPanelProps]

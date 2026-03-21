@@ -1,4 +1,4 @@
-# File: web/src/components/organisms/Sidebar/Sidebar.tsx
+# File: web/src/components/organisms/Sidebar/Sidebar.ab
 # Purpose: Persistent navigation sidebar organism with logo, nav buttons, and user section
 # Dependencies: [web/src/components/molecules/NavButton/NavButton.ab, web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/Body.ab, web/src/app/globals.css.ab]
 
@@ -9,13 +9,8 @@ The top-level sidebar organism that orchestrates the full sidebar layout: logo a
 - Named export: `Sidebar`
 - Named export: `SidebarProps` (TypeScript interface)
 
-```
-interface SidebarProps {
-  spaceName?: string
-}
-```
-
-- `spaceName` is optional — passed through to UserAvatarMenu
+Props:
+  - spaceName: string (optional) — passed through to UserAvatarMenu
 
 ## Dependencies
 - `web/src/components/molecules/NavButton/NavButton.ab` — for each navigation item
@@ -47,7 +42,7 @@ Static array (defined outside the component or as a module-level constant):
 
 ### Sidebar Container (Desktop — `lg` breakpoint and above)
 - Fixed left position, full viewport height
-- Width: 240px (Tailwind `w-60`)
+- Width: 240px
 - Background: `--color-neutral-950`
 - Vertical flex column
 - Padding: `--spacing-4` (16px) all sides
@@ -61,8 +56,8 @@ Static array (defined outside the component or as a module-level constant):
 - **Logo badge**: 36px square, `--radius-lg` (8px) rounded rectangle, background `--color-primary-400`
   - Contains "SR" text in `--color-neutral-950`, `--font-size-sm` (14px), `--font-weight-bold`
   - Flex centered content
-- **"SpecRun" text**: white, 16px (Tailwind `text-base`), `--font-weight-bold`
-  - Rendered via Body with `weight="bold"`, `as="span"`, and className override for font size
+- **"SpecRun" text**: white, 16px, `--font-weight-bold`
+  - Rendered via Body Typography atom with `weight="bold"`, `as="span"`, and font size override
 
 ### Navigation Section (middle, flex-grow)
 - Vertical flex column
@@ -88,7 +83,5 @@ Static array (defined outside the component or as a module-level constant):
   - Slide-over animates in from left (translate-x transition)
 
 ## Examples
-```
-<Sidebar spaceName="Acme Corp" />
-<Sidebar />
-```
+- Sidebar with spaceName="Acme Corp"
+- Sidebar with no props (spaceName omitted)

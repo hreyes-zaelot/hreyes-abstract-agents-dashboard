@@ -1,4 +1,4 @@
-# File: web/src/app/page.test.tsx
+# File: web/src/app/page.test.ab
 # Purpose: Unit tests for the home page redirect behavior
 # Dependencies: [web/src/app/page.ab]
 

@@ -1,6 +1,6 @@
 # File: api/tests/test_auth.ab
 # Purpose: Integration tests for authentication endpoints (login, register, refresh)
-# Dependencies: [app.ab, models/user.ab]
+# Dependencies: [api/src/app.ab, api/src/models/user.ab]
 
 ## Overview
 Tests the auth API endpoints end-to-end using the Flask test client. Covers

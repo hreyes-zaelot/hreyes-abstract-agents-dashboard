@@ -5,5 +5,4 @@ meta:
 
 exports:
   - source: ./PipelineSummaryRow
-    named: [PipelineSummaryRow]
-    default: PipelineSummaryRow
+    named: [PipelineSummaryRow, PipelineSummaryRowProps]

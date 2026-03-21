@@ -41,15 +41,13 @@ interface NavButtonProps {
 - Background: `--color-neutral-700`
 - 4px left accent bar with `--color-primary-400`, corner radius 2px
 - Text color: white
-- Label rendered via Body with `weight="semibold"`, `as="span"`
-- Font size: `--font-size-caption` (13px) — applied via className on Body
+- Label rendered via Label atom with `weight="semibold"` — Label uses `--font-size-label` (11px) which is the closest typography atom to caption size. Alternatively, use Body with `as="span"` and apply font-size override on the parent wrapper element rather than via className on Body.
 
 ### Inactive State
 - Background: transparent (no background)
 - No accent bar
 - Text color: `--color-neutral-400`
-- Label rendered via Body with default weight (regular), `as="span"`
-- Font size: `--font-size-caption` (13px) — applied via className on Body
+- Label rendered via Label atom with default weight (semibold), or Body with `as="span"` with font-size controlled by the parent wrapper element
 
 ### Icon
 - 14px size

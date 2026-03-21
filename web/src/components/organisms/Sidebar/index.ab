@@ -1,4 +1,4 @@
-# File: web/src/components/organisms/Sidebar/index.ts
+# File: web/src/components/organisms/Sidebar/index.ab
 # Purpose: Barrel export for Sidebar organism
 # Dependencies: [web/src/components/organisms/Sidebar/Sidebar.ab]
 

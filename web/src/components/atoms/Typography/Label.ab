@@ -14,8 +14,7 @@ interface LabelProps<T extends ElementType = 'span'> {
   children: React.ReactNode
   weight?: 'regular' | 'medium' | 'semibold' | 'bold'
   as?: T
-  className?: string
-  // Plus all HTML attributes of the underlying element (via ComponentPropsWithoutRef<T>)
+  // Plus all HTML attributes of the underlying element (via ComponentPropsWithoutRef<T>), except className
 }
 ```
 
@@ -37,7 +36,8 @@ interface LabelProps<T extends ElementType = 'span'> {
 - Color: `currentColor` (inherits from parent)
 - Weight prop maps to: regular → `font-normal`, medium → `font-medium`, semibold → `font-semibold`, bold → `font-bold`
 - Compose classes with template literals (no cn/clsx)
-- Additional `className` is appended to base classes
+- No className prop — styling is controlled entirely through the weight and as props
+- The Omit on ComponentPropsWithoutRef should also exclude 'className' to prevent passthrough: `Omit<ComponentPropsWithoutRef<T>, keyof LabelProps<T> | 'className'>`
 
 ## Examples
 ```

@@ -1,5 +1,5 @@
 {
-  "total_files": 211,
+  "total_files": 216,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -463,9 +463,9 @@
     {
       "file_path": "api/src/services/auth_service.ab",
       "dependencies": [
-        "repositories/user_repository.ab",
-        "schemas/auth.ab",
-        "core/errors.ab"
+        "api/src/repositories/user_repository.ab",
+        "api/src/schemas/auth.ab",
+        "api/src/core/errors.ab"
       ],
       "action": "update",
       "purpose": "Business logic for authentication (login, register, refresh)",
@@ -484,8 +484,8 @@
     {
       "file_path": "api/src/repositories/user_repository.ab",
       "dependencies": [
-        "models/user.ab",
-        "core/database.ab"
+        "api/src/models/user.ab",
+        "api/src/core/database.ab"
       ],
       "action": "update",
       "purpose": "Data access layer for User model",
@@ -534,10 +534,10 @@
     {
       "file_path": "api/src/app.ab",
       "dependencies": [
-        "core/config.ab",
-        "core/database.ab",
-        "core/errors.ab",
-        "api/routes.ab"
+        "api/src/core/config.ab",
+        "api/src/core/database.ab",
+        "api/src/core/errors.ab",
+        "api/src/api/routes.ab"
       ],
       "action": "update",
       "purpose": "Application factory that assembles and configures the Flask application",
@@ -546,7 +546,7 @@
     {
       "file_path": "api/src/models/user.ab",
       "dependencies": [
-        "core/database.ab"
+        "api/src/core/database.ab"
       ],
       "action": "update",
       "purpose": "SQLAlchemy ORM model for the users table",
@@ -579,8 +579,8 @@
     {
       "file_path": "api/src/api/auth_routes.ab",
       "dependencies": [
-        "services/auth_service.ab",
-        "schemas/auth.ab"
+        "api/src/services/auth_service.ab",
+        "api/src/schemas/auth.ab"
       ],
       "action": "update",
       "purpose": "Flask Blueprint for authentication endpoints (login, register, refresh)",
@@ -613,8 +613,8 @@
     {
       "file_path": "api/tests/test_auth.ab",
       "dependencies": [
-        "app.ab",
-        "models/user.ab"
+        "api/src/app.ab",
+        "api/src/models/user.ab"
       ],
       "action": "update",
       "purpose": "Integration tests for authentication endpoints (login, register, refresh)",
@@ -695,7 +695,7 @@
     {
       "file_path": "api/src/api/routes.ab",
       "dependencies": [
-        "api/auth_routes.ab",
+        "api/src/api/auth_routes.ab",
         "api/src/api/spec_routes.ab",
         "api/src/api/github_routes.ab"
       ],
@@ -720,13 +720,15 @@
       "file_path": "web/src/api/fetch/types.ab",
       "dependencies": [],
       "action": "update",
+      "purpose": "Shared TypeScript types for the fetch API layer",
       "implementation_file": "web/src/api/fetch/types"
     },
     {
       "file_path": "web/src/api/fetch/fetch.ab",
       "dependencies": [
         "web/src/constants/index.ab",
-        "web/src/store/auth.ab"
+        "web/src/store/auth.ab",
+        "web/src/api/fetch/types.ab"
       ],
       "action": "update",
       "purpose": "Core authenticated HTTP fetch wrapper with silent token refresh on 401",
@@ -735,9 +737,11 @@
     {
       "file_path": "web/src/api/fetch/methods.ab",
       "dependencies": [
-        "web/src/api/fetch/fetch.ab"
+        "web/src/api/fetch/fetch.ab",
+        "web/src/api/fetch/types.ab"
       ],
       "action": "update",
+      "purpose": "Typed HTTP method convenience wrappers built on top of apiFetch",
       "implementation_file": "web/src/api/fetch/methods"
     },
     {
@@ -850,7 +854,7 @@
       "file_path": "web/src/components/molecules/SidePanel/SidePanel.ab",
       "dependencies": [
         "web/src/components/atoms/Button/Button.ab",
-        "web/src/app/globals.css"
+        "web/src/app/globals.css.ab"
       ],
       "action": "update",
       "purpose": "Reusable slide-in panel component from the right side of the screen",
@@ -868,7 +872,7 @@
     {
       "file_path": "api/src/models/spec.ab",
       "dependencies": [
-        "core/database.ab",
+        "api/src/core/database.ab",
         "api/src/models/user.ab"
       ],
       "action": "update",
@@ -963,7 +967,7 @@
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/api/specs/types.ab",
         "web/src/api/github/types.ab",
-        "web/src/app/globals.css"
+        "web/src/app/globals.css.ab"
       ],
       "action": "update",
       "purpose": "Spec card row component displaying spec summary columns",
@@ -1178,7 +1182,8 @@
     {
       "file_path": "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
       "dependencies": [
-        "web/src/app/globals.css.ab"
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Label.ab"
       ],
       "action": "update",
       "purpose": "Rich Markdown editor molecule with constrained formatting toolbar",
@@ -1700,6 +1705,70 @@
       "dependencies": [],
       "action": "update",
       "implementation_file": "web/src/app/(public)/layout.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/index.ab",
+      "dependencies": [
+        "web/src/components/atoms/Button/index.ab",
+        "web/src/components/atoms/Chip/index.ab",
+        "web/src/components/atoms/Typography/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Level-aggregation barrel for all atom components"
+    },
+    {
+      "file_path": "web/src/components/molecules/index.ab",
+      "dependencies": [
+        "web/src/components/molecules/InputField/index.ab",
+        "web/src/components/molecules/SpecCard/index.ab",
+        "web/src/components/molecules/SidePanel/index.ab",
+        "web/src/components/molecules/NavButton/index.ab",
+        "web/src/components/molecules/UserAvatarMenu/index.ab",
+        "web/src/components/molecules/ConfirmDialog/index.ab",
+        "web/src/components/molecules/PipelineSummaryRow/index.ab",
+        "web/src/components/molecules/PipelineStepsTable/index.ab",
+        "web/src/components/molecules/ExecutionReport/index.ab",
+        "web/src/components/molecules/MarkdownEditor/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Level-aggregation barrel for all molecule components"
+    },
+    {
+      "file_path": "web/src/components/organisms/index.ab",
+      "dependencies": [
+        "web/src/components/organisms/LoginForm/index.ab",
+        "web/src/components/organisms/BrandPanel/index.ab",
+        "web/src/components/organisms/CreateUserForm/index.ab",
+        "web/src/components/organisms/SpecsList/index.ab",
+        "web/src/components/organisms/SpecDetailPanel/index.ab",
+        "web/src/components/organisms/CreateSpecPanel/index.ab",
+        "web/src/components/organisms/Sidebar/index.ab",
+        "web/src/components/organisms/GitHubIntegration/index.ab",
+        "web/src/components/organisms/PipelineBreakdown/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Level-aggregation barrel for all organism components"
+    },
+    {
+      "file_path": "web/src/components/index.ab",
+      "dependencies": [
+        "web/src/components/atoms/index.ab",
+        "web/src/components/molecules/index.ab",
+        "web/src/components/organisms/index.ab"
+      ],
+      "action": "create",
+      "purpose": "Top-level component barrel re-exporting all atomic design levels"
+    },
+    {
+      "file_path": "web/src/api/index.ab",
+      "dependencies": [
+        "web/src/api/fetch/index.ab",
+        "web/src/api/auth/index.ab",
+        "web/src/api/specs/index.ab",
+        "web/src/api/github/index.ab"
+      ],
+      "action": "create",
+      "purpose": "Top-level API barrel re-exporting all feature modules"
     }
   ]
 }

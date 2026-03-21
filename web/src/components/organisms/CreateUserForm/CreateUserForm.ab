@@ -7,6 +7,8 @@ meta:
   dependencies:
     - web/src/components/molecules/InputField/InputField.ab
     - web/src/components/atoms/Button/Button.ab
+    - web/src/components/atoms/Typography/H2.ab
+    - web/src/components/atoms/Typography/Body.ab
     - web/src/store/auth.ab
     - web/src/api/auth/index.ab
 
@@ -15,8 +17,12 @@ state:
   - email: string, default ""
   - password: string, default ""
   - showPassword: boolean, default false
-  - error: string | null, default null
-  - loading: boolean, default false
+
+hooks:
+  - useMutation wrapping register API call
+    - onSuccess: call setAuth(response.access_token, response.refresh_token, response.user) from auth store, redirect to /specs
+    - onError: mutation error is displayed in the error banner
+  - All hooks must be called before any conditional return
 
 derived:
   - nameValid: name length >= 2
@@ -32,8 +38,8 @@ layout:
 
   sections:
     1. header:
-       - heading: "Create account"
-       - subtitle: "Set up your SpecRun account"
+       - heading: H2 Typography atom with text "Create account"
+       - subtitle: Body Typography atom with text "Set up your SpecRun account"
     2. form_fields (vertical stack, gap 16px):
        - name InputField
        - email InputField
@@ -97,8 +103,8 @@ styles:
       variant: primary
       fullWidth: true
       shape: pill (cornerRadius 999)
-      disabled: NOT formValid OR loading
-      loading: loading state
+      disabled: NOT formValid OR mutation isPending
+      loading: mutation isPending
     label: "Create Account"
     height: 48px
     font_size: 15px (approximate, use closest built-in)
@@ -121,8 +127,6 @@ styles:
 
 behavior:
   on_submit:
-    1. Set loading true, clear error
-    2. Call register API with { name, email, password }
-    3. On success: call setAuth(response.access_token, response.refresh_token, response.user) from auth store, redirect to /specs
-    4. On error: set error to API error message (e.g. "Email already in use"), set loading false
-  form_disabled: all inputs and button disabled while loading
+    1. Call mutation.mutate with { name, email, password }
+    2. Success/error handling is defined in useMutation onSuccess/onError callbacks
+  form_disabled: all inputs and button disabled while mutation isPending

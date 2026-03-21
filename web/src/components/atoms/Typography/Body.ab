@@ -14,7 +14,6 @@ interface BodyProps {
   children: React.ReactNode
   weight?: 'regular' | 'medium' | 'semibold' | 'bold'
   as?: React.ElementType
-  className?: string
 }
 ```
 
@@ -34,7 +33,7 @@ interface BodyProps {
 - Color: `currentColor` (inherits from parent)
 - Weight prop maps to: regular → `font-normal`, medium → `font-medium`, semibold → `font-semibold`, bold → `font-bold`
 - Compose classes with template literals (no cn/clsx)
-- Additional `className` is appended to base classes
+- No className prop — styling is controlled entirely through the weight and as props
 
 ## Examples
 ```

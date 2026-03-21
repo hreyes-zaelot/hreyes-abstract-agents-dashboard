@@ -9,20 +9,13 @@ A reusable button component supporting multiple visual variants, disabled state,
 - Named export: `Button`
 - Named export: `ButtonProps` (TypeScript interface)
 
-```
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'icon'
-  loading?: boolean
-  fullWidth?: boolean
-  children: React.ReactNode
-}
-```
-
-- `variant` defaults to `'primary'`
-- `loading` defaults to `false`
-- `fullWidth` defaults to `false`
-- `disabled` is inherited from `ButtonHTMLAttributes`
-- All standard HTML button attributes are passed through
+### Props
+  - variant?: 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'icon' — visual style variant (default: 'primary')
+  - loading?: boolean — shows loading spinner and disables interaction (default: false)
+  - fullWidth?: boolean — stretches button to 100% container width (default: false)
+  - children: ReactNode — button content
+  - All standard HTML button attributes are passed through EXCEPT className (excluded — styling only through variant system)
+  - disabled is inherited from standard button attributes
 
 ## Dependencies
 - `globals.css` (consumes `--color-primary-400`, `--color-neutral-950`, `--color-neutral-50`, `--color-neutral-200`, `--color-neutral-500`, `--color-neutral-700` tokens)
@@ -92,13 +85,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 - `aria-busy="true"` when loading
 
 ## Examples
-```
-<Button>Primary Button</Button>
-<Button variant="secondary">Secondary Button</Button>
-<Button variant="tertiary">Outline Button</Button>
-<Button variant="ghost">Ghost Button</Button>
-<Button variant="icon" aria-label="Settings"><SettingsIcon /></Button>
-<Button disabled>Disabled</Button>
-<Button loading>Loading...</Button>
-<Button fullWidth>Full Width Button</Button>
-```
+- Primary button with text: variant='primary' (default), children="Primary Button"
+- Secondary button: variant='secondary'
+- Outline/tertiary button: variant='tertiary'
+- Ghost button: variant='ghost'
+- Icon-only button: variant='icon' with aria-label for accessibility
+- Disabled state: disabled=true
+- Loading state: loading=true (shows spinner, functionally disabled)
+- Full width: fullWidth=true

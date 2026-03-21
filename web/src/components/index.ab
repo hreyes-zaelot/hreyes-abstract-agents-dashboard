@@ -1,0 +1,24 @@
+# File: web/src/components/index.ab
+# Purpose: Top-level component barrel re-exporting all atomic design levels
+# Dependencies: [web/src/components/atoms/index.ab, web/src/components/molecules/index.ab, web/src/components/organisms/index.ab]
+
+## Overview
+Top-level barrel file that re-exports all component levels (atoms, molecules, organisms).
+Consumers can import any component from `@/components` as a single entry point.
+
+## Interface
+
+### Named Exports (re-exported)
+- All exports from atoms/index (Button, Chip, Typography components)
+- All exports from molecules/index (InputField, SpecCard, SidePanel, etc.)
+- All exports from organisms/index (LoginForm, BrandPanel, SpecsList, etc.)
+
+## Dependencies
+- web/src/components/atoms/index.ab — all atom components
+- web/src/components/molecules/index.ab — all molecule components
+- web/src/components/organisms/index.ab — all organism components
+
+## Implementation Notes
+- Pure re-export file — no logic, no side effects
+- Uses namespace re-exports from each level
+- No templates level exists yet — add when created

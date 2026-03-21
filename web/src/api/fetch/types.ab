@@ -10,6 +10,7 @@ Defines the generic envelope type used for all API responses returned by the fet
   - `ok` — boolean indicating whether the request succeeded (mirrors `Response.ok`)
   - `status` — HTTP status code as a number
   - `error` — error message string when the request failed, or null on success
+  - `details` — array of field-level validation errors (`Array<{ field: string; error: string }>`) from 422 responses, or null when no field-level errors
   - `data` — payload of type `T` on success, or null on failure
 
 ## Dependencies
@@ -18,3 +19,4 @@ None — pure type definition file with no imports.
 ## Implementation Notes
 - `T` is unconstrained, allowing any data shape.
 - Both `error` and `data` use `| null` so callers must handle the absence of either value explicitly.
+- `details` is `| null` — it carries field-level validation errors from the backend's 422 response shape `{ code, message, details }`. When the backend returns `details`, they map to form field errors. When null, the error is form-level (display as banner or inline per spec).

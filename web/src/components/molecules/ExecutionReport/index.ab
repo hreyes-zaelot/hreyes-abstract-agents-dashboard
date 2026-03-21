@@ -5,5 +5,4 @@ meta:
 
 exports:
   - source: ./ExecutionReport
-    named: [ExecutionReport]
-    default: ExecutionReport
+    named: [ExecutionReport, ExecutionReportProps]

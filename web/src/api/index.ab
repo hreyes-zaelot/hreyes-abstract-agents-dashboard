@@ -1,0 +1,25 @@
+# File: web/src/api/index.ab
+# Purpose: Top-level API barrel re-exporting all feature modules
+# Dependencies: [web/src/api/fetch/index.ab, web/src/api/auth/index.ab, web/src/api/specs/index.ab, web/src/api/github/index.ab]
+
+## Overview
+Top-level barrel file that re-exports all API feature modules from a single entry point.
+Consumers can import any API function or type from `@/api`.
+
+## Interface
+
+### Named Exports (re-exported)
+- All exports from fetch/index (apiFetch, get, post, put, patch, del, ApiResponse)
+- All exports from auth/index (login, register, refresh, AuthResponse, etc.)
+- All exports from specs/index (getSpecs, getSpec, createSpec, etc.)
+- All exports from github/index (getGitHubStatus, getRepositories, etc.)
+
+## Dependencies
+- web/src/api/fetch/index.ab — core fetch wrapper and HTTP methods
+- web/src/api/auth/index.ab — authentication API functions
+- web/src/api/specs/index.ab — specs API functions
+- web/src/api/github/index.ab — GitHub integration API functions
+
+## Implementation Notes
+- Pure re-export file — no logic, no side effects
+- Uses namespace re-exports from each feature module

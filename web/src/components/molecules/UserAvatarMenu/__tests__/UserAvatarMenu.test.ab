@@ -66,4 +66,4 @@ Vitest + React Testing Library
 - Use `userEvent` for click interactions
 - For click-outside test, use `fireEvent.mouseDown(document.body)`
 - For Escape test, use `fireEvent.keyDown(document, { key: 'Escape' })`
-- When mocking `useAuthStore` with `vi.mocked(...).mockImplementation(...)`, use `(selector: any)` for the selector parameter (with a biome-ignore comment). Do NOT define a local `AuthStateSlice` type — it causes TS type incompatibility with the full `AuthState` type from the store. Only provide the state fields used by the component (`user` and `clearAuth`).
+- When mocking `useAuthStore` with `vi.mocked(...).mockImplementation(...)`, use `(selector: (state: Record<string, unknown>) => unknown)` for the selector parameter type. Do NOT define a local `AuthStateSlice` type — it causes TS type incompatibility with the full `AuthState` type from the store. Only provide the state fields used by the component (`user` and `clearAuth`).

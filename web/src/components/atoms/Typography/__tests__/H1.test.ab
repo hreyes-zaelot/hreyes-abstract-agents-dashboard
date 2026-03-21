@@ -3,7 +3,7 @@
 # Dependencies: [web/src/components/atoms/Typography/H1.ab]
 
 ## Overview
-Unit tests for the H1 component verifying correct element rendering, class application, weight overrides, polymorphic `as` prop, and className forwarding.
+Unit tests for the H1 component verifying correct element rendering, class application, weight overrides, and polymorphic `as` prop.
 
 ## Test Cases
 - Test: Renders an h1 element by default
@@ -30,11 +30,6 @@ Unit tests for the H1 component verifying correct element rendering, class appli
   - Given: H1 is rendered with as="span"
   - When: The rendered output is inspected
   - Then: A span element is rendered instead of h1
-
-- Test: className prop is appended to base classes
-  - Given: H1 is rendered with className="mt-4"
-  - When: The heading element's classes are inspected
-  - Then: The element has both base typography classes and "mt-4"
 
 ## Test Framework
 Vitest + React Testing Library

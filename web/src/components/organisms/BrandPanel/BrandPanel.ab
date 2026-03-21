@@ -6,6 +6,9 @@ meta:
   data_testid: brand-panel
   dependencies:
     - web/src/app/globals.css.ab
+    - web/src/components/atoms/Typography/Display.ab
+    - web/src/components/atoms/Typography/H2.ab
+    - web/src/components/atoms/Typography/Body.ab
 
 props: none (static content)
 
@@ -23,10 +26,10 @@ layout:
   sections (vertical stack, gap 32px, z-index above decorative circles):
     1. logo_row: horizontal, gap 12px, align center
        - logo_box: 48x48, cornerRadius 10px, background --color-neutral-950, centered "SR" text
-       - product_name: "SpecRun"
-    2. headline_block: "QA testing," on line 1, "streamlined." on line 2
-    3. description: paragraph text
-    4. feature_list: 3 items with check marks
+       - product_name: H2 Typography atom with text "SpecRun"
+    2. headline_block: Display Typography atom with "QA testing," on line 1, "streamlined." on line 2
+    3. description: Body Typography atom with paragraph text
+    4. feature_list: 3 items with check marks, item text rendered via Body Typography atom
     5. stats_card: floating card with lightning icon and run stats
 
   decorative_circles:

@@ -1,4 +1,4 @@
-# File: web/src/app/design-system/page.tsx
+# File: web/src/app/design-system/page.ab
 # Purpose: Design System showcase page at /design-system
 # Dependencies: [web/src/app/globals.css.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Display.ab, web/src/components/atoms/Typography/H1.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab]
 
@@ -10,19 +10,23 @@ A dedicated page for rendering all design system tokens and component variants. 
 - Named export: `metadata` object with `title: "Design System"`
 
 ## Dependencies
-- `@/components/atoms/Button` — Button component for the Buttons section
-- `@/components/atoms/Chip` — Chip component for the Chips section
-- `@/components/atoms/Typography` — Display, H1, H2, Body, Label components for the Typography section
-- `globals.css` — all design tokens consumed via Tailwind utility classes
+- web/src/components/atoms/Button/Button.ab — Button component for the Buttons section
+- web/src/components/atoms/Chip/Chip.ab — Chip component for the Chips section
+- web/src/components/atoms/Typography/Display.ab — Display atom for Typography section
+- web/src/components/atoms/Typography/H1.ab — H1 atom for Typography section
+- web/src/components/atoms/Typography/H2.ab — H2 atom for Typography section
+- web/src/components/atoms/Typography/Body.ab — Body atom for Typography section
+- web/src/components/atoms/Typography/Label.ab — Label atom for Typography section
+- web/src/app/globals.css.ab — all design tokens
 
 ## Implementation Notes
 - Server Component — no `'use client'` directive needed
 - Page has a max-width container, horizontal padding, and vertical spacing
-- Render a page heading (`h1` role) with text "Design System"
+- Render a page heading using H1 Typography atom with text "Design System"
 - Below the heading, render 5 sections in order:
 
 ### 1. Colors Section (`data-testid="colors-section"`)
-- Section heading: `h2` with text "Colors"
+- Section heading: H2 Typography atom with text "Colors"
 - Render a grid/row of color swatches
 - Each swatch is a card with:
   - A colored rectangle showing the actual color (64px height area)
@@ -37,63 +41,61 @@ A dedicated page for rendering all design system tokens and component variants. 
 - Hex value: `--font-size-label` (11px) or 8px, `--font-weight-normal` (400), `--color-neutral-400`
 
 ### 2. Typography Section (`data-testid="typography-section"`)
-- Section heading: use `<Label>` component with text "TYPOGRAPHY — Instrument Sans" in `--color-neutral-500` — matching the Figma design (11px, semibold)
+- Section heading: use Label Typography atom with text "TYPOGRAPHY — Instrument Sans" in `--color-neutral-500` — matching the Figma design (11px, semibold)
 - Render each type style as a labeled sample, using the actual Typography component for the sample text:
-  - **Display**: Metadata label "Display  52px · Bold" above the sample. Sample: `<Display>SpecRun Platform</Display>` in `--color-neutral-950`
-  - **H1**: Metadata label "H1  32px · Bold" above the sample. Sample: `<H1>Spec Dashboard</H1>` in `--color-neutral-950`
-  - **H2**: Metadata label "H2  22px · SemiBold" above the sample. Sample: `<H2>Run Dashboard</H2>` in `--color-neutral-950`
-  - **Body**: Metadata label "Body  14px · Regular" above the sample. Sample: `<Body>The quick brown fox</Body>` in `--color-neutral-950`
-  - **Label**: Metadata label "Label  11px · SemiBold" above the sample. Sample: `<Label>SPEC STATUS</Label>` in `--color-neutral-950`
+  - **Display**: Metadata label "Display  52px · Bold" above the sample. Sample: Display atom with text "SpecRun Platform" in `--color-neutral-950`
+  - **H1**: Metadata label "H1  32px · Bold" above the sample. Sample: H1 atom with text "Spec Dashboard" in `--color-neutral-950`
+  - **H2**: Metadata label "H2  22px · SemiBold" above the sample. Sample: H2 atom with text "Run Dashboard" in `--color-neutral-950`
+  - **Body**: Metadata label "Body  14px · Regular" above the sample. Sample: Body atom with text "The quick brown fox" in `--color-neutral-950`
+  - **Label**: Metadata label "Label  11px · SemiBold" above the sample. Sample: Label atom with text "SPEC STATUS" in `--color-neutral-950`
 - Metadata labels are positioned above each sample text
-- Metadata label styling: 10px font-size, `--font-weight-normal` (400), color `--color-neutral-400` (~#C4C4C4 in Figma ≈ `--color-neutral-400` #9D9D9D nearest match). These are rendered as plain `<span>` elements since 10px regular weight does not match any Typography component.
+- Metadata label styling: 10px font-size, `--font-weight-normal` (400), color `--color-neutral-400` (~#C4C4C4 in Figma ≈ `--color-neutral-400` #9D9D9D nearest match). These are rendered as plain inline text elements since 10px regular weight does not match any Typography atom.
 - Layout: vertical stack of 5 type style groups with spacing between each group
 - Gap between metadata label and sample text: ~10px
 - Gap between type style groups: ~28px (per Figma spacing between groups)
 
 ### 3. Borders Section (`data-testid="borders-section"`)
-- Section heading: `h2` with text "Borders"
+- Section heading: H2 Typography atom with text "Borders"
 - Render 5 rectangles demonstrating each border radius value:
-  - XS (4px) — `rounded` (Tailwind default)
-  - SM (6px) — `rounded-md`
-  - MD (8px) — `rounded-lg`
-  - LG (12px) — `rounded-xl`
-  - Pill (999px) — `rounded-full`
+  - XS (4px)
+  - SM (6px)
+  - MD (8px)
+  - LG (12px)
+  - Pill (999px)
 - Each rectangle is a 64px x 64px box with `--color-neutral-100` background and 1px `--color-neutral-200` border
 - Below each rectangle, a label showing name and pixel value (e.g., "XS 4px")
 - Label: `--font-size-label` (11px), `--font-weight-semibold` (600), `--color-neutral-500`
 
 ### 4. Buttons Section (`data-testid="buttons-section"`)
-- Section heading: `h2` with text "Buttons"
+- Section heading: H2 Typography atom with text "Buttons"
 - Render Button component in all variants and states:
-  - `<Button variant="primary">Primary Button</Button>`
-  - `<Button variant="secondary">Secondary Button</Button>`
-  - `<Button variant="tertiary">Outline Button</Button>`
-  - `<Button variant="ghost">Ghost Button</Button>`
-  - `<Button variant="primary" disabled>Disabled</Button>`
-  - `<Button variant="primary" loading>Loading</Button>`
+  - Button with variant="primary", label "Primary Button"
+  - Button with variant="secondary", label "Secondary Button"
+  - Button with variant="tertiary", label "Outline Button"
+  - Button with variant="ghost", label "Ghost Button"
+  - Button with variant="primary", disabled, label "Disabled"
+  - Button with variant="primary", loading, label "Loading"
 - Buttons displayed in a horizontal flex row with gap `--spacing-4` (16px), wrapping allowed
 
 ### 5. Chips Section (`data-testid="chips-section"`)
-- Section heading: `h2` with text "Chips"
+- Section heading: H2 Typography atom with text "Chips"
 - Render Chip component in all status variants plus disabled state:
-  - `<Chip status="backlog">Backlog</Chip>`
-  - `<Chip status="in-progress">In Progress</Chip>`
-  - `<Chip status="ready-for-review">Ready for Review</Chip>`
-  - `<Chip status="need-attention">Need Attention</Chip>`
-  - `<Chip status="done">Done</Chip>`
-  - `<Chip status="backlog" disabled>Disabled</Chip>`
+  - Chip with status="backlog", label "Backlog"
+  - Chip with status="in-progress", label "In Progress"
+  - Chip with status="ready-for-review", label "Ready for Review"
+  - Chip with status="need-attention", label "Need Attention"
+  - Chip with status="done", label "Done"
+  - Chip with status="backlog", disabled, label "Disabled"
 - Chips displayed in a horizontal flex row with gap `--spacing-3` (12px), wrapping allowed
 
 ### Page Layout
 - Max-width container centered on page
-- Horizontal padding: 24px (`px-6`)
-- Vertical padding: 48px (`py-12`)
-- Gap between sections: 48px (`gap-12` or `space-y-12`)
-- Section headings (h2): `--font-size-h2` (22px), `--font-weight-semibold` (600), `--color-neutral-950`, with `--spacing-4` (16px) margin-bottom
+- Horizontal padding: 24px
+- Vertical padding: 48px
+- Gap between sections: 48px
+- Section headings use H2 Typography atom, with `--spacing-4` (16px) margin-bottom
 
 ## Examples
-```
-// Accessible at /design-system route
-// Renders all tokens and components for visual reference
-// Typography section uses actual Typography components for sample rendering
-```
+- Accessible at /design-system route
+- Renders all tokens and components for visual reference
+- Typography section uses actual Typography atoms for sample rendering

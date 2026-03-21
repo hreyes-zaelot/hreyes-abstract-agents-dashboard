@@ -10,25 +10,26 @@ functions:
     description: Authenticate a user with email and password.
     params:
       body: LoginRequest
-    returns: Promise<AuthResponse>
-    implementation: POST request to "/auth/login" with JSON body, returns parsed AuthResponse.
+    returns: Promise<ApiResponse<AuthResponse>>
+    implementation: POST request to "/auth/login" with JSON body. Uses post from ../fetch. Returns ApiResponse<AuthResponse>.
 
   register:
     description: Create a new user account.
     params:
       body: RegisterRequest
-    returns: Promise<AuthResponse>
-    implementation: POST request to "/auth/register" with JSON body, returns parsed AuthResponse.
+    returns: Promise<ApiResponse<AuthResponse>>
+    implementation: POST request to "/auth/register" with JSON body. Uses post from ../fetch. Returns ApiResponse<AuthResponse>.
 
   refresh:
     description: Exchange a valid refresh token for a new access token.
     params:
       refresh_token: string
-    returns: Promise<{ access_token: string }>
-    implementation: POST request to "/auth/refresh" with Authorization header set to "Bearer <refresh_token>". No request body. Returns parsed response containing the new access_token.
+    returns: Promise<ApiResponse<{ access_token: string }>>
+    implementation: POST request to "/auth/refresh" with Authorization header set to "Bearer <refresh_token>". No request body. Uses post from ../fetch. Returns ApiResponse<{ access_token: string }>.
 
 notes:
-  - login and register throw on non-2xx responses with the error message from the response body.
+  - Uses project-level fetch wrapper (post from ../fetch).
+  - All request/response payloads use snake_case field names matching the API wire format.
+  - The fetch wrapper handles Authorization header attachment and error normalization.
   - refresh sends the refresh token as a Bearer header, not in the request body.
   - The primary refresh mechanism is in the fetch wrapper (which calls the endpoint directly to avoid circular imports). This function exists for explicit refresh calls if needed.
-  - Uses project-level fetch wrapper (base URL from environment config).

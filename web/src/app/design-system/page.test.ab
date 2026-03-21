@@ -1,4 +1,4 @@
-# File: web/src/app/design-system/page.test.tsx
+# File: web/src/app/design-system/page.test.ab
 # Purpose: Unit tests for the Design System page component
 # Dependencies: [web/src/app/design-system/page.ab]
 
@@ -82,8 +82,5 @@ Vitest + React Testing Library
 ## Notes
 - Use `screen.getByRole('heading', { name: 'Design System', level: 1 })` for main heading assertion
 - Use `screen.getByTestId('colors-section')`, etc. for section queries
-- Mock the Button, Chip, and Typography components since this is a unit test of the page layout:
-  - `vi.mock('@/components/atoms/Button', () => ({ Button: (props) => <button>{props.children}</button> }))`
-  - `vi.mock('@/components/atoms/Chip', () => ({ Chip: (props) => <span>{props.children}</span> }))`
-  - `vi.mock('@/components/atoms/Typography', () => ({ Display: (props) => <h1>{props.children}</h1>, H1: (props) => <h1>{props.children}</h1>, H2: (props) => <h2>{props.children}</h2>, Body: (props) => <p>{props.children}</p>, Label: (props) => <span>{props.children}</span> }))`
+- Mock the Button, Chip, and Typography components since this is a unit test of the page layout — each mock renders a simple element that passes through children
 - This ensures tests focus on the page's rendering logic, not on component internals

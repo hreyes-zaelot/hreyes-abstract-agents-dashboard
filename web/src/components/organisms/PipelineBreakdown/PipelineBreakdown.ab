@@ -1,4 +1,4 @@
-# File: web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.tsx
+# File: web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab
 # Purpose: Pipeline execution breakdown organism for Spec Detail Panel
 # Dependencies: [web/src/hooks/queries/useSpecPipeline.ab, web/src/components/molecules/PipelineSummaryRow/index.ab, web/src/components/molecules/PipelineStepsTable/index.ab, web/src/components/molecules/ExecutionReport/index.ab, web/src/components/atoms/Button/Button.ab]
 
@@ -9,12 +9,9 @@ A pipeline execution breakdown organism designed to be embedded within the Spec 
 - Named export: `PipelineBreakdown`
 - Named export: `PipelineBreakdownProps` (TypeScript interface)
 
-```
-interface PipelineBreakdownProps {
-  specId: string
-  repositoryFullName: string
-}
-```
+Props:
+  - specId: string — the spec ID to fetch pipeline data for
+  - repositoryFullName: string — the full name of the GitHub repository (e.g., "org/repo")
 
 ## Dependencies
 - web/src/hooks/queries/useSpecPipeline.ab — useSpecPipeline(specId) hook providing pipeline data, isLoading, isError, refetch
@@ -53,6 +50,4 @@ interface PipelineBreakdownProps {
 - Vertical layout with appropriate spacing between sub-components
 
 ## Examples
-```
-<PipelineBreakdown specId="sp-01" repositoryFullName="acme/dashboard" />
-```
+- PipelineBreakdown with specId="sp-01" and repositoryFullName="acme/dashboard"

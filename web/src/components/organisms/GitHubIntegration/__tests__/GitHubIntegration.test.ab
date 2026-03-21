@@ -5,7 +5,7 @@ meta:
   framework: vitest + react-testing-library
 
 ## Implementation Notes
-- When mocking `useDisconnectGitHub` and `useSelectRepository` (which return `UseMutationResult`), cast partial mocks through `unknown` first: `{ mutate: mockFn } as unknown as ReturnType<typeof useDisconnectGitHub>`. Direct `as ReturnType<...>` cast will fail TypeScript's overlap check.
+- When mocking useDisconnectGitHub and useSelectRepository (which return mutation result objects), cast partial mocks through unknown first to satisfy type checking. Direct casting will fail the overlap check.
 
 mocks:
   - web/src/hooks/queries/useGitHubConnection: mock connection state (isConnected, username, isLoading)

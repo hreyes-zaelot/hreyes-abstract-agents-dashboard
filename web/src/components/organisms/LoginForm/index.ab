@@ -5,5 +5,4 @@ meta:
 
 exports:
   - source: ./LoginForm
-    named: [LoginForm]
-    default: LoginForm
+    named: [LoginForm, LoginFormProps]

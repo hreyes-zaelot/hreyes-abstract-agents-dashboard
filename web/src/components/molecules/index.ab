@@ -1,0 +1,38 @@
+# File: web/src/components/molecules/index.ab
+# Purpose: Level-aggregation barrel for all molecule components
+# Dependencies: [web/src/components/molecules/InputField/index.ab, web/src/components/molecules/SpecCard/index.ab, web/src/components/molecules/SidePanel/index.ab, web/src/components/molecules/NavButton/index.ab, web/src/components/molecules/UserAvatarMenu/index.ab, web/src/components/molecules/ConfirmDialog/index.ab, web/src/components/molecules/PipelineSummaryRow/index.ab, web/src/components/molecules/PipelineStepsTable/index.ab, web/src/components/molecules/ExecutionReport/index.ab, web/src/components/molecules/MarkdownEditor/index.ab]
+
+## Overview
+Re-exports all molecule components and their prop types from a single entry point.
+Consumers can import any molecule from `@/components/molecules` instead of reaching
+into individual component directories.
+
+## Interface
+
+### Named Exports (re-exported)
+- InputField, InputFieldProps (from InputField/index)
+- SpecCard, SpecCardProps (from SpecCard/index)
+- SidePanel, SidePanelProps (from SidePanel/index)
+- NavButton, NavButtonProps (from NavButton/index)
+- UserAvatarMenu, UserAvatarMenuProps (from UserAvatarMenu/index)
+- ConfirmDialog, ConfirmDialogProps (from ConfirmDialog/index)
+- PipelineSummaryRow, PipelineSummaryRowProps (from PipelineSummaryRow/index)
+- PipelineStepsTable, PipelineStepsTableProps (from PipelineStepsTable/index)
+- ExecutionReport, ExecutionReportProps (from ExecutionReport/index)
+- MarkdownEditor, MarkdownEditorProps (from MarkdownEditor/index)
+
+## Dependencies
+- web/src/components/molecules/InputField/index.ab
+- web/src/components/molecules/SpecCard/index.ab
+- web/src/components/molecules/SidePanel/index.ab
+- web/src/components/molecules/NavButton/index.ab
+- web/src/components/molecules/UserAvatarMenu/index.ab
+- web/src/components/molecules/ConfirmDialog/index.ab
+- web/src/components/molecules/PipelineSummaryRow/index.ab
+- web/src/components/molecules/PipelineStepsTable/index.ab
+- web/src/components/molecules/ExecutionReport/index.ab
+- web/src/components/molecules/MarkdownEditor/index.ab
+
+## Implementation Notes
+- Pure re-export file — no logic, no side effects
+- Uses named re-exports only (no default exports)

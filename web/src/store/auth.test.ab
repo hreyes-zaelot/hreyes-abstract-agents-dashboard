@@ -7,12 +7,27 @@ meta:
     - document.cookie: mock for cookie read/write assertions
 
 tests:
-  - name: initial state has null token, null refresh_token, and null user
-    arrange: get fresh store state
+  - name: initial state has null token, null refresh_token, and null user when no cookies exist
+    arrange: clear all cookies, get fresh store state
     assert:
       - state.token is null
       - state.refresh_token is null
       - state.user is null
+
+  - name: initial state hydrates token from specrun-auth-token cookie
+    arrange: set document.cookie to "specrun-auth-token=persisted-token"
+    act: create fresh store
+    assert: state.token equals "persisted-token"
+
+  - name: initial state hydrates refresh_token from specrun-refresh-token cookie
+    arrange: set document.cookie to "specrun-refresh-token=persisted-refresh"
+    act: create fresh store
+    assert: state.refresh_token equals "persisted-refresh"
+
+  - name: initial state hydrates user from specrun-user cookie (JSON parsed)
+    arrange: set document.cookie to 'specrun-user={"id":"1","name":"Alex","email":"alex@acme.com","created_at":"2026-01-01T00:00:00Z"}'
+    act: create fresh store
+    assert: state.user.email equals "alex@acme.com"
 
   - name: setAuth stores token, refresh_token, and user in state
     arrange: get fresh store
@@ -22,10 +37,20 @@ tests:
       - state.refresh_token equals "refresh456"
       - state.user.email equals "alex@acme.com"
 
-  - name: setAuth writes specrun-auth-token cookie with access token only
+  - name: setAuth writes specrun-auth-token cookie with access token
     arrange: get fresh store
     act: call setAuth("abc123", "refresh456", userObject)
     assert: document.cookie was set with "specrun-auth-token=abc123" including path=/ and SameSite=Lax
+
+  - name: setAuth writes specrun-refresh-token cookie with refresh token
+    arrange: get fresh store
+    act: call setAuth("abc123", "refresh456", userObject)
+    assert: document.cookie was set with "specrun-refresh-token=refresh456" including path=/ and SameSite=Lax
+
+  - name: setAuth writes specrun-user cookie with JSON-stringified user
+    arrange: get fresh store
+    act: call setAuth("abc123", "refresh456", userObject)
+    assert: document.cookie was set with "specrun-user=" followed by JSON-encoded user object, including path=/ and SameSite=Lax
 
   - name: clearAuth resets all state to null
     arrange: call setAuth first to populate state
@@ -35,10 +60,13 @@ tests:
       - state.refresh_token is null
       - state.user is null
 
-  - name: clearAuth removes cookie by setting max-age=0
+  - name: clearAuth removes all three cookies by setting max-age=0
     arrange: call setAuth first
     act: call clearAuth()
-    assert: document.cookie was set with "specrun-auth-token=" and max-age=0
+    assert:
+      - document.cookie was set with "specrun-auth-token=" and max-age=0
+      - document.cookie was set with "specrun-refresh-token=" and max-age=0
+      - document.cookie was set with "specrun-user=" and max-age=0
 
   - name: isAuthenticated returns true when token is set
     arrange: call setAuth("token", "refresh", userObject)

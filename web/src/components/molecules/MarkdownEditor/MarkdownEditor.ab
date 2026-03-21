@@ -1,6 +1,6 @@
 # File: web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab
 # Purpose: Rich Markdown editor molecule with constrained formatting toolbar
-# Dependencies: [web/src/app/globals.css.ab]
+# Dependencies: [web/src/app/globals.css.ab, web/src/components/atoms/Typography/Label.ab]
 
 ## Overview
 A reusable controlled form element for editing markdown content with a visual toolbar.
@@ -65,9 +65,7 @@ in a horizontal toolbar above the editor content area. Client component.
 - Transition: border-color 150ms ease
 
 ### Label
-- If label prop is provided, render label text above the editor container
-- Font size: `--font-size-caption` (13px)
-- Font weight: 500
+- If label prop is provided, render label text above the editor container using the Label typography atom with `weight="medium"`
 - Color: `--color-neutral-500`
 - Margin bottom: 4px
 

@@ -1,5 +1,5 @@
 {
-  "step": "plan",
+  "step": "generate_ab_files",
   "spec_id": "std-01-standards-alignment",
   "spec_name": "std-01-standards-alignment.spec",
   "iteration": 1,

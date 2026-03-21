@@ -10,6 +10,23 @@ state:
   refresh_token: string | null, initial null
   user: UserResponse | null, initial null
 
+cookie_helpers:
+  - getCookie(name: string) -> string | null: reads a cookie by name from document.cookie
+  - setCookie(name: string, value: string): writes a cookie with path=/, SameSite=Lax
+  - deleteCookie(name: string): deletes a cookie by setting max-age=0, path=/
+
+cookie_names:
+  token: "specrun-auth-token"
+  refresh_token: "specrun-refresh-token"
+  user: "specrun-user"
+
+initial_state_hydration:
+  - On store creation, read all three cookies (specrun-auth-token, specrun-refresh-token, specrun-user)
+  - If specrun-auth-token cookie exists, hydrate token from it
+  - If specrun-refresh-token cookie exists, hydrate refresh_token from it
+  - If specrun-user cookie exists, parse JSON and hydrate user from it
+  - If any cookie is missing, that field remains null
+
 actions:
   setAuth:
     params:
@@ -18,13 +35,16 @@ actions:
       user: UserResponse
     behavior:
       - Set token, refresh_token, and user in Zustand state.
-      - Write cookie "specrun-auth-token" with token value (access token only). Cookie attributes: path=/, SameSite=Lax.
-      - The refresh_token is NOT stored in a cookie — it lives only in Zustand state (memory).
+      - Write cookie "specrun-auth-token" with token value. Cookie attributes: path=/, SameSite=Lax.
+      - Write cookie "specrun-refresh-token" with refresh_token value. Cookie attributes: path=/, SameSite=Lax.
+      - Write cookie "specrun-user" with JSON.stringify(user). Cookie attributes: path=/, SameSite=Lax.
 
   clearAuth:
     behavior:
       - Set token to null, refresh_token to null, and user to null in Zustand state.
       - Delete cookie "specrun-auth-token" by setting max-age=0.
+      - Delete cookie "specrun-refresh-token" by setting max-age=0.
+      - Delete cookie "specrun-user" by setting max-age=0.
 
 selectors:
   isAuthenticated:

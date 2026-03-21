@@ -1,6 +1,6 @@
 # File: api/src/repositories/user_repository.ab
 # Purpose: Data access layer for User model
-# Dependencies: [models/user.ab, core/database.ab]
+# Dependencies: [api/src/models/user.ab, api/src/core/database.ab]
 
 ## Overview
 Provides data access functions for the User model. All queries automatically filter
@@ -20,8 +20,8 @@ queries the users table — services must go through this repository.
   - Adds to the session, commits, and returns the persisted User instance
 
 ## Dependencies
-- models/user.ab — the User ORM model
-- core/database.ab — the db session for queries and commits
+- api/src/models/user.ab — the User ORM model
+- api/src/core/database.ab — the db session for queries and commits
 
 ## Implementation Notes
 - Every query must include a filter for deleted_at IS NULL to respect soft deletes

@@ -1,6 +1,6 @@
 # File: api/src/api/auth_routes.ab
 # Purpose: Flask Blueprint for authentication endpoints (login, register, refresh)
-# Dependencies: [services/auth_service.ab, schemas/auth.ab]
+# Dependencies: [api/src/services/auth_service.ab, api/src/schemas/auth.ab]
 
 ## Overview
 Defines the auth Blueprint with public endpoints for login and registration, plus
@@ -31,8 +31,8 @@ URL prefix: applied when registered (see routes.ab)
   - No request body parsing needed — the refresh token is in the Authorization header
 
 ## Dependencies
-- services/auth_service.ab — login(), register(), refresh() business logic
-- schemas/auth.ab — LoginRequest, RegisterRequest for input validation; AuthResponse, RefreshResponse for output
+- api/src/services/auth_service.ab — login(), register(), refresh() business logic
+- api/src/schemas/auth.ab — LoginRequest, RegisterRequest for input validation; AuthResponse, RefreshResponse for output
 
 ## Implementation Notes
 - Login and register endpoints are public (no JWT required)

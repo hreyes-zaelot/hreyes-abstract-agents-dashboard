@@ -1,0 +1,684 @@
+{
+  "files_created": [
+    "web/src/components/atoms/index.ab",
+    "web/src/components/molecules/index.ab",
+    "web/src/components/organisms/index.ab",
+    "web/src/components/index.ab",
+    "web/src/api/index.ab"
+  ],
+  "files_modified": [
+    "api/src/app.ab",
+    "api/src/api/routes.ab",
+    "api/src/api/auth_routes.ab",
+    "api/src/services/auth_service.ab",
+    "api/src/repositories/user_repository.ab",
+    "api/src/models/spec.ab",
+    "api/tests/test_auth.ab",
+    "web/src/components/molecules/SidePanel/SidePanel.ab",
+    "web/src/components/molecules/SpecCard/SpecCard.ab",
+    "web/src/api/fetch/types.ab",
+    "web/src/api/fetch/fetch.ab",
+    "web/src/api/fetch/methods.ab",
+    "web/src/api/fetch/__tests__/fetch.test.ab",
+    "web/src/store/auth.ab",
+    "web/src/store/auth.test.ab",
+    "web/src/components/atoms/Button/Button.ab",
+    "web/src/components/atoms/Chip/Chip.ab",
+    "web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab",
+    "web/src/api/specs/types.ab",
+    "api/src/models/user.ab",
+    "api/src/api/github_routes.ab",
+    "web/src/api/auth/auth.api.ab",
+    "web/src/components/atoms/Typography/Display.ab",
+    "web/src/components/atoms/Typography/H1.ab",
+    "web/src/components/atoms/Typography/H2.ab",
+    "web/src/components/atoms/Typography/Body.ab",
+    "web/src/components/atoms/Typography/Label.ab",
+    "web/src/components/atoms/Typography/__tests__/Display.test.ab",
+    "web/src/components/atoms/Typography/__tests__/H1.test.ab",
+    "web/src/components/atoms/Typography/__tests__/H2.test.ab",
+    "web/src/components/atoms/Typography/__tests__/Body.test.ab",
+    "web/src/components/atoms/Typography/__tests__/Label.test.ab",
+    "web/src/components/molecules/InputField/InputField.ab",
+    "web/src/components/molecules/NavButton/NavButton.ab",
+    "web/src/components/molecules/UserAvatarMenu/__tests__/UserAvatarMenu.test.ab",
+    "web/src/components/molecules/ConfirmDialog/__tests__/ConfirmDialog.test.ab",
+    "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+    "web/src/components/molecules/InputField/index.ab",
+    "web/src/components/molecules/ConfirmDialog/index.ab",
+    "web/src/components/molecules/PipelineSummaryRow/index.ab",
+    "web/src/components/molecules/PipelineStepsTable/index.ab",
+    "web/src/components/molecules/ExecutionReport/index.ab",
+    "web/src/components/organisms/LoginForm/index.ab",
+    "web/src/components/organisms/BrandPanel/index.ab",
+    "web/src/components/organisms/CreateUserForm/index.ab",
+    "web/src/components/organisms/GitHubIntegration/index.ab",
+    "web/src/components/organisms/PipelineBreakdown/index.ab",
+    "web/src/app/layout.ab",
+    "web/src/components/organisms/LoginForm/LoginForm.ab",
+    "web/src/components/organisms/LoginForm/__tests__/LoginForm.test.ab",
+    "web/src/components/organisms/BrandPanel/BrandPanel.ab",
+    "web/src/components/organisms/CreateUserForm/CreateUserForm.ab",
+    "web/src/components/organisms/CreateUserForm/__tests__/CreateUserForm.test.ab",
+    "web/src/components/organisms/SpecsList/SpecsList.ab",
+    "web/src/components/organisms/Sidebar/Sidebar.ab",
+    "web/src/components/organisms/Sidebar/__tests__/Sidebar.test.ab",
+    "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
+    "web/src/components/organisms/GitHubIntegration/__tests__/GitHubIntegration.test.ab",
+    "web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab",
+    "web/src/components/organisms/Sidebar/index.ab",
+    "web/src/app/layout.test.ab",
+    "web/src/app/page.ab",
+    "web/src/app/page.test.ab",
+    "web/src/app/globals.test.ab",
+    "web/src/app/(app)/layout.ab",
+    "web/src/app/(app)/layout.test.ab",
+    "web/src/app/(app)/summary/page.test.ab",
+    "web/src/app/(app)/settings/page.ab",
+    "web/src/app/design-system/page.ab",
+    "web/src/app/design-system/page.test.ab"
+  ],
+  "files_skipped": [
+    {
+      "file": "web/src/app/globals.css.ab",
+      "reason": "Already uses Tailwind v4 @import, @theme block, correct token strategy, no :root block"
+    },
+    {
+      "file": "web/src/middleware.ab",
+      "reason": "Already reads specrun-auth-token cookie, correct public routes, correct matcher config"
+    },
+    {
+      "file": "web/src/middleware.test.ab",
+      "reason": "Already covers auth/unauth routes and redirect behavior"
+    },
+    {
+      "file": "web/src/api/fetch/index.ab",
+      "reason": "Already re-exports apiFetch, methods, and types correctly"
+    },
+    {
+      "file": "web/src/constants/index.ab",
+      "reason": "Already exports ENV.API_URL from NEXT_PUBLIC_API_URL with correct default"
+    },
+    {
+      "file": "web/src/components/atoms/Typography/index.ab",
+      "reason": "Already re-exports all 5 Typography components and types"
+    },
+    {
+      "file": "web/src/components/atoms/Button/__tests__/Button.test.ab",
+      "reason": "Already covers variants, disabled/loading states, Typography wrapping"
+    },
+    {
+      "file": "web/src/components/atoms/Chip/__tests__/Chip.test.ab",
+      "reason": "Already covers all status variants, states, Label wrapping"
+    },
+    {
+      "file": "web/src/components/molecules/InputField/__tests__/InputField.test.ab",
+      "reason": "Already covers label, error, onChange, focus, toggle"
+    },
+    {
+      "file": "web/src/components/molecules/SpecCard/__tests__/SpecCard.test.ab",
+      "reason": "Already covers both source types, clicks, pipeline columns, selection"
+    },
+    {
+      "file": "web/src/components/molecules/SidePanel/__tests__/SidePanel.test.ab",
+      "reason": "Already covers open/close, backdrop, width variants, scrollable content"
+    },
+    {
+      "file": "web/src/components/molecules/NavButton/__tests__/NavButton.test.ab",
+      "reason": "Already covers label, icon, href, active/inactive styling"
+    },
+    {
+      "file": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+      "reason": "Already uses useState for menu, click-outside detection, auth store interaction"
+    },
+    {
+      "file": "web/src/components/molecules/PipelineSummaryRow/PipelineSummaryRow.ab",
+      "reason": "Already uses Typography and Chip atoms, design tokens, no className"
+    },
+    {
+      "file": "web/src/components/molecules/PipelineSummaryRow/__tests__/PipelineSummaryRow.test.ab",
+      "reason": "Already covers all 4 summary items and branch link"
+    },
+    {
+      "file": "web/src/components/molecules/PipelineStepsTable/PipelineStepsTable.ab",
+      "reason": "Already uses Typography and Chip atoms, design tokens, no className"
+    },
+    {
+      "file": "web/src/components/molecules/PipelineStepsTable/__tests__/PipelineStepsTable.test.ab",
+      "reason": "Already covers 14 rows, formatting, executing animation, error expansion"
+    },
+    {
+      "file": "web/src/components/molecules/ExecutionReport/ExecutionReport.ab",
+      "reason": "Already uses Typography atoms, design tokens, no className"
+    },
+    {
+      "file": "web/src/components/molecules/ExecutionReport/__tests__/ExecutionReport.test.ab",
+      "reason": "Already covers grid cells, duration formatting, token bars"
+    },
+    {
+      "file": "web/src/components/molecules/MarkdownEditor/__tests__/MarkdownEditor.test.ab",
+      "reason": "Already covers toolbar buttons, onChange, disabled state"
+    },
+    {
+      "file": "web/src/components/organisms/BrandPanel/__tests__/BrandPanel.test.ab",
+      "reason": "Already covers rendering and content"
+    },
+    {
+      "file": "web/src/components/organisms/SpecsList/__tests__/SpecsList.test.ab",
+      "reason": "Already covers rendering, infinite scroll, folder-only specs"
+    },
+    {
+      "file": "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+      "reason": "Already uses SidePanel, hooks before returns, Typography atoms"
+    },
+    {
+      "file": "web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.ab",
+      "reason": "Already covers panel open/close, spec data display"
+    },
+    {
+      "file": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+      "reason": "Already uses controlled state, useMutation with cache invalidation, SidePanel"
+    },
+    {
+      "file": "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.ab",
+      "reason": "Already covers form submission, cache invalidation, panel close"
+    },
+    {
+      "file": "web/src/components/organisms/PipelineBreakdown/__tests__/PipelineBreakdown.test.ab",
+      "reason": "Already covers pipeline data display and loading states"
+    },
+    {
+      "file": "web/src/api/specs/specs.api.ab",
+      "reason": "Already uses shared HTTP helpers, arrow functions"
+    },
+    {
+      "file": "web/src/api/specs/index.ab",
+      "reason": "Already re-exports all specs API functions and types"
+    },
+    {
+      "file": "web/src/api/auth/types.ab",
+      "reason": "Already uses snake_case fields matching backend"
+    },
+    {
+      "file": "web/src/api/auth/index.ab",
+      "reason": "Already re-exports all auth API functions and types"
+    },
+    {
+      "file": "web/src/api/github/types.ab",
+      "reason": "Already uses snake_case fields matching backend"
+    },
+    {
+      "file": "web/src/api/github/github.api.ab",
+      "reason": "Already uses shared HTTP helpers, arrow functions"
+    },
+    {
+      "file": "web/src/api/github/index.ab",
+      "reason": "Already re-exports all GitHub API functions and types"
+    },
+    {
+      "file": "web/src/app/(app)/providers.ab",
+      "reason": "Already use client, QueryClientProvider"
+    },
+    {
+      "file": "web/src/app/(app)/specs/page.ab",
+      "reason": "Already use client, hooks before returns, TanStack Query state handling"
+    },
+    {
+      "file": "web/src/app/(app)/specs/page.test.ab",
+      "reason": "Already covers loading, error, empty, and data states"
+    },
+    {
+      "file": "web/src/app/(app)/summary/page.ab",
+      "reason": "Already follows page conventions"
+    },
+    {
+      "file": "web/src/app/(app)/settings/page.test.ab",
+      "reason": "Already covers settings page rendering"
+    },
+    {
+      "file": "web/src/hooks/queries/useSpecs.ab",
+      "reason": "Already follows TanStack Query hook pattern"
+    },
+    {
+      "file": "web/src/hooks/queries/useSpec.ab",
+      "reason": "Already follows TanStack Query hook pattern for single spec"
+    },
+    {
+      "file": "web/src/hooks/queries/useMergedSpecs.ab",
+      "reason": "Already composes three hooks with correct merge algorithm"
+    },
+    {
+      "file": "web/src/hooks/queries/useSpecsFolder.ab",
+      "reason": "Already follows TanStack Query hook pattern"
+    },
+    {
+      "file": "web/src/hooks/queries/useCompletedSpecs.ab",
+      "reason": "Already follows TanStack Query hook pattern"
+    },
+    {
+      "file": "web/src/hooks/queries/useSpecPipeline.ab",
+      "reason": "Already follows TanStack Query hook pattern"
+    },
+    {
+      "file": "web/src/hooks/queries/useSpecsPipelineData.ab",
+      "reason": "Already follows TanStack Query hook pattern"
+    },
+    {
+      "file": "web/src/hooks/queries/useGitHubConnection.ab",
+      "reason": "Already follows TanStack Query hook pattern"
+    },
+    {
+      "file": "web/src/hooks/queries/useRepositories.ab",
+      "reason": "Already follows TanStack Query hook pattern"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useMergedSpecs.test.ab",
+      "reason": "Already covers merge logic, deduplication, graceful degradation"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecPipeline.test.ab",
+      "reason": "Already covers pipeline data fetching"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecsPipelineData.test.ab",
+      "reason": "Already covers bulk pipeline data"
+    },
+    {
+      "file": "web/src/hooks/mutations/useCreateSpec.ab",
+      "reason": "Already uses useMutation with onSuccess cache invalidation of ['specs']"
+    },
+    {
+      "file": "web/src/hooks/mutations/useGitHubActions.ab",
+      "reason": "Already uses useMutation with cache invalidation"
+    },
+    {
+      "file": "api/src/core/config.ab",
+      "reason": "Already uses dataclass pattern, env variable loading, correct defaults"
+    },
+    {
+      "file": "api/src/core/database.ab",
+      "reason": "Already uses Flask-SQLAlchemy, Base with audit columns, no db.create_all()"
+    },
+    {
+      "file": "api/src/core/errors.ab",
+      "reason": "Already defines domain exceptions with consistent error shape"
+    },
+    {
+      "file": "api/src/api/spec_routes.ab",
+      "reason": "Already uses thin handlers, Blueprint, GET + POST, @jwt_required()"
+    },
+    {
+      "file": "api/src/services/github_service.ab",
+      "reason": "Already uses GET for GitHub API calls, proper caching, error handling"
+    },
+    {
+      "file": "api/src/services/spec_service.ab",
+      "reason": "Already uses audit logging, domain exceptions, DTOs"
+    },
+    {
+      "file": "api/src/schemas/auth.ab",
+      "reason": "Already uses Pydantic schemas with snake_case fields"
+    },
+    {
+      "file": "api/src/schemas/spec.ab",
+      "reason": "Already uses Pydantic schemas with snake_case fields"
+    },
+    {
+      "file": "api/src/schemas/github.ab",
+      "reason": "Already uses Pydantic schemas with snake_case fields"
+    },
+    {
+      "file": "api/src/models/__init__.ab",
+      "reason": "Already imports User and Spec for SQLAlchemy metadata"
+    },
+    {
+      "file": "api/src/repositories/spec_repository.ab",
+      "reason": "Already filters deleted_at IS NULL, pagination, UUID lookups"
+    },
+    {
+      "file": "api/tests/conftest.ab",
+      "reason": "Already has proper fixtures pattern"
+    },
+    {
+      "file": "api/tests/test_health.ab",
+      "reason": "Already covers GET /health and GET / endpoints"
+    },
+    {
+      "file": "api/tests/test_specs.ab",
+      "reason": "Already covers CRUD, auth, pagination, error handling"
+    },
+    {
+      "file": "api/tests/test_github.ab",
+      "reason": "Already covers OAuth flow, repository selection, pipeline status"
+    },
+    {
+      "file": "web/src/app/(public)/login/page.ab",
+      "reason": "Already moved from (auth), correct content"
+    },
+    {
+      "file": "web/src/app/(public)/login/page.test.ab",
+      "reason": "Already moved from (auth), correct content"
+    },
+    {
+      "file": "web/src/app/(public)/create-user/page.ab",
+      "reason": "Already moved from (auth), correct content"
+    },
+    {
+      "file": "web/src/app/(public)/create-user/page.test.ab",
+      "reason": "Already moved from (auth), correct content"
+    },
+    {
+      "file": "web/src/app/(public)/layout.ab",
+      "reason": "Already moved from (auth), correct content"
+    },
+    {
+      "file": "web/package.json.ab",
+      "reason": "Already matches template conventions"
+    },
+    {
+      "file": "web/tsconfig.json.ab",
+      "reason": "Already has strict mode, path aliases"
+    },
+    {
+      "file": "web/biome.json.ab",
+      "reason": "Already matches template configuration"
+    },
+    {
+      "file": "web/vitest.config.ab",
+      "reason": "Already matches template configuration"
+    },
+    {
+      "file": "web/vitest.setup.ab",
+      "reason": "Already matches template setup"
+    },
+    {
+      "file": "web/next.config.ab",
+      "reason": "Already matches template configuration"
+    },
+    {
+      "file": "web/postcss.config.mjs.ab",
+      "reason": "Already matches template configuration"
+    },
+    {
+      "file": "api/pyproject.toml.ab",
+      "reason": "Already matches template configuration"
+    },
+    {
+      "file": "api/Makefile.ab",
+      "reason": "Already matches template workflow"
+    },
+    {
+      "file": "api/Dockerfile.ab",
+      "reason": "Already matches template configuration"
+    },
+    {
+      "file": "api/.flake8.ab",
+      "reason": "Already matches template configuration"
+    },
+    {
+      "file": "api/pytest.ini.ab",
+      "reason": "Already matches template configuration"
+    },
+    {
+      "file": "api/main.ab",
+      "reason": "Already matches template entry point"
+    },
+    {
+      "file": "api/entrypoint.sh.ab",
+      "reason": "Already matches template entry point"
+    },
+    {
+      "file": "api/wsgi.ab",
+      "reason": "Already matches template WSGI configuration"
+    },
+    {
+      "file": "api/migrations/alembic.ini.ab",
+      "reason": "Already matches template Alembic configuration"
+    },
+    {
+      "file": "api/migrations/env.ab",
+      "reason": "Already matches template migration environment"
+    },
+    {
+      "file": "api/migrations/script.py.mako.ab",
+      "reason": "Already matches template script template"
+    },
+    {
+      "file": "api/src/__init__.ab",
+      "reason": "Already correct package initializer"
+    },
+    {
+      "file": "api/src/core/__init__.ab",
+      "reason": "Already correct package initializer"
+    },
+    {
+      "file": "api/src/api/__init__.ab",
+      "reason": "Already correct package initializer"
+    },
+    {
+      "file": "api/src/repositories/__init__.ab",
+      "reason": "Already correct package initializer"
+    },
+    {
+      "file": "api/src/schemas/__init__.ab",
+      "reason": "Already correct package initializer"
+    },
+    {
+      "file": "api/src/services/__init__.ab",
+      "reason": "Already correct package initializer"
+    },
+    {
+      "file": "web/src/components/atoms/Button/index.ab",
+      "reason": "Already re-exports Button and ButtonProps"
+    },
+    {
+      "file": "web/src/components/atoms/Chip/index.ab",
+      "reason": "Already re-exports Chip and ChipProps"
+    },
+    {
+      "file": "web/src/components/molecules/SpecCard/index.ab",
+      "reason": "Already re-exports SpecCard and SpecCardProps"
+    },
+    {
+      "file": "web/src/components/molecules/SidePanel/index.ab",
+      "reason": "Already re-exports SidePanel and SidePanelProps"
+    },
+    {
+      "file": "web/src/components/molecules/NavButton/index.ab",
+      "reason": "Already re-exports NavButton and NavButtonProps"
+    },
+    {
+      "file": "web/src/components/molecules/UserAvatarMenu/index.ab",
+      "reason": "Already re-exports UserAvatarMenu and UserAvatarMenuProps"
+    },
+    {
+      "file": "web/src/components/molecules/MarkdownEditor/index.ab",
+      "reason": "Already re-exports MarkdownEditor"
+    },
+    {
+      "file": "web/src/components/organisms/SpecsList/index.ab",
+      "reason": "Already re-exports SpecsList"
+    },
+    {
+      "file": "web/src/components/organisms/SpecDetailPanel/index.ab",
+      "reason": "Already re-exports SpecDetailPanel"
+    },
+    {
+      "file": "web/src/components/organisms/CreateSpecPanel/index.ab",
+      "reason": "Already re-exports CreateSpecPanel"
+    },
+    {
+      "file": "web/src/api/specs/index.ab",
+      "reason": "Already barrel re-exports"
+    },
+    {
+      "file": "web/src/api/auth/index.ab",
+      "reason": "Already barrel re-exports"
+    },
+    {
+      "file": "web/src/api/github/index.ab",
+      "reason": "Already barrel re-exports"
+    },
+    {
+      "file": "web/next-env.d.ab",
+      "reason": "Already matches template type declaration"
+    },
+    {
+      "file": "web/public/robots.txt.ab",
+      "reason": "Already matches template robots.txt"
+    },
+    {
+      "file": "web/tests/e2e/_lib/playwright-wrapper.sh.ab",
+      "reason": "Already matches template E2E library"
+    },
+    {
+      "file": "web/tests/e2e/run-pwcli.sh.ab",
+      "reason": "Already matches template E2E runner"
+    },
+    {
+      "file": "api/.gitignore.ab",
+      "reason": "Already matches template gitignore"
+    },
+    {
+      "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.ab",
+      "reason": "Already correct migration definition"
+    },
+    {
+      "file": "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.ab",
+      "reason": "Already correct migration definition"
+    },
+    {
+      "file": "api/migrations/versions/b2c3d4e5f6g7_add_github_fields_to_users.ab",
+      "reason": "Already correct migration definition"
+    },
+    {
+      "file": "api/src/python_flask_template.egg-info/PKG-INFO.ab",
+      "reason": "Already correct package info"
+    },
+    {
+      "file": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
+      "reason": "Already follows E2E scenario conventions"
+    },
+    {
+      "file": "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh.ab",
+      "reason": "Already follows E2E scenario conventions"
+    },
+    {
+      "file": "web/tests/e2e/user-logs-in-with-valid-credentials.spec.sh.ab",
+      "reason": "Already follows E2E scenario conventions"
+    },
+    {
+      "file": "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh.ab",
+      "reason": "Already follows E2E scenario conventions"
+    },
+    {
+      "file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
+      "reason": "Already follows E2E scenario conventions"
+    },
+    {
+      "file": "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
+      "reason": "Already follows E2E scenario conventions"
+    },
+    {
+      "file": "web/tests/e2e/user-navigates-via-sidebar.spec.sh.ab",
+      "reason": "Already follows E2E scenario conventions"
+    },
+    {
+      "file": "web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh.ab",
+      "reason": "Already follows E2E scenario conventions"
+    },
+    {
+      "file": "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
+      "reason": "Already follows E2E scenario conventions"
+    }
+  ],
+  "files_deleted": [
+    "specs.zip.ab",
+    "reports/report-20260320-182116.json.ab",
+    "reports/report-20260320-203344.json.ab",
+    "reports/report-20260320-222044.json.ab",
+    "web/src/app/globals.css",
+    "web/tsconfig.tsbuildinfo.ab",
+    "web/src/app/(auth)/login/page.tsx",
+    "web/src/app/(auth)/create-user/page.tsx"
+  ],
+  "notes": "Standards alignment implementing four categories of changes: (1) Deleted 6 phantom files and 2 orphaned code files from the old (auth) route group. The 10 phantom stubs without project prefixes (repositories/user_repository.ab, etc.) did not exist on disk \u2014 they were already absent. (2) Fixed dependency references in 7 API .ab files pointing to phantom stub paths (e.g., core/config.ab \u2192 api/src/core/config.ab) and 2 web files referencing globals.css instead of globals.css.ab. (3) Created 5 new barrel export files for level-aggregation: atoms/index.ab, molecules/index.ab, organisms/index.ab, components/index.ab, and api/index.ab. (4) Convention compliance: Updated ApiResponse<T> to include details field for field-level validation errors; changed apiFetch to return ApiResponse<T> envelope instead of throwing (never-throw pattern); updated HTTP method wrappers to return Promise<ApiResponse<T>>; added full bidirectional cookie sync to auth store (3 cookies: specrun-auth-token, specrun-refresh-token, specrun-user) with hydration from cookies on store creation; fixed PipelineStatus type reference in SpecListItem from string to PipelineStatus union; removed concrete TypeScript interface syntax from Button, Chip, and ConfirmDialog .ab files to respect abstraction boundary; fixed user.ab dependency path (core/database.ab \u2192 api/src/core/database.ab); fixed github_routes.ab @jwt_required decorator to include required parentheses; updated auth.api.ab return types to use ApiResponse<T> matching specs and github API modules; removed className prop from all 5 Typography atoms (Display, H1, H2, Body, Label) and their tests; updated InputField, NavButton, and MarkdownEditor to use Typography atoms for label text instead of raw font specs; fixed ConfirmDialog to use native dialog showModal/close pattern with open prop (not isOpen); removed default exports from 5 molecule barrel index files (InputField, ConfirmDialog, PipelineSummaryRow, PipelineStepsTable, ExecutionReport); fixed any type in UserAvatarMenu test; removed default exports and added Props type re-exports from 5 organism barrel index files (LoginForm, BrandPanel, CreateUserForm, GitHubIntegration, PipelineBreakdown); fixed layout.ab dependency path from relative ./globals.css to full project path web/src/app/globals.css.ab and updated stale (auth) route group reference to (public). Additional organism/page fixes: added Typography atom dependencies and useMutation pattern to LoginForm, BrandPanel, CreateUserForm; removed concrete TypeScript syntax from SpecsList, Sidebar, GitHubIntegration, PipelineBreakdown; fixed # File headers from .tsx/.ts to .ab across all page and organism files; removed JSX examples from Sidebar, GitHubIntegration, PipelineBreakdown, settings page, design-system page; replaced JSX code blocks with descriptive text in (app)/layout and design-system page; fixed Sidebar barrel index .ts to .ab reference.",
+  "ab_files": [
+    "web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab",
+    "web/src/components/molecules/SpecCard/SpecCard.ab",
+    "web/src/components/molecules/InputField/index.ab",
+    "web/src/components/molecules/UserAvatarMenu/__tests__/UserAvatarMenu.test.ab",
+    "web/src/components/organisms/BrandPanel/BrandPanel.ab",
+    "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
+    "web/src/components/molecules/SidePanel/SidePanel.ab",
+    "web/src/components/molecules/PipelineStepsTable/index.ab",
+    "web/src/components/index.ab",
+    "web/src/api/fetch/__tests__/fetch.test.ab",
+    "web/src/components/atoms/Typography/H2.ab",
+    "web/src/components/atoms/Typography/Display.ab",
+    "web/src/components/organisms/Sidebar/__tests__/Sidebar.test.ab",
+    "web/src/components/organisms/PipelineBreakdown/index.ab",
+    "web/src/components/atoms/Typography/__tests__/Display.test.ab",
+    "web/src/app/design-system/page.ab",
+    "web/src/api/fetch/fetch.ab",
+    "web/src/components/atoms/Chip/Chip.ab",
+    "web/src/components/organisms/index.ab",
+    "api/src/app.ab",
+    "web/src/components/molecules/ExecutionReport/index.ab",
+    "web/src/app/(app)/layout.ab",
+    "web/src/api/fetch/types.ab",
+    "web/src/components/organisms/LoginForm/index.ab",
+    "web/src/components/molecules/ConfirmDialog/__tests__/ConfirmDialog.test.ab",
+    "api/src/services/auth_service.ab",
+    "web/src/app/layout.ab",
+    "api/tests/test_auth.ab",
+    "api/src/api/auth_routes.ab",
+    "web/src/components/atoms/Button/Button.ab",
+    "api/src/repositories/user_repository.ab",
+    "web/src/components/organisms/GitHubIntegration/__tests__/GitHubIntegration.test.ab",
+    "web/src/app/globals.test.ab",
+    "web/src/app/(app)/settings/page.ab",
+    "api/src/api/github_routes.ab",
+    "web/src/components/atoms/Typography/__tests__/Label.test.ab",
+    "web/src/app/design-system/page.test.ab",
+    "api/src/api/routes.ab",
+    "web/src/api/specs/types.ab",
+    "web/src/components/atoms/Typography/__tests__/H2.test.ab",
+    "api/src/models/spec.ab",
+    "api/src/models/user.ab",
+    "web/src/components/organisms/Sidebar/Sidebar.ab",
+    "web/src/components/organisms/CreateUserForm/index.ab",
+    "web/src/store/auth.test.ab",
+    "web/src/components/organisms/SpecsList/SpecsList.ab",
+    "web/src/components/organisms/LoginForm/__tests__/LoginForm.test.ab",
+    "web/src/app/(app)/layout.test.ab",
+    "web/src/components/atoms/Typography/__tests__/H1.test.ab",
+    "web/src/app/page.test.ab",
+    "web/src/store/auth.ab",
+    "web/src/components/molecules/PipelineSummaryRow/index.ab",
+    "web/src/components/molecules/index.ab",
+    "web/src/api/fetch/methods.ab",
+    "web/src/components/atoms/Typography/H1.ab",
+    "web/src/components/organisms/LoginForm/LoginForm.ab",
+    "web/src/components/atoms/index.ab",
+    "web/src/components/organisms/CreateUserForm/CreateUserForm.ab",
+    "web/src/components/atoms/Typography/__tests__/Body.test.ab",
+    "web/src/components/molecules/NavButton/NavButton.ab",
+    "web/src/components/atoms/Typography/Label.ab",
+    "web/src/components/organisms/BrandPanel/index.ab",
+    "web/src/components/organisms/GitHubIntegration/index.ab",
+    "web/src/components/atoms/Typography/Body.ab",
+    "web/src/components/molecules/ConfirmDialog/index.ab",
+    "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+    "web/src/app/layout.test.ab",
+    "web/src/app/page.ab",
+    "web/src/components/organisms/Sidebar/index.ab",
+    "web/src/app/(app)/summary/page.test.ab",
+    "web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab",
+    "web/src/api/index.ab",
+    "web/src/components/organisms/CreateUserForm/__tests__/CreateUserForm.test.ab",
+    "web/src/components/molecules/InputField/InputField.ab",
+    "web/src/api/auth/auth.api.ab"
+  ],
+  "next_step": "translate_ab_to_code"
+}

@@ -1,4 +1,4 @@
-# File: web/src/components/organisms/GitHubIntegration/GitHubIntegration.tsx
+# File: web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab
 # Purpose: GitHub Integration settings section organism with connect/disconnect and repository selection
 # Dependencies: [web/src/hooks/queries/useGitHubConnection.ab, web/src/hooks/queries/useRepositories.ab, web/src/hooks/mutations/useGitHubActions.ab, web/src/components/molecules/ConfirmDialog/index.ab, web/src/components/atoms/Button/Button.ab]
 
@@ -64,6 +64,4 @@ A full GitHub Integration settings section organism. Manages three visual states
 - Canceling closes dialog without action
 
 ## Examples
-```
-<GitHubIntegration />
-```
+- GitHubIntegration rendered with no props (self-contained data fetching)

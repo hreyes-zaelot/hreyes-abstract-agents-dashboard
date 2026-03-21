@@ -18,7 +18,7 @@ types:
   SpecListItem:
     id: string
     title: string
-    pipeline_status: string | null
+    pipeline_status: PipelineStatus | null
     iteration_count: number
     inner_steps_count: number
     cost: number

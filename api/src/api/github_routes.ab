@@ -79,7 +79,7 @@ URL prefix: /github
 - api/src/core/config.ab — AppConfig for github_client_id, github_client_secret, github_redirect_uri
 
 ## Implementation Notes
-- All endpoints are decorated with @jwt_required to enforce authentication
+- All endpoints are decorated with @jwt_required() to enforce authentication
 - The current user is resolved from the JWT identity and loaded from the database
 - Error responses from GitHub API calls should be caught and returned as HTTP 502 with a descriptive message
 - The /callback endpoint is the only one that performs a redirect rather than returning JSON

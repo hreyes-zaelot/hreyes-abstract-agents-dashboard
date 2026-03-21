@@ -19,35 +19,15 @@ layout:
 
 implementation_notes: |
   Since this is a server component but TanStack Query requires a client-side QueryClientProvider,
-  define a local 'use client' Providers component at the top of this file that creates a
-  QueryClient instance and wraps children with <QueryClientProvider client={queryClient}>.
-  The AppLayout server component then wraps children with <Providers> before the flex container.
+  the Providers component must be in a SEPARATE file with 'use client' directive,
+  since a single file cannot mix server and client directives:
+    web/src/app/(app)/providers.ab  — 'use client', exports Providers with QueryClientProvider
+    web/src/app/(app)/layout        — server component, imports and uses Providers
 
-  Pattern:
-    'use client'
-    import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-    const queryClient = new QueryClient()
-    function Providers({ children }: { children: ReactNode }) {
-      return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    }
-    // Then in AppLayout (server component, no directive):
-    export default function AppLayout({ children }) {
-      return (
-        <Providers>
-          <div className="flex flex-row min-h-screen">
-            <Sidebar />
-            <main className="flex-1 flex flex-col min-h-screen overflow-auto">{children}</main>
-          </div>
-        </Providers>
-      )
-    }
+  The AppLayout server component wraps children with Providers, then renders
+  a flex row container with Sidebar on the left and a main content area (flex-grow) on the right.
 
-  IMPORTANT: The Providers component must be in a SEPARATE file with 'use client' at the top,
-  since a single file cannot mix server and client directives. Create:
-    web/src/app/(app)/providers.tsx  — 'use client', exports Providers with QueryClientProvider
-    web/src/app/(app)/layout.tsx     — server component, imports and uses Providers
-
-  The Sidebar component is imported from '@/components/organisms/Sidebar'.
+  The Sidebar component is imported from the organisms layer.
   It is a client component so it can be used directly in the server layout.
 
   On mobile (below lg breakpoint), the Sidebar hides itself and shows a hamburger button.

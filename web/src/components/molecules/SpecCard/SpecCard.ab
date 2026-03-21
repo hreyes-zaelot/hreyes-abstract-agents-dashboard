@@ -1,6 +1,6 @@
 # File: web/src/components/molecules/SpecCard/SpecCard.ab
 # Purpose: Spec card row component displaying spec summary columns
-# Dependencies: [web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Typography/Body.ab, web/src/api/specs/types.ab, web/src/api/github/types.ab, web/src/app/globals.css]
+# Dependencies: [web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Typography/Body.ab, web/src/api/specs/types.ab, web/src/api/github/types.ab, web/src/app/globals.css.ab]
 
 ## Overview
 A horizontal card row that displays a spec's summary information in six columns. Supports
@@ -29,7 +29,7 @@ border indicator. Handles both DB-sourced specs (fully interactive) and folder-o
 - web/src/components/atoms/Typography/Body.ab — use Body for Spec ID text
 - web/src/api/specs/types.ab — MergedSpecListItem, DisplayPipelineStatus types
 - web/src/api/github/types.ab — PipelineListData type
-- web/src/app/globals.css — design tokens
+- web/src/app/globals.css.ab — design tokens
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file

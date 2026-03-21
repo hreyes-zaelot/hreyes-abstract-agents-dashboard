@@ -1,6 +1,6 @@
 # File: api/src/services/auth_service.ab
 # Purpose: Business logic for authentication (login, register, refresh)
-# Dependencies: [repositories/user_repository.ab, schemas/auth.ab, core/errors.ab]
+# Dependencies: [api/src/repositories/user_repository.ab, api/src/schemas/auth.ab, api/src/core/errors.ab]
 
 ## Overview
 Contains the core authentication business logic. Orchestrates user lookup, password
@@ -36,9 +36,9 @@ single source of truth for auth rules — routes delegate all logic here.
   - Returns RefreshResponse containing the new access_token
 
 ## Dependencies
-- repositories/user_repository.ab — find_by_email, create_user, find_by_id (for refresh lookup)
-- schemas/auth.ab — AuthResponse, RefreshResponse, UserResponse for return types
-- core/errors.ab — AuthenticationError, DuplicateResourceError
+- api/src/repositories/user_repository.ab — find_by_email, create_user, find_by_id (for refresh lookup)
+- api/src/schemas/auth.ab — AuthResponse, RefreshResponse, UserResponse for return types
+- api/src/core/errors.ab — AuthenticationError, DuplicateResourceError
 
 ## Implementation Notes
 - Password hashing uses bcrypt; the service is the only place where hashing and verification occur

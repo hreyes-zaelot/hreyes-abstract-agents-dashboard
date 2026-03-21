@@ -4,7 +4,7 @@ meta:
   subject: web/src/components/organisms/CreateUserForm/CreateUserForm.ab
   framework: vitest + react-testing-library
   mocks:
-    - web/src/api/auth/index: mock register function
+    - useMutation: mock the mutation hook wrapping register API
     - web/src/store/auth: mock setAuth action
     - next/navigation: mock useRouter for redirect assertions
 
@@ -37,17 +37,17 @@ tests:
     assert: Create Account button is disabled
 
   - name: shows error on duplicate email
-    arrange: mock register to reject with "Email already in use", render CreateUserForm
+    arrange: mock useMutation to simulate error state with "Email already in use", render CreateUserForm
     act: fill all fields with valid data, click Create Account
     assert: screen contains text "Email already in use"
 
-  - name: calls register API with correct payload
-    arrange: mock register to resolve, render CreateUserForm
+  - name: calls register mutation with correct payload
+    arrange: mock useMutation, render CreateUserForm
     act: type "Jane Smith", "jane@acme.com", "password123", click Create Account
-    assert: register called with { name: "Jane Smith", email: "jane@acme.com", password: "password123" }
+    assert: mutation.mutate called with { name: "Jane Smith", email: "jane@acme.com", password: "password123" }
 
   - name: stores auth and redirects on success
-    arrange: mock register to resolve with { access_token: "xyz", refresh_token: "ref456", user: {...} }, render CreateUserForm
+    arrange: mock useMutation with onSuccess callback that calls setAuth and redirects, render CreateUserForm
     act: fill valid data, click Create Account
     assert:
       - setAuth called with "xyz", "ref456", and user object

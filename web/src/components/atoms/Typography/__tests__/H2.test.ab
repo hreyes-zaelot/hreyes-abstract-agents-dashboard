@@ -3,7 +3,7 @@
 # Dependencies: [web/src/components/atoms/Typography/H2.ab]
 
 ## Overview
-Unit tests for the H2 component verifying correct element rendering, class application, weight overrides, polymorphic `as` prop, and className forwarding.
+Unit tests for the H2 component verifying correct element rendering, class application, weight overrides, and polymorphic `as` prop.
 
 ## Test Cases
 - Test: Renders an h2 element by default
@@ -30,11 +30,6 @@ Unit tests for the H2 component verifying correct element rendering, class appli
   - Given: H2 is rendered with as="h3"
   - When: The rendered output is inspected
   - Then: An h3 element is rendered instead of h2
-
-- Test: className prop is appended to base classes
-  - Given: H2 is rendered with className="mb-2"
-  - When: The heading element's classes are inspected
-  - Then: The element has both base typography classes and "mb-2"
 
 ## Test Framework
 Vitest + React Testing Library

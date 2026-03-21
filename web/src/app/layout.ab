@@ -1,4 +1,4 @@
-# File: web/src/app/layout.tsx
+# File: web/src/app/layout.ab
 # Purpose: Root layout for the Next.js App Router
 # Dependencies: [web/src/app/globals.css.ab]
 
@@ -10,7 +10,7 @@ The required App Router root layout that wraps all pages. Server Component (no `
 - Named export: `metadata` object with `title` and `description` fields
 
 ## Dependencies
-- `./globals.css` — global Tailwind styles (includes font-family CSS and Instrument Sans import)
+- `web/src/app/globals.css.ab` — global Tailwind styles (includes font-family CSS and Instrument Sans import)
 - React (for `React.ReactNode` type)
 
 ## Implementation Notes
@@ -21,15 +21,9 @@ The required App Router root layout that wraps all pages. Server Component (no `
 - Import `./globals.css` at the top of the file for Tailwind styles
 - `metadata` export should have a sensible default title (e.g., "Dashboard") and a brief description
 - Keep the layout minimal — no navigation, sidebar, or chrome; just the HTML shell wrapping `{children}`
-- Child route groups (e.g., `(auth)`, future `(app)`) provide their own nested layouts for page-specific structure; the root layout only supplies the outermost HTML shell and global styles
+- Child route groups (`(public)`, `(app)`) provide their own nested layouts for page-specific structure; the root layout only supplies the outermost HTML shell and global styles
 
 ## Examples
-Other pages are automatically wrapped by this layout:
-```
-// Any page.tsx in src/app/ is rendered inside this layout
-<html lang="en">
-  <body className="font-sans antialiased">
-    {children}  ← page content appears here
-  </body>
-</html>
-```
+- All pages in src/app/ are automatically wrapped by this layout
+- Renders an html element with lang="en" wrapping a body element that contains the children slot
+- Body applies font-sans and antialiased styling

@@ -1,6 +1,6 @@
 # File: api/src/models/spec.ab
 # Purpose: SQLAlchemy ORM model for the specs table
-# Dependencies: [core/database.ab, api/src/models/user.ab]
+# Dependencies: [api/src/core/database.ab, api/src/models/user.ab]
 
 ## Overview
 Defines the Spec model representing the "specs" table. Inherits from Base to get the
@@ -21,7 +21,7 @@ Columns (in addition to inherited Base columns):
   - owner_id: String(36), not null, FK to users.id, indexed
 
 ## Dependencies
-- core/database.ab — provides Base declarative model class
+- api/src/core/database.ab — provides Base declarative model class
 - api/src/models/user.ab — users table referenced by owner_id FK
 
 ## Implementation Notes

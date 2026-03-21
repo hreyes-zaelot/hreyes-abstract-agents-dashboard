@@ -1,6 +1,6 @@
 # File: web/src/components/molecules/SidePanel/SidePanel.ab
 # Purpose: Reusable slide-in panel component from the right side of the screen
-# Dependencies: [web/src/components/atoms/Button/Button.ab, web/src/app/globals.css]
+# Dependencies: [web/src/components/atoms/Button/Button.ab, web/src/app/globals.css.ab]
 
 ## Overview
 A reusable slide-in panel that slides in from the right edge of the screen. Used by both
@@ -22,7 +22,7 @@ backdrop overlay, and vertical scrolling for overflowing content. Client compone
 
 ## Dependencies
 - web/src/components/atoms/Button/Button.ab — use Button (icon variant) for the close button
-- web/src/app/globals.css — design tokens
+- web/src/app/globals.css.ab — design tokens
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file

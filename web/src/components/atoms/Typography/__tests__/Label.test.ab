@@ -3,7 +3,7 @@
 # Dependencies: [web/src/components/atoms/Typography/Label.ab]
 
 ## Overview
-Unit tests for the Label component verifying correct element rendering, class application, weight overrides, polymorphic `as` prop, className forwarding, and the distinct leading-none line-height.
+Unit tests for the Label component verifying correct element rendering, class application, weight overrides, polymorphic `as` prop, and the distinct leading-none line-height.
 
 ## Test Cases
 - Test: Renders a span element by default
@@ -35,11 +35,6 @@ Unit tests for the Label component verifying correct element rendering, class ap
   - Given: Label is rendered with as="p"
   - When: The rendered output is inspected
   - Then: A p element is rendered instead of span
-
-- Test: className prop is appended to base classes
-  - Given: Label is rendered with className="uppercase"
-  - When: The span element's classes are inspected
-  - Then: The element has both base typography classes and "uppercase"
 
 ## Test Framework
 Vitest + React Testing Library

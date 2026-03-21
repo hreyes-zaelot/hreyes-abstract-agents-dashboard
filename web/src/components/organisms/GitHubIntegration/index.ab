@@ -5,5 +5,4 @@ meta:
 
 exports:
   - source: ./GitHubIntegration
-    named: [GitHubIntegration]
-    default: GitHubIntegration
+    named: [GitHubIntegration, GitHubIntegrationProps]

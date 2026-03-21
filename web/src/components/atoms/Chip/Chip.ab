@@ -9,19 +9,13 @@ A reusable chip/badge component for displaying status information. Each chip has
 - Named export: `Chip`
 - Named export: `ChipProps` (TypeScript interface)
 
-```
-interface ChipProps {
-  status: 'backlog' | 'in-progress' | 'ready-for-review' | 'need-attention' | 'done' | 'success' | 'needs_work' | 'failure' | 'partial' | 'skip' | 'in_progress' | 'pending'
-  selected?: boolean
-  disabled?: boolean
-  onRemove?: () => void
-  children: React.ReactNode
-}
-```
-
-- `selected` defaults to `false`
-- `disabled` defaults to `false`
-- When `onRemove` is provided, a close/remove button is rendered after the text, making the chip deselectable
+### Props
+  - status: 'backlog' | 'in-progress' | 'ready-for-review' | 'need-attention' | 'done' | 'success' | 'needs_work' | 'failure' | 'partial' | 'skip' | 'in_progress' | 'pending' — determines color palette
+  - selected?: boolean — stronger border when true (default: false)
+  - disabled?: boolean — 50% opacity when true (default: false)
+  - onRemove?: () => void — when provided, renders a close/remove button making the chip deselectable
+  - children: ReactNode — chip text content
+  - No className prop — styling controlled exclusively through status variant system
 
 ## Dependencies
 - `globals.css` (consumes `--color-neutral-*` tokens for the backlog variant; other status colors use Tailwind built-in blue, violet, red, green palettes)

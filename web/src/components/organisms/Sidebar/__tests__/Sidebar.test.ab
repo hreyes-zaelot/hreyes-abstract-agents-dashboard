@@ -1,4 +1,4 @@
-# File: web/src/components/organisms/Sidebar/__tests__/Sidebar.test.tsx
+# File: web/src/components/organisms/Sidebar/__tests__/Sidebar.test.ab
 # Purpose: Unit tests for Sidebar organism
 # Dependencies: [web/src/components/organisms/Sidebar/Sidebar.ab]
 

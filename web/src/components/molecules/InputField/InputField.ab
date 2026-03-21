@@ -6,6 +6,8 @@ meta:
   data_testid: input-field-{name}
   dependencies:
     - web/src/app/globals.css.ab
+    - web/src/components/atoms/Typography/Label.ab
+    - web/src/components/atoms/Typography/Body.ab
 
 props:
   - name: label
@@ -52,13 +54,11 @@ layout:
 
 styles:
   label:
-    font_size: --font-size-caption (13px)
-    font_weight: 500
+    component: Label atom with weight="medium"
     color: --color-neutral-500
 
   label_link:
-    font_size: 12px (text-xs)
-    font_weight: 500
+    component: Label atom with weight="medium"
     color: --color-neutral-400
     hover: underline
 
@@ -88,7 +88,7 @@ styles:
     cursor: pointer
 
   error_text:
-    font_size: 12px (text-xs)
+    component: Label atom with weight="regular"
     color: red-500
     margin_top: 4px
 

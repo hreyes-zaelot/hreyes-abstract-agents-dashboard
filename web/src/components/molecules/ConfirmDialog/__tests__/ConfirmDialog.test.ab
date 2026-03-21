@@ -5,47 +5,48 @@ meta:
   framework: vitest + react-testing-library
 
 tests:
-  - name: renders with title and message when isOpen is true
-    arrange: render ConfirmDialog with isOpen=true, title="Confirm Action", message="Are you sure?"
+  - name: renders with title and message when open is true
+    arrange: render ConfirmDialog with open=true, title="Confirm Action", message="Are you sure?"
     assert:
       - text "Confirm Action" exists
       - text "Are you sure?" exists
+      - the native dialog element is open (showModal was called)
 
-  - name: does not render when isOpen is false
-    arrange: render ConfirmDialog with isOpen=false, title="Confirm Action", message="Are you sure?"
+  - name: dialog element exists in DOM when open is false but is not shown
+    arrange: render ConfirmDialog with open=false, title="Confirm Action", message="Are you sure?"
     assert:
-      - text "Confirm Action" does not exist
-      - no dialog element in the DOM
+      - a dialog element with data-testid "confirm-dialog" exists in the DOM
+      - the dialog is not open (showModal was not called)
 
   - name: clicking Confirm calls onConfirm
-    arrange: render ConfirmDialog with isOpen=true, onConfirm=mock
+    arrange: render ConfirmDialog with open=true, onConfirm=mock
     act: click "Confirm" button
     assert: onConfirm was called once
 
   - name: clicking Cancel calls onCancel
-    arrange: render ConfirmDialog with isOpen=true, onCancel=mock
+    arrange: render ConfirmDialog with open=true, onCancel=mock
     act: click "Cancel" button
     assert: onCancel was called once
 
-  - name: pressing Escape calls onCancel
-    arrange: render ConfirmDialog with isOpen=true, onCancel=mock
-    act: press Escape key
+  - name: pressing Escape calls onCancel via cancel event
+    arrange: render ConfirmDialog with open=true, onCancel=mock
+    act: fire cancel event on the dialog element
     assert: onCancel was called once
 
   - name: destructive variant renders red confirm button
-    arrange: render ConfirmDialog with isOpen=true, variant="destructive"
+    arrange: render ConfirmDialog with open=true, variant="destructive"
     assert: confirm button has destructive styling
 
   - name: default variant renders primary confirm button
-    arrange: render ConfirmDialog with isOpen=true, variant="default"
+    arrange: render ConfirmDialog with open=true, variant="default"
     assert: confirm button has primary variant styling
 
   - name: custom button labels are displayed
-    arrange: render ConfirmDialog with isOpen=true, confirmLabel="Delete", cancelLabel="Keep"
+    arrange: render ConfirmDialog with open=true, confirmLabel="Delete", cancelLabel="Keep"
     assert:
       - button with text "Delete" exists
       - button with text "Keep" exists
 
   - name: has correct data-testid
-    arrange: render ConfirmDialog with isOpen=true
+    arrange: render ConfirmDialog with open=true
     assert: element with data-testid "confirm-dialog" exists

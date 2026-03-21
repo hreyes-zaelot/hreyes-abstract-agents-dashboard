@@ -1,6 +1,6 @@
 # File: api/src/app.ab
 # Purpose: Application factory that assembles and configures the Flask application
-# Dependencies: [core/config.ab, core/database.ab, core/errors.ab, api/routes.ab]
+# Dependencies: [api/src/core/config.ab, api/src/core/database.ab, api/src/core/errors.ab, api/src/api/routes.ab]
 
 ## Overview
 Implements the create_app() factory pattern. Initializes the Flask application with
@@ -30,10 +30,10 @@ handling. This is the single entry point for constructing the application instan
   {"code": "<error_code>", "message": "<message>", "details": <details or null>}
 
 ## Dependencies
-- core/config.ab — AppConfig dataclass, load_config()
-- core/database.ab — db instance for init_app
-- core/errors.ab — domain exception classes for error handler registration
-- api/routes.ab — api_bp top-level blueprint
+- api/src/core/config.ab — AppConfig dataclass, load_config()
+- api/src/core/database.ab — db instance for init_app
+- api/src/core/errors.ab — domain exception classes for error handler registration
+- api/src/api/routes.ab — api_bp top-level blueprint
 
 ## Implementation Notes
 - Alembic migrations run inside an app context so the database URL is available

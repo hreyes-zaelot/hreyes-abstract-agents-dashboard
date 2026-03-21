@@ -5,5 +5,4 @@ meta:
 
 exports:
   - source: ./InputField
-    named: [InputField]
-    default: InputField
+    named: [InputField, InputFieldProps]

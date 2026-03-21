@@ -1,4 +1,4 @@
-# File: web/src/app/(app)/settings/page.tsx
+# File: web/src/app/(app)/settings/page.ab
 # Purpose: Settings page at /settings route under the (app) group
 # Dependencies: [web/src/components/organisms/GitHubIntegration/index.ab, web/src/components/atoms/Typography/H1.ab]
 
@@ -48,6 +48,4 @@ The Settings page. Displays a two-column layout with a vertical section navigati
 - When activeSection is `'github'`: render GitHubIntegration organism
 
 ## Examples
-```
-<SettingsPage />
-```
+- SettingsPage rendered at /settings route with GitHub Integration section active by default

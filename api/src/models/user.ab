@@ -1,6 +1,6 @@
 # File: api/src/models/user.ab
 # Purpose: SQLAlchemy ORM model for the users table
-# Dependencies: [core/database.ab]
+# Dependencies: [api/src/core/database.ab]
 
 ## Overview
 Defines the User model representing the "users" table. Inherits from Base to get the
@@ -21,7 +21,7 @@ Columns (in addition to inherited Base columns):
   - selected_repository: string(255), nullable, default None — selected repository in "owner/repo" format
 
 ## Dependencies
-- core/database.ab — provides Base declarative model class
+- api/src/core/database.ab — provides Base declarative model class
 
 ## Implementation Notes
 - The email column must have a unique constraint and a database index for fast lookups

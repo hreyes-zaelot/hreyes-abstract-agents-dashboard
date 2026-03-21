@@ -1,4 +1,4 @@
-# File: web/src/app/(app)/layout.test.tsx
+# File: web/src/app/(app)/layout.test.ab
 # Purpose: Unit tests for the (app) layout component
 # Dependencies: [web/src/app/(app)/layout.ab]
 

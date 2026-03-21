@@ -5,5 +5,4 @@ meta:
 
 exports:
   - source: ./CreateUserForm
-    named: [CreateUserForm]
-    default: CreateUserForm
+    named: [CreateUserForm, CreateUserFormProps]

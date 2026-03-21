@@ -1,4 +1,4 @@
-# File: web/src/app/page.tsx
+# File: web/src/app/page.ab
 # Purpose: Root route (/) — redirects to /login
 # Dependencies: []
 
@@ -18,6 +18,4 @@ The root route of the application. Server Component that immediately redirects t
 - No data fetching, no client state, no interactivity
 
 ## Examples
-```
-// User visits / → server redirects to /login
-```
+- User visits / and is server-redirected to /login
