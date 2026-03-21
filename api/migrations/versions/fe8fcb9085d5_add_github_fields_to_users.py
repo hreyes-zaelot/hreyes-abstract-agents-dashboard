@@ -1,6 +1,6 @@
 """add github fields to users
 
-Revision ID: b2c3d4e5f6g7
+Revision ID: fe8fcb9085d5
 Revises: 39f0a9b23df5
 Create Date: 2026-03-20 10:00:00.000000
 
@@ -14,7 +14,7 @@ import sqlalchemy as sa
 from alembic import op
 
 # revision identifiers, used by Alembic.
-revision: str = "b2c3d4e5f6g7"
+revision: str = "fe8fcb9085d5"
 down_revision: Union[str, None] = "39f0a9b23df5"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
