@@ -1,0 +1,38 @@
+{
+  "spec_name": "std-02-oauth-standards-alignment",
+  "timestamp": "2026-03-21T00:00:00Z",
+  "status": "FAILED",
+  "summary": "Pipeline failed at install_and_start stage due to Node.js version incompatibility (18.17.1 incompatible with Next.js requirement in web/)",
+  "metrics": {
+    "iterations": 1,
+    "ab_files_created": 220,
+    "code_files_generated": 0,
+    "tests_run": 0,
+    "tests_passed": 0,
+    "total_tokens": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "tokens_by_skill": {},
+    "total_cost_usd": 0.0
+  },
+  "stages": {
+    "planning": "unknown",
+    "generation": "unknown",
+    "translation": "unknown",
+    "review": "unknown",
+    "linting": "unknown",
+    "testing": "failed"
+  },
+  "issues": [
+    "install_and_start failed: Node.js version 18.17.1 is incompatible with the Next.js version required by the web/ project",
+    "Pipeline terminated early; no code generation or translation stages completed in this run"
+  ],
+  "recommendations": [
+    "Upgrade Node.js in the execution environment to a version compatible with the Next.js version declared in web/package.json",
+    "Add a pre-flight Node.js version check to the pipeline before attempting install/start",
+    "Declare required Node.js version in web/package.json engines field",
+    "Use nvm or volta to pin Node.js version for this project"
+  ],
+  "needs_human_review": true,
+  "report_file": "comments/unknown_20260321_000000.txt"
+}

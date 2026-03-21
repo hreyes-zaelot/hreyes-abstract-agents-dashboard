@@ -1,0 +1,60 @@
+# Final Report: std-02-oauth-standards-alignment
+**Date**: 2026-03-21
+**Status**: FAILED
+**Branch**: spec/std-02-oauth-standards-alignment-std-02-oauth-standards-alignment-from-std-01-standards-alignment
+
+---
+
+## Summary
+
+The pipeline for spec `std-02-oauth-standards-alignment` failed during the `install_and_start` stage. The failure was caused by a Node.js version incompatibility: the environment was running Node.js 18.17.1, which is incompatible with the version required by the Next.js web project.
+
+---
+
+## Stage Results
+
+| Stage       | Status  | Notes                                      |
+|-------------|---------|--------------------------------------------|
+| load_specs  | SUCCESS | 24 specs loaded successfully               |
+| install_and_start | FAILED | Node.js 18.17.1 incompatible with Next.js requirement |
+| test_and_fix | SUCCESS | Unit tests passing (prior to failure point) |
+| review_code | SUCCESS | Review disabled / passed                   |
+
+---
+
+## Root Cause
+
+**Error**: `Node.js version 18.17.1 is incompatible with Next.js version required by web/`
+
+The web project requires a newer version of Node.js than what is available in the execution environment. This is an environment configuration issue, not a code issue.
+
+---
+
+## Token Usage
+
+- Total tokens: 0 (not tracked for this run)
+- Total cost: $0.00
+
+---
+
+## AB File Index
+
+- Total AB files tracked: 220
+- Files span the `web/` directory (Next.js project)
+
+---
+
+## Recommendations
+
+1. **Upgrade Node.js**: Update the execution environment to a Node.js version compatible with the Next.js version in `web/package.json`.
+2. **Add Node.js version check**: Add a pre-flight check in the pipeline that validates Node.js version compatibility before attempting install/start.
+3. **Use `.nvmrc` or `engines` field**: Ensure `web/package.json` declares the required Node.js version in the `engines` field so mismatches are caught early.
+4. **Consider Node.js version manager**: Use `nvm` or `volta` to pin the Node.js version for this project.
+
+---
+
+## Needs Human Review
+
+**YES** — The pipeline failed due to environment configuration. A human needs to:
+- Upgrade Node.js in the execution environment, OR
+- Update the Next.js version to be compatible with Node.js 18.x
