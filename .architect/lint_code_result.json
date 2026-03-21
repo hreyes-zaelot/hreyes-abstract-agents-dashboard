@@ -1,20 +1,27 @@
 {
   "success": false,
   "linters_run": [
-    "ruff",
-    "biome",
-    "tsc"
+    "ruff (api/)",
+    "biome (web/)",
+    "tsc (web/)"
   ],
   "summary": {
-    "total_files": 10,
-    "total_issues": 22,
+    "total_files": 168,
+    "total_issues": 32,
     "by_severity": {
-      "error": 7,
-      "warning": 15,
+      "error": 13,
+      "warning": 19,
       "info": 0
     }
   },
   "issues": [
+    {
+      "file": "api/build/lib/services/github_service.py",
+      "line": 263,
+      "severity": "error",
+      "rule": "F841",
+      "message": "Local variable `parsed` is assigned to but never used"
+    },
     {
       "file": "api/main.py",
       "line": 14,
@@ -28,48 +35,6 @@
       "severity": "error",
       "rule": "E402",
       "message": "Module level import not at top of file"
-    },
-    {
-      "file": "api/wsgi.py",
-      "line": 9,
-      "severity": "error",
-      "rule": "E402",
-      "message": "Module level import not at top of file"
-    },
-    {
-      "file": "api/tests/test_github.py",
-      "line": 204,
-      "severity": "error",
-      "rule": "E501",
-      "message": "Line too long (107 > 100)"
-    },
-    {
-      "file": "api/tests/test_github.py",
-      "line": 289,
-      "severity": "error",
-      "rule": "E501",
-      "message": "Line too long (109 > 100)"
-    },
-    {
-      "file": "api/tests/test_github.py",
-      "line": 357,
-      "severity": "error",
-      "rule": "E501",
-      "message": "Line too long (109 > 100)"
-    },
-    {
-      "file": "api/src/services/github_service.py",
-      "line": 263,
-      "severity": "error",
-      "rule": "F841",
-      "message": "Local variable `parsed` is assigned to but never used"
-    },
-    {
-      "file": "api/build/lib/services/github_service.py",
-      "line": 263,
-      "severity": "error",
-      "rule": "F841",
-      "message": "Local variable `parsed` is assigned to but never used"
     },
     {
       "file": "api/migrations/versions/39f0a9b23df5_initial_users_table.py",
@@ -135,6 +100,34 @@
       "message": "Use `X | Y` for type annotations instead of `Union`"
     },
     {
+      "file": "api/migrations/versions/add_branch_name_to_specs.py",
+      "line": 10,
+      "severity": "warning",
+      "rule": "UP035",
+      "message": "Import from `collections.abc` instead: `Sequence`"
+    },
+    {
+      "file": "api/migrations/versions/add_branch_name_to_specs.py",
+      "line": 17,
+      "severity": "warning",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations instead of `Union`"
+    },
+    {
+      "file": "api/migrations/versions/add_branch_name_to_specs.py",
+      "line": 18,
+      "severity": "warning",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations instead of `Union`"
+    },
+    {
+      "file": "api/migrations/versions/add_branch_name_to_specs.py",
+      "line": 19,
+      "severity": "warning",
+      "rule": "UP007",
+      "message": "Use `X | Y` for type annotations instead of `Union`"
+    },
+    {
       "file": "api/migrations/versions/fe8fcb9085d5_add_github_fields_to_users.py",
       "line": 11,
       "severity": "warning",
@@ -168,14 +161,109 @@
       "severity": "warning",
       "rule": "I001",
       "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "file": "api/src/services/github_service.py",
+      "line": 436,
+      "severity": "error",
+      "rule": "F841",
+      "message": "Local variable `parsed` is assigned to but never used"
+    },
+    {
+      "file": "api/wsgi.py",
+      "line": 9,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "web/src/components/molecules/index.ts",
+      "line": 3,
+      "severity": "error",
+      "rule": "TS2307",
+      "message": "Cannot find module './ExecutionReport' or its corresponding type declarations"
+    },
+    {
+      "file": "web/src/components/molecules/index.ts",
+      "line": 8,
+      "severity": "error",
+      "rule": "TS2307",
+      "message": "Cannot find module './PipelineStepsTable' or its corresponding type declarations"
+    },
+    {
+      "file": "web/src/components/molecules/index.ts",
+      "line": 9,
+      "severity": "error",
+      "rule": "TS2307",
+      "message": "Cannot find module './PipelineSummaryRow' or its corresponding type declarations"
+    },
+    {
+      "file": "web/src/components/organisms/index.ts",
+      "line": 7,
+      "severity": "error",
+      "rule": "TS2307",
+      "message": "Cannot find module './PipelineBreakdown' or its corresponding type declarations"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useMergedSpecs.test.tsx",
+      "line": 25,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type mismatch: property 'branch_name' type incompatibility"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
+      "line": 92,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Missing required property 'status' in ApiResponse type"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
+      "line": 136,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Missing required property 'status' in ApiResponse type"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
+      "line": 164,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Missing required property 'status' in ApiResponse type"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx",
+      "line": 5,
+      "severity": "error",
+      "rule": "TS2307",
+      "message": "Cannot find module '../useSpecPipeline' or its corresponding type declarations"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx",
+      "line": 190,
+      "severity": "error",
+      "rule": "TS7006",
+      "message": "Parameter 's' implicitly has an 'any' type"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx",
+      "line": 194,
+      "severity": "error",
+      "rule": "TS7006",
+      "message": "Parameter 's' implicitly has an 'any' type"
     }
   ],
   "auto_fixes_applied": [],
   "recommendations": [
-    "The api project has 22 lint issues: 7 errors and 15 warnings that must be fixed for the pipeline to proceed.",
-    "Most issues in migration files (UP035, UP007) are automatically fixable with `ruff check --fix`. The build/lib directory appears to be auto-generated and should be excluded from linting.",
-    "The web project (pnpm lint:fix via biome + tsc) passed without issues."
+    "API: Fix unused variable assignments (F841) in github_service.py",
+    "API: Resolve import ordering issues (E402) in main.py and wsgi.py by moving imports to module level",
+    "API: Update migration files to use modern Python syntax (UP007, UP035) for type annotations and imports",
+    "Web: Create missing component files (ExecutionReport, PipelineStepsTable, PipelineSummaryRow, PipelineBreakdown)",
+    "Web: Create missing hook module (useSpecPipeline) or fix import path in test file",
+    "Web: Fix type mismatches in test files - ensure ApiResponse objects include 'status' property",
+    "Web: Add type annotations to parameters in useSpecPipeline.test.tsx to resolve implicit 'any' errors"
   ],
-  "notes": "Lint issues found in api project \u2014 pipeline will re-translate affected files.",
+  "notes": "Lint issues found \u2014 pipeline will re-translate affected files. API has 23 issues (4 errors, 19 warnings/style issues). Web has 9 issues (9 errors in TypeScript compilation).",
   "next_step": "fix_compilation_errors"
 }
