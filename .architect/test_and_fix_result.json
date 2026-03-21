@@ -1,22 +1,11 @@
 {
   "success": true,
-  "total_tests": 62,
-  "passed": 62,
+  "total_tests": 391,
+  "passed": 391,
   "failed": 0,
   "failed_tests": [],
   "ab_files_fixed": [],
-  "fixes_applied": [
-    {
-      "file": "web/src/app/api/github/callback/route.test.ts",
-      "type": "direct_fix",
-      "description": "Changed 4 tests to set cookies via req.cookies.set('specrun-auth-token', value) after construction instead of passing { headers: { cookie: '...' } } in the NextRequest constructor. In happy-dom test environment, the constructor header approach does not populate request.cookies, causing the route to fall through to the /login redirect."
-    },
-    {
-      "file": "api/tests/test_github.py",
-      "type": "direct_fix",
-      "description": "Replaced 3 uses of legacy SQLAlchemy 1.x User.query.filter_by(...).first() with SQLAlchemy 2.x style: db.session.execute(db.select(User).filter_by(...)).scalar_one_or_none(). The User model uses Flask-SQLAlchemy 3.x which removed the .query attribute from model classes."
-    }
-  ],
-  "summary": "All 62 tests passing (7 web + 55 api). Fixed 4 web tests that set cookies via constructor headers (doesn't work in happy-dom) and 3 api tests that used legacy SQLAlchemy 1.x User.query API.",
+  "fixes_applied": [],
+  "summary": "All 391 unit tests passing. The only changed file (web/tests/e2e/user-connects-github-integration.spec.sh) is an e2e test script with no related unit tests.",
   "next_step": "install_and_start"
 }
