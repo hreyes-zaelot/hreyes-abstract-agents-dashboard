@@ -1,15 +1,90 @@
 {
   "success": true,
-  "translated_files": [
-    "web/tests/e2e/user-connects-github-integration.spec.sh.ab"
+  "files_written": [
+    "api/src/schemas/github.py",
+    "api/migrations/versions/add_branch_name_to_specs.py",
+    "api/src/models/spec.py",
+    "api/src/schemas/spec.py",
+    "api/src/repositories/spec_repository.py",
+    "api/src/services/spec_service.py",
+    "api/src/api/github_routes.py",
+    "api/src/services/github_service.py",
+    "api/tests/test_github.py",
+    "api/tests/test_specs.py",
+    "web/src/api/github/types.ts",
+    "web/src/api/github/github.api.ts",
+    "web/src/api/github/index.ts",
+    "web/src/api/specs/types.ts",
+    "web/src/components/atoms/Typography/H3.tsx",
+    "web/src/components/atoms/Typography/index.ts",
+    "web/src/components/atoms/index.ts",
+    "web/src/components/molecules/CommitRow/CommitRow.tsx",
+    "web/src/components/molecules/CommitRow/index.ts",
+    "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.tsx",
+    "web/src/components/molecules/MetricsSummaryBar/index.ts",
+    "web/src/components/molecules/index.ts",
+    "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.tsx",
+    "web/src/components/organisms/BranchCommitsSection/index.ts",
+    "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx",
+    "web/src/components/organisms/index.ts",
+    "web/src/hooks/queries/useSpecBranchCommits.ts",
+    "web/src/components/atoms/Typography/__tests__/H3.test.tsx",
+    "web/src/components/molecules/CommitRow/__tests__/CommitRow.test.tsx",
+    "web/src/components/molecules/MetricsSummaryBar/__tests__/MetricsSummaryBar.test.tsx",
+    "web/src/components/organisms/BranchCommitsSection/__tests__/BranchCommitsSection.test.tsx",
+    "web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.tsx",
+    "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
+    "web/tests/e2e/user-views-spec-branch-commits.spec.sh"
   ],
-  "e2e_scripts": [
-    {
-      "ab_file": "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-connects-github-integration.spec.sh"
+  "lint_results": {
+    "web": {
+      "success": true,
+      "tool": "biome",
+      "issues": []
+    },
+    "api": {
+      "success": true,
+      "tool": "ruff",
+      "issues": [],
+      "notes": "Pre-existing lint warnings exist in old migration files (UP035, UP007) and build/ directory \u2014 these are not in new files and were present before this translation."
     }
+  },
+  "summary": "Implemented the spec branch commits feature: new GitHub API endpoint GET /api/github/specs/<spec_id>/commits, branch_name field on Spec model with migration, BranchCommitsSection organism, CommitRow and MetricsSummaryBar molecules, H3 typography atom, useSpecBranchCommits TanStack Query hook, updated SpecDetailPanel to show branch commits section instead of pipeline breakdown, and all associated tests.",
+  "translated_files": [
+    "api/src/schemas/github.ab",
+    "api/migrations/versions/add_branch_name_to_specs.ab",
+    "web/tests/e2e/user-views-spec-branch-commits.spec.sh.ab",
+    "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+    "web/src/components/atoms/Typography/__tests__/H3.test.ab",
+    "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab",
+    "web/src/api/github/types.ab",
+    "api/tests/test_specs.ab",
+    "api/src/services/spec_service.ab",
+    "web/src/components/organisms/BranchCommitsSection/index.ab",
+    "api/src/api/github_routes.ab",
+    "web/src/components/molecules/CommitRow/CommitRow.ab",
+    "web/src/components/organisms/index.ab",
+    "api/src/repositories/spec_repository.ab",
+    "web/src/components/molecules/CommitRow/index.ab",
+    "web/src/components/atoms/Typography/index.ab",
+    "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab",
+    "api/tests/test_github.ab",
+    "web/src/components/molecules/index.ab",
+    "web/src/components/atoms/index.ab",
+    "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ab",
+    "api/src/schemas/spec.ab",
+    "web/src/components/molecules/MetricsSummaryBar/__tests__/MetricsSummaryBar.test.ab",
+    "web/src/components/atoms/Typography/H3.ab",
+    "web/src/api/github/index.ab",
+    "web/src/api/specs/types.ab",
+    "web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.ab",
+    "web/src/hooks/queries/useSpecBranchCommits.ab",
+    "api/src/models/spec.ab",
+    "web/src/components/organisms/BranchCommitsSection/__tests__/BranchCommitsSection.test.ab",
+    "web/src/components/molecules/CommitRow/__tests__/CommitRow.test.ab",
+    "web/src/components/molecules/MetricsSummaryBar/index.ab",
+    "web/src/api/github/github.api.ab",
+    "api/src/services/github_service.ab"
   ],
-  "errors": [],
-  "notes": "Rewrote E2E spec based on redesigned .ab file from e2e_test_and_fix. Key changes: (1) added login steps before navigating to Settings, (2) removed untestable OAuth completion/connected-state/disconnect flows, (3) scoped to three verifiable ACs: login redirects to /specs, Connect GitHub button renders in not-connected state, clicking it initiates navigation toward github.com.",
   "next_step": "validate_mapping"
 }

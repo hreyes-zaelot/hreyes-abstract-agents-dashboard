@@ -1,6 +1,7 @@
 import { apiFetch } from '@/api/fetch';
 import type { ApiResponse } from '@/api/fetch/types';
 import type {
+  BranchCommitsResponse,
   GitHubConnectionStatus,
   GitHubRepository,
   PipelineListData,
@@ -36,3 +37,8 @@ export const getSpecPipeline = (
   specId: string
 ): Promise<ApiResponse<SpecPipelineDetail>> =>
   apiFetch<SpecPipelineDetail>(`/api/github/pipeline/specs/${specId}`);
+
+export const getSpecBranchCommits = (
+  specId: string
+): Promise<ApiResponse<BranchCommitsResponse>> =>
+  apiFetch<BranchCommitsResponse>(`/api/github/specs/${specId}/commits`);

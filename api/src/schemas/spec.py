@@ -20,14 +20,7 @@ class CreateSpecRequest(BaseModel):
     figma: list[FigmaRef] | None = None
     sort: int | None = None
     depends_on: str | None = None
-
-
-class InnerStepResponse(BaseModel):
-    """Serialization schema for a single pipeline inner step."""
-
-    name: str
-    status: str
-    cost: float
+    branch_name: str | None = None
 
 
 class SpecListItemResponse(BaseModel):
@@ -35,6 +28,7 @@ class SpecListItemResponse(BaseModel):
 
     id: str
     title: str
+    branch_name: str | None = None
     pipeline_status: str | None
     iteration_count: int = 0
     inner_steps_count: int = 0
@@ -50,7 +44,6 @@ class SpecDetailResponse(SpecListItemResponse):
     figma: list[FigmaRef] | None
     sort: int | None
     depends_on: str | None
-    inner_steps: list[InnerStepResponse] = []
 
 
 class FolderSpecResponse(BaseModel):

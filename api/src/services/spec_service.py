@@ -40,6 +40,7 @@ def create_spec(owner_id: str, data: CreateSpecRequest) -> SpecDetailResponse:
         figma=figma_data,
         sort=data.sort,
         depends_on=data.depends_on,
+        branch_name=data.branch_name,
     )
 
     logger.info(
@@ -79,6 +80,7 @@ def create_spec(owner_id: str, data: CreateSpecRequest) -> SpecDetailResponse:
         id=spec.id,
         title=spec.title,
         content=spec.content,
+        branch_name=spec.branch_name,
         pipeline_status=None,
         iteration_count=0,
         inner_steps_count=0,
@@ -88,7 +90,6 @@ def create_spec(owner_id: str, data: CreateSpecRequest) -> SpecDetailResponse:
         figma=spec.figma,
         sort=spec.sort,
         depends_on=spec.depends_on,
-        inner_steps=[],
     )
 
 
@@ -105,6 +106,7 @@ def get_spec(spec_id: str, owner_id: str) -> SpecDetailResponse:
         id=spec.id,
         title=spec.title,
         content=spec.content,
+        branch_name=spec.branch_name,
         pipeline_status=None,
         iteration_count=0,
         inner_steps_count=0,
@@ -114,7 +116,6 @@ def get_spec(spec_id: str, owner_id: str) -> SpecDetailResponse:
         figma=spec.figma,
         sort=spec.sort,
         depends_on=spec.depends_on,
-        inner_steps=[],
     )
 
 
@@ -134,6 +135,7 @@ def list_specs(
         SpecListItemResponse(
             id=spec.id,
             title=spec.title,
+            branch_name=spec.branch_name,
             pipeline_status=None,
             iteration_count=0,
             inner_steps_count=0,

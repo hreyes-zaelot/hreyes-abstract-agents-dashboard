@@ -3,12 +3,17 @@ export {
   getConnectUrl,
   getGitHubStatus,
   getRepositories,
+  getSpecBranchCommits,
   getSpecPipeline,
   getSpecsPipelineData,
   selectRepository,
 } from './github.api';
 
 export type {
+  BranchCommit,
+  BranchCommitsResponse,
+  CommitMetrics,
+  CommitsSummary,
   ExecutionReport,
   GitHubConnectionStatus,
   GitHubRepository,

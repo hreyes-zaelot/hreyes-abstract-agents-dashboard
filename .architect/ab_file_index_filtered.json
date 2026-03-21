@@ -1,18 +1,335 @@
 {
-  "total_files": 1,
+  "total_files": 34,
   "files": [
     {
-      "file_path": "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
+      "file_path": "api/src/schemas/github.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Pydantic schemas for GitHub integration request/response validation",
+      "implementation_file": "api/src/schemas/github.py"
+    },
+    {
+      "file_path": "api/migrations/versions/add_branch_name_to_specs.ab",
       "dependencies": [
-        "web/src/app/(app)/settings/page.ab",
-        "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
-        "web/src/components/organisms/Sidebar/Sidebar.ab",
-        "api/src/api/github_routes.ab",
-        "web/src/app/api/github/callback/route.ab"
+        "api/src/models/spec.ab"
+      ],
+      "action": "create",
+      "purpose": "Alembic migration to add branch_name column to specs table"
+    },
+    {
+      "file_path": "web/tests/e2e/user-views-spec-branch-commits.spec.sh.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab",
+        "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab",
+        "web/src/components/molecules/CommitRow/CommitRow.ab",
+        "api/src/api/github_routes.ab"
+      ],
+      "action": "create",
+      "purpose": "E2E scenario for viewing branch commits with pipeline metrics on spec detail"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/__tests__/H3.test.ab",
+      "dependencies": [
+        "web/src/components/atoms/Typography/H3.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for the H3 typography component"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+      "dependencies": [
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/hooks/queries/useSpec.ab",
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/H3.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/api/specs/types.ab",
+        "web/src/components/organisms/BranchCommitsSection/index.ab"
       ],
       "action": "update",
-      "purpose": "A user navigates to Settings and initiates GitHub connection via OAuth",
-      "implementation_file": "web/tests/e2e/user-connects-github-integration.spec.sh"
+      "purpose": "Spec detail slide-in panel showing full spec information with branch commits",
+      "implementation_file": "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx"
+    },
+    {
+      "file_path": "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab",
+      "dependencies": [
+        "web/src/api/github/types.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Presentational molecule displaying 6 metric cards in a horizontal bar"
+    },
+    {
+      "file_path": "web/src/api/github/types.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/github/types.ts"
+    },
+    {
+      "file_path": "api/tests/test_specs.ab",
+      "dependencies": [
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab",
+        "api/src/schemas/spec.ab",
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for spec endpoints",
+      "implementation_file": "api/tests/test_specs.py"
+    },
+    {
+      "file_path": "api/src/services/spec_service.ab",
+      "dependencies": [
+        "api/src/repositories/spec_repository.ab",
+        "api/src/schemas/spec.ab",
+        "api/src/core/errors.ab",
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Business logic for spec operations including file creation",
+      "implementation_file": "api/src/services/spec_service.py"
+    },
+    {
+      "file_path": "web/src/components/organisms/BranchCommitsSection/index.ab",
+      "dependencies": [
+        "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab"
+      ],
+      "action": "update",
+      "purpose": "Barrel export for BranchCommitsSection"
+    },
+    {
+      "file_path": "api/src/api/github_routes.ab",
+      "dependencies": [
+        "api/src/services/github_service.ab",
+        "api/src/schemas/github.ab",
+        "api/src/models/user.ab",
+        "api/src/repositories/spec_repository.ab"
+      ],
+      "action": "update",
+      "purpose": "Flask blueprint for GitHub integration endpoints (OAuth, repository selection, pipeline status, branch commits)",
+      "implementation_file": "api/src/api/github_routes.py"
+    },
+    {
+      "file_path": "web/src/components/molecules/CommitRow/CommitRow.ab",
+      "dependencies": [
+        "web/src/api/github/types.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Interactive molecule for a single commit row with expand/collapse"
+    },
+    {
+      "file_path": "web/src/components/organisms/index.ab",
+      "dependencies": [
+        "web/src/components/organisms/LoginForm/index.ab",
+        "web/src/components/organisms/BrandPanel/index.ab",
+        "web/src/components/organisms/CreateUserForm/index.ab",
+        "web/src/components/organisms/SpecsList/index.ab",
+        "web/src/components/organisms/SpecDetailPanel/index.ab",
+        "web/src/components/organisms/CreateSpecPanel/index.ab",
+        "web/src/components/organisms/Sidebar/index.ab",
+        "web/src/components/organisms/GitHubIntegration/index.ab",
+        "web/src/components/organisms/BranchCommitsSection/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Level-aggregation barrel for all organism components",
+      "implementation_file": "web/src/components/organisms/index.ts"
+    },
+    {
+      "file_path": "api/src/repositories/spec_repository.ab",
+      "dependencies": [
+        "api/src/models/spec.ab",
+        "api/src/core/database.ab"
+      ],
+      "action": "update",
+      "purpose": "Data access layer for Spec model",
+      "implementation_file": "api/src/repositories/spec_repository.py"
+    },
+    {
+      "file_path": "web/src/components/molecules/CommitRow/index.ab",
+      "dependencies": [
+        "web/src/components/molecules/CommitRow/CommitRow.ab"
+      ],
+      "action": "create",
+      "purpose": "Barrel export for CommitRow"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/index.ab",
+      "dependencies": [
+        "web/src/components/atoms/Typography/Display.ab",
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/H3.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab"
+      ],
+      "action": "update",
+      "purpose": "Barrel export re-exporting all 6 Typography components",
+      "implementation_file": "web/src/components/atoms/Typography/index.ts"
+    },
+    {
+      "file_path": "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab",
+      "dependencies": [
+        "web/src/hooks/queries/useSpecBranchCommits.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/molecules/MetricsSummaryBar/index.ab",
+        "web/src/components/molecules/CommitRow/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Data-fetching organism for branch commits with pipeline metrics"
+    },
+    {
+      "file_path": "api/tests/test_github.ab",
+      "dependencies": [
+        "api/src/api/github_routes.ab",
+        "api/src/services/github_service.ab",
+        "api/src/schemas/github.ab",
+        "api/src/core/config.ab",
+        "api/src/repositories/spec_repository.ab",
+        "api/src/models/spec.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for GitHub routes covering OAuth flow, repository operations, pipeline status, and branch commits",
+      "implementation_file": "api/tests/test_github.py"
+    },
+    {
+      "file_path": "web/src/components/molecules/index.ab",
+      "dependencies": [
+        "web/src/components/molecules/InputField/index.ab",
+        "web/src/components/molecules/SpecCard/index.ab",
+        "web/src/components/molecules/SidePanel/index.ab",
+        "web/src/components/molecules/NavButton/index.ab",
+        "web/src/components/molecules/UserAvatarMenu/index.ab",
+        "web/src/components/molecules/ConfirmDialog/index.ab",
+        "web/src/components/molecules/MarkdownEditor/index.ab",
+        "web/src/components/molecules/MetricsSummaryBar/index.ab",
+        "web/src/components/molecules/CommitRow/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Level-aggregation barrel for all molecule components",
+      "implementation_file": "web/src/components/molecules/index.ts"
+    },
+    {
+      "file_path": "web/src/components/atoms/index.ab",
+      "dependencies": [
+        "web/src/components/atoms/Button/index.ab",
+        "web/src/components/atoms/Chip/index.ab",
+        "web/src/components/atoms/Typography/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Level-aggregation barrel for all atom components",
+      "implementation_file": "web/src/components/atoms/index.ts"
+    },
+    {
+      "file_path": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ab",
+      "dependencies": [
+        "web/src/hooks/queries/useSpecBranchCommits.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for useSpecBranchCommits hook"
+    },
+    {
+      "file_path": "api/src/schemas/spec.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Pydantic schemas for spec CRUD request/response validation and serialization",
+      "implementation_file": "api/src/schemas/spec.py"
+    },
+    {
+      "file_path": "web/src/components/molecules/MetricsSummaryBar/__tests__/MetricsSummaryBar.test.ab",
+      "dependencies": [
+        "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for MetricsSummaryBar component"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/H3.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for subtitle-level headings"
+    },
+    {
+      "file_path": "web/src/api/github/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/github/index.ts"
+    },
+    {
+      "file_path": "web/src/api/specs/types.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/specs/types.ts"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for SpecDetailPanel component",
+      "implementation_file": "web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.tsx"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useSpecBranchCommits.ab",
+      "dependencies": [
+        "web/src/api/github/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching branch commits for a spec"
+    },
+    {
+      "file_path": "api/src/models/spec.ab",
+      "dependencies": [
+        "api/src/core/database.ab",
+        "api/src/models/user.ab"
+      ],
+      "action": "update",
+      "purpose": "SQLAlchemy ORM model for the specs table",
+      "implementation_file": "api/src/models/spec.py"
+    },
+    {
+      "file_path": "web/src/components/organisms/BranchCommitsSection/__tests__/BranchCommitsSection.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for BranchCommitsSection organism"
+    },
+    {
+      "file_path": "web/src/components/molecules/CommitRow/__tests__/CommitRow.test.ab",
+      "dependencies": [
+        "web/src/components/molecules/CommitRow/CommitRow.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for CommitRow component"
+    },
+    {
+      "file_path": "web/src/components/molecules/MetricsSummaryBar/index.ab",
+      "dependencies": [
+        "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab"
+      ],
+      "action": "update",
+      "purpose": "Barrel export for MetricsSummaryBar"
+    },
+    {
+      "file_path": "web/src/api/github/github.api.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/github/github.api.ts"
+    },
+    {
+      "file_path": "api/src/services/github_service.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Service encapsulating all GitHub API interaction for OAuth, repository listing, pipeline status, and branch commit retrieval",
+      "implementation_file": "api/src/services/github_service.py"
     }
   ]
 }

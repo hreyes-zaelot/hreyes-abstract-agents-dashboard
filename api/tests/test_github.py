@@ -1,6 +1,6 @@
 """Integration tests for GitHub routes.
 
-Covers OAuth flow, repository operations, and pipeline status.
+Covers OAuth flow, repository operations, pipeline status, and branch commits.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from flask.testing import FlaskClient
 from src.app import create_app
 from src.core.config import AppConfig
 from src.core.database import db
+from src.models.spec import Spec
 from src.models.user import User
 
 
@@ -201,7 +202,9 @@ def test_callback_exchanges_code_and_returns_json(
 
     # Verify DB was updated
     with app.app_context():
-        user = db.session.execute(db.select(User).filter_by(email="test@example.com")).scalar_one_or_none()
+        user = db.session.execute(
+            db.select(User).filter_by(email="test@example.com")
+        ).scalar_one_or_none()
         assert user.github_access_token == "gho_test_token"
         assert user.github_username == "testuser"
 
@@ -286,7 +289,9 @@ def test_disconnect_clears_github_fields(
     assert response.status_code == 200
 
     with app.app_context():
-        user = db.session.execute(db.select(User).filter_by(email="github@example.com")).scalar_one_or_none()
+        user = db.session.execute(
+            db.select(User).filter_by(email="github@example.com")
+        ).scalar_one_or_none()
         assert user.github_access_token is None
         assert user.github_username is None
         assert user.selected_repository is None
@@ -354,7 +359,9 @@ def test_put_repository_stores_selection(
     assert data["selected_repository"] == "octocat/hello-world"
 
     with app.app_context():
-        user = db.session.execute(db.select(User).filter_by(email="github@example.com")).scalar_one_or_none()
+        user = db.session.execute(
+            db.select(User).filter_by(email="github@example.com")
+        ).scalar_one_or_none()
         assert user.selected_repository == "octocat/hello-world"
 
 
@@ -402,68 +409,156 @@ def test_get_pipeline_specs_returns_summary(
 
 
 # ---------------------------------------------------------------------------
-# GET /api/github/pipeline/specs/<spec_id>
+# GET /api/github/specs/<spec_id>/commits
 # ---------------------------------------------------------------------------
 
 
-def test_get_pipeline_spec_detail_returns_full_data(
-    client: FlaskClient, seed_user_with_github
+def _seed_spec(app, owner_id: str, branch_name: str | None = None) -> Spec:
+    """Helper to create a spec in the test database."""
+    with app.app_context():
+        spec = Spec(
+            title="Test Spec",
+            content="As a user...",
+            owner_id=owner_id,
+            branch_name=branch_name,
+        )
+        db.session.add(spec)
+        db.session.commit()
+        spec_id = spec.id
+        return spec_id
+
+
+def test_get_spec_commits_returns_branch_commits(
+    client: FlaskClient, seed_user_with_github, app
 ) -> None:
-    """Pipeline spec detail endpoint returns full pipeline data for a spec."""
+    """Commits endpoint returns commits and summary when spec has a branch_name."""
     token = _get_access_token(client, "github@example.com", "correct-password")
 
-    mock_detail = {
-        "pipeline_state": {
-            "step": "plan",
-            "spec_id": "SP-01",
-            "spec_name": "Feature Spec",
-            "iteration": 1,
-            "status": "in_progress",
-            "branch_name": "spec/SP-01-feature",
-        },
-        "step_results": {
-            "initialize": {
-                "status": "success",
-                "next_step": "load_specs",
-                "data": {},
-                "error": None,
-                "actual_tokens": 300,
-                "input_tokens": 100,
-                "output_tokens": 200,
-                "total_cost_usd": 0.005,
+    with app.app_context():
+        user = db.session.execute(
+            db.select(User).filter_by(email="github@example.com")
+        ).scalar_one_or_none()
+        spec = Spec(
+            title="Branch Commits Spec",
+            content="Spec content",
+            owner_id=user.id,
+            branch_name="spec/SP-15-branch-commits",
+        )
+        db.session.add(spec)
+        db.session.commit()
+        spec_id = spec.id
+
+    mock_commits_data = {
+        "commits": [
+            {
+                "sha": "abc123",
+                "message": "[SUCCESS] plan - 35 files planned",
+                "status": "SUCCESS",
+                "step_name": "plan",
+                "description": "35 files planned",
+                "is_pipeline_step": True,
+                "metrics": {
+                    "input_tokens": 1000,
+                    "output_tokens": 500,
+                    "total_cost_usd": 0.015,
+                    "files_changed": 5,
+                    "additions": 200,
+                    "deletions": 50,
+                },
+                "committed_at": "2026-03-20T10:00:00Z",
             }
+        ],
+        "summary": {
+            "total_input_tokens": 1000,
+            "total_output_tokens": 500,
+            "total_cost_usd": 0.015,
+            "total_files_changed": 5,
+            "total_additions": 200,
+            "total_deletions": 50,
         },
-        "report": None,
     }
 
-    with patch("src.services.github_service.get_spec_pipeline_detail") as mock_fn:
-        mock_fn.return_value = mock_detail
+    with patch("src.services.github_service.get_branch_commits") as mock_fn:
+        mock_fn.return_value = mock_commits_data
         response = client.get(
-            "/api/github/pipeline/specs/SP-01",
+            f"/api/github/specs/{spec_id}/commits",
             headers={"Authorization": f"Bearer {token}"},
         )
 
     assert response.status_code == 200
     data = response.get_json()
-    assert "pipeline_state" in data
-    assert "step_results" in data
-    assert "report" in data
+    assert "commits" in data
+    assert "summary" in data
+    assert len(data["commits"]) == 1
+    assert data["commits"][0]["sha"] == "abc123"
 
 
-def test_get_pipeline_spec_detail_not_found(
-    client: FlaskClient, seed_user_with_github
+def test_get_spec_commits_spec_without_branch_returns_404(
+    client: FlaskClient, seed_user_with_github, app
 ) -> None:
-    """Pipeline spec detail endpoint returns 404 when spec not found."""
+    """Commits endpoint returns 404 when spec has no branch_name."""
     token = _get_access_token(client, "github@example.com", "correct-password")
 
-    with patch("src.services.github_service.get_spec_pipeline_detail") as mock_fn:
-        mock_fn.return_value = None
-        response = client.get(
-            "/api/github/pipeline/specs/SP-99",
-            headers={"Authorization": f"Bearer {token}"},
+    with app.app_context():
+        user = db.session.execute(
+            db.select(User).filter_by(email="github@example.com")
+        ).scalar_one_or_none()
+        spec = Spec(
+            title="No Branch Spec",
+            content="Spec content",
+            owner_id=user.id,
+            branch_name=None,
         )
+        db.session.add(spec)
+        db.session.commit()
+        spec_id = spec.id
 
+    response = client.get(
+        f"/api/github/specs/{spec_id}/commits",
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert response.status_code == 404
+    data = response.get_json()
+    assert "branch" in data["message"].lower() or "No branch" in data["message"]
+
+
+def test_get_spec_commits_spec_not_found_returns_404(
+    client: FlaskClient, seed_user_with_github
+) -> None:
+    """Commits endpoint returns 404 for non-existent spec ID."""
+    token = _get_access_token(client, "github@example.com", "correct-password")
+    response = client.get(
+        "/api/github/specs/nonexistent-uuid-12345/commits",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 404
+
+
+def test_get_spec_commits_github_not_connected_returns_400(
+    client: FlaskClient, seed_user, app
+) -> None:
+    """Commits endpoint returns 400 when GitHub is not connected."""
+    token = _get_access_token(client, "test@example.com", "correct-password")
+
+    with app.app_context():
+        user = db.session.execute(
+            db.select(User).filter_by(email="test@example.com")
+        ).scalar_one_or_none()
+        spec = Spec(
+            title="GitHub Spec",
+            content="Content",
+            owner_id=user.id,
+            branch_name="spec/SP-15-some-branch",
+        )
+        db.session.add(spec)
+        db.session.commit()
+        spec_id = spec.id
+
+    response = client.get(
+        f"/api/github/specs/{spec_id}/commits",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 400
 
 
 # ---------------------------------------------------------------------------
@@ -481,7 +576,7 @@ def test_all_endpoints_require_jwt(client: FlaskClient) -> None:
         ("GET", "/api/github/repositories"),
         ("PUT", "/api/github/repository"),
         ("GET", "/api/github/pipeline/specs"),
-        ("GET", "/api/github/pipeline/specs/SP-01"),
+        ("GET", "/api/github/specs/some-spec-id/commits"),
     ]
 
     for method, path in endpoints:

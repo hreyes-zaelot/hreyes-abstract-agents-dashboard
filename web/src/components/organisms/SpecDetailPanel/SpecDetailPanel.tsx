@@ -3,9 +3,9 @@
 import type { FigmaRef, PipelineStatus } from '@/api/specs';
 import type { ChipProps } from '@/components/atoms/Chip';
 import { Chip } from '@/components/atoms/Chip';
-import { Body, H2, Label } from '@/components/atoms/Typography';
+import { Body, H2, H3, Label } from '@/components/atoms/Typography';
 import { SidePanel } from '@/components/molecules/SidePanel';
-import { PipelineBreakdown } from '@/components/organisms/PipelineBreakdown';
+import { BranchCommitsSection } from '@/components/organisms/BranchCommitsSection';
 import { useSpec } from '@/hooks/queries/useSpec';
 
 export interface SpecDetailPanelProps {
@@ -28,11 +28,6 @@ const statusConfig: Record<PipelineStatus, StatusConfig> = {
   failed: { chipStatus: 'need-attention', label: 'Failed' },
 };
 
-const formatCurrency = (value: number): string =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(
-    value
-  );
-
 const formatDate = (isoString: string): string =>
   new Date(isoString).toLocaleDateString('en-US', {
     year: 'numeric',
@@ -43,7 +38,7 @@ const formatDate = (isoString: string): string =>
 export const SpecDetailPanel = ({
   specId,
   onClose,
-  isGitHubConnected = false,
+  isGitHubConnected: _isGitHubConnected = false,
   repositoryFullName,
 }: SpecDetailPanelProps) => {
   const { data: spec, isLoading } = useSpec(specId);
@@ -67,10 +62,14 @@ export const SpecDetailPanel = ({
 
         {spec && (
           <>
-            {/* Header */}
+            {/* Section 1: Header */}
             <div
               data-testid="spec-detail-header"
-              className="flex items-center gap-3"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 'var(--spacing-3, 12px)',
+              }}
             >
               <Label>{formatDate(spec.created_at)}</Label>
               <Chip
@@ -88,66 +87,66 @@ export const SpecDetailPanel = ({
               </Chip>
             </div>
 
-            {/* Spec Content */}
-            <div data-testid="spec-detail-content" className="pt-4">
-              <H2>Spec Content</H2>
+            {/* Section 2: Spec Detail */}
+            <div
+              data-testid="spec-detail-content"
+              style={{
+                paddingTop: 'var(--spacing-4, 16px)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 'var(--spacing-3, 12px)',
+              }}
+            >
+              <H2>Spec Detail</H2>
+
+              {/* Title */}
+              <H3>{spec.title}</H3>
+
+              {/* Content */}
               <Body>{spec.content}</Body>
-            </div>
 
-            {/* Pipeline section — conditional on GitHub connection */}
-            {isGitHubConnected && specId && repositoryFullName ? (
-              <div className="pt-4">
-                <PipelineBreakdown
-                  specId={specId}
-                  repositoryFullName={repositoryFullName}
-                />
+              {/* Branch */}
+              <div>
+                <Label>Branch</Label>
+                {spec.branch_name ? (
+                  <a
+                    href={
+                      repositoryFullName
+                        ? `https://github.com/${repositoryFullName}/tree/${spec.branch_name}`
+                        : `#`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ fontFamily: 'monospace' }}
+                  >
+                    {spec.branch_name}
+                  </a>
+                ) : (
+                  <span style={{ color: 'var(--color-neutral-500, #71717a)' }}>
+                    &mdash;
+                  </span>
+                )}
               </div>
-            ) : (
-              <>
-                {/* Pipeline Execution */}
-                <div
-                  data-testid="spec-detail-pipeline"
-                  className="pt-4 flex flex-col gap-2"
-                >
-                  <H2>Pipeline Execution</H2>
-                  <Label>Iterations: {spec.iteration_count}</Label>
-                  <Label>Total Cost: {formatCurrency(spec.cost)}</Label>
-                </div>
 
-                {/* Inner Steps */}
-                <div
-                  data-testid="spec-detail-steps"
-                  className="pt-4 flex flex-col gap-2"
-                >
-                  <H2>Inner Steps</H2>
-                  {spec.inner_steps.length === 0 ? (
-                    <Body>No steps recorded yet</Body>
-                  ) : (
-                    spec.inner_steps.map(step => (
-                      <div key={step.name} className="flex items-center gap-3">
-                        <Body as="span">{step.name}</Body>
-                        <Chip
-                          status={
-                            statusConfig[
-                              (step.status ?? 'backlog') as PipelineStatus
-                            ]?.chipStatus ?? 'backlog'
-                          }
-                        >
-                          {step.status}
-                        </Chip>
-                        <Label>{formatCurrency(step.cost)}</Label>
-                      </div>
-                    ))
-                  )}
+              {/* Depends On */}
+              {spec.depends_on && (
+                <div>
+                  <Label>Depends On</Label>
+                  <a href={`#${spec.depends_on}`}>{spec.depends_on}</a>
                 </div>
-              </>
-            )}
+              )}
+            </div>
 
             {/* Figma References */}
             {spec.figma && spec.figma.length > 0 && (
               <div
                 data-testid="spec-detail-figma"
-                className="pt-4 flex flex-col gap-2"
+                style={{
+                  paddingTop: 'var(--spacing-4, 16px)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 'var(--spacing-2, 8px)',
+                }}
               >
                 <H2>Figma</H2>
                 {spec.figma.map((ref: FigmaRef) => (
@@ -159,6 +158,17 @@ export const SpecDetailPanel = ({
                 ))}
               </div>
             )}
+
+            {/* Section 3: Branch Commits */}
+            <div style={{ marginTop: 'var(--spacing-6, 24px)' }}>
+              {spec.branch_name && specId ? (
+                <BranchCommitsSection specId={specId} />
+              ) : (
+                <p style={{ color: 'var(--color-neutral-500, #71717a)' }}>
+                  No branch is associated with this spec.
+                </p>
+              )}
+            </div>
           </>
         )}
       </SidePanel>

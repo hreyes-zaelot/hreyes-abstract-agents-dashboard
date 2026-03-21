@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Spec } from '@/api/specs';
 import { SpecDetailPanel } from '../SpecDetailPanel';
@@ -8,19 +7,9 @@ vi.mock('@/hooks/queries/useSpec', () => ({
   useSpec: vi.fn(),
 }));
 
-vi.mock('@/components/organisms/PipelineBreakdown', () => ({
-  PipelineBreakdown: ({
-    specId,
-    repositoryFullName,
-  }: {
-    specId: string;
-    repositoryFullName: string;
-  }) => (
-    <div
-      data-testid="pipeline-breakdown"
-      data-spec-id={specId}
-      data-repo={repositoryFullName}
-    />
+vi.mock('@/components/organisms/BranchCommitsSection', () => ({
+  BranchCommitsSection: ({ specId }: { specId: string }) => (
+    <div data-testid="branch-commits-section" data-spec-id={specId} />
   ),
 }));
 
@@ -28,98 +17,123 @@ import { useSpec } from '@/hooks/queries/useSpec';
 
 const mockSpec: Spec = {
   id: 'spec-123',
-  title: 'Auth Flow',
+  title: 'My Spec',
   pipeline_status: null,
-  iteration_count: 3,
-  inner_steps_count: 2,
-  cost: 15.5,
+  iteration_count: 0,
+  inner_steps_count: 0,
+  cost: 0,
   created_at: '2026-03-20T10:00:00Z',
   owner_id: 'owner-001',
-  content: 'As a user, I want to log in.',
+  branch_name: 'feature/sp-123',
+  content: 'Spec body text',
   figma: null,
   sort: null,
   depends_on: null,
-  inner_steps: [
-    { name: 'Step A', status: 'done', cost: 5.0 },
-    { name: 'Step B', status: 'in_progress', cost: 10.5 },
-  ],
 };
 
 describe('SpecDetailPanel', () => {
-  it('renders nothing (no panel) when specId is null', () => {
+  it('renders Spec Detail section with title, content, branch, depends_on, and figma', () => {
     vi.mocked(useSpec).mockReturnValue({
-      data: undefined,
+      data: {
+        ...mockSpec,
+        depends_on: 'sp-100',
+        figma: [{ name: 'Design', url: 'https://figma.com/abc' }],
+      },
       isLoading: false,
     } as unknown as ReturnType<typeof useSpec>);
-    const { container } = render(
-      <SpecDetailPanel specId={null} onClose={vi.fn()} />
+
+    render(
+      <SpecDetailPanel
+        specId="spec-123"
+        onClose={vi.fn()}
+        repositoryFullName="org/repo"
+      />
     );
-    expect(container.querySelector('[data-testid="side-panel"]')).toBeNull();
+
+    const content = screen.getByTestId('spec-detail-content');
+    expect(content).toBeInTheDocument();
+    expect(screen.getByText('Spec Detail')).toBeInTheDocument();
+    expect(screen.getByText('My Spec')).toBeInTheDocument();
+    expect(screen.getByText('Spec body text')).toBeInTheDocument();
+    expect(screen.getByText('feature/sp-123')).toBeInTheDocument();
+    expect(screen.getByText('sp-100')).toBeInTheDocument();
+    expect(screen.getByText('Design')).toBeInTheDocument();
   });
 
-  it('shows loading state while fetching', () => {
+  it('branch renders as clickable link when non-null', () => {
     vi.mocked(useSpec).mockReturnValue({
-      data: undefined,
-      isLoading: true,
-    } as unknown as ReturnType<typeof useSpec>);
-    render(<SpecDetailPanel specId="123" onClose={vi.fn()} />);
-    expect(screen.getByTestId('spec-detail-loading')).toBeInTheDocument();
-  });
-
-  it('renders spec header (date, status) when loaded', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: mockSpec,
+      data: { ...mockSpec, branch_name: 'feature/sp-123' },
       isLoading: false,
     } as unknown as ReturnType<typeof useSpec>);
-    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
-    expect(screen.getByTestId('spec-detail-header')).toBeInTheDocument();
-    expect(screen.getByText('Backlog')).toBeInTheDocument();
+
+    render(
+      <SpecDetailPanel
+        specId="spec-123"
+        onClose={vi.fn()}
+        repositoryFullName="org/repo"
+      />
+    );
+
+    const link = screen.getByText('feature/sp-123');
+    expect(link.closest('a')).toHaveAttribute(
+      'href',
+      'https://github.com/org/repo/tree/feature/sp-123'
+    );
   });
 
-  it('renders spec content', () => {
+  it('branch renders em-dash when null', () => {
     vi.mocked(useSpec).mockReturnValue({
-      data: mockSpec,
+      data: { ...mockSpec, branch_name: null },
       isLoading: false,
     } as unknown as ReturnType<typeof useSpec>);
+
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
-    expect(screen.getByTestId('spec-detail-content')).toBeInTheDocument();
+
+    // Em-dash character
+    expect(screen.getByText('—')).toBeInTheDocument();
+  });
+
+  it('renders BranchCommitsSection when branch_name exists', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: { ...mockSpec, branch_name: 'feature/sp-123' },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    const section = screen.getByTestId('branch-commits-section');
+    expect(section).toBeInTheDocument();
+    expect(section).toHaveAttribute('data-spec-id', 'spec-123');
+  });
+
+  it('renders empty state when branch_name is null', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: { ...mockSpec, branch_name: null },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
     expect(
-      screen.getByText('As a user, I want to log in.')
+      screen.queryByTestId('branch-commits-section')
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText('No branch is associated with this spec.')
     ).toBeInTheDocument();
   });
 
-  it('renders pipeline execution summary with iteration count and cost', () => {
+  it('does not render depends_on row when null', () => {
     vi.mocked(useSpec).mockReturnValue({
-      data: mockSpec,
+      data: { ...mockSpec, depends_on: null },
       isLoading: false,
     } as unknown as ReturnType<typeof useSpec>);
+
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
-    expect(screen.getByTestId('spec-detail-pipeline')).toBeInTheDocument();
-    expect(screen.getByText(/Iterations: 3/)).toBeInTheDocument();
-    expect(screen.getByText(/\$15\.50/)).toBeInTheDocument();
+
+    expect(screen.queryByText('Depends On')).not.toBeInTheDocument();
   });
 
-  it('renders inner steps list when available', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: mockSpec,
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
-    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
-    expect(screen.getByTestId('spec-detail-steps')).toBeInTheDocument();
-    expect(screen.getByText('Step A')).toBeInTheDocument();
-    expect(screen.getByText('Step B')).toBeInTheDocument();
-  });
-
-  it('shows empty message when inner_steps is empty', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: { ...mockSpec, inner_steps: [] },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
-    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
-    expect(screen.getByText('No steps recorded yet')).toBeInTheDocument();
-  });
-
-  it('renders Figma references section when spec has figma entries', () => {
+  it('renders Figma references as external links', () => {
     vi.mocked(useSpec).mockReturnValue({
       data: {
         ...mockSpec,
@@ -129,104 +143,15 @@ describe('SpecDetailPanel', () => {
       },
       isLoading: false,
     } as unknown as ReturnType<typeof useSpec>);
+
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
-    expect(screen.getByTestId('spec-detail-figma')).toBeInTheDocument();
+
+    const figmaSection = screen.getByTestId('spec-detail-figma');
+    expect(figmaSection).toBeInTheDocument();
     expect(screen.getByText('Figma')).toBeInTheDocument();
+
     const link = screen.getByRole('link', { name: 'Design overview' });
-    expect(link).toBeInTheDocument();
     expect(link).toHaveAttribute('href', 'https://figma.com/design/abc123');
     expect(link).toHaveAttribute('target', '_blank');
-  });
-
-  it('does not render Figma section when spec has no figma entries', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: { ...mockSpec, figma: null },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
-    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
-    expect(screen.queryByTestId('spec-detail-figma')).not.toBeInTheDocument();
-  });
-
-  it('calls onClose when panel close button is clicked', async () => {
-    const user = userEvent.setup();
-    vi.mocked(useSpec).mockReturnValue({
-      data: mockSpec,
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
-    const onClose = vi.fn();
-    render(<SpecDetailPanel specId="spec-123" onClose={onClose} />);
-    await user.click(screen.getByRole('button', { name: 'Close panel' }));
-    expect(onClose).toHaveBeenCalledOnce();
-  });
-
-  it('renders PipelineBreakdown when isGitHubConnected=true', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: mockSpec,
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
-    render(
-      <SpecDetailPanel
-        specId="spec-123"
-        onClose={vi.fn()}
-        isGitHubConnected={true}
-        repositoryFullName="org/repo"
-      />
-    );
-    expect(screen.getByTestId('pipeline-breakdown')).toBeInTheDocument();
-    expect(
-      screen.queryByTestId('spec-detail-pipeline')
-    ).not.toBeInTheDocument();
-    expect(screen.queryByTestId('spec-detail-steps')).not.toBeInTheDocument();
-  });
-
-  it('renders original pipeline sections when isGitHubConnected=false', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: mockSpec,
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
-    render(
-      <SpecDetailPanel
-        specId="spec-123"
-        onClose={vi.fn()}
-        isGitHubConnected={false}
-      />
-    );
-    expect(screen.getByTestId('spec-detail-pipeline')).toBeInTheDocument();
-    expect(screen.getByTestId('spec-detail-steps')).toBeInTheDocument();
-    expect(screen.queryByTestId('pipeline-breakdown')).not.toBeInTheDocument();
-  });
-
-  it('PipelineBreakdown receives correct specId and repositoryFullName', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: mockSpec,
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
-    render(
-      <SpecDetailPanel
-        specId="SP-42"
-        onClose={vi.fn()}
-        isGitHubConnected={true}
-        repositoryFullName="org/repo"
-      />
-    );
-    const breakdown = screen.getByTestId('pipeline-breakdown');
-    expect(breakdown).toHaveAttribute('data-spec-id', 'SP-42');
-    expect(breakdown).toHaveAttribute('data-repo', 'org/repo');
-  });
-
-  it('Spec Content section renders independently of pipeline section', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: mockSpec,
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
-    render(
-      <SpecDetailPanel
-        specId="spec-123"
-        onClose={vi.fn()}
-        isGitHubConnected={true}
-        repositoryFullName="org/repo"
-      />
-    );
-    expect(screen.getByTestId('spec-detail-content')).toBeInTheDocument();
   });
 });

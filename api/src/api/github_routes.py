@@ -1,6 +1,6 @@
 """Flask blueprint for GitHub integration endpoints.
 
-Covers OAuth flow, repository selection, and pipeline status.
+Covers OAuth flow, repository selection, pipeline status, and branch commits.
 """
 
 from __future__ import annotations
@@ -17,7 +17,9 @@ from pydantic import ValidationError
 
 from src.core.database import db
 from src.models.user import User
+from src.repositories import spec_repository
 from src.schemas.github import (
+    BranchCommitsResponse,
     GitHubConnectResponse,
     GitHubRepositoryResponse,
     GitHubStatusResponse,
@@ -99,7 +101,7 @@ def get_connect_url() -> tuple[Any, int]:
 @github_bp.get("/callback")
 @jwt_required()
 def callback() -> Any:
-    """Handle GitHub OAuth callback, exchange code, store token, redirect to /settings."""
+    """Handle GitHub OAuth callback, exchange code, store token."""
     code = request.args.get("code")
     state = request.args.get("state")
     user_id = get_jwt_identity()
@@ -223,10 +225,10 @@ def get_pipeline_specs() -> tuple[Any, int]:
     return jsonify(summary), 200
 
 
-@github_bp.get("/pipeline/specs/<spec_id>")
+@github_bp.get("/specs/<spec_id>/commits")
 @jwt_required()
-def get_pipeline_spec_detail(spec_id: str) -> tuple[Any, int]:
-    """Return full pipeline detail for a single spec."""
+def get_spec_commits(spec_id: str) -> tuple[Any, int]:
+    """Return branch commits with pipeline metrics for a single spec."""
     user = _get_current_user()
     if user is None:
         return jsonify({"message": "User not found"}), 404
@@ -237,15 +239,22 @@ def get_pipeline_spec_detail(spec_id: str) -> tuple[Any, int]:
     if not user.selected_repository:
         return jsonify({"message": "No repository selected"}), 400
 
+    spec = spec_repository.find_by_id(spec_id)
+    if spec is None:
+        return jsonify({"message": f"Spec {spec_id} not found"}), 404
+
+    if not spec.branch_name:
+        return jsonify({"message": "No branch associated with this spec"}), 404
+
     try:
-        detail = github_service.get_spec_pipeline_detail(
-            user.github_access_token, user.selected_repository, spec_id
+        commits_data = github_service.get_branch_commits(
+            user.github_access_token,
+            user.selected_repository,
+            spec.branch_name,
         )
     except Exception as exc:
-        logger.error("Failed to fetch pipeline detail for %s: %s", spec_id, exc)
-        return jsonify({"message": "Failed to fetch pipeline data from GitHub"}), 502
+        logger.error("Failed to fetch branch commits for spec %s: %s", spec_id, exc)
+        return jsonify({"message": "Failed to fetch commits from GitHub"}), 502
 
-    if detail is None:
-        return jsonify({"message": f"Spec {spec_id} not found in any branch"}), 404
-
-    return jsonify(detail), 200
+    response = BranchCommitsResponse(**commits_data)
+    return jsonify(response.model_dump()), 200

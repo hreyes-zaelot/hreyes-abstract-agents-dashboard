@@ -70,3 +70,38 @@ export interface SpecPipelineDetail {
   step_results: Record<string, StepResult | null>;
   report: ExecutionReport | null;
 }
+
+export interface CommitMetrics {
+  files_added: number;
+  files_modified: number;
+  files_deleted: number;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  total_cost_usd: number | null;
+}
+
+export interface BranchCommit {
+  sha: string;
+  message: string;
+  author: string;
+  date: string;
+  is_pipeline_step: boolean;
+  parsed_status: string | null;
+  parsed_step_name: string | null;
+  parsed_description: string | null;
+  metrics: CommitMetrics | null;
+}
+
+export interface CommitsSummary {
+  files_added: number;
+  files_modified: number;
+  files_deleted: number;
+  total_input_tokens: number;
+  total_output_tokens: number;
+  total_cost_usd: number;
+}
+
+export interface BranchCommitsResponse {
+  commits: BranchCommit[];
+  summary: CommitsSummary;
+}

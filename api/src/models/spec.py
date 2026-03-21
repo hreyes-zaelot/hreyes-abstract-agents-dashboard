@@ -28,6 +28,11 @@ class Spec(Base):
         ForeignKey("users.id"),
         nullable=False,
     )
+    branch_name: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+        default=None,
+    )
 
     __table_args__ = (
         Index("ix_specs_owner_id", "owner_id"),

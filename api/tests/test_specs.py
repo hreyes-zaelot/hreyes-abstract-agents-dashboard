@@ -85,13 +85,47 @@ def test_create_spec_success(client: FlaskClient, auth_headers: dict, seed_user)
     assert data["id"]
     assert data["title"] == "Auth Flow"
     assert data["content"] == "As a user..."
+    assert data["branch_name"] is None
     assert data["pipeline_status"] is None
     assert data["iteration_count"] == 0
     assert data["inner_steps_count"] == 0
     assert data["cost"] == 0.0
     assert data["created_at"]
     assert data["owner_id"] == str(seed_user.id)
-    assert data["inner_steps"] == []
+    assert "inner_steps" not in data
+
+
+def test_create_spec_with_branch_name(
+    client: FlaskClient, auth_headers: dict, seed_user
+) -> None:
+    """POST /api/specs with branch_name creates spec with branch."""
+    response = client.post(
+        "/api/specs",
+        json={
+            "title": "Auth Flow",
+            "content": "As a user...",
+            "branch_name": "spec/SP-15-auth-flow",
+        },
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    data = response.get_json()
+    assert data["branch_name"] == "spec/SP-15-auth-flow"
+    assert "inner_steps" not in data
+
+
+def test_create_spec_without_branch_name_defaults_to_null(
+    client: FlaskClient, auth_headers: dict, seed_user
+) -> None:
+    """POST /api/specs without branch_name defaults to null."""
+    response = client.post(
+        "/api/specs",
+        json={"title": "Auth Flow", "content": "As a user..."},
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    data = response.get_json()
+    assert data["branch_name"] is None
 
 
 def test_create_spec_requires_auth(client: FlaskClient) -> None:
@@ -182,7 +216,6 @@ def test_list_specs_returns_ordered_list(
 ) -> None:
     """GET /api/specs returns list ordered by created_at DESC (most recent first)."""
     with app.app_context():
-        specs = []
         for i in range(3):
             spec = Spec(
                 title=f"Spec {i}",
@@ -192,7 +225,6 @@ def test_list_specs_returns_ordered_list(
             db.session.add(spec)
             db.session.commit()
             time.sleep(0.01)  # ensure distinct created_at ordering
-            specs.append(spec)
 
     response = client.get("/api/specs", headers=auth_headers)
     assert response.status_code == 200
@@ -202,6 +234,10 @@ def test_list_specs_returns_ordered_list(
     # Most recent first
     assert data[0]["title"] == "Spec 2"
     assert data[2]["title"] == "Spec 0"
+    # Verify branch_name is present in each item
+    for item in data:
+        assert "branch_name" in item
+        assert "inner_steps" not in item
 
 
 def test_list_specs_with_cursor_pagination(
@@ -246,7 +282,7 @@ def test_list_specs_requires_auth(client: FlaskClient) -> None:
 def test_get_spec_returns_full_detail(
     app, client: FlaskClient, auth_headers: dict, seed_user
 ) -> None:
-    """GET /api/specs/<id> returns full SpecDetailResponse."""
+    """GET /api/specs/<id> returns full SpecDetailResponse with branch_name."""
     with app.app_context():
         spec = Spec(
             title="Detail Spec",
@@ -254,6 +290,7 @@ def test_get_spec_returns_full_detail(
             owner_id=seed_user.id,
             figma=None,
             sort=1,
+            branch_name="spec/SP-15-detail",
         )
         db.session.add(spec)
         db.session.commit()
@@ -268,8 +305,9 @@ def test_get_spec_returns_full_detail(
     assert data["figma"] is None
     assert data["sort"] == 1
     assert data["depends_on"] is None
-    assert data["inner_steps"] == []
+    assert data["branch_name"] == "spec/SP-15-detail"
     assert data["pipeline_status"] is None
+    assert "inner_steps" not in data
 
 
 def test_get_spec_not_found(client: FlaskClient, auth_headers: dict) -> None:

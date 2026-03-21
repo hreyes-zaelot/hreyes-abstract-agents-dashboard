@@ -1,4 +1,4 @@
-"""Pydantic schemas for GitHub integration request/response validation."""
+"""Pydantic schemas for GitHub integration request/response validation and serialization."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, RootModel
 
 
 class GitHubStatusResponse(BaseModel):
-    """Response for GET /github/status."""
+    """Response schema for GitHub connection status."""
 
     connected: bool
     username: str | None = None
@@ -16,13 +16,13 @@ class GitHubStatusResponse(BaseModel):
 
 
 class GitHubConnectResponse(BaseModel):
-    """Response for GET /github/connect."""
+    """Response schema for the OAuth connect URL."""
 
     url: str
 
 
 class GitHubRepositoryResponse(BaseModel):
-    """Single GitHub repository entry in list response."""
+    """Response schema for a single GitHub repository."""
 
     full_name: str
     private: bool
@@ -30,19 +30,19 @@ class GitHubRepositoryResponse(BaseModel):
 
 
 class SelectRepositoryRequest(BaseModel):
-    """Request body for PUT /github/repository."""
+    """Request schema for selecting a repository."""
 
     repository: str = Field(min_length=1)
 
 
 class SelectRepositoryResponse(BaseModel):
-    """Response for PUT /github/repository."""
+    """Response schema for confirming repository selection."""
 
     selected_repository: str
 
 
 class PipelineStateResponse(BaseModel):
-    """Pipeline state for a single spec."""
+    """Full pipeline state for a spec."""
 
     step: str
     spec_id: str
@@ -66,7 +66,7 @@ class StepResultResponse(BaseModel):
 
 
 class PipelineListData(BaseModel):
-    """Summary pipeline data for spec list view."""
+    """Compact pipeline summary for a spec in the pipeline list."""
 
     step: str
     status: str
@@ -95,6 +95,49 @@ class SpecPipelineDetailResponse(BaseModel):
 
 
 class SpecsPipelineSummaryResponse(RootModel[dict[str, PipelineListData]]):
-    """Pipeline summary for all specs, keyed by spec_id."""
+    """Map of spec_id to pipeline summary data."""
 
     pass
+
+
+class CommitMetricsResponse(BaseModel):
+    """Token and file metrics for a single pipeline commit."""
+
+    files_added: int = 0
+    files_modified: int = 0
+    files_deleted: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    total_cost_usd: float = 0.0
+
+
+class BranchCommitResponse(BaseModel):
+    """Response schema for a single commit on the spec branch."""
+
+    sha: str
+    message: str
+    author: str
+    date: str
+    is_pipeline_step: bool
+    parsed_status: str | None = None
+    parsed_step_name: str | None = None
+    parsed_description: str | None = None
+    metrics: CommitMetricsResponse | None = None
+
+
+class CommitsSummaryResponse(BaseModel):
+    """Aggregated metrics across all pipeline commits on the branch."""
+
+    files_added: int
+    files_modified: int
+    files_deleted: int
+    total_input_tokens: int
+    total_output_tokens: int
+    total_cost_usd: float
+
+
+class BranchCommitsResponse(BaseModel):
+    """Response schema for all commits on a spec branch with summary metrics."""
+
+    commits: list[BranchCommitResponse]
+    summary: CommitsSummaryResponse

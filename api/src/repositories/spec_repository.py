@@ -16,6 +16,7 @@ def create_spec(
     figma: dict | None = None,
     sort: int | None = None,
     depends_on: str | None = None,
+    branch_name: str | None = None,
 ) -> Spec:
     """Create and persist a new spec record.
 
@@ -29,6 +30,7 @@ def create_spec(
         figma=figma,
         sort=sort,
         depends_on=depends_on,
+        branch_name=branch_name,
     )
     db.session.add(spec)
     db.session.commit()

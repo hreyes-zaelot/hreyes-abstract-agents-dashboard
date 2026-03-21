@@ -22,6 +22,7 @@ export interface SpecListItem {
   cost: number;
   created_at: string;
   owner_id: string;
+  branch_name: string | null;
 }
 
 export interface FigmaRef {
@@ -34,7 +35,6 @@ export interface Spec extends SpecListItem {
   figma: FigmaRef[] | null;
   sort: number | null;
   depends_on: string | null;
-  inner_steps: InnerStep[];
 }
 
 export interface FolderSpec {
@@ -61,4 +61,5 @@ export interface CreateSpecRequest {
   figma?: FigmaRef[] | null;
   sort?: number | null;
   depends_on?: string | null;
+  branch_name?: string | null;
 }
