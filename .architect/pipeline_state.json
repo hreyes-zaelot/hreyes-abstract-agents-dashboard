@@ -1,5 +1,5 @@
 {
-  "step": "load_state",
+  "step": "load_external_context",
   "spec_id": "std-01-standards-alignment",
   "spec_name": "std-01-standards-alignment.spec",
   "iteration": 1,
