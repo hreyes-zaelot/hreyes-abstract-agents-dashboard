@@ -1,0 +1,8 @@
+{
+  "step": "load_state",
+  "spec_id": "sp-13-github-pipeline-status",
+  "spec_name": "sp-13-github-pipeline-status.spec",
+  "iteration": 1,
+  "status": "in_progress",
+  "branch_name": "spec/sp-13-github-pipeline-status-sp-13-github-pipeline-status-from-sp-03-spec-detail-panel"
+}
