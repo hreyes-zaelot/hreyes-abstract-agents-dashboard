@@ -1,4 +1,7 @@
-"""Flask blueprint for GitHub integration endpoints (OAuth, repository selection, pipeline status)."""
+"""Flask blueprint for GitHub integration endpoints.
+
+Covers OAuth flow, repository selection, and pipeline status.
+"""
 
 from __future__ import annotations
 
@@ -8,7 +11,7 @@ import logging
 from typing import Any
 from urllib.parse import urlencode
 
-from flask import Blueprint, current_app, jsonify, redirect, request
+from flask import Blueprint, current_app, jsonify, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 from pydantic import ValidationError
 
@@ -20,8 +23,6 @@ from src.schemas.github import (
     GitHubStatusResponse,
     SelectRepositoryRequest,
     SelectRepositoryResponse,
-    SpecPipelineDetailResponse,
-    SpecsPipelineSummaryResponse,
 )
 from src.services import github_service
 
@@ -129,7 +130,7 @@ def callback() -> Any:
     user.github_username = username
     db.session.commit()
 
-    return redirect("/settings", code=302)
+    return jsonify({"message": "Connected", "username": username}), 200
 
 
 @github_bp.post("/disconnect")

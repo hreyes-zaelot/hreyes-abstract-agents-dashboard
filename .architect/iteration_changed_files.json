@@ -1,0 +1,10 @@
+[
+  "web/src/app/api/github/callback/route.test.ts",
+  "web/src/app/api/github/callback/route.test.ts",
+  "api/main",
+  "web/tests/e2e/user-connects-github-integration.spec.sh",
+  "api/tests/test_github.py",
+  "api/wsgi",
+  "api/src/services/github_service.py",
+  "api/src/api/github_routes.py"
+]

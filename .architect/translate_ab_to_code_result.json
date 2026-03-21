@@ -1,0 +1,22 @@
+{
+  "success": true,
+  "translated_files": [
+    "api/src/api/github_routes.ab",
+    "web/src/app/api/github/callback/route.test.ab",
+    "web/src/app/api/github/callback/route.ab",
+    "api/main.ab",
+    "api/tests/test_github.ab",
+    "api/wsgi.ab",
+    "api/src/services/github_service.ab",
+    "web/tests/e2e/user-connects-github-integration.spec.sh.ab"
+  ],
+  "e2e_scripts": [
+    {
+      "ab_file": "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
+      "script_file": "web/tests/e2e/user-connects-github-integration.spec.sh"
+    }
+  ],
+  "errors": [],
+  "notes": "Translated all 8 AB files into production-ready code. Key changes: (1) Created new Next.js Route Handler at web/src/app/api/github/callback/route.ts \u2014 intercepts GitHub OAuth redirect, reads JWT from specrun-auth-token cookie, forwards code+state to backend with Authorization header, redirects to /settings on success. (2) Created Vitest unit tests at web/src/app/api/github/callback/route.test.ts covering all 7 test cases from the AB spec. (3) Updated api/src/api/github_routes.py callback endpoint to return JSON 200 (not 302 redirect) since the caller is the frontend route handler with JWT. (4) Updated api/src/services/github_service.py: Accept header changed to application/vnd.github+json, added X-GitHub-Api-Version: 2022-11-28 header, removed internal config fallback from exchange_code_for_token (now purely parameter-driven). (5) Updated api/tests/test_github.py: renamed and updated connect/callback tests to verify HMAC state and JSON response, added test_callback_passes_client_credentials_to_service, test_callback_rejects_missing_state, test_callback_rejects_missing_code. (6) api/main.py and api/wsgi.py were already correct with load_dotenv() calls. (7) Updated E2E spec Covers section to include web/src/app/api/github/callback/route.ts.",
+  "next_step": "validate_mapping"
+}

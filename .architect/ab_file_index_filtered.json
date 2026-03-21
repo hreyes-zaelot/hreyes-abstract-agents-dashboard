@@ -1,0 +1,77 @@
+{
+  "total_files": 8,
+  "files": [
+    {
+      "file_path": "web/src/app/api/github/callback/route.test.ab",
+      "dependencies": [
+        "web/src/app/api/github/callback/route.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for the GitHub OAuth callback Route Handler"
+    },
+    {
+      "file_path": "web/src/app/api/github/callback/route.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Next.js Route Handler that intercepts the GitHub OAuth provider redirect and forwards to backend"
+    },
+    {
+      "file_path": "api/main.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Development entrypoint — bootstraps and runs the Flask app locally",
+      "implementation_file": "api/main"
+    },
+    {
+      "file_path": "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/settings/page.ab",
+        "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
+        "web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab",
+        "web/src/components/organisms/Sidebar/Sidebar.ab",
+        "api/src/api/github_routes.ab",
+        "web/src/app/api/github/callback/route.ab"
+      ],
+      "action": "update",
+      "purpose": "A user navigates to Settings, connects GitHub, selects a repository, and disconnects",
+      "implementation_file": "web/tests/e2e/user-connects-github-integration.spec.sh"
+    },
+    {
+      "file_path": "api/tests/test_github.ab",
+      "dependencies": [
+        "api/src/api/github_routes.ab",
+        "api/src/services/github_service.ab",
+        "api/src/schemas/github.ab",
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for GitHub routes covering OAuth flow, repository operations, and pipeline status",
+      "implementation_file": "api/tests/test_github.py"
+    },
+    {
+      "file_path": "api/wsgi.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "WSGI entry point for production servers (gunicorn)",
+      "implementation_file": "api/wsgi"
+    },
+    {
+      "file_path": "api/src/services/github_service.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Service encapsulating all GitHub API interaction for OAuth, repository listing, and pipeline status",
+      "implementation_file": "api/src/services/github_service.py"
+    },
+    {
+      "file_path": "api/src/api/github_routes.ab",
+      "dependencies": [
+        "api/src/services/github_service.ab",
+        "api/src/schemas/github.ab",
+        "api/src/models/user.ab"
+      ],
+      "action": "update",
+      "purpose": "Flask blueprint for GitHub integration endpoints (OAuth, repository selection, pipeline status)",
+      "implementation_file": "api/src/api/github_routes.py"
+    }
+  ]
+}

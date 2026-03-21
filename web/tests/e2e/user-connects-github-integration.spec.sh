@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # user-connects-github-integration.spec.sh — E2E scenario: A user navigates to Settings, connects GitHub, selects a repository, and disconnects
 #
-# Covers: web/src/app/(app)/settings/page.tsx, web/src/components/organisms/GitHubIntegration/GitHubIntegration.tsx, web/src/components/molecules/ConfirmDialog/ConfirmDialog.tsx, api/src/api/github_routes.py
+# Covers: web/src/app/(app)/settings/page.tsx, web/src/components/organisms/GitHubIntegration/GitHubIntegration.tsx, web/src/components/molecules/ConfirmDialog/ConfirmDialog.tsx, web/src/app/api/github/callback/route.ts, api/src/api/github_routes.py
 #
 set -euo pipefail
 source "$(dirname "$0")/_lib/playwright-wrapper.sh"

@@ -1,8 +1,14 @@
-"""Integration tests for GitHub routes covering OAuth flow, repository operations, and pipeline status."""
+"""Integration tests for GitHub routes.
+
+Covers OAuth flow, repository operations, and pipeline status.
+"""
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlparse
 
 import bcrypt
 import pytest
@@ -123,8 +129,10 @@ def test_get_status_connected(client: FlaskClient, seed_user_with_github) -> Non
 # ---------------------------------------------------------------------------
 
 
-def test_get_connect_returns_oauth_url(client: FlaskClient, seed_user) -> None:
-    """Connect endpoint returns OAuth URL with required parameters."""
+def test_get_connect_returns_oauth_url_with_hmac_state(
+    client: FlaskClient, seed_user, app
+) -> None:
+    """Connect endpoint returns OAuth URL with HMAC state tied to user ID."""
     token = _get_access_token(client, "test@example.com", "correct-password")
     response = client.get(
         "/api/github/connect",
@@ -133,10 +141,24 @@ def test_get_connect_returns_oauth_url(client: FlaskClient, seed_user) -> None:
     assert response.status_code == 200
     data = response.get_json()
     assert "url" in data
-    assert "github.com/login/oauth/authorize" in data["url"]
-    assert "test-client-id" in data["url"]
-    assert "repo" in data["url"]
-    assert "state=" in data["url"]
+    url = data["url"]
+    assert "github.com/login/oauth/authorize" in url
+    assert "test-client-id" in url
+    assert "scope=repo" in url
+    assert "state=" in url
+
+    # Extract state from URL and verify HMAC
+    parsed = urlparse(url)
+    params = parse_qs(parsed.query)
+    state = params["state"][0]
+
+    with app.app_context():
+        jwt_secret = app.config.get("JWT_SECRET_KEY", "dev-secret")
+        user_id = str(seed_user.id)
+        expected_state = hmac.new(
+            jwt_secret.encode(), user_id.encode(), hashlib.sha256
+        ).hexdigest()
+        assert state == expected_state
 
 
 # ---------------------------------------------------------------------------
@@ -144,21 +166,21 @@ def test_get_connect_returns_oauth_url(client: FlaskClient, seed_user) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_callback_exchanges_code_and_stores_token(
+def _make_state_token_for_test(app, user_id: str) -> str:
+    """Compute the expected HMAC state token for a user in a test context."""
+    with app.app_context():
+        jwt_secret = app.config.get("JWT_SECRET_KEY", "dev-secret")
+        return hmac.new(
+            jwt_secret.encode(), user_id.encode(), hashlib.sha256
+        ).hexdigest()
+
+
+def test_callback_exchanges_code_and_returns_json(
     client: FlaskClient, seed_user, app
 ) -> None:
-    """Callback endpoint exchanges code for token, stores it, and redirects to /settings."""
+    """Callback endpoint exchanges code for token, stores it, and returns JSON 200."""
     token = _get_access_token(client, "test@example.com", "correct-password")
-
-    # First get a valid state
-    connect_resp = client.get(
-        "/api/github/connect",
-        headers={"Authorization": f"Bearer {token}"},
-    )
-    assert connect_resp.status_code == 200
-    url = connect_resp.get_json()["url"]
-    # Extract state from URL
-    state = url.split("state=")[1].split("&")[0]
+    state = _make_state_token_for_test(app, str(seed_user.id))
 
     with (
         patch("src.services.github_service.exchange_code_for_token") as mock_exchange,
@@ -172,13 +194,42 @@ def test_callback_exchanges_code_and_stores_token(
             headers={"Authorization": f"Bearer {token}"},
         )
 
-    assert response.status_code == 302
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["message"] == "Connected"
+    assert data["username"] == "testuser"
 
     # Verify DB was updated
     with app.app_context():
         user = User.query.filter_by(email="test@example.com").first()
         assert user.github_access_token == "gho_test_token"
         assert user.github_username == "testuser"
+
+
+def test_callback_passes_client_credentials_to_service(
+    client: FlaskClient, seed_user, app
+) -> None:
+    """Callback forwards client_id and client_secret from config to the service."""
+    token = _get_access_token(client, "test@example.com", "correct-password")
+    state = _make_state_token_for_test(app, str(seed_user.id))
+
+    with (
+        patch("src.services.github_service.exchange_code_for_token") as mock_exchange,
+        patch("src.services.github_service.get_user_info") as mock_user_info,
+    ):
+        mock_exchange.return_value = "gho_test_token"
+        mock_user_info.return_value = "testuser"
+
+        client.get(
+            f"/api/github/callback?code=test_code&state={state}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    mock_exchange.assert_called_once_with(
+        "test_code",
+        client_id="test-client-id",
+        client_secret="test-client-secret",
+    )
 
 
 def test_callback_rejects_invalid_state(client: FlaskClient, seed_user) -> None:
@@ -189,6 +240,33 @@ def test_callback_rejects_invalid_state(client: FlaskClient, seed_user) -> None:
         headers={"Authorization": f"Bearer {token}"},
     )
     assert response.status_code == 400
+    data = response.get_json()
+    assert "Invalid state parameter" in data["message"]
+
+
+def test_callback_rejects_missing_state(client: FlaskClient, seed_user) -> None:
+    """Callback with missing state returns HTTP 400."""
+    token = _get_access_token(client, "test@example.com", "correct-password")
+    response = client.get(
+        "/api/github/callback?code=test_code",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 400
+    data = response.get_json()
+    assert "Invalid state parameter" in data["message"]
+
+
+def test_callback_rejects_missing_code(client: FlaskClient, seed_user, app) -> None:
+    """Callback with missing code returns HTTP 400."""
+    token = _get_access_token(client, "test@example.com", "correct-password")
+    state = _make_state_token_for_test(app, str(seed_user.id))
+    response = client.get(
+        f"/api/github/callback?state={state}",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 400
+    data = response.get_json()
+    assert "Missing code parameter" in data["message"]
 
 
 # ---------------------------------------------------------------------------
