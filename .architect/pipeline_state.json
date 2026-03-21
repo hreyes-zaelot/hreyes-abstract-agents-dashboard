@@ -1,8 +1,8 @@
 {
-  "step": "e2e_test_and_fix",
-  "spec_id": "std-02-oauth-standards-alignment",
-  "spec_name": "std-02-oauth-standards-alignment.spec",
-  "iteration": 2,
+  "step": "load_state",
+  "spec_id": "sp-15-spec-branch-commits",
+  "spec_name": "sp-15-spec-branch-commits.spec",
+  "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/std-02-oauth-standards-alignment-std-02-oauth-standards-alignment-from-std-01-standards-alignment"
+  "branch_name": "spec/sp-15-spec-branch-commits-sp-15-spec-branch-commits-from-std-02-oauth-standards-alignment"
 }
