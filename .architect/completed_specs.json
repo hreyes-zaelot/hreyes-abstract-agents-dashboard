@@ -13,5 +13,6 @@
   "sp-10-specs-list",
   "sp-11-create-spec-with-file-and-figma",
   "sp-13-github-pipeline-status",
-  "std-01-standards-alignment"
+  "std-01-standards-alignment",
+  "std-02-oauth-standards-alignment"
 ]
