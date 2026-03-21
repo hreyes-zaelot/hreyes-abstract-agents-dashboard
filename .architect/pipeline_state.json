@@ -1,5 +1,5 @@
 {
-  "step": "e2e_test_and_fix",
+  "step": "load_state",
   "spec_id": "std-02-oauth-standards-alignment",
   "spec_name": "std-02-oauth-standards-alignment.spec",
   "iteration": 1,
