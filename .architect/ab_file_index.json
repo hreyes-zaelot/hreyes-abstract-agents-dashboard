@@ -446,12 +446,6 @@
       "implementation_file": "web/src/components/organisms/BrandPanel/__tests__/BrandPanel.test.tsx"
     },
     {
-      "file_path": "web/src/app/(auth)/login/page.ab",
-      "dependencies": [],
-      "action": "update",
-      "implementation_file": "web/src/app/(auth)/login/page.test.tsx"
-    },
-    {
       "file_path": "repositories/user_repository.ab",
       "dependencies": [],
       "action": "unchanged"
@@ -510,34 +504,16 @@
       "implementation_file": "web/src/components/organisms/BrandPanel/index.ts"
     },
     {
-      "file_path": "web/src/app/(auth)/create-user/page.ab",
-      "dependencies": [],
-      "action": "update",
-      "implementation_file": "web/src/app/(auth)/create-user/page.test.tsx"
-    },
-    {
       "file_path": "web/src/api/auth/types.ab",
       "dependencies": [],
       "action": "update",
       "implementation_file": "web/src/api/auth/types.ts"
     },
     {
-      "file_path": "web/src/app/(auth)/create-user/page.test.ab",
-      "dependencies": [],
-      "action": "update",
-      "implementation_file": "web/src/app/(auth)/create-user/page.test.tsx"
-    },
-    {
       "file_path": "web/src/api/auth/auth.api.ab",
       "dependencies": [],
       "action": "update",
       "implementation_file": "web/src/api/auth/auth.api.ts"
-    },
-    {
-      "file_path": "web/src/app/(auth)/layout.ab",
-      "dependencies": [],
-      "action": "update",
-      "implementation_file": "web/src/app/(auth)/layout.tsx"
     },
     {
       "file_path": "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh.ab",
@@ -628,12 +604,6 @@
       "dependencies": [],
       "action": "update",
       "implementation_file": "web/src/components/molecules/InputField/__tests__/InputField.test.tsx"
-    },
-    {
-      "file_path": "web/src/app/(auth)/login/page.test.ab",
-      "dependencies": [],
-      "action": "update",
-      "implementation_file": "web/src/app/(auth)/login/page.test.tsx"
     },
     {
       "file_path": "app.ab",
@@ -1700,6 +1670,36 @@
       "dependencies": [],
       "action": "update",
       "implementation_file": "reports/report-20260320-222044.json"
+    },
+    {
+      "file_path": "web/src/app/(public)/login/page.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/app/(public)/login/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/app/(public)/login/page.test.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/app/(public)/login/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/app/(public)/create-user/page.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/app/(public)/create-user/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/app/(public)/create-user/page.test.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/app/(public)/create-user/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/app/(public)/layout.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/app/(public)/layout.tsx"
     }
   ]
 }

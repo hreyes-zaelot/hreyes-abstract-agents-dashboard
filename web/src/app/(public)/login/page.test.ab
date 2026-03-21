@@ -1,7 +1,7 @@
 meta:
   type: test
   name: Login page tests
-  subject: web/src/app/(auth)/login/page.ab
+  subject: web/src/app/(public)/login/page.ab
   framework: vitest + react-testing-library
   mocks:
     - web/src/components/organisms/LoginForm/LoginForm: mock component
