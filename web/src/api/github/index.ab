@@ -5,6 +5,6 @@ meta:
 
 exports:
   - source: ./github.api
-    named: [getGitHubStatus, getConnectUrl, disconnectGitHub, getRepositories, selectRepository, getSpecsPipelineData, getSpecPipeline]
+    named: [getGitHubStatus, getConnectUrl, disconnectGitHub, getRepositories, selectRepository, getSpecsPipelineData, getSpecBranchCommits]
   - source: ./types
-    named: [GitHubConnectionStatus, GitHubRepository, PipelineState, StepResultStatus, StepResult, PipelineListData, ExecutionReport, StepRowData, SpecPipelineDetail]
+    named: [GitHubConnectionStatus, GitHubRepository, PipelineListData, CommitMetrics, BranchCommit, CommitsSummary, BranchCommitsResponse]

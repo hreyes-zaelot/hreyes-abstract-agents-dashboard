@@ -1,0 +1,42 @@
+# File: web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts
+# Purpose: Unit tests for useSpecBranchCommits hook
+# Dependencies: [web/src/hooks/queries/useSpecBranchCommits.ab]
+
+## Overview
+Unit tests for the useSpecBranchCommits hook. Validates query behavior, enable/disable logic,
+loading state, error handling, and correct data shape.
+
+## Test Cases
+
+- Test: Fetches commits when specId is provided
+  - Given: specId is "sp-01" and the API returns a valid BranchCommitsResponse
+  - When: The query resolves
+  - Then: data contains commits array and summary object
+
+- Test: Does not fetch when specId is null
+  - Given: specId is null
+  - When: The hook is rendered
+  - Then: The query does not execute, isLoading is false, data is undefined
+
+- Test: Returns loading state initially
+  - Given: specId is "sp-01" and the query has not resolved yet
+  - When: The hook is rendered
+  - Then: isLoading is true, data is undefined
+
+- Test: Returns error state on failure
+  - Given: specId is "sp-01" and the API returns an error
+  - When: The query rejects
+  - Then: error is truthy, data is undefined
+
+- Test: Returns commits and summary on success
+  - Given: specId is "sp-01" and the API returns 3 commits with a summary containing files_added=5, total_cost_usd=1.23
+  - When: The query resolves
+  - Then: data.commits has length 3, data.summary.files_added is 5, data.summary.total_cost_usd is 1.23
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use renderHook from @testing-library/react with a QueryClientProvider wrapper
+- Mock the getSpecBranchCommits API function to control responses
+- Each test provides controlled mock return data for the commits endpoint

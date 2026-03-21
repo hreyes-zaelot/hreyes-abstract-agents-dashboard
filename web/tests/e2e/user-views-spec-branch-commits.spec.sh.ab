@@ -1,0 +1,70 @@
+# File: web/tests/e2e/user-views-spec-branch-commits.spec.sh.ab
+# Purpose: E2E scenario for viewing branch commits with pipeline metrics on spec detail
+# Dependencies: [web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab, web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab, web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab, web/src/components/molecules/CommitRow/CommitRow.ab, api/src/api/github_routes.ab]
+
+## Overview
+Business scenario: an authenticated user with GitHub connected opens a spec detail panel and views
+branch commits with pipeline metrics. The E2E test verifies the spec detail panel renders the
+Branch Commits section with a metrics summary bar and a timeline of commit rows, including
+expandable pipeline step commits with file diffs and cost metrics.
+
+## Covers
+web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx, web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.tsx, web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.tsx, web/src/components/molecules/CommitRow/CommitRow.tsx, api/src/api/github_routes.py (GET /github/specs/{specId}/commits)
+
+## Business Actor
+Authenticated user with GitHub connected and a repository selected
+
+## Business Goal
+View pipeline execution metrics for a spec through branch commits displayed in the spec detail panel
+
+## Business Scenarios
+- Scenario A (happy path): User opens a spec that has a branch_name, sees the Branch Commits section with metrics summary bar and commit rows, expands a pipeline commit to see detail metrics
+- Scenario B (no branch): User opens a spec with null branch_name, sees a muted empty state message instead of Branch Commits section
+
+## Actor Variants
+- Authenticated user with GitHub connected: has valid session, GitHub OAuth completed, repository selected — can view spec detail with branch commits
+
+## Outcome Branches
+- Branch A → Metrics bar rendered: MetricsSummaryBar shows 6 metric cards with formatted values
+- Branch B → Commit rows rendered: timeline shows pipeline step commits and non-pipeline commits with correct styling
+- Branch C → Pipeline commit expandable: clicking a pipeline commit row reveals detail card with file diffs, tokens, and cost
+- Branch D → No branch fallback: spec with null branch_name shows muted text instead of commits
+
+## Business Boundaries
+- GitHub disconnected: user would not see Branch Commits section (covered by existing GitHub integration tests)
+- API error state: retry button appears but actual retry depends on API availability (not fully testable in E2E)
+
+## Acceptance Criteria
+- AC1: Spec detail panel shows "Branch Commits" heading when spec has a branch_name
+- AC2: MetricsSummaryBar displays 6 metric cards (Files Added, Files Modified, Files Deleted, Input Tokens, Output Tokens, Total Cost)
+- AC3: Commit rows are rendered in the timeline with status dots, step names or messages, SHA, author, and date
+- AC4: Clicking a pipeline commit row expands a detail card showing file diffs (+N ~N -N), tokens, and cost
+- AC5: Non-pipeline commits do not expand on click
+- AC6: Spec with null branch_name shows muted empty state text
+
+## Steps
+1. Generate a unique test email: UNIQUE_EMAIL="branch_commits_test_$(date +%s)@example.com"
+2. Open $E2E_BASE_URL/create-user
+3. Fill registration form: pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Branch Commits Test User'); await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
+4. Submit registration and wait for auto-login redirect: pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+5. Assert registration succeeded — redirected to /specs: pwcli eval "window.location.pathname" should include "/specs"
+6. Take post-registration snapshot: $E2E_ARTIFACTS_DIR/branch-commits/post-registration.png
+7. Wait for specs list to load: pwcli run-code "async page => { await page.waitForSelector('[data-testid=specs-list]', { timeout: 10000 }); }"
+8. Click first spec card to open detail panel: pwcli run-code "async page => { const card = await page.waitForSelector('[data-testid=spec-card]', { timeout: 5000 }); await card.click(); }"
+9. Wait for spec detail panel to appear: pwcli run-code "async page => { await page.waitForSelector('[data-testid=spec-detail-panel]', { timeout: 10000 }); }"
+10. Take spec detail snapshot: $E2E_ARTIFACTS_DIR/branch-commits/spec-detail-panel.png
+11. Assert AC1: Branch Commits heading is present: pwcli eval "!!document.querySelector('[data-testid=branch-commits-section]')"
+12. Wait for branch commits to load: pwcli run-code "async page => { await page.waitForSelector('[data-testid=metrics-summary-bar]', { timeout: 10000 }); }"
+13. Assert AC2: MetricsSummaryBar is visible with metric labels: pwcli eval "document.querySelector('[data-testid=metrics-summary-bar]').textContent" should include "Files Added"
+14. Assert AC3: Commit rows are rendered: pwcli eval "document.querySelectorAll('[data-testid=commit-row]').length > 0"
+15. Take metrics bar snapshot: $E2E_ARTIFACTS_DIR/branch-commits/metrics-summary-bar.png
+16. Click first pipeline commit row to expand: pwcli run-code "async page => { const row = await page.waitForSelector('[data-testid=commit-row]', { timeout: 5000 }); await row.click(); }"
+17. Assert AC4: Detail card is visible: pwcli eval "!!document.querySelector('[data-testid=commit-row-detail]')"
+18. Take expanded commit snapshot: $E2E_ARTIFACTS_DIR/branch-commits/expanded-commit.png
+19. Click same row again to collapse: pwcli run-code "async page => { const row = await page.waitForSelector('[data-testid=commit-row]', { timeout: 5000 }); await row.click(); }"
+20. Assert detail card is hidden: pwcli eval "!document.querySelector('[data-testid=commit-row-detail]')"
+21. Take final snapshot: $E2E_ARTIFACTS_DIR/branch-commits/final-state.png
+22. Close the browser
+
+## Artifacts
+All written to $E2E_ARTIFACTS_DIR/branch-commits/ with explicit filenames.

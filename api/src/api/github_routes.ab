@@ -1,11 +1,12 @@
 # File: api/src/api/github_routes.ab
-# Purpose: Flask blueprint for GitHub integration endpoints (OAuth, repository selection, pipeline status)
-# Dependencies: [api/src/services/github_service.ab, api/src/schemas/github.ab, api/src/models/user.ab]
+# Purpose: Flask blueprint for GitHub integration endpoints (OAuth, repository selection, pipeline status, branch commits)
+# Dependencies: [api/src/services/github_service.ab, api/src/schemas/github.ab, api/src/models/user.ab, api/src/repositories/spec_repository.ab]
 
 ## Overview
 Defines the github_bp blueprint with prefix /github. All routes require JWT authentication.
 Provides endpoints for connecting/disconnecting a GitHub account via OAuth, listing and
-selecting repositories, and retrieving pipeline status for specs.
+selecting repositories, retrieving pipeline status for specs, and fetching branch commit
+details for individual specs.
 
 ## Interface
 
@@ -75,18 +76,23 @@ URL prefix: /github
   - Response body: SpecsPipelineSummaryResponse (dict of spec_id to PipelineListData)
   - HTTP 200
 
-### Endpoint: GET /pipeline/specs/<spec_id>
-  - Requires connected GitHub account and a selected_repository
-  - If either is missing, returns HTTP 400
-  - Calls github_service.get_spec_pipeline_detail(user.github_access_token, user.selected_repository, spec_id)
-  - If the spec is not found in any branch, returns HTTP 404
-  - Response body: SpecPipelineDetailResponse
+### Endpoint: GET /specs/<spec_id>/commits
+  - Requires connected GitHub account (github_access_token is not None)
+  - If not connected, returns HTTP 400 with error message
+  - Requires selected_repository on the user
+  - If not set, returns HTTP 400 with error message
+  - Looks up the spec via spec_repository.find_by_id(spec_id)
+  - If spec not found, returns HTTP 404
+  - If spec.branch_name is None or empty, returns HTTP 404 with message indicating no branch is associated
+  - Calls github_service.get_branch_commits(user.github_access_token, user.selected_repository, spec.branch_name)
+  - Response body: BranchCommitsResponse
   - HTTP 200
 
 ## Dependencies
 - api/src/services/github_service.ab — github_service functions for GitHub API interaction
 - api/src/schemas/github.ab — Pydantic request/response schemas
 - api/src/models/user.ab — User model for reading/writing GitHub fields
+- api/src/repositories/spec_repository.ab — spec_repository.find_by_id for looking up specs by ID
 - api/src/core/config.ab — AppConfig for github_client_id, github_client_secret, github_redirect_uri
 
 ## Implementation Notes
@@ -96,6 +102,8 @@ URL prefix: /github
 - The /callback endpoint returns JSON (HTTP 200), not a redirect — because the caller is the frontend Route Handler (which includes JWT), not the browser directly
 - CSRF state protection uses HMAC-SHA256 with JWT_SECRET_KEY as the signing secret, binding the state to the user_id
 - The connect endpoint passes client_id and client_secret explicitly to exchange_code_for_token, following the OAuth skill pattern where the route reads config and the service is a pure API caller
+- The GET /specs/<spec_id>/commits endpoint depends on spec_repository for looking up the spec and its branch_name
+- The GET /pipeline/specs/<spec_id> endpoint has been removed — pipeline detail is now accessed via the commits endpoint
 
 ## Examples
 # GET /api/github/status -> 200 {"connected": false, "username": null, "selected_repository": null}
@@ -108,4 +116,6 @@ URL prefix: /github
 # GET /api/github/repositories -> 200 [{"full_name": "octocat/hello-world", "private": false, "default_branch": "main"}]
 # PUT /api/github/repository {"repository": "octocat/hello-world"} -> 200 {"selected_repository": "octocat/hello-world"}
 # GET /api/github/pipeline/specs -> 200 {"SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1}}
-# GET /api/github/pipeline/specs/SP-01 -> 200 { pipeline_state: {...}, step_results: {...}, report: {...} }
+# GET /api/github/specs/660e8400-.../commits -> 200 {"commits": [...], "summary": {...}}
+# GET /api/github/specs/nonexistent-id/commits -> 404
+# GET /api/github/specs/id-without-branch/commits -> 404 {"message": "No branch associated with this spec"}

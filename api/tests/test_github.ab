@@ -1,124 +1,117 @@
 # File: api/tests/test_github.ab
-# Purpose: Integration tests for GitHub routes covering OAuth flow, repository operations, and pipeline status
-# Dependencies: [api/src/api/github_routes.ab, api/src/services/github_service.ab, api/src/schemas/github.ab, api/src/core/config.ab]
+# Purpose: Integration tests for GitHub routes covering OAuth flow, repository operations, pipeline status, and branch commits
+# Dependencies: [api/src/api/github_routes.ab, api/src/services/github_service.ab, api/src/schemas/github.ab, api/src/core/config.ab, api/src/repositories/spec_repository.ab, api/src/models/spec.ab]
 
 ## Overview
 Provides comprehensive integration tests for all GitHub blueprint endpoints. Tests cover
 the OAuth connection flow (with HMAC state validation and JSON callback response),
-repository listing and selection, pipeline status retrieval, error handling, and JWT
-authentication enforcement. GitHub API calls are mocked to avoid external dependencies.
+repository listing and selection, pipeline status retrieval, branch commit retrieval,
+error handling, and JWT authentication enforcement. GitHub API calls are mocked to avoid
+external dependencies.
 
-## Interface
+## Test Cases
 
 ### Test: test_get_status_not_connected
-  - Authenticated user with no github_access_token set
-  - GET /api/github/status
-  - Asserts HTTP 200
-  - Asserts response body: { connected: false, username: null, selected_repository: null }
+  - Given: Authenticated user with no github_access_token set
+  - When: GET /api/github/status
+  - Then: HTTP 200, response body: { connected: false, username: null, selected_repository: null }
 
 ### Test: test_get_status_connected
-  - Authenticated user with github_access_token, github_username, and selected_repository set
-  - GET /api/github/status
-  - Asserts HTTP 200
-  - Asserts response body: { connected: true, username: "octocat", selected_repository: "octocat/my-project" }
+  - Given: Authenticated user with github_access_token, github_username, and selected_repository set
+  - When: GET /api/github/status
+  - Then: HTTP 200, response body: { connected: true, username: "octocat", selected_repository: "octocat/my-project" }
 
 ### Test: test_get_connect_returns_oauth_url_with_hmac_state
-  - Authenticated user
-  - GET /api/github/connect
-  - Asserts HTTP 200
-  - Asserts response body contains "url" field
-  - Asserts the URL contains github.com/login/oauth/authorize, the configured client_id, scope=repo+read:user, and a state parameter
-  - Extracts the state parameter from the URL and verifies it matches _make_state_token(user_id) computed with JWT_SECRET_KEY and the test user's ID
+  - Given: Authenticated user
+  - When: GET /api/github/connect
+  - Then: HTTP 200, response contains "url" field with github.com/login/oauth/authorize, client_id, scope=repo+read:user, and a state parameter matching _make_state_token(user_id)
 
 ### Test: test_callback_exchanges_code_and_returns_json
-  - Generates a valid HMAC state token for the test user using _make_state_token(user_id)
-  - Mocks github_service.exchange_code_for_token to return "gho_test_token"
-  - Mocks github_service.get_user_info to return "testuser"
-  - GET /api/github/callback?code=test_code&state=<valid_hmac> (with JWT Authorization header)
-  - Asserts HTTP 200 (not 302)
-  - Asserts response body: { "message": "Connected", "username": "testuser" }
-  - Asserts user model now has github_access_token="gho_test_token" and github_username="testuser"
+  - Given: Valid HMAC state token, mocked exchange_code_for_token returning "gho_test_token", mocked get_user_info returning "testuser"
+  - When: GET /api/github/callback?code=test_code&state=<valid_hmac>
+  - Then: HTTP 200, response body: { "message": "Connected", "username": "testuser" }, user model updated
 
 ### Test: test_callback_passes_client_credentials_to_service
-  - Generates a valid HMAC state token
-  - Mocks github_service.exchange_code_for_token
-  - GET /api/github/callback?code=test_code&state=<valid_hmac>
-  - Asserts exchange_code_for_token was called with (code, client_id=config.github_client_id, client_secret=config.github_client_secret)
+  - Given: Valid HMAC state token, mocked exchange_code_for_token
+  - When: GET /api/github/callback?code=test_code&state=<valid_hmac>
+  - Then: exchange_code_for_token was called with (code, client_id=config.github_client_id, client_secret=config.github_client_secret)
 
 ### Test: test_callback_rejects_invalid_state
-  - GET /api/github/callback?code=test_code&state=invalid_state (with JWT Authorization header)
-  - Asserts HTTP 400
-  - Asserts response body contains: { "message": "Invalid state parameter" }
+  - Given: Authenticated user
+  - When: GET /api/github/callback?code=test_code&state=invalid_state
+  - Then: HTTP 400, response body: { "message": "Invalid state parameter" }
 
 ### Test: test_callback_rejects_missing_state
-  - GET /api/github/callback?code=test_code (no state param, with JWT Authorization header)
-  - Asserts HTTP 400
-  - Asserts response body contains: { "message": "Invalid state parameter" }
+  - Given: Authenticated user
+  - When: GET /api/github/callback?code=test_code (no state param)
+  - Then: HTTP 400, response body: { "message": "Invalid state parameter" }
 
 ### Test: test_callback_rejects_missing_code
-  - Generates a valid HMAC state token
-  - GET /api/github/callback?state=<valid_hmac> (no code param, with JWT Authorization header)
-  - Asserts HTTP 400
-  - Asserts response body contains: { "message": "Missing code parameter" }
+  - Given: Valid HMAC state token
+  - When: GET /api/github/callback?state=<valid_hmac> (no code param)
+  - Then: HTTP 400, response body: { "message": "Missing code parameter" }
 
 ### Test: test_disconnect_clears_github_fields
-  - Authenticated user with GitHub fields populated
-  - POST /api/github/disconnect
-  - Asserts HTTP 200
-  - Asserts user model has github_access_token=None, github_username=None, selected_repository=None
+  - Given: Authenticated user with GitHub fields populated
+  - When: POST /api/github/disconnect
+  - Then: HTTP 200, user model has github_access_token=None, github_username=None, selected_repository=None
 
 ### Test: test_get_repositories_returns_list
-  - Authenticated user with github_access_token set
-  - Mocks github_service.list_repositories to return a list of repository dicts
-  - GET /api/github/repositories
-  - Asserts HTTP 200
-  - Asserts response body is a list containing the expected repository data
+  - Given: Authenticated user with github_access_token, mocked list_repositories
+  - When: GET /api/github/repositories
+  - Then: HTTP 200, response body is a list of repository data
 
 ### Test: test_get_repositories_requires_connection
-  - Authenticated user with no github_access_token
-  - GET /api/github/repositories
-  - Asserts HTTP 400
+  - Given: Authenticated user with no github_access_token
+  - When: GET /api/github/repositories
+  - Then: HTTP 400
 
 ### Test: test_put_repository_stores_selection
-  - Authenticated user with github_access_token set
-  - PUT /api/github/repository with body { "repository": "octocat/hello-world" }
-  - Asserts HTTP 200
-  - Asserts response body: { selected_repository: "octocat/hello-world" }
-  - Asserts user model has selected_repository="octocat/hello-world"
+  - Given: Authenticated user with github_access_token
+  - When: PUT /api/github/repository with body { "repository": "octocat/hello-world" }
+  - Then: HTTP 200, response body: { selected_repository: "octocat/hello-world" }, user model updated
 
 ### Test: test_put_repository_rejects_empty_string
-  - Authenticated user
-  - PUT /api/github/repository with body { "repository": "" }
-  - Asserts HTTP 422
+  - Given: Authenticated user
+  - When: PUT /api/github/repository with body { "repository": "" }
+  - Then: HTTP 422
 
 ### Test: test_get_pipeline_specs_returns_summary
-  - Authenticated user with github_access_token and selected_repository set
-  - Mocks github_service.get_specs_pipeline_summary to return a dict of spec_id to PipelineListData
-  - GET /api/github/pipeline/specs
-  - Asserts HTTP 200
-  - Asserts response body contains expected spec_id keys with step, status, iteration
+  - Given: Authenticated user with github_access_token and selected_repository, mocked get_specs_pipeline_summary
+  - When: GET /api/github/pipeline/specs
+  - Then: HTTP 200, response body contains spec_id keys with step, status, iteration
 
-### Test: test_get_pipeline_spec_detail_returns_full_data
-  - Authenticated user with github_access_token and selected_repository set
-  - Mocks github_service.get_spec_pipeline_detail to return a full SpecPipelineDetail
-  - GET /api/github/pipeline/specs/SP-01
-  - Asserts HTTP 200
-  - Asserts response body contains pipeline_state, step_results, and report fields
+### Test: test_get_spec_commits_returns_branch_commits
+  - Given: Authenticated user with github_access_token and selected_repository, a spec exists in database with branch_name set to "spec/SP-15-branch-commits", mocked get_branch_commits returning commits list and summary
+  - When: GET /api/github/specs/{spec_id}/commits
+  - Then: HTTP 200, response body contains "commits" list and "summary" object with aggregated metrics
 
-### Test: test_get_pipeline_spec_detail_not_found
-  - Mocks github_service.get_spec_pipeline_detail to return None
-  - GET /api/github/pipeline/specs/SP-99
-  - Asserts HTTP 404
+### Test: test_get_spec_commits_spec_without_branch_returns_404
+  - Given: Authenticated user with github_access_token and selected_repository, a spec exists in database with branch_name set to None
+  - When: GET /api/github/specs/{spec_id}/commits
+  - Then: HTTP 404, response body contains message about no branch being associated
+
+### Test: test_get_spec_commits_spec_not_found_returns_404
+  - Given: Authenticated user with github_access_token and selected_repository
+  - When: GET /api/github/specs/{nonexistent_id}/commits
+  - Then: HTTP 404
+
+### Test: test_get_spec_commits_github_not_connected_returns_400
+  - Given: Authenticated user with no github_access_token, a spec exists with branch_name
+  - When: GET /api/github/specs/{spec_id}/commits
+  - Then: HTTP 400
 
 ### Test: test_all_endpoints_require_jwt
-  - For each endpoint (GET /status, GET /connect, GET /callback, POST /disconnect, GET /repositories, PUT /repository, GET /pipeline/specs, GET /pipeline/specs/SP-01):
-    - Makes the request without an Authorization header
-    - Asserts HTTP 401
+  - Given: No Authorization header
+  - When: Making requests to each endpoint (GET /status, GET /connect, GET /callback, POST /disconnect, GET /repositories, PUT /repository, GET /pipeline/specs, GET /specs/{id}/commits)
+  - Then: Each returns HTTP 401
 
 ## Dependencies
 - api/src/api/github_routes.ab — the blueprint under test
 - api/src/services/github_service.ab — mocked for isolation from GitHub API
 - api/src/schemas/github.ab — schemas used for response validation
+- api/src/repositories/spec_repository.ab — used by the commits endpoint to look up specs
+- api/src/models/spec.ab — Spec model for creating test specs in the database
 - api/src/core/config.ab — AppConfig with GitHub OAuth settings
 - conftest.ab — test client, authenticated user fixture, database session
 
@@ -128,9 +121,11 @@ authentication enforcement. GitHub API calls are mocked to avoid external depend
 - CSRF state tokens are generated using _make_state_token helper imported from github_routes module or computed directly via hmac.new(jwt_secret.encode(), user_id.encode(), hashlib.sha256).hexdigest()
 - The callback test must generate a valid HMAC state matching the test user's JWT identity and the app's JWT_SECRET_KEY
 - exchange_code_for_token mock must accept client_id and client_secret keyword arguments
+- For commits endpoint tests, create a Spec record in the database using spec_repository.create_spec with branch_name set appropriately
 - Database assertions verify that User model fields are actually persisted, not just returned in the response
 - Each test is independent and does not rely on state from other tests
 - The test for JWT enforcement iterates over all endpoints to ensure none are accidentally left unprotected
+- The tests for the removed GET /pipeline/specs/<spec_id> endpoint have been removed
 - IMPORTANT: Database assertions must use SQLAlchemy 2.x API: `db.session.execute(db.select(User).filter_by(email="...")).scalar_one_or_none()`. Do NOT use the legacy `User.query.filter_by(...).first()` style — the User model uses SQLAlchemy 2.x Mapped columns and Flask-SQLAlchemy 3.x, which removed the `.query` attribute from model classes.
 
 ## Examples
@@ -148,5 +143,8 @@ authentication enforcement. GitHub API calls are mocked to avoid external depend
 # test_put_repository_stores_selection PASSED
 # test_put_repository_rejects_empty_string PASSED
 # test_get_pipeline_specs_returns_summary PASSED
-# test_get_pipeline_spec_detail_returns_full_data PASSED
+# test_get_spec_commits_returns_branch_commits PASSED
+# test_get_spec_commits_spec_without_branch_returns_404 PASSED
+# test_get_spec_commits_spec_not_found_returns_404 PASSED
+# test_get_spec_commits_github_not_connected_returns_400 PASSED
 # test_all_endpoints_require_jwt PASSED

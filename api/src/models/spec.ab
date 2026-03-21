@@ -5,7 +5,8 @@
 ## Overview
 Defines the Spec model representing the "specs" table. Inherits from Base to get the
 standard id (UUID), created_at, updated_at, and deleted_at columns. Adds spec-specific
-columns for title, content, Figma references, ordering, dependencies, and ownership.
+columns for title, content, Figma references, ordering, dependencies, ownership, and
+the Git branch name associated with the spec's pipeline run.
 
 ## Interface
 
@@ -19,6 +20,7 @@ Columns (in addition to inherited Base columns):
   - sort: Integer, nullable — display ordering
   - depends_on: String(36), nullable — self-referential FK to specs.id
   - owner_id: String(36), not null, FK to users.id, indexed
+  - branch_name: String(255), nullable — Git branch name for this spec's pipeline run
 
 ## Dependencies
 - api/src/core/database.ab — provides Base declarative model class
@@ -29,6 +31,7 @@ Columns (in addition to inherited Base columns):
 - owner_id has a database index defined via `__table_args__` — do NOT also set `index=True` on the column itself to avoid duplicate index errors on SQLite
 - depends_on is a simple FK, not an ORM relationship — the dependency graph is walked at application level
 - figma uses `sqlalchemy.JSON` (not `JSONB`) so the model works with both SQLite (tests) and PostgreSQL (production). Do NOT import from `sqlalchemy.dialects.postgresql`.
+- branch_name is a simple String(255) column with no default — nullable, stores the full branch name (e.g., "spec/SP-15-some-description")
 - Soft deletes are handled by the inherited deleted_at column from Base
 - The __repr__ should return a safe string: `<Spec(id={self.id}, title='{self.title}')>`
 
@@ -39,4 +42,5 @@ Columns (in addition to inherited Base columns):
 # spec.sort -> 1
 # spec.depends_on -> "550e8400-e29b-41d4-a716-446655440001"
 # spec.owner_id -> "550e8400-e29b-41d4-a716-446655440000"
+# spec.branch_name -> "spec/SP-15-branch-commits"
 # spec.id -> "660e8400-..." (inherited from Base)

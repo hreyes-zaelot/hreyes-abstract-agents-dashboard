@@ -1,0 +1,16 @@
+# File: web/src/components/organisms/BranchCommitsSection/index.ts
+# Purpose: Barrel export for BranchCommitsSection
+# Dependencies: [web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab]
+
+## Overview
+Barrel export file re-exporting the BranchCommitsSection component and its props type.
+
+## Interface
+- Re-exports: `BranchCommitsSection`, `BranchCommitsSectionProps`
+
+## Dependencies
+- `./BranchCommitsSection` — BranchCommitsSection component and props type
+
+## Implementation Notes
+- Plain TypeScript file — no `'use client'` directive needed
+- Re-export pattern: `export { BranchCommitsSection, type BranchCommitsSectionProps } from './BranchCommitsSection'`

@@ -11,19 +11,22 @@ to a file on disk with error isolation.
 ## Interface
 
 ### Function: create_spec(owner_id: str, data: CreateSpecRequest) -> SpecDetailResponse
-  - Creates a new spec via the repository
+  - Creates a new spec via the repository, passing branch_name from the request data
   - Writes spec content to a file on disk (error-isolated — spec creation succeeds even if file write fails)
   - Emits audit log at info level after successful creation
-  - Returns SpecDetailResponse with null/0/[] defaults for pipeline-derived fields
+  - Returns SpecDetailResponse with branch_name from the persisted model and null/0 defaults for pipeline-derived fields
+  - Response does NOT include inner_steps
 
 ### Function: get_spec(spec_id: str, owner_id: str) -> SpecDetailResponse
   - Fetches spec by ID via the repository
   - Raises ResourceNotFoundError if not found
-  - Returns full detail response with pipeline defaults
+  - Returns full detail response with branch_name and pipeline defaults
+  - Response does NOT include inner_steps
 
 ### Function: list_specs(owner_id: str, cursor: str | None, limit: int) -> list[SpecListItemResponse]
   - Delegates to repository list_by_owner
-  - Maps each Spec model to SpecListItemResponse with pipeline defaults
+  - Maps each Spec model to SpecListItemResponse with branch_name and pipeline defaults
+  - Response does NOT include inner_steps
 
 ### Function: list_folder_specs() -> list[FolderSpecResponse]
   - Reads all .spec files from config.specs_folder_dir using pathlib
@@ -48,7 +51,10 @@ to a file on disk with error isolation.
 - api/src/core/config.ab — load_config to get specs_dir, specs_output_dir, specs_folder_dir, completed_specs_path
 
 ## Implementation Notes
-- Pipeline-derived fields (pipeline_status, iteration_count, inner_steps_count, cost, inner_steps) are hardcoded to None/0/0.0/[] for now — the pipeline spec will add join/aggregation logic later
+- Pipeline-derived fields (pipeline_status, iteration_count, inner_steps_count, cost) are hardcoded to None/0/0.0 for now — the pipeline spec will add join/aggregation logic later
+- inner_steps field has been removed from all response construction — pipeline step details are now retrieved via the commits endpoint
+- branch_name is read from the Spec model and included in all response schemas (SpecListItemResponse and SpecDetailResponse)
+- create_spec passes data.branch_name to the repository's create_spec function
 - Audit logging must happen in the service layer (not routes or repositories) per Flask conventions
 - Audit log entries include: action, resource, resource_id, actor_id, timestamp
 - Audit log entries must NOT include field values that may contain PII or sensitive data
@@ -73,6 +79,6 @@ to a file on disk with error isolation.
 - Uses Python stdlib os and pathlib for file operations, PyYAML for serialization (already used by list_folder_specs)
 
 ## Examples
-# result = create_spec(owner_id="550e...", data=CreateSpecRequest(title="Auth", content="..."))
+# result = create_spec(owner_id="550e...", data=CreateSpecRequest(title="Auth", content="...", branch_name="spec/SP-15-auth"))
 # result = get_spec(spec_id="660e...", owner_id="550e...")
 # results = list_specs(owner_id="550e...", cursor=None, limit=20)

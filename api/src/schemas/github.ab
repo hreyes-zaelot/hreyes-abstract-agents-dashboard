@@ -5,7 +5,7 @@
 ## Overview
 Defines all Pydantic model classes used for validating and serializing GitHub-related
 API requests and responses. Covers OAuth status, repository listing, repository selection,
-pipeline summary, step results, execution reports, and full pipeline detail.
+pipeline summary, and branch commit details with metrics.
 
 ## Interface
 
@@ -44,43 +44,49 @@ Fields:
   - status: str — current status (e.g., "SUCCESS", "RUNNING", "FAILED")
   - branch_name: str — the Git branch name associated with this pipeline run
 
-### Schema: StepResultResponse
-Fields:
-  - status: str — step execution status (e.g., "SUCCESS", "FAILED", "SKIPPED")
-  - next_step: str | None — the name of the next step, or None if this is the last step
-  - data: dict — arbitrary step output data
-  - error: str | None — error message if the step failed, or None
-  - actual_tokens: int — total tokens consumed by this step
-  - input_tokens: int — input/prompt tokens consumed
-  - output_tokens: int — output/completion tokens consumed
-  - total_cost_usd: float — estimated cost in USD for this step
-
 ### Schema: PipelineListData
 Fields:
   - step: str — the current or last completed pipeline step name
   - status: str — current status
   - iteration: int — the pipeline iteration number
 
-### Schema: ExecutionReportResponse
-Fields:
-  - started_at: str — ISO 8601 timestamp of when the pipeline execution started
-  - completed_at: str | None — ISO 8601 timestamp of completion, or None if still running
-  - duration_seconds: float — total duration in seconds
-  - status: str — overall execution status
-  - files_created: list[str] — list of file paths created during execution
-  - files_updated: list[str] — list of file paths updated during execution
-  - token_usage: dict — aggregate token usage statistics
-  - tokens_by_skill: dict[str, int] — token usage broken down by skill name
-
-### Schema: SpecPipelineDetailResponse
-Fields:
-  - pipeline_state: PipelineStateResponse — the full pipeline state for the spec
-  - step_results: dict[str, StepResultResponse | None] — map of step name to its result, or None if the step has not run yet
-  - report: ExecutionReportResponse | None — the latest execution report, or None if no report exists
-
 ### Schema: SpecsPipelineSummaryResponse
 Structure: dict[str, PipelineListData] — map of spec_id to its pipeline summary data
 Note: This is represented as a plain dict type alias or a model with a root type of dict[str, PipelineListData], depending on Pydantic version conventions.
+
+### Schema: CommitMetricsResponse
+Fields:
+  - input_tokens: int, default 0 — input/prompt tokens consumed by this step
+  - output_tokens: int, default 0 — output/completion tokens consumed by this step
+  - total_cost_usd: float, default 0.0 — estimated cost in USD for this step
+  - files_changed: int, default 0 — number of files changed in the commit
+  - additions: int, default 0 — lines added in the commit
+  - deletions: int, default 0 — lines deleted in the commit
+
+### Schema: BranchCommitResponse
+Fields:
+  - sha: str — the commit SHA
+  - message: str — the full commit message
+  - status: str | None — parsed status from commit message pattern (e.g., "SUCCESS", "FAILED"), or None if not a pipeline commit
+  - step_name: str | None — parsed pipeline step name, or None if not a pipeline commit
+  - description: str | None — parsed description from commit message, or None if not a pipeline commit
+  - is_pipeline_step: bool — whether this commit corresponds to a known pipeline step
+  - metrics: CommitMetricsResponse | None — token and file metrics, or None if not a pipeline commit
+  - committed_at: str — ISO 8601 timestamp of the commit
+
+### Schema: CommitsSummaryResponse
+Fields:
+  - total_input_tokens: int — sum of input tokens across all pipeline commits
+  - total_output_tokens: int — sum of output tokens across all pipeline commits
+  - total_cost_usd: float — sum of costs across all pipeline commits
+  - total_files_changed: int — sum of files changed across all pipeline commits
+  - total_additions: int — sum of additions across all pipeline commits
+  - total_deletions: int — sum of deletions across all pipeline commits
+
+### Schema: BranchCommitsResponse
+Fields:
+  - commits: list[BranchCommitResponse] — all commits on the branch, ordered by commit date
+  - summary: CommitsSummaryResponse — aggregated metrics across all pipeline commits
 
 ## Dependencies
 None — this is a leaf module with no internal imports.
@@ -91,6 +97,9 @@ None — this is a leaf module with no internal imports.
 - SelectRepositoryRequest uses Pydantic field validation (min_length=1) to reject empty strings
 - SpecsPipelineSummaryResponse can be implemented as a RootModel (Pydantic v2) wrapping dict[str, PipelineListData]
 - All response schemas should have model_config with from_attributes=True if they may be constructed from ORM objects
+- SpecPipelineDetailResponse, StepResultResponse, and ExecutionReportResponse have been removed — pipeline detail is now served via the commits endpoint
+- CommitMetricsResponse combines both token metrics (from step result files) and file metrics (from commit detail) into a single schema
+- BranchCommitResponse includes parsed fields from the commit message pattern and associated metrics
 
 ## Examples
 # GitHubStatusResponse(connected=True, username="octocat", selected_repository="octocat/my-project")
@@ -98,5 +107,8 @@ None — this is a leaf module with no internal imports.
 # GitHubRepositoryResponse(full_name="octocat/hello-world", private=False, default_branch="main")
 # SelectRepositoryRequest(repository="octocat/hello-world")
 # PipelineListData(step="plan", status="SUCCESS", iteration=1)
-# StepResultResponse(status="SUCCESS", next_step="generate_ab_files", data={"files_planned": 52}, error=None, actual_tokens=1500, input_tokens=1000, output_tokens=500, total_cost_usd=0.015)
-# ExecutionReportResponse(started_at="2026-03-20T10:00:00Z", completed_at="2026-03-20T10:05:00Z", duration_seconds=300.0, status="SUCCESS", files_created=["src/app.py"], files_updated=[], token_usage={"total": 5000}, tokens_by_skill={"plan": 1500, "generate": 3500})
+# CommitMetricsResponse(input_tokens=1000, output_tokens=500, total_cost_usd=0.015, files_changed=5, additions=200, deletions=50)
+# BranchCommitResponse(sha="abc123", message="[SUCCESS] plan - 35 files planned", status="SUCCESS", step_name="plan", description="35 files planned", is_pipeline_step=True, metrics=CommitMetricsResponse(...), committed_at="2026-03-20T10:00:00Z")
+# BranchCommitResponse(sha="def456", message="Initial commit", status=None, step_name=None, description=None, is_pipeline_step=False, metrics=None, committed_at="2026-03-20T09:00:00Z")
+# CommitsSummaryResponse(total_input_tokens=50000, total_output_tokens=25000, total_cost_usd=1.25, total_files_changed=35, total_additions=2000, total_deletions=500)
+# BranchCommitsResponse(commits=[...], summary=CommitsSummaryResponse(...))

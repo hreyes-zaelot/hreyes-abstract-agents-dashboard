@@ -43,12 +43,12 @@ functions:
     returns: Promise<ApiResponse<Record<string, PipelineListData>>>
     implementation: GET request to "/github/pipeline/specs". Returns a map keyed by spec ID with PipelineListData values.
 
-  getSpecPipeline:
-    description: Fetch detailed pipeline data for a single spec.
+  getSpecBranchCommits:
+    description: Fetch branch commits with pipeline metrics for a single spec.
     params:
       specId: string
-    returns: Promise<ApiResponse<SpecPipelineDetail>>
-    implementation: GET request to "/github/pipeline/specs/{specId}". Returns parsed SpecPipelineDetail including pipeline state, step results, and execution report.
+    returns: Promise<ApiResponse<BranchCommitsResponse>>
+    implementation: GET request to "/github/specs/{specId}/commits". Returns parsed BranchCommitsResponse containing commits array and summary.
 
 notes:
   - Uses project-level fetch wrapper (get, post, put from ../fetch).

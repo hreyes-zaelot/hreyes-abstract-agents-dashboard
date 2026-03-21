@@ -1,0 +1,47 @@
+# File: web/src/components/organisms/BranchCommitsSection/__tests__/BranchCommitsSection.test.tsx
+# Purpose: Unit tests for BranchCommitsSection organism
+# Dependencies: [web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab]
+
+## Overview
+Unit tests for the BranchCommitsSection organism verifying loading, error, and success states,
+retry behavior, and commit row interactivity.
+
+## Test Cases
+
+- Test: Renders loading skeletons while fetching
+  - Given: useSpecBranchCommits returns isLoading=true
+  - When: The DOM is inspected
+  - Then: data-testid="branch-commits-loading" is present, MetricsSummaryBar shows loading state, 8 skeleton rows are visible
+
+- Test: Renders error card with retry button
+  - Given: useSpecBranchCommits returns error with message "Network error"
+  - When: The DOM is inspected
+  - Then: data-testid="branch-commits-error" is present, text "Could not load branch commits from GitHub" is visible, a Retry button is present
+
+- Test: Renders metrics bar and commit rows on success
+  - Given: useSpecBranchCommits returns data with 3 commits and a summary
+  - When: The DOM is inspected
+  - Then: MetricsSummaryBar is rendered with summary data, 3 CommitRow elements are present
+
+- Test: Retry button calls refetch
+  - Given: useSpecBranchCommits returns error state with a refetch mock
+  - When: The Retry button is clicked
+  - Then: refetch has been called once
+
+- Test: Pipeline commits are expandable
+  - Given: useSpecBranchCommits returns data with a pipeline commit
+  - When: The pipeline commit row is clicked
+  - Then: The detail card (data-testid="commit-row-detail") appears
+
+- Test: Non-pipeline commits are not expandable
+  - Given: useSpecBranchCommits returns data with a non-pipeline commit
+  - When: The non-pipeline commit row is clicked
+  - Then: No detail card appears
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock useSpecBranchCommits hook with vi.mock() to control loading, error, and success states
+- Mock CommitRow and MetricsSummaryBar if needed for isolation, or render fully for integration-level tests
+- Provide complete mock BranchCommitsResponse data for success state tests

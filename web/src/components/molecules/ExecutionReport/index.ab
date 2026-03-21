@@ -1,8 +1,0 @@
-meta:
-  type: barrel
-  name: ExecutionReport barrel export
-  description: Re-exports ExecutionReport component.
-
-exports:
-  - source: ./ExecutionReport
-    named: [ExecutionReport, ExecutionReportProps]

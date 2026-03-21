@@ -21,17 +21,13 @@ Fields:
   - figma: list[FigmaRef] | None, optional, default None
   - sort: int | None, optional, default None
   - depends_on: str | None, optional, default None
-
-### Schema: InnerStepResponse
-Fields:
-  - name: str
-  - status: str
-  - cost: float
+  - branch_name: str | None, optional, default None
 
 ### Schema: SpecListItemResponse
 Fields:
   - id: str
   - title: str
+  - branch_name: str | None, default None
   - pipeline_status: str | None (null when no pipeline run exists)
   - iteration_count: int, default 0
   - inner_steps_count: int, default 0
@@ -45,7 +41,6 @@ Fields (in addition to SpecListItemResponse):
   - figma: list[FigmaRef] | None
   - sort: int | None
   - depends_on: str | None
-  - inner_steps: list[InnerStepResponse], default []
 
 ### Schema: FolderSpecResponse
 Fields:
@@ -60,14 +55,17 @@ None — these are pure data schemas with no internal imports.
 - Use Pydantic for validation; schemas are framework-agnostic (no Flask dependency)
 - FigmaRef is a sub-model used within CreateSpecRequest and SpecDetailResponse to validate each Figma file entry
 - CreateSpecRequest validates input from POST request body
-- SpecListItemResponse is used for list endpoints — compact representation with derived pipeline fields
-- SpecDetailResponse extends SpecListItemResponse with full content and pipeline details
-- pipeline_status, iteration_count, inner_steps_count, cost, and inner_steps are derived from pipeline run records — they default to null/0/0.0/[] until the pipeline spec is implemented
+- branch_name is an optional string field on CreateSpecRequest (defaults to None when not provided)
+- SpecListItemResponse includes branch_name so both list and detail endpoints expose it (since SpecDetailResponse extends SpecListItemResponse)
+- InnerStepResponse schema has been removed — inner_steps are no longer part of the response
+- SpecDetailResponse no longer includes inner_steps field — pipeline step details are now retrieved via the commits endpoint
+- pipeline_status, iteration_count, inner_steps_count, and cost are derived from pipeline run records — they default to null/0/0.0 until the pipeline spec is implemented
 - created_at should be serialized as an ISO 8601 string
 
 ## Examples
 # FigmaRef(name="Design overview", url="https://www.figma.com/design/abc123?node-id=1-1")
-# CreateSpecRequest(title="Auth Flow", content="As a user...", figma=[FigmaRef(name="Design overview", url="...")])
-# SpecListItemResponse(id="...", title="Auth Flow", pipeline_status=None, iteration_count=0, inner_steps_count=0, cost=0.0, created_at="2026-03-20T...", owner_id="...")
-# SpecDetailResponse(id="...", title="Auth Flow", content="As a user...", pipeline_status=None, iteration_count=0, inner_steps_count=0, cost=0.0, created_at="...", owner_id="...", figma=None, sort=None, depends_on=None, inner_steps=[])
+# CreateSpecRequest(title="Auth Flow", content="As a user...", figma=[FigmaRef(name="Design overview", url="...")], branch_name="spec/SP-15-auth-flow")
+# CreateSpecRequest(title="Auth Flow", content="As a user...") -> branch_name defaults to None
+# SpecListItemResponse(id="...", title="Auth Flow", branch_name="spec/SP-15-auth-flow", pipeline_status=None, iteration_count=0, inner_steps_count=0, cost=0.0, created_at="2026-03-20T...", owner_id="...")
+# SpecDetailResponse(id="...", title="Auth Flow", content="As a user...", branch_name="spec/SP-15-auth-flow", pipeline_status=None, iteration_count=0, inner_steps_count=0, cost=0.0, created_at="...", owner_id="...", figma=None, sort=None, depends_on=None)
 # FolderSpecResponse(id="a1b2c3d4-...", title="Specs Dashboard Screen", sort=1)

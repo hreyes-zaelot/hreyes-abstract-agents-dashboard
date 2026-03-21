@@ -15,6 +15,7 @@ individual component directories.
 - Display, DisplayProps (from Typography/index)
 - H1, H1Props (from Typography/index)
 - H2, H2Props (from Typography/index)
+- H3, H3Props (from Typography/index)
 - Body, BodyProps (from Typography/index)
 - Label, LabelProps (from Typography/index)
 

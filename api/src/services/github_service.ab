@@ -1,12 +1,13 @@
 # File: api/src/services/github_service.ab
-# Purpose: Service encapsulating all GitHub API interaction for OAuth, repository listing, and pipeline status
+# Purpose: Service encapsulating all GitHub API interaction for OAuth, repository listing, pipeline status, and branch commit retrieval
 # Dependencies: []
 
 ## Overview
 Provides functions that communicate with the GitHub REST API to support OAuth authentication,
-repository enumeration, and pipeline state retrieval. All GitHub API calls use the user's
-personal access token obtained through the OAuth flow. Includes internal helpers for branch
-name parsing, file content fetching, and short-TTL caching to avoid rate limiting.
+repository enumeration, pipeline state retrieval, and branch commit analysis. All GitHub API
+calls use the user's personal access token obtained through the OAuth flow. Includes internal
+helpers for branch name parsing, file content fetching, commit message parsing, and short-TTL
+caching to avoid rate limiting.
 
 ## Interface
 
@@ -44,19 +45,33 @@ name parsing, file content fetching, and short-TTL caching to avoid rate limitin
   - Returns a dict mapping spec_id to PipelineListData { step, status, iteration }
   - Branches without a valid pipeline_state.json are silently skipped
 
-### Function: get_spec_pipeline_detail(access_token: str, repo_full_name: str, spec_id: str) -> dict | None
-  - Finds the branch for the given spec_id using the same branch listing and parsing logic
-  - If no branch matches, returns None
-  - Fetches .architect/pipeline_state.json from the branch
-  - Fetches all 14 step result files from .architect/steps/ directory on the branch
-  - Step result files follow the naming pattern: {step_number}_{step_name}_result.json (e.g., 01_initialize_result.json through 14_finalize_result.json)
-  - Fetches the latest report file from .reports/ directory on the branch (sorted by filename descending, takes the first)
-  - Assembles and returns SpecPipelineDetail containing: pipeline_state, step_results (dict of step_name to result or None), report (or None if no reports exist)
+### Function: get_branch_commits(access_token: str, repo_full_name: str, branch_name: str) -> dict
+  - Lists commits on the given branch via GET /repos/{repo_full_name}/commits?sha={branch_name}&per_page=100
+  - Sets Accept header to application/vnd.github+json
+  - Sets X-GitHub-Api-Version header to 2022-11-28
+  - For each commit, parses the first line of the commit message against the pattern: [STATUS] step_name - description
+  - Identifies pipeline step commits by matching step_name against the known 15 pipeline steps: initialize, load_specs, load_state, load_external_context, plan, generate_ab_files, translate_ab_to_code, validate_mapping, lint_code, fix_compilation_errors, review_code, test_and_fix, install_and_start, e2e_test_and_fix, final_report
+  - For each recognized pipeline step commit (except final_report):
+    - Fetches token metrics from .architect/steps/{NN}_{step_name}_result.json on the branch via the GitHub contents API
+    - Step number mapping: initialize=01, load_specs=02, load_state=03, load_external_context=04, plan=05, generate_ab_files=06, translate_ab_to_code=07, validate_mapping=08, lint_code=09, fix_compilation_errors=10, review_code=11, test_and_fix=12, install_and_start=13, e2e_test_and_fix=14
+    - Extracts token metrics (input_tokens, output_tokens, total_cost_usd) from the result file
+    - If the result file is not found or fails to parse, token metrics default to zero
+  - For all recognized pipeline step commits (including final_report):
+    - Fetches the commit detail via GET /repos/{repo_full_name}/commits/{sha} to get file change statistics
+    - Extracts files_changed count, additions, and deletions from the commit detail
+  - Non-pipeline commits (those not matching the pattern or not matching a known step) are included in the response but without token or file metrics
+  - Aggregates summary metrics across all pipeline commits: total_input_tokens, total_output_tokens, total_cost_usd, total_files_changed, total_additions, total_deletions
+  - Returns a dict containing: commits (list of commit data), summary (aggregated metrics)
 
 ### Internal: _parse_spec_id_from_branch(branch_name: str) -> str | None
   - Extracts spec_id from branch names matching "spec/{spec_id}-..." pattern
   - The spec_id typically follows the format "SP-XX" (e.g., "SP-01", "SP-13")
   - Returns None if the branch name does not match the expected pattern
+
+### Internal: _parse_commit_message(message: str) -> tuple[str | None, str | None, str | None]
+  - Parses a commit message first line against the pattern: [STATUS] step_name - description
+  - Returns (status, step_name, description) if the pattern matches
+  - Returns (None, None, None) if the message does not match the pattern
 
 ### Internal: _fetch_file_content(access_token: str, repo_full_name: str, branch: str, file_path: str) -> dict | None
   - Fetches a single file's content from the GitHub contents API
@@ -82,15 +97,20 @@ None — config values (client_id, client_secret) are now passed as parameters b
 - All GitHub API requests must include header X-GitHub-Api-Version: 2022-11-28
 - Rate limiting: GitHub allows 5000 requests/hour for authenticated users; the caching strategy helps stay well within limits
 - Error handling: network errors and non-2xx responses should raise descriptive exceptions that the route layer can translate to appropriate HTTP error codes
-- The 14 pipeline steps are: initialize, load_specs, load_state, load_external_context, plan, generate_ab_files, generate_templates, generate_skills, validate, build, test, review, report, finalize
+- The 15 pipeline steps are: initialize, load_specs, load_state, load_external_context, plan, generate_ab_files, translate_ab_to_code, validate_mapping, lint_code, fix_compilation_errors, review_code, test_and_fix, install_and_start, e2e_test_and_fix, final_report
+- The step number mapping for result file paths: initialize=01, load_specs=02, load_state=03, load_external_context=04, plan=05, generate_ab_files=06, translate_ab_to_code=07, validate_mapping=08, lint_code=09, fix_compilation_errors=10, review_code=11, test_and_fix=12, install_and_start=13, e2e_test_and_fix=14
+- final_report has no step result file — it only has file metrics from the commit detail
 - File content from the GitHub contents API is base64-encoded and must be decoded before JSON parsing
 - exchange_code_for_token receives client_id and client_secret as explicit parameters from the caller (the route), keeping this service decoupled from the app config
+- get_spec_pipeline_detail has been removed — pipeline detail is now retrieved via get_branch_commits
 
 ## Examples
 # exchange_code_for_token("abc123", "my_client_id", "my_secret") -> "gho_xxxxxxxxxxxx"
 # get_user_info("gho_xxxxxxxxxxxx") -> "octocat"
 # list_repositories("gho_xxx") -> [{"full_name": "octocat/hello-world", "private": false, "default_branch": "main"}]
-# get_specs_pipeline_summary("gho_xxx", "octocat/my-project") -> {"SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1}, "SP-13": {"step": "build", "status": "RUNNING", "iteration": 2}}
-# get_spec_pipeline_detail("gho_xxx", "octocat/my-project", "SP-01") -> {pipeline_state: {...}, step_results: {"initialize": {...}, "load_specs": {...}, ...}, report: {...}}
+# get_specs_pipeline_summary("gho_xxx", "octocat/my-project") -> {"SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1}}
+# get_branch_commits("gho_xxx", "octocat/my-project", "spec/SP-15-branch-commits") -> {"commits": [...], "summary": {"total_input_tokens": 50000, "total_output_tokens": 25000, "total_cost_usd": 1.25, "total_files_changed": 35, "total_additions": 2000, "total_deletions": 500}}
 # _parse_spec_id_from_branch("spec/SP-01-some-feature") -> "SP-01"
 # _parse_spec_id_from_branch("main") -> None
+# _parse_commit_message("[SUCCESS] plan - 35 files planned") -> ("SUCCESS", "plan", "35 files planned")
+# _parse_commit_message("Initial commit") -> (None, None, None)

@@ -1,0 +1,16 @@
+# File: web/src/components/molecules/CommitRow/index.ts
+# Purpose: Barrel export for CommitRow
+# Dependencies: [web/src/components/molecules/CommitRow/CommitRow.ab]
+
+## Overview
+Barrel export file re-exporting the CommitRow component and its props type.
+
+## Interface
+- Re-exports: `CommitRow`, `CommitRowProps`
+
+## Dependencies
+- `./CommitRow` — CommitRow component and props type
+
+## Implementation Notes
+- Plain TypeScript file — no `'use client'` directive needed
+- Re-export pattern: `export { CommitRow, type CommitRowProps } from './CommitRow'`

@@ -1,0 +1,36 @@
+# File: web/src/components/molecules/MetricsSummaryBar/__tests__/MetricsSummaryBar.test.tsx
+# Purpose: Unit tests for MetricsSummaryBar component
+# Dependencies: [web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab]
+
+## Overview
+Unit tests for the MetricsSummaryBar molecule verifying label rendering, number formatting,
+cost formatting, and loading skeleton state.
+
+## Test Cases
+
+- Test: Renders all 6 metric labels
+  - Given: MetricsSummaryBar with a valid summary object
+  - When: The DOM is inspected
+  - Then: Labels "Files Added", "Files Modified", "Files Deleted", "Input Tokens", "Output Tokens", "Total Cost" are all visible
+
+- Test: Formats numbers with commas
+  - Given: MetricsSummaryBar with summary containing total_input_tokens=1234567
+  - When: The DOM is inspected
+  - Then: The value "1,234,567" is visible
+
+- Test: Formats cost with dollar sign
+  - Given: MetricsSummaryBar with summary containing total_cost_usd=15.5
+  - When: The DOM is inspected
+  - Then: The value "$15.50" is visible
+
+- Test: Renders skeletons when loading
+  - Given: MetricsSummaryBar with loading=true
+  - When: The DOM is inspected
+  - Then: 6 skeleton elements are present (data-testid="metrics-summary-skeleton"), no metric labels are visible
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Component is presentational — no mocks needed beyond providing props
+- Use screen.getByText for label and value assertions

@@ -1,0 +1,58 @@
+# File: web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.tsx
+# Purpose: Presentational molecule displaying 6 metric cards in a horizontal bar
+# Dependencies: [web/src/api/github/types.ab, web/src/app/globals.css.ab]
+
+## Overview
+A presentational molecule that renders a horizontal bar of 6 metric cards summarizing pipeline
+commit metrics. Supports a loading skeleton state. Client component.
+
+## Interface
+- Named export: `MetricsSummaryBar`
+- Named export: `MetricsSummaryBarProps` (TypeScript interface)
+
+```
+interface MetricsSummaryBarProps {
+  summary: CommitsSummary
+  loading?: boolean
+}
+```
+
+## Dependencies
+- web/src/api/github/types.ab — CommitsSummary type
+- React (for types and component definition)
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export
+- data-testid="metrics-summary-bar"
+
+### Container
+- Background: `--color-neutral-800`
+- Border: 1px solid `--color-neutral-700`
+- Border radius: `--radius-lg`
+- Padding: `--spacing-4`
+- Layout: horizontal flex, wrap allowed, gap `--spacing-4`
+
+### Metric Cards (6 total)
+Each card is a vertical stack:
+- Caption label: `--color-neutral-400`, `--font-size-caption` (13px)
+- Value: white, `--font-weight-semibold`, body font size (14px)
+
+Cards in order:
+1. "Files Added" — summary.files_added, comma-formatted
+2. "Files Modified" — summary.files_modified, comma-formatted
+3. "Files Deleted" — summary.files_deleted, comma-formatted
+4. "Input Tokens" — summary.total_input_tokens, comma-formatted
+5. "Output Tokens" — summary.total_output_tokens, comma-formatted
+6. "Total Cost" — summary.total_cost_usd, formatted as $X.XX
+
+### Loading State
+- When loading is true, render 6 skeleton blocks with pulsing animation
+- Each skeleton block matches the approximate size of a metric card
+- data-testid="metrics-summary-skeleton"
+
+## Examples
+```
+<MetricsSummaryBar summary={commitsSummary} />
+<MetricsSummaryBar summary={commitsSummary} loading={true} />
+```

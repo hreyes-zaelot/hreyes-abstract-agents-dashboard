@@ -1,0 +1,53 @@
+# File: web/src/components/molecules/CommitRow/__tests__/CommitRow.test.tsx
+# Purpose: Unit tests for CommitRow component
+# Dependencies: [web/src/components/molecules/CommitRow/CommitRow.ab]
+
+## Overview
+Unit tests for the CommitRow molecule verifying pipeline vs non-pipeline rendering,
+expand/collapse behavior, status dot colors, and metrics formatting.
+
+## Test Cases
+
+- Test: Pipeline commit renders correct dot color for SUCCESS status
+  - Given: CommitRow with a pipeline commit where parsed_status="SUCCESS"
+  - When: The status dot element is inspected
+  - Then: The dot has a success (green) color
+
+- Test: Pipeline commit renders step_name in bold
+  - Given: CommitRow with a pipeline commit where parsed_step_name="plan"
+  - When: The DOM is inspected
+  - Then: Text "plan" is present with semibold font weight
+
+- Test: Pipeline commit expands and collapses on click
+  - Given: CommitRow with a pipeline commit
+  - When: The row is clicked once
+  - Then: The detail card (data-testid="commit-row-detail") is visible
+  - When: The row is clicked again
+  - Then: The detail card is no longer visible
+
+- Test: Non-pipeline commit renders non-interactively
+  - Given: CommitRow with a non-pipeline commit (is_pipeline_step=false)
+  - When: The DOM is inspected
+  - Then: The message text is displayed in `--color-neutral-400`, status dot uses `--color-neutral-600`
+
+- Test: Non-pipeline commit does not expand on click
+  - Given: CommitRow with a non-pipeline commit
+  - When: The row is clicked
+  - Then: No detail card (data-testid="commit-row-detail") appears
+
+- Test: Expanded detail shows correct file diff counts
+  - Given: CommitRow with a pipeline commit, metrics.files_added=3, metrics.files_modified=2, metrics.files_deleted=1
+  - When: The row is clicked to expand
+  - Then: The detail card shows "+3", "~2", "-1"
+
+- Test: Expanded detail shows formatted tokens and cost
+  - Given: CommitRow with a pipeline commit, metrics.input_tokens=12345, metrics.output_tokens=6789, metrics.total_cost_usd=0.45
+  - When: The row is clicked to expand
+  - Then: The detail card shows "12,345", "6,789", "$0.45"
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Component uses internal state — use fireEvent.click or userEvent.click for interaction tests
+- Provide complete BranchCommit mock objects for each variant

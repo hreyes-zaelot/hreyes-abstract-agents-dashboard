@@ -1,0 +1,59 @@
+# File: web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.tsx
+# Purpose: Data-fetching organism for branch commits with pipeline metrics
+# Dependencies: [web/src/hooks/queries/useSpecBranchCommits.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/molecules/MetricsSummaryBar/index.ab, web/src/components/molecules/CommitRow/index.ab]
+
+## Overview
+A data-fetching organism that displays branch commits with pipeline metrics for a spec.
+Fetches commit data via the useSpecBranchCommits hook and renders a metrics summary bar
+followed by a timeline of commit rows. Handles loading, error, and success states.
+Client component.
+
+## Interface
+- Named export: `BranchCommitsSection`
+- Named export: `BranchCommitsSectionProps` (TypeScript interface)
+
+```
+interface BranchCommitsSectionProps {
+  specId: string
+}
+```
+
+## Dependencies
+- web/src/hooks/queries/useSpecBranchCommits.ab — useSpecBranchCommits hook
+- web/src/components/atoms/Typography/H2.ab — H2 for section heading
+- web/src/components/molecules/MetricsSummaryBar/index.ab — MetricsSummaryBar for summary metrics
+- web/src/components/molecules/CommitRow/index.ab — CommitRow for individual commit rows
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export
+- data-testid="branch-commits-section"
+
+### Data Fetching
+- Uses useSpecBranchCommits(specId) hook
+- Destructures: data, isLoading, error, refetch
+
+### Section Heading
+- "Branch Commits" rendered via H2 atom
+
+### Loading State (isLoading is true)
+- data-testid="branch-commits-loading"
+- MetricsSummaryBar with loading=true
+- 8 skeleton rows with pulsing animation below the bar
+
+### Error State (error is truthy)
+- data-testid="branch-commits-error"
+- Warning icon
+- Primary text: "Could not load branch commits from GitHub"
+- Subtext: error message or generic fallback
+- Retry button that calls refetch()
+
+### Success State (data is available)
+- MetricsSummaryBar with summary={data.summary}, gap `--spacing-3` below heading
+- Commits timeline with `--spacing-4` gap below the bar
+- Maps data.commits to a list of CommitRow components, keyed by commit.sha
+
+## Examples
+```
+<BranchCommitsSection specId="sp-01" />
+```

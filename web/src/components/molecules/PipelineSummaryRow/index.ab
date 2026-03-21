@@ -1,8 +1,0 @@
-meta:
-  type: barrel
-  name: PipelineSummaryRow barrel export
-  description: Re-exports PipelineSummaryRow component.
-
-exports:
-  - source: ./PipelineSummaryRow
-    named: [PipelineSummaryRow, PipelineSummaryRowProps]

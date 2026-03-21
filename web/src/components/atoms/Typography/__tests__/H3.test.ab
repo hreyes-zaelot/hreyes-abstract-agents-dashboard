@@ -1,0 +1,30 @@
+# File: web/src/components/atoms/Typography/__tests__/H3.test.tsx
+# Purpose: Unit tests for the H3 typography component
+# Dependencies: [web/src/components/atoms/Typography/H3.ab]
+
+## Overview
+Unit tests for the H3 component verifying correct element rendering, text content, and data-testid support.
+
+## Test Cases
+
+- Test: Renders children text
+  - Given: H3 is rendered with children "Spec Title"
+  - When: The DOM is queried by role "heading" with level 3
+  - Then: An element with text "Spec Title" is present
+
+- Test: Renders an h3 element
+  - Given: H3 is rendered with children "Subtitle"
+  - When: The DOM is queried by role "heading" with level 3
+  - Then: An h3 element is present in the document
+
+- Test: Applies data-testid when provided
+  - Given: H3 is rendered with data-testid="my-heading"
+  - When: The DOM is queried by test ID "my-heading"
+  - Then: The element is present in the document
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use `screen.getByRole('heading', { level: 3 })` for default element queries
+- Component is pure — no mocks needed

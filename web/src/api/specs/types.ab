@@ -10,11 +10,6 @@ types:
   DisplayPipelineStatus:
     union: "'done' | 'backlog'"
 
-  InnerStep:
-    name: string
-    status: string
-    cost: number
-
   SpecListItem:
     id: string
     title: string
@@ -24,6 +19,7 @@ types:
     cost: number
     created_at: string (ISO 8601 datetime)
     owner_id: string
+    branch_name: string | null
 
   FigmaRef:
     name: string
@@ -35,7 +31,6 @@ types:
     figma: FigmaRef[] | null
     sort: number | null
     depends_on: string | null
-    inner_steps: InnerStep[]
 
   FolderSpec:
     id: string
@@ -59,3 +54,4 @@ types:
     figma?: FigmaRef[] | null
     sort?: number | null
     depends_on?: string | null
+    branch_name?: string | null

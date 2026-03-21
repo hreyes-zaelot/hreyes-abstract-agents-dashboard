@@ -1,0 +1,16 @@
+# File: web/src/components/molecules/MetricsSummaryBar/index.ts
+# Purpose: Barrel export for MetricsSummaryBar
+# Dependencies: [web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab]
+
+## Overview
+Barrel export file re-exporting the MetricsSummaryBar component and its props type.
+
+## Interface
+- Re-exports: `MetricsSummaryBar`, `MetricsSummaryBarProps`
+
+## Dependencies
+- `./MetricsSummaryBar` — MetricsSummaryBar component and props type
+
+## Implementation Notes
+- Plain TypeScript file — no `'use client'` directive needed
+- Re-export pattern: `export { MetricsSummaryBar, type MetricsSummaryBarProps } from './MetricsSummaryBar'`

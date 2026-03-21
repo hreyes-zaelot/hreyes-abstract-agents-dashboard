@@ -1,8 +1,0 @@
-meta:
-  type: barrel
-  name: PipelineBreakdown barrel export
-  description: Re-exports PipelineBreakdown component.
-
-exports:
-  - source: ./PipelineBreakdown
-    named: [PipelineBreakdown, PipelineBreakdownProps]

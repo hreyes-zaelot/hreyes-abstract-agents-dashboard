@@ -12,7 +12,19 @@ file creation behavior, folder spec listing, and completed specs index.
 - Test: POST /api/specs creates a spec successfully
   - Given: An authenticated client with a valid JWT
   - When: POST /api/specs with {"title": "Auth Flow", "content": "As a user..."}
-  - Then: Response is 201, body contains id, title, content, pipeline_status (null), iteration_count (0), inner_steps_count (0), cost (0.0), created_at, owner_id, inner_steps ([])
+  - Then: Response is 201, body contains id, title, content, branch_name (null), pipeline_status (null), iteration_count (0), inner_steps_count (0), cost (0.0), created_at, owner_id
+  - Then: Response body does NOT contain inner_steps field
+
+- Test: POST /api/specs with branch_name creates spec with branch
+  - Given: An authenticated client with a valid JWT
+  - When: POST /api/specs with {"title": "Auth Flow", "content": "As a user...", "branch_name": "spec/SP-15-auth-flow"}
+  - Then: Response is 201, body contains branch_name equal to "spec/SP-15-auth-flow"
+  - Then: Response body does NOT contain inner_steps field
+
+- Test: POST /api/specs without branch_name defaults to null
+  - Given: An authenticated client with a valid JWT
+  - When: POST /api/specs with {"title": "Auth Flow", "content": "As a user..."} (no branch_name field)
+  - Then: Response is 201, body contains branch_name equal to null
 
 - Test: POST /api/specs without auth returns 401
   - Given: A client with no JWT token
@@ -22,7 +34,9 @@ file creation behavior, folder spec listing, and completed specs index.
 - Test: GET /api/specs returns paginated list ordered by created_at DESC
   - Given: An authenticated client and 3 existing specs created at different times
   - When: GET /api/specs
-  - Then: Response is 200, body is an array of SpecListItemResponse objects, ordered by created_at DESC (most recent first)
+  - Then: Response is 200, body is an array of SpecListItemResponse objects ordered by created_at DESC
+  - Then: Each item includes branch_name field
+  - Then: No item contains inner_steps field
 
 - Test: GET /api/specs with cursor returns next page
   - Given: An authenticated client and 5 existing specs
@@ -30,9 +44,10 @@ file creation behavior, folder spec listing, and completed specs index.
   - Then: Response is 200, body contains 2 specs with created_at earlier than the cursor
 
 - Test: GET /api/specs/<id> returns full spec detail
-  - Given: An authenticated client and an existing spec
+  - Given: An authenticated client and an existing spec (with branch_name set)
   - When: GET /api/specs/{spec_id}
-  - Then: Response is 200, body contains full SpecDetailResponse including content, figma, sort, depends_on, inner_steps
+  - Then: Response is 200, body contains full SpecDetailResponse including content, figma, sort, depends_on, branch_name
+  - Then: Response body does NOT contain inner_steps field
 
 - Test: GET /api/specs/<id> with non-existent ID returns 404
   - Given: An authenticated client
@@ -146,7 +161,10 @@ Pytest with Flask test client
 - Reuse the authenticated client fixture pattern from test_auth.ab
 - Create seed specs in fixtures for list/detail/pagination tests
 - Each test should verify both status code and response body shape
-- Pipeline-derived fields should be verified as null/0/[] defaults
+- Pipeline-derived fields should be verified as null/0 defaults
+- Response assertions must verify that branch_name is present and inner_steps is NOT present
+- For spec creation with branch_name: verify the field is persisted to the database and returned in the response
+- For spec creation without branch_name: verify the field defaults to null in both database and response
 - For file creation tests: use tmp_path fixture, patch or override config.specs_dir to point to the temp directory
 - For the failure test: set specs_dir to a read-only path or mock os.makedirs to raise an exception
 - YAML frontmatter parsing in file tests: use PyYAML to parse the frontmatter between --- delimiters and verify the dict shape

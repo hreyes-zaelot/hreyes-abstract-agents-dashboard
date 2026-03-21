@@ -1,0 +1,26 @@
+# File: web/src/hooks/queries/useSpecBranchCommits.ts
+# Purpose: TanStack Query hook for fetching branch commits for a spec
+# Dependencies: [web/src/api/github/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch branch commits and pipeline metrics
+for a single spec. Returns the list of commits and an aggregated summary of metrics.
+
+## Interface
+
+### Hook: useSpecBranchCommits(specId: string | null)
+Returns: UseQueryResult with BranchCommitsResponse data
+
+## Dependencies
+- web/src/api/github/index.ab — getSpecBranchCommits API function, BranchCommitsResponse type
+
+## Implementation Notes
+- Uses useQuery with queryKey ['github', 'commits', specId]
+- queryFn calls getSpecBranchCommits(specId!)
+- enabled: only when specId is truthy (Boolean(specId))
+- Returns the standard useQuery result object
+
+## Examples
+# const { data, isLoading, error, refetch } = useSpecBranchCommits(specId)
+# data?.commits is BranchCommit[]
+# data?.summary is CommitsSummary

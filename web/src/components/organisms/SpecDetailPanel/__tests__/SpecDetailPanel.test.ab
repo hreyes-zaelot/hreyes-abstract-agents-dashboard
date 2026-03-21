@@ -3,85 +3,51 @@
 # Dependencies: [web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab]
 
 ## Overview
-Unit tests for the SpecDetailPanel organism component.
+Unit tests for the SpecDetailPanel organism component. Tests the restructured three-section
+layout: Header, Spec Detail, and Branch Commits.
 
 ## Test Cases
 
-- Test: Renders nothing when specId is null
-  - Given: SpecDetailPanel with specId={null}
+- Test: Renders Spec Detail section with title, content, branch, depends_on, and figma
+  - Given: SpecDetailPanel with specId="123" and useSpec returning a mock Spec with title="My Spec", content="Spec body text", branch_name="feature/sp-123", depends_on="sp-100", figma=[{name: "Design", url: "https://figma.com/abc"}]
+  - When: The content section is inspected (data-testid="spec-detail-content")
+  - Then: "Spec Detail" heading is visible, H3 shows "My Spec", Body shows "Spec body text", branch link is visible, "sp-100" depends_on link is visible, "Design" figma link is visible
+
+- Test: Branch renders as clickable link when non-null
+  - Given: SpecDetailPanel with a loaded spec with branch_name="feature/sp-123" and repositoryFullName="org/repo"
+  - When: The branch element is inspected
+  - Then: A link element is present with href pointing to the GitHub branch URL
+
+- Test: Branch renders em-dash when null
+  - Given: SpecDetailPanel with a loaded spec with branch_name=null
+  - When: The branch element is inspected
+  - Then: An em-dash character is visible in `--color-neutral-500`
+
+- Test: Renders BranchCommitsSection when branch_name exists
+  - Given: SpecDetailPanel with a loaded spec with branch_name="feature/sp-123"
   - When: The DOM is inspected
-  - Then: No panel element is present
+  - Then: BranchCommitsSection is rendered with the correct specId
 
-- Test: Shows loading state while fetching
-  - Given: SpecDetailPanel with specId="123" and useSpec returning isLoading=true
+- Test: Renders empty state when branch_name is null
+  - Given: SpecDetailPanel with a loaded spec with branch_name=null
   - When: The DOM is inspected
-  - Then: A loading indicator is visible (data-testid="spec-detail-loading")
+  - Then: Muted text indicating no branch is present, BranchCommitsSection is not rendered
 
-- Test: Renders spec header (ID, date, status) when loaded
-  - Given: SpecDetailPanel with specId="123" and useSpec returning a mock Spec
-  - When: The header section is inspected
-  - Then: Spec ID, formatted creation date, and pipeline status chip are visible
-
-- Test: Renders spec content
-  - Given: SpecDetailPanel with a loaded spec
+- Test: Does not render depends_on row when null
+  - Given: SpecDetailPanel with a loaded spec with depends_on=null
   - When: The content section is inspected
-  - Then: The spec content text is visible
+  - Then: No "Depends On" label or link is present
 
-- Test: Renders pipeline execution summary
-  - Given: SpecDetailPanel with a loaded spec (iteration_count=3, cost=15.50)
-  - When: The pipeline execution section is inspected
-  - Then: Iteration count "3" and cost "$15.50" are visible
-
-- Test: Renders inner steps list when available
-  - Given: SpecDetailPanel with a loaded spec with inner_steps
-  - When: The inner steps section is inspected
-  - Then: Each step's name, status, and cost are displayed
-
-- Test: Shows empty message when inner_steps is empty
-  - Given: SpecDetailPanel with a loaded spec with inner_steps=[]
-  - When: The inner steps section is inspected
-  - Then: "No steps recorded yet" message is visible
-
-- Test: Renders Figma references section when spec has figma entries
+- Test: Renders Figma references as external links
   - Given: SpecDetailPanel with a loaded spec with figma=[{name: "Design overview", url: "https://figma.com/design/abc123"}]
   - When: The figma section is inspected (data-testid="spec-detail-figma")
-  - Then: "Figma" heading is visible, link with text "Design overview" and href pointing to the figma URL is present
-
-- Test: Does not render Figma section when spec has no figma entries
-  - Given: SpecDetailPanel with a loaded spec with figma=null
-  - When: The DOM is inspected
-  - Then: No element with data-testid="spec-detail-figma" is present
-
-- Test: Calls onClose when panel close button is clicked
-  - Given: SpecDetailPanel with specId="123" and onClose mock
-  - When: The close button is clicked
-  - Then: onClose is called once
-
-- Test: Renders PipelineBreakdown when isGitHubConnected=true
-  - Given: SpecDetailPanel with specId="123", isGitHubConnected=true, repositoryFullName="org/repo"
-  - When: The DOM is inspected
-  - Then: PipelineBreakdown organism is rendered, and neither data-testid="spec-detail-pipeline" nor data-testid="spec-detail-steps" are present
-
-- Test: Renders original pipeline sections when isGitHubConnected=false
-  - Given: SpecDetailPanel with specId="123", isGitHubConnected=false
-  - When: The DOM is inspected
-  - Then: data-testid="spec-detail-pipeline" and data-testid="spec-detail-steps" are present, PipelineBreakdown is not rendered
-
-- Test: PipelineBreakdown receives correct specId and repositoryFullName
-  - Given: SpecDetailPanel with specId="SP-42", isGitHubConnected=true, repositoryFullName="org/repo"
-  - When: PipelineBreakdown props are inspected
-  - Then: PipelineBreakdown receives specId="SP-42" and repositoryFullName="org/repo"
-
-- Test: Spec Content section renders independently of pipeline section
-  - Given: SpecDetailPanel with specId="123" and isGitHubConnected toggled
-  - When: The content section is inspected in both cases
-  - Then: data-testid="spec-detail-content" is present regardless of isGitHubConnected value
+  - Then: "Figma" heading is visible, link with text "Design overview" and href pointing to the figma URL is present, target="_blank" is set
 
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - Mock useSpec hook with vi.mock()
-- Mock PipelineBreakdown component with vi.mock() to verify props without rendering internals
-- Provide a complete mock Spec object for loaded state tests — use `figma: [{ name: 'Design', url: 'https://figma.com/...' }]` (FigmaRef[] shape, not Record)
+- Mock BranchCommitsSection component with vi.mock() to verify props without rendering internals
+- Provide a complete mock Spec object for loaded state tests — include branch_name field
 - Use data-testid attributes for section queries
