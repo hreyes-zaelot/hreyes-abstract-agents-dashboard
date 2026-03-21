@@ -124,9 +124,9 @@ describe('GitHubIntegration', () => {
     setupConnected('octocat');
     render(<GitHubIntegration />);
     fireEvent.click(screen.getByRole('button', { name: /disconnect/i }));
-    fireEvent.click(
-      screen.getByRole('button', { name: /disconnect/i, hidden: false })
-    );
+    // After dialog opens there are two "Disconnect" buttons; click the dialog's confirm button (last one)
+    const disconnectButtons = screen.getAllByRole('button', { name: /disconnect/i });
+    fireEvent.click(disconnectButtons[disconnectButtons.length - 1]);
     expect(mockDisconnect).toHaveBeenCalled();
   });
 

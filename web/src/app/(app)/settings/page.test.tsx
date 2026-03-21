@@ -18,7 +18,7 @@ describe('SettingsPage', () => {
 
   it('section nav shows GitHub Integration as active by default', () => {
     render(<SettingsPage />);
-    expect(screen.getByText('GitHub Integration')).toBeInTheDocument();
+    expect(screen.getByTestId('settings-nav-github')).toBeInTheDocument();
   });
 
   it('content area renders GitHubIntegration organism', () => {

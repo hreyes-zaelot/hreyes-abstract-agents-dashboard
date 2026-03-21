@@ -16,7 +16,8 @@ export interface ChipProps {
     | 'partial'
     | 'skip'
     | 'in_progress'
-    | 'pending';
+    | 'pending'
+    | 'completed';
   selected?: boolean;
   disabled?: boolean;
   onRemove?: () => void;
@@ -36,7 +37,8 @@ type StepStatus =
   | 'partial'
   | 'skip'
   | 'in_progress'
-  | 'pending';
+  | 'pending'
+  | 'completed';
 
 const STEP_STATUSES = new Set<ChipProps['status']>([
   'success',
@@ -46,6 +48,7 @@ const STEP_STATUSES = new Set<ChipProps['status']>([
   'skip',
   'in_progress',
   'pending',
+  'completed',
 ]);
 
 interface BaseStatusStyle {
@@ -113,6 +116,10 @@ const stepStatusStyles: Record<
   pending: {
     container: 'bg-neutral-700',
     text: 'text-neutral-500',
+  },
+  completed: {
+    container: 'bg-green-500/15',
+    text: 'text-green-500',
   },
 };
 

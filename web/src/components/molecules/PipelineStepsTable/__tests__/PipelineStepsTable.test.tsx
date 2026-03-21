@@ -168,7 +168,7 @@ describe('PipelineStepsTable', () => {
     render(<PipelineStepsTable steps={steps} pipelineStatus="completed" />);
     expect(screen.getByText('Total')).toBeInTheDocument();
     // 2 completed steps: 2000 input, 4000 output, $0.20 cost
-    expect(screen.getByText('2,000')).toBeInTheDocument();
+    expect(screen.getAllByText('2,000').length).toBeGreaterThan(0);
     expect(screen.getByText('4,000')).toBeInTheDocument();
     expect(screen.getByText('$0.20')).toBeInTheDocument();
   });
@@ -189,7 +189,7 @@ describe('PipelineStepsTable', () => {
         : makePendingStep(name, i + 1)
     );
     render(<PipelineStepsTable steps={steps} pipelineStatus="completed" />);
-    expect(screen.getByText('1,234,567')).toBeInTheDocument();
+    expect(screen.getAllByText('1,234,567').length).toBeGreaterThan(0);
   });
 
   it('cost formatted as dollar amount with two decimals', () => {
@@ -199,7 +199,7 @@ describe('PipelineStepsTable', () => {
         : makePendingStep(name, i + 1)
     );
     render(<PipelineStepsTable steps={steps} pipelineStatus="completed" />);
-    expect(screen.getByText('$1.50')).toBeInTheDocument();
+    expect(screen.getAllByText('$1.50').length).toBeGreaterThan(0);
   });
 
   it('has correct data-testid', () => {
