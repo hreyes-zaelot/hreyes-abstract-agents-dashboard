@@ -1,0 +1,55 @@
+# File: reports/report-20260320-222044.json.ab
+# Purpose: Pipeline execution report capturing all stage results, token usage, and summary for a single-spec build run (sp-13-github-pipeline-status) on 2026-03-20
+# Dependencies: []
+
+## Overview
+A runtime-generated JSON artifact produced by the abstract-agents pipeline at the end of a full execution run. It records the overall run metadata (start/end timestamps, duration, status), the ordered list of pipeline stage results, file creation/update ledger, aggregated token usage, and a human-readable summary. This specific report covers the run executed on 2026-03-20 from 21:26:59 to 22:20:44 UTC (duration ~3225 seconds, approximately 53 minutes), processing the spec `sp-13-github-pipeline-status.spec` for GitHub pipeline status feature.
+
+## Interface
+This is a read-only data artifact (no exported functions or classes). Its JSON schema is:
+
+- `started_at` — ISO 8601 timestamp when the pipeline began
+- `completed_at` — ISO 8601 timestamp when the pipeline ended
+- `duration_seconds` — Total elapsed wall-clock seconds (float)
+- `status` — Overall pipeline outcome: `"success"`, `"partial"`, or `"error"`
+- `solution_dir` — Relative path to the solution directory (`"./dashboard"`)
+- `specs_processed` — Array of spec file names acted upon (empty array in this report)
+- `stages` — Ordered array of stage result objects, each with:
+  - `stage_name` — Human-readable name (e.g., `"Initialization"`, `"Translate to Code (Iteration 1)"`)
+  - `status` — `"success"`, `"warning"`, or `"error"`
+  - `started_at` / `completed_at` — Stage-level ISO 8601 timestamps
+  - `duration_seconds` — Stage elapsed time (float)
+  - `details` — Free-form object with stage-specific metadata (e.g., `specs_count`, `ab_files`, `files_planned`, `issues`)
+  - `errors` — Array of error message strings (empty on success)
+  - `tokens` — Token count consumed by this stage (integer)
+- `files_created` — Array of file paths created during the run (empty in this report)
+- `files_updated` — Array of file paths updated during the run (empty in this report)
+- `git_branch` — Git branch used during the run, or null if not tracked (`null` here)
+- `token_usage` — Object with `input`, `output`, and `total` integer token counts for the entire run
+- `summary` — Human-readable plain-text summarizing overall outcome, spec/file counts, and stage count
+- `tokens_by_skill` — Object mapping skill name strings to integer token counts
+
+## Dependencies
+None — this is a self-contained data artifact written by the pipeline orchestrator.
+
+## Implementation Notes
+- Status is `"success"` — all 13 stages completed with `status: "success"`.
+- The run processed spec `sp-13-github-pipeline-status.spec` with a single iteration cycle (Planning → Generate .ab Files → Translate to Code → Validate Mapping → Lint → Build & Fix → Test & Fix → E2E Test & Fix → Final Report).
+- Stage summary:
+  - `Initialization`: ~0s
+  - `Load Specifications`: 0.01s, 14 specs loaded
+  - `Load Current State`: 88.4s, 173 ab_files, 0 templates
+  - `Load External Context`: 0.13s, 0 figma sources
+  - `Planning - sp-13-github-pipeline-status.spec`: 539s, 52 files planned, 392K tokens
+  - `Generate .ab Files`: 506s, 52 ab_files, 876K tokens
+  - `Translate to Code (Iteration 1)`: 1471s, 192K tokens
+  - `Validate Mapping (Iteration 1)`: ~0s
+  - `Lint Code (Iteration 1)`: 14.9s, 0 issues, 68K tokens
+  - `Build & Fix Compilation (Iteration 1)`: 223s, 1.24M tokens
+  - `Test & Fix (Iteration 1)`: 280s, 1.03M tokens
+  - `E2E Test & Fix (Iteration 1)`: 12.7s, 54K tokens
+  - `Generate Final Report`: 86s, 203K tokens
+- Total token consumption: ~4.06M tokens (3.91M input, 82.8K output).
+- Largest token consumers: `fix_compilation_errors` (~1.24M), `test_and_fix` (~1.03M), `generate_ab_files` (~876K), `final_report` (~203K), `plan` (~392K).
+- `files_created` and `files_updated` are empty arrays, indicating the orchestrator ran pipeline stages but did not attribute file changes to this report's ledger.
+- Reports are stored in the `reports/` directory named by timestamp pattern `report-YYYYMMDD-HHmmss.json`.
