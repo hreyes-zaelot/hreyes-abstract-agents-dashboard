@@ -40,9 +40,9 @@ describe('GET /api/github/callback', () => {
   it('redirects to /settings?error=connect_failed when backend returns error', async () => {
     mockFetch.mockResolvedValueOnce({ ok: false, status: 500 });
     const req = new NextRequest(
-      'http://localhost:3000/api/github/callback?code=abc&state=xyz',
-      { headers: { cookie: 'specrun-auth-token=test_token' } }
+      'http://localhost:3000/api/github/callback?code=abc&state=xyz'
     );
+    req.cookies.set('specrun-auth-token', 'test_token');
     const res = await GET(req);
     const location = res.headers.get('location') ?? '';
     expect(location).toContain('/settings?error=connect_failed');
@@ -51,9 +51,9 @@ describe('GET /api/github/callback', () => {
   it('redirects to /settings on successful backend response', async () => {
     mockFetch.mockResolvedValueOnce({ ok: true, status: 200 });
     const req = new NextRequest(
-      'http://localhost:3000/api/github/callback?code=abc&state=xyz',
-      { headers: { cookie: 'specrun-auth-token=test_token' } }
+      'http://localhost:3000/api/github/callback?code=abc&state=xyz'
     );
+    req.cookies.set('specrun-auth-token', 'test_token');
     const res = await GET(req);
     const location = res.headers.get('location') ?? '';
     const url = new URL(location);
@@ -64,9 +64,9 @@ describe('GET /api/github/callback', () => {
   it('forwards Authorization Bearer header to backend', async () => {
     mockFetch.mockResolvedValueOnce({ ok: true });
     const req = new NextRequest(
-      'http://localhost:3000/api/github/callback?code=test_code&state=test_state',
-      { headers: { cookie: 'specrun-auth-token=my_jwt' } }
+      'http://localhost:3000/api/github/callback?code=test_code&state=test_state'
     );
+    req.cookies.set('specrun-auth-token', 'my_jwt');
     await GET(req);
     expect(mockFetch).toHaveBeenCalledWith(
       expect.any(String),
@@ -79,9 +79,9 @@ describe('GET /api/github/callback', () => {
   it('forwards code and state as query params to backend', async () => {
     mockFetch.mockResolvedValueOnce({ ok: true });
     const req = new NextRequest(
-      'http://localhost:3000/api/github/callback?code=test_code&state=test_state',
-      { headers: { cookie: 'specrun-auth-token=jwt_token' } }
+      'http://localhost:3000/api/github/callback?code=test_code&state=test_state'
     );
+    req.cookies.set('specrun-auth-token', 'jwt_token');
     await GET(req);
     const calledUrl = mockFetch.mock.calls[0][0] as string;
     expect(calledUrl).toContain('code=test_code');

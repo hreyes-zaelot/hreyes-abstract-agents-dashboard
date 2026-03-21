@@ -131,6 +131,7 @@ authentication enforcement. GitHub API calls are mocked to avoid external depend
 - Database assertions verify that User model fields are actually persisted, not just returned in the response
 - Each test is independent and does not rely on state from other tests
 - The test for JWT enforcement iterates over all endpoints to ensure none are accidentally left unprotected
+- IMPORTANT: Database assertions must use SQLAlchemy 2.x API: `db.session.execute(db.select(User).filter_by(email="...")).scalar_one_or_none()`. Do NOT use the legacy `User.query.filter_by(...).first()` style — the User model uses SQLAlchemy 2.x Mapped columns and Flask-SQLAlchemy 3.x, which removed the `.query` attribute from model classes.
 
 ## Examples
 # pytest api/tests/test_github.py -v

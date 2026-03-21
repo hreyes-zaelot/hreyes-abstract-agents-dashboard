@@ -56,4 +56,4 @@ Vitest with vi.mock() for fetch
 - Mock global fetch using vi.fn() or vi.mock()
 - Assert redirect URLs by checking the Location header or response URL of the NextResponse
 - Use `new NextRequest('http://localhost:3000/api/github/callback?code=x&state=y')` pattern
-- Set cookies on NextRequest via the cookies API or by constructing with appropriate headers
+- IMPORTANT: Set cookies on NextRequest using `req.cookies.set('name', 'value')` AFTER construction — do NOT pass cookies via the headers option in the constructor (e.g., `{ headers: { cookie: '...' } }`). In the happy-dom test environment, the constructor header approach does not populate `request.cookies`, causing the route to fall through to the /login redirect. The `req.cookies.set()` API writes directly to the RequestCookies object and works correctly.

@@ -201,7 +201,7 @@ def test_callback_exchanges_code_and_returns_json(
 
     # Verify DB was updated
     with app.app_context():
-        user = User.query.filter_by(email="test@example.com").first()
+        user = db.session.execute(db.select(User).filter_by(email="test@example.com")).scalar_one_or_none()
         assert user.github_access_token == "gho_test_token"
         assert user.github_username == "testuser"
 
@@ -286,7 +286,7 @@ def test_disconnect_clears_github_fields(
     assert response.status_code == 200
 
     with app.app_context():
-        user = User.query.filter_by(email="github@example.com").first()
+        user = db.session.execute(db.select(User).filter_by(email="github@example.com")).scalar_one_or_none()
         assert user.github_access_token is None
         assert user.github_username is None
         assert user.selected_repository is None
@@ -354,7 +354,7 @@ def test_put_repository_stores_selection(
     assert data["selected_repository"] == "octocat/hello-world"
 
     with app.app_context():
-        user = User.query.filter_by(email="github@example.com").first()
+        user = db.session.execute(db.select(User).filter_by(email="github@example.com")).scalar_one_or_none()
         assert user.selected_repository == "octocat/hello-world"
 
 
