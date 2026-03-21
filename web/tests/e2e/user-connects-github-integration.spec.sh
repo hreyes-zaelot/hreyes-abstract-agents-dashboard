@@ -8,32 +8,35 @@ source "$(dirname "$0")/_lib/playwright-wrapper.sh"
 SCENARIO_ARTIFACTS="${E2E_ARTIFACTS_DIR:-.artifacts/playwright-cli}/github-integration"
 mkdir -p "$SCENARIO_ARTIFACTS"
 
-# Step 1: Open /login
-pwcli open "$E2E_BASE_URL/login" --browser=chromium
+# Generate a unique email to avoid conflicts across runs
+UNIQUE_EMAIL="github_test_$(date +%s)@example.com"
 
-# Step 2: Fill login form
-pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'testuser@example.com'); await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
+# Step 1: Open /create-user to register a fresh account (auto-logs in)
+pwcli open "$E2E_BASE_URL/create-user" --browser=chromium
 
-# Step 3: Submit login and wait for redirect
-pwcli run-code "async page => { await page.click('[data-testid=\"login-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+# Step 2: Fill registration form
+pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'GitHub Test User'); await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
 
-# Step 4: Assert login succeeded — redirected to /specs
-LOGIN_PATH=$(pwcli eval "window.location.pathname")
-if [[ "$LOGIN_PATH" != *"/specs"* ]]; then
-  echo "[user-connects-github-integration] FAIL: login did not redirect to /specs (path: $LOGIN_PATH)" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-login.png"
+# Step 3: Submit registration and wait for auto-login redirect
+pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+
+# Step 4: Assert registration succeeded — redirected to /specs
+SPECS_PATH=$(pwcli eval "window.location.pathname")
+if [[ "$SPECS_PATH" != *"/specs"* ]]; then
+  echo "[user-connects-github-integration] FAIL: registration did not redirect to /specs (path: $SPECS_PATH)" >&2
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-registration.png"
   pwcli close
   exit 1
 fi
 
-# Step 5: Take post-login screenshot
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/post-login.png"
+# Step 5: Take post-registration screenshot
+pwcli screenshot --filename="$SCENARIO_ARTIFACTS/post-registration.png"
 
 # Step 6: Click Settings in sidebar navigation
 pwcli eval "document.querySelector('[data-testid=nav-button-settings], a[href=\"/settings\"]').click()"
 
-# Step 7: Wait for Settings page to load
-pwcli run-code "async page => { await page.waitForLoadState('networkidle', { timeout: 5000 }); }"
+# Step 7: Wait for Settings page to load and GitHub status to resolve
+pwcli run-code "async page => { await page.waitForSelector('[data-testid=github-integration]', { timeout: 10000 }); }"
 
 # Step 8: Assert AC1 — Settings page is accessible and shows a Settings heading
 SETTINGS_HEADING=$(pwcli eval "document.querySelector('h1').textContent")
@@ -44,9 +47,12 @@ if [[ "$SETTINGS_HEADING" != *"Settings"* ]]; then
   exit 1
 fi
 
-# Step 9: Assert AC2 — Connect GitHub button present inside github-integration panel
+# Step 9: Wait for the Connect button to be rendered (GitHub status API must resolve first)
+pwcli run-code "async page => { await page.waitForSelector('[data-testid=github-integration] button', { timeout: 10000 }); }"
+
+# Step 9b: Assert AC2 — Connect GitHub button present inside github-integration panel
 CONNECT_BTN=$(pwcli eval "!!document.querySelector('[data-testid=github-integration] button')")
-if [ "$CONNECT_BTN" != "true" ]; then
+if ! echo "$CONNECT_BTN" | grep -qw 'true'; then
   echo "[user-connects-github-integration] FAIL: AC2 - Connect GitHub button not present in [data-testid=github-integration]" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac2.png"
   pwcli close

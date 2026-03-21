@@ -9,16 +9,16 @@ Business scenario: a user manages their GitHub integration through the Settings 
 web/src/app/(app)/settings/page.tsx, web/src/components/organisms/GitHubIntegration/GitHubIntegration.tsx, web/src/components/molecules/ConfirmDialog/ConfirmDialog.tsx, web/src/app/api/github/callback/route.ts, api/src/api/github_routes.py
 
 ## Business Actor
-Authenticated user (logged in, no prior GitHub connection)
+Authenticated user (newly registered, no prior GitHub connection)
 
 ## Business Goal
 Navigate to the Settings page and confirm the GitHub integration panel renders correctly with a Connect GitHub button, then initiate the OAuth flow and verify the redirect targets GitHub
 
 ## Business Scenarios
-- Scenario A (happy path): Logged-in user navigates to Settings, sees Connect GitHub button, clicks it, and the browser initiates a redirect toward the GitHub OAuth authorization URL
+- Scenario A (happy path): A new user registers, is auto-logged in, navigates to Settings, sees Connect GitHub button, clicks it, and the browser initiates a redirect toward the GitHub OAuth authorization URL
 
 ## Actor Variants
-- Authenticated user: has active session → can reach /settings and see the connect button
+- Newly registered user: just created account → auto-logged in → can reach /settings and see the connect button
 
 ## Outcome Branches
 - Branch A → Settings accessible: authenticated user reaches /settings via sidebar nav
@@ -30,25 +30,27 @@ Navigate to the Settings page and confirm the GitHub integration panel renders c
 - OAuth callback, connected state, repository selection, and disconnect: not testable in E2E (requires external GitHub OAuth provider)
 
 ## Acceptance Criteria
-- AC1: After login, the Settings page is reachable via sidebar navigation and shows a Settings heading
+- AC1: After registration (auto-login), the Settings page is reachable via sidebar navigation and shows a Settings heading
 - AC2: The GitHub integration panel shows a 'Connect GitHub' button in the not-connected state
 - AC3: Clicking Connect GitHub initiates navigation toward a GitHub OAuth URL (page navigates to a URL containing github.com)
 
 ## Steps
-1. Open $E2E_BASE_URL/login
-2. Fill login form: pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'testuser@example.com'); await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
-3. Submit login and wait for redirect: pwcli run-code "async page => { await page.click('[data-testid=\"login-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
-4. Assert login succeeded: pwcli eval "window.location.pathname" should include "/specs"
-5. Take post-login snapshot → $E2E_ARTIFACTS_DIR/github-integration/post-login.png
-6. Click Settings in sidebar navigation: pwcli eval "document.querySelector('[data-testid=nav-button-settings], a[href=\"/settings\"]').click()"
-7. Wait for Settings page to load: pwcli run-code "async page => { await page.waitForLoadState('networkidle', { timeout: 5000 }); }"
-8. Assert AC1: Settings heading present: pwcli eval "document.querySelector('h1').textContent" should include "Settings"
-9. Assert AC2: Connect GitHub button present inside [data-testid=github-integration]: pwcli eval "!!document.querySelector('[data-testid=github-integration] button')"
-10. Take not-connected snapshot → $E2E_ARTIFACTS_DIR/github-integration/not-connected.png
-11. Click Connect GitHub and capture resulting URL: pwcli run-code "async page => { await Promise.all([page.waitForNavigation({ waitUntil: 'commit', timeout: 5000 }).catch(() => null), page.click('[data-testid=github-integration] button')]); }"
-12. Assert AC3: Current URL is a GitHub OAuth URL: pwcli eval "window.location.href" should include "github.com"
-13. Take final snapshot → $E2E_ARTIFACTS_DIR/github-integration/oauth-redirect.png
-14. Close the browser
+1. Generate a unique test email: UNIQUE_EMAIL="github_test_$(date +%s)@example.com"
+2. Open $E2E_BASE_URL/create-user
+3. Fill registration form: pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'GitHub Test User'); await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
+4. Submit registration and wait for auto-login redirect: pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+5. Assert registration succeeded — redirected to /specs: pwcli eval "window.location.pathname" should include "/specs"
+6. Take post-registration snapshot → $E2E_ARTIFACTS_DIR/github-integration/post-registration.png
+7. Click Settings in sidebar navigation: pwcli eval "document.querySelector('[data-testid=nav-button-settings], a[href=\"/settings\"]').click()"
+8. Wait for GitHub integration panel to appear (waits for GitHub status API to resolve): pwcli run-code "async page => { await page.waitForSelector('[data-testid=github-integration]', { timeout: 10000 }); }"
+9. Assert AC1: Settings heading present: pwcli eval "document.querySelector('h1').textContent" should include "Settings"
+10. Wait for Connect button to render (GitHub status must resolve before button appears): pwcli run-code "async page => { await page.waitForSelector('[data-testid=github-integration] button', { timeout: 10000 }); }"
+11. Assert AC2: Connect GitHub button present inside [data-testid=github-integration]: pwcli eval "!!document.querySelector('[data-testid=github-integration] button')"
+11. Take not-connected snapshot → $E2E_ARTIFACTS_DIR/github-integration/not-connected.png
+12. Click Connect GitHub and capture resulting URL: pwcli run-code "async page => { await Promise.all([page.waitForNavigation({ waitUntil: 'commit', timeout: 5000 }).catch(() => null), page.click('[data-testid=github-integration] button')]); }"
+13. Assert AC3: Current URL is a GitHub OAuth URL: pwcli eval "window.location.href" should include "github.com"
+14. Take final snapshot → $E2E_ARTIFACTS_DIR/github-integration/oauth-redirect.png
+15. Close the browser
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/github-integration/ with explicit filenames.
