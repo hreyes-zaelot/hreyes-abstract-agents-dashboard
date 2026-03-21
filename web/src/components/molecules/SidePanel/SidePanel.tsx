@@ -36,11 +36,21 @@ export const SidePanel = ({
       />
       {/* Panel */}
       <div
-        className={`relative flex flex-col bg-white shadow-card h-full ${panelWidth}`}
+        className={`relative flex flex-col bg-white h-full ${panelWidth}`}
+        style={{
+          boxShadow: 'var(--shadow-panel, -4px 0 16px rgba(0,0,0,0.08))',
+        }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4">
-          {title && <H2 weight="semibold">{title}</H2>}
+        <div
+          className="flex items-center justify-between px-6 py-4"
+          style={{ borderBottom: '1px solid var(--color-neutral-200)' }}
+        >
+          {title && (
+            <H2 weight="semibold" style={{ color: 'var(--color-neutral-700)' }}>
+              {title}
+            </H2>
+          )}
           <Button
             variant="icon"
             onClick={onClose}

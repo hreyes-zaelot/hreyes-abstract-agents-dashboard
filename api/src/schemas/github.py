@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from pydantic import BaseModel, Field, RootModel
 
 
@@ -52,46 +50,14 @@ class PipelineStateResponse(BaseModel):
     branch_name: str
 
 
-class StepResultResponse(BaseModel):
-    """Result of a single pipeline step execution."""
-
-    status: str
-    next_step: str | None = None
-    data: dict[str, Any] = Field(default_factory=dict)
-    error: str | None = None
-    actual_tokens: int = 0
-    input_tokens: int = 0
-    output_tokens: int = 0
-    total_cost_usd: float = 0.0
-
-
 class PipelineListData(BaseModel):
     """Compact pipeline summary for a spec in the pipeline list."""
 
     step: str
     status: str
     iteration: int
-
-
-class ExecutionReportResponse(BaseModel):
-    """Execution report from a pipeline run."""
-
-    started_at: str
-    completed_at: str | None = None
-    duration_seconds: float
-    status: str
-    files_created: list[str] = Field(default_factory=list)
-    files_updated: list[str] = Field(default_factory=list)
-    token_usage: dict[str, Any] = Field(default_factory=dict)
-    tokens_by_skill: dict[str, int] = Field(default_factory=dict)
-
-
-class SpecPipelineDetailResponse(BaseModel):
-    """Full pipeline detail for a single spec."""
-
-    pipeline_state: PipelineStateResponse
-    step_results: dict[str, StepResultResponse | None]
-    report: ExecutionReportResponse | None = None
+    total_tokens: int | None = None
+    total_cost_usd: float | None = None
 
 
 class SpecsPipelineSummaryResponse(RootModel[dict[str, PipelineListData]]):
@@ -100,15 +66,12 @@ class SpecsPipelineSummaryResponse(RootModel[dict[str, PipelineListData]]):
     pass
 
 
-class CommitMetricsResponse(BaseModel):
-    """Token and file metrics for a single pipeline commit."""
+class CommitFileMetricsResponse(BaseModel):
+    """File change metrics for a single pipeline commit."""
 
     files_added: int = 0
     files_modified: int = 0
     files_deleted: int = 0
-    input_tokens: int = 0
-    output_tokens: int = 0
-    total_cost_usd: float = 0.0
 
 
 class BranchCommitResponse(BaseModel):
@@ -122,7 +85,7 @@ class BranchCommitResponse(BaseModel):
     parsed_status: str | None = None
     parsed_step_name: str | None = None
     parsed_description: str | None = None
-    metrics: CommitMetricsResponse | None = None
+    file_metrics: CommitFileMetricsResponse | None = None
 
 
 class CommitsSummaryResponse(BaseModel):
@@ -131,9 +94,13 @@ class CommitsSummaryResponse(BaseModel):
     files_added: int
     files_modified: int
     files_deleted: int
-    total_input_tokens: int
-    total_output_tokens: int
-    total_cost_usd: float
+    total_tokens: int | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    total_cost_usd: float | None = None
+    tokens_by_skill: dict[str, int] | None = None
+    report_file: str | None = None
+    pipeline_complete: bool = False
 
 
 class BranchCommitsResponse(BaseModel):

@@ -28,8 +28,6 @@ export const useMergedSpecs = () => {
           pipeline_status: (completedSet.has(spec.id)
             ? 'done'
             : 'backlog') as MergedSpecListItem['pipeline_status'],
-          iteration_count: spec.iteration_count,
-          inner_steps_count: spec.inner_steps_count,
           cost: spec.cost,
           created_at: spec.created_at,
           owner_id: spec.owner_id,
@@ -50,8 +48,6 @@ export const useMergedSpecs = () => {
         pipeline_status: (completedSet.has(spec.id)
           ? 'done'
           : 'backlog') as MergedSpecListItem['pipeline_status'],
-        iteration_count: null,
-        inner_steps_count: null,
         cost: null,
         created_at: null,
         owner_id: null,

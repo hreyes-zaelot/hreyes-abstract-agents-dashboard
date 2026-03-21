@@ -1,6 +1,6 @@
 """Integration tests for GitHub routes.
 
-Covers OAuth flow, repository operations, pipeline status, and branch commits.
+Covers OAuth flow, repository operations, pipeline status, branch commits, and branch listing.
 """
 
 from __future__ import annotations
@@ -74,6 +74,28 @@ def seed_user_with_github(app):
             github_access_token="gho_test_token",
             github_username="octocat",
             selected_repository="octocat/my-project",
+        )
+        db.session.add(user)
+        db.session.commit()
+        yield user
+        db.session.delete(user)
+        db.session.commit()
+
+
+@pytest.fixture
+def seed_user_with_github_no_repo(app):
+    """Insert a user with GitHub token but no selected_repository."""
+    with app.app_context():
+        password_hash = bcrypt.hashpw(
+            b"correct-password", bcrypt.gensalt()
+        ).decode("utf-8")
+        user = User(
+            name="GitHub User No Repo",
+            email="norepo@example.com",
+            password_hash=password_hash,
+            github_access_token="gho_test_token",
+            github_username="octocat",
+            selected_repository=None,
         )
         db.session.add(user)
         db.session.commit()
@@ -379,19 +401,81 @@ def test_put_repository_rejects_empty_string(
 
 
 # ---------------------------------------------------------------------------
+# GET /api/github/branches
+# ---------------------------------------------------------------------------
+
+
+def test_get_branches_returns_list(
+    client: FlaskClient, seed_user_with_github
+) -> None:
+    """Branches endpoint returns list of branch name strings when connected."""
+    token = _get_access_token(client, "github@example.com", "correct-password")
+
+    mock_branches = ["main", "develop", "feature/sp-16"]
+
+    with patch("src.services.github_service.list_branches") as mock_list:
+        mock_list.return_value = mock_branches
+        response = client.get(
+            "/api/github/branches",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 200
+    data = response.get_json()
+    assert isinstance(data, list)
+    assert data == ["main", "develop", "feature/sp-16"]
+
+
+def test_get_branches_requires_connection(
+    client: FlaskClient, seed_user
+) -> None:
+    """Branches endpoint returns 400 when GitHub is not connected."""
+    token = _get_access_token(client, "test@example.com", "correct-password")
+    response = client.get(
+        "/api/github/branches",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 400
+
+
+def test_get_branches_requires_selected_repository(
+    client: FlaskClient, seed_user_with_github_no_repo
+) -> None:
+    """Branches endpoint returns 400 when no repository is selected."""
+    token = _get_access_token(client, "norepo@example.com", "correct-password")
+    response = client.get(
+        "/api/github/branches",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 400
+
+
+# ---------------------------------------------------------------------------
 # GET /api/github/pipeline/specs
 # ---------------------------------------------------------------------------
 
 
-def test_get_pipeline_specs_returns_summary(
+def test_get_pipeline_specs_returns_summary_with_tokens(
     client: FlaskClient, seed_user_with_github
 ) -> None:
-    """Pipeline specs endpoint returns summary dict keyed by spec_id."""
+    """Pipeline specs endpoint returns summary dict with total_tokens and total_cost_usd."""
     token = _get_access_token(client, "github@example.com", "correct-password")
 
     mock_summary = {
-        "SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1},
-        "SP-02": {"step": "build", "status": "RUNNING", "iteration": 2},
+        "SP-01": {
+            "step": "final_report",
+            "status": "SUCCESS",
+            "iteration": 1,
+            "total_tokens": 6559721,
+            "total_cost_usd": 4.69,
+        },
+        "SP-02": {
+            "step": "plan",
+            "status": "RUNNING",
+            "iteration": 1,
+            "total_tokens": None,
+            "total_cost_usd": None,
+        },
     }
 
     with patch("src.services.github_service.get_specs_pipeline_summary") as mock_fn:
@@ -404,8 +488,11 @@ def test_get_pipeline_specs_returns_summary(
     assert response.status_code == 200
     data = response.get_json()
     assert "SP-01" in data
-    assert data["SP-01"]["step"] == "plan"
-    assert data["SP-02"]["iteration"] == 2
+    assert data["SP-01"]["step"] == "final_report"
+    assert data["SP-01"]["total_tokens"] == 6559721
+    assert data["SP-01"]["total_cost_usd"] == 4.69
+    assert data["SP-02"]["total_tokens"] is None
+    assert data["SP-02"]["total_cost_usd"] is None
 
 
 # ---------------------------------------------------------------------------
@@ -413,25 +500,10 @@ def test_get_pipeline_specs_returns_summary(
 # ---------------------------------------------------------------------------
 
 
-def _seed_spec(app, owner_id: str, branch_name: str | None = None) -> Spec:
-    """Helper to create a spec in the test database."""
-    with app.app_context():
-        spec = Spec(
-            title="Test Spec",
-            content="As a user...",
-            owner_id=owner_id,
-            branch_name=branch_name,
-        )
-        db.session.add(spec)
-        db.session.commit()
-        spec_id = spec.id
-        return spec_id
-
-
 def test_get_spec_commits_returns_branch_commits(
     client: FlaskClient, seed_user_with_github, app
 ) -> None:
-    """Commits endpoint returns commits and summary when spec has a branch_name."""
+    """Commits endpoint returns commits with file_metrics and summary with tokens_by_skill."""
     token = _get_access_token(client, "github@example.com", "correct-password")
 
     with app.app_context():
@@ -459,10 +531,7 @@ def test_get_spec_commits_returns_branch_commits(
                 "parsed_status": "SUCCESS",
                 "parsed_step_name": "plan",
                 "parsed_description": "35 files planned",
-                "metrics": {
-                    "input_tokens": 1000,
-                    "output_tokens": 500,
-                    "total_cost_usd": 0.015,
+                "file_metrics": {
                     "files_added": 5,
                     "files_modified": 0,
                     "files_deleted": 0,
@@ -473,9 +542,13 @@ def test_get_spec_commits_returns_branch_commits(
             "files_added": 5,
             "files_modified": 0,
             "files_deleted": 0,
-            "total_input_tokens": 1000,
-            "total_output_tokens": 500,
-            "total_cost_usd": 0.015,
+            "total_tokens": 6559721,
+            "input_tokens": 5000000,
+            "output_tokens": 1559721,
+            "total_cost_usd": 4.69,
+            "tokens_by_skill": {"plan": 494199, "generate_ab_files": 686578},
+            "report_file": None,
+            "pipeline_complete": True,
         },
     }
 
@@ -492,6 +565,10 @@ def test_get_spec_commits_returns_branch_commits(
     assert "summary" in data
     assert len(data["commits"]) == 1
     assert data["commits"][0]["sha"] == "abc123"
+    assert data["commits"][0]["file_metrics"]["files_added"] == 5
+    assert data["summary"]["total_tokens"] == 6559721
+    assert data["summary"]["tokens_by_skill"]["plan"] == 494199
+    assert data["summary"]["pipeline_complete"] is True
 
 
 def test_get_spec_commits_spec_without_branch_returns_404(
@@ -578,6 +655,7 @@ def test_all_endpoints_require_jwt(client: FlaskClient) -> None:
         ("PUT", "/api/github/repository"),
         ("GET", "/api/github/pipeline/specs"),
         ("GET", "/api/github/specs/some-spec-id/commits"),
+        ("GET", "/api/github/branches"),
     ]
 
     for method, path in endpoints:

@@ -62,4 +62,24 @@ describe('App layout', () => {
     const main = screen.getByRole('main');
     expect(main).toHaveClass('flex-1');
   });
+
+  it('main content area has light background', () => {
+    render(
+      <Layout>
+        <div>child</div>
+      </Layout>
+    );
+    const main = screen.getByRole('main');
+    expect(main).toHaveClass('bg-white');
+  });
+
+  it('main content area has consistent padding', () => {
+    render(
+      <Layout>
+        <div>child</div>
+      </Layout>
+    );
+    const main = screen.getByRole('main');
+    expect(main).toHaveClass('p-6');
+  });
 });

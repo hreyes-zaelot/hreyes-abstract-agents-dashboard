@@ -24,7 +24,12 @@ vi.mock('@/hooks/queries/useSpecsPipelineData', () => ({
   useSpecsPipelineData: vi.fn(),
 }));
 
+vi.mock('@/hooks/queries/useBranches', () => ({
+  useBranches: vi.fn(),
+}));
+
 import { useCreateSpec } from '@/hooks/mutations/useCreateSpec';
+import { useBranches } from '@/hooks/queries/useBranches';
 import { useGitHubConnection } from '@/hooks/queries/useGitHubConnection';
 import { useMergedSpecs } from '@/hooks/queries/useMergedSpecs';
 import { useSpec } from '@/hooks/queries/useSpec';
@@ -34,8 +39,6 @@ const mockDbSpec: MergedSpecListItem = {
   id: 'spec-001',
   title: 'Auth Flow',
   pipeline_status: 'backlog',
-  iteration_count: 0,
-  inner_steps_count: 0,
   cost: 0,
   created_at: '2026-03-20T10:00:00Z',
   owner_id: 'owner-001',
@@ -46,8 +49,6 @@ const mockFolderSpec: MergedSpecListItem = {
   id: 'folder-001',
   title: 'Folder Spec',
   pipeline_status: 'backlog',
-  iteration_count: null,
-  inner_steps_count: null,
   cost: null,
   created_at: null,
   owner_id: null,
@@ -129,6 +130,10 @@ const setupDefaultMocks = () => {
       typeof useSpecsPipelineData
     >
   );
+  vi.mocked(useBranches).mockReturnValue({
+    data: undefined,
+    isLoading: false,
+  } as unknown as ReturnType<typeof useBranches>);
 };
 
 describe('SpecsPage', () => {
@@ -146,6 +151,19 @@ describe('SpecsPage', () => {
     vi.mocked(useMergedSpecs).mockReturnValue({
       ...defaultUseMergedSpecs,
       isLoading: true,
+      dbSpecPages: [],
+    } as unknown as ReturnType<typeof useMergedSpecs>);
+
+    render(<SpecsPage />);
+    expect(screen.getByTestId('specs-page')).toBeInTheDocument();
+  });
+
+  it('renders error state when DB fetch fails', () => {
+    setupDefaultMocks();
+    vi.mocked(useMergedSpecs).mockReturnValue({
+      ...defaultUseMergedSpecs,
+      isError: true,
+      error: new Error('DB error'),
       dbSpecPages: [],
     } as unknown as ReturnType<typeof useMergedSpecs>);
 
@@ -251,7 +269,7 @@ describe('SpecsPage', () => {
     expect(vi.mocked(useSpecsPipelineData)).toHaveBeenCalledWith(true);
   });
 
-  it('passes showPipelineColumns=true when connected with repo', () => {
+  it('passes pipeline data map with tokens and cost to SpecsList', () => {
     setupDefaultMocks();
     vi.mocked(useGitHubConnection).mockReturnValue({
       data: {
@@ -262,15 +280,40 @@ describe('SpecsPage', () => {
       isLoading: false,
       isError: false,
     } as unknown as ReturnType<typeof useGitHubConnection>);
+    vi.mocked(useSpecsPipelineData).mockReturnValue({
+      data: {
+        'spec-001': {
+          step: 'final_report',
+          status: 'SUCCESS',
+          iteration: 1,
+          total_tokens: 6559721,
+          total_cost_usd: 4.69,
+        },
+      },
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useSpecsPipelineData>);
 
     render(<SpecsPage />);
-    // Pipeline Step header should be visible
-    expect(screen.getByText('Pipeline Step')).toBeInTheDocument();
+    // The tokens column for spec-001 should show formatted value
+    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('6.6M');
   });
 
-  it('passes showPipelineColumns=false when not connected', () => {
+  it('passes allSpecs to CreateSpecPanel for depends-on dropdown', async () => {
+    const user = userEvent.setup();
     setupDefaultMocks();
+    vi.mocked(useMergedSpecs).mockReturnValue({
+      ...defaultUseMergedSpecs,
+      folderOnlySpecs: [mockFolderSpec],
+    } as unknown as ReturnType<typeof useMergedSpecs>);
+
     render(<SpecsPage />);
-    expect(screen.queryByText('Pipeline Step')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('specs-create-button'));
+    // The CreateSpecPanel should have allSpecs with both DB and folder spec
+    // Verify by opening the depends-on dropdown
+    const trigger = screen.getByTestId('dropdown-trigger');
+    await user.click(trigger);
+    expect(screen.getByText('Auth Flow')).toBeInTheDocument();
+    expect(screen.getByText('Folder Spec')).toBeInTheDocument();
   });
 });

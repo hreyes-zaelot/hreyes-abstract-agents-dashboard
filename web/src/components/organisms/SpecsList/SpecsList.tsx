@@ -14,7 +14,6 @@ export interface SpecsListProps {
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   fetchNextPage: () => void;
-  showPipelineColumns?: boolean;
   pipelineDataMap?: Record<string, PipelineListData> | undefined;
 }
 
@@ -27,7 +26,6 @@ export const SpecsList = ({
   hasNextPage,
   isFetchingNextPage,
   fetchNextPage,
-  showPipelineColumns = false,
   pipelineDataMap,
 }: SpecsListProps) => {
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -52,41 +50,43 @@ export const SpecsList = ({
   return (
     <div data-testid="specs-list" className="flex flex-col">
       {/* Column headers */}
-      {showPipelineColumns && (
-        <div className="flex items-center gap-4 px-4 py-2 border-b border-neutral-100">
-          <span className="text-xs font-semibold text-neutral-500 flex-1">
-            Spec
-          </span>
-          <span
-            className="text-xs font-semibold text-neutral-500"
-            style={{ minWidth: '140px' }}
-          >
-            Pipeline Step
-          </span>
-          <span
-            className="text-xs font-semibold text-neutral-500 text-center"
-            style={{ width: '100px' }}
-          >
-            Step Status
-          </span>
-          <span
-            className="text-xs font-semibold text-neutral-500 text-center"
-            style={{ width: '60px' }}
-          >
-            Iteration
-          </span>
-        </div>
-      )}
+      <div
+        data-testid="specs-list-header"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '80px 1fr 100px 100px 80px 100px',
+          alignItems: 'center',
+          padding: '8px 16px',
+          position: 'sticky',
+          top: 0,
+          backgroundColor: 'var(--color-neutral-50)',
+          borderBottom: '1px solid var(--color-neutral-200)',
+          color: 'var(--color-neutral-500)',
+          fontSize: 'var(--font-size-label, 11px)',
+          textTransform: 'uppercase',
+          fontWeight: '500',
+          zIndex: 1,
+        }}
+      >
+        <span>Spec ID</span>
+        <span>Title</span>
+        <span>Status</span>
+        <span>Tokens</span>
+        <span>Cost</span>
+        <span>Date</span>
+      </div>
 
       {isEmpty && (
         <div
           data-testid="specs-list-empty"
-          className="py-8 text-center text-neutral-400"
+          className="py-8 text-center"
+          style={{ color: 'var(--color-neutral-400)' }}
         >
           No specs yet
         </div>
       )}
 
+      {/* DB specs */}
       {flatDbSpecs.map(spec => (
         <SpecCard
           key={spec.id}
@@ -94,7 +94,6 @@ export const SpecsList = ({
           isSelected={spec.id === selectedSpecId}
           onCardClick={onCardClick}
           onIdClick={onIdClick}
-          showPipelineColumns={showPipelineColumns}
           pipelineData={pipelineDataMap?.[spec.id]}
         />
       ))}
@@ -102,7 +101,8 @@ export const SpecsList = ({
       {isFetchingNextPage && (
         <div
           data-testid="specs-list-loading"
-          className="py-4 text-center text-neutral-400"
+          className="py-4 text-center"
+          style={{ color: 'var(--color-neutral-400)' }}
         >
           Loading more...
         </div>
@@ -110,6 +110,7 @@ export const SpecsList = ({
 
       <div ref={sentinelRef} data-testid="specs-list-sentinel" />
 
+      {/* Folder-only specs */}
       {folderOnlySpecs.map(spec => (
         <SpecCard
           key={spec.id}
@@ -117,7 +118,6 @@ export const SpecsList = ({
           isSelected={false}
           onCardClick={onCardClick}
           onIdClick={onIdClick}
-          showPipelineColumns={showPipelineColumns}
           pipelineData={undefined}
         />
       ))}

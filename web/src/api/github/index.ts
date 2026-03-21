@@ -1,10 +1,10 @@
 export {
   disconnectGitHub,
+  getBranches,
   getConnectUrl,
   getGitHubStatus,
   getRepositories,
   getSpecBranchCommits,
-  getSpecPipeline,
   getSpecsPipelineData,
   selectRepository,
 } from './github.api';
@@ -12,15 +12,9 @@ export {
 export type {
   BranchCommit,
   BranchCommitsResponse,
-  CommitMetrics,
+  CommitFileMetrics,
   CommitsSummary,
-  ExecutionReport,
   GitHubConnectionStatus,
   GitHubRepository,
   PipelineListData,
-  PipelineState,
-  SpecPipelineDetail,
-  StepResult,
-  StepResultStatus,
-  StepRowData,
 } from './types';

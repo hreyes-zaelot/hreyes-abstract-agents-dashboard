@@ -3,16 +3,21 @@
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { Button } from '@/components/atoms/Button';
+import { SegmentedControl } from '@/components/atoms/SegmentedControl';
 import { Body } from '@/components/atoms/Typography';
+import { Dropdown } from '@/components/molecules/Dropdown';
 import { InputField } from '@/components/molecules/InputField';
 import { MarkdownEditor } from '@/components/molecules/MarkdownEditor';
 import { SidePanel } from '@/components/molecules/SidePanel';
 import { useCreateSpec } from '@/hooks/mutations/useCreateSpec';
+import { useBranches } from '@/hooks/queries/useBranches';
+import { useGitHubConnection } from '@/hooks/queries/useGitHubConnection';
 
 export interface CreateSpecPanelProps {
   isOpen: boolean;
   onClose: () => void;
   spaceName: string;
+  allSpecs?: Array<{ id: string; title: string }>;
 }
 
 interface FigmaEntry {
@@ -21,15 +26,30 @@ interface FigmaEntry {
   url: string;
 }
 
+const BRANCH_MODE_OPTIONS = [
+  { value: 'existing', label: 'Existing branch' },
+  { value: 'new', label: 'New branch name' },
+];
+
 export const CreateSpecPanel = ({
   isOpen,
   onClose,
   spaceName,
+  allSpecs = [],
 }: CreateSpecPanelProps) => {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [figmaEntries, setFigmaEntries] = useState<FigmaEntry[]>([]);
+  const [branchMode, setBranchMode] = useState<'existing' | 'new'>('existing');
+  const [branchName, setBranchName] = useState<string | null>(null);
+  const [dependsOn, setDependsOn] = useState<string | null>(null);
+
   const { mutate, isPending, error } = useCreateSpec();
+  const { data: gitHubStatus } = useGitHubConnection();
+  const isGitHubConnected = Boolean(
+    gitHubStatus?.connected && gitHubStatus?.selected_repository
+  );
+  const { data: branches } = useBranches(isGitHubConnected);
 
   const handleAddFigma = () => {
     setFigmaEntries(prev => [
@@ -63,9 +83,11 @@ export const CreateSpecPanel = ({
       {
         title,
         content,
+        branch_name: branchName || null,
+        depends_on: dependsOn || null,
         figma:
           figmaEntries.length > 0
-            ? figmaEntries.map(e => ({ name: e.name, url: e.url }))
+            ? figmaEntries.map(fe => ({ name: fe.name, url: fe.url }))
             : null,
       },
       {
@@ -73,11 +95,21 @@ export const CreateSpecPanel = ({
           setTitle('');
           setContent('');
           setFigmaEntries([]);
+          setBranchName(null);
+          setDependsOn(null);
+          setBranchMode('existing');
           onClose();
         },
       }
     );
   };
+
+  const branchOptions = (branches ?? []).map(name => ({
+    value: name,
+    label: name,
+  }));
+
+  const specOptions = allSpecs.map(s => ({ value: s.id, label: s.title }));
 
   return (
     <SidePanel
@@ -91,14 +123,18 @@ export const CreateSpecPanel = ({
           data-testid="create-spec-space-name"
           className="flex items-center gap-2 mb-4"
         >
-          <Body weight="medium" as="span" className="text-neutral-500">
+          <Body
+            weight="medium"
+            as="span"
+            style={{ color: 'var(--color-neutral-500)' }}
+          >
             Space
           </Body>
           <Body as="span">{spaceName}</Body>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col">
             <InputField
               name="title"
               label="Title"
@@ -108,7 +144,72 @@ export const CreateSpecPanel = ({
               data-testid="create-spec-title"
             />
 
-            <div data-testid="create-spec-content" className="mt-4">
+            {isGitHubConnected && (
+              <div
+                data-testid="create-spec-branch-section"
+                style={{ marginTop: '16px' }}
+              >
+                <Body
+                  weight="medium"
+                  style={{
+                    color: 'var(--color-neutral-700)',
+                    display: 'block',
+                    marginBottom: '8px',
+                  }}
+                >
+                  Branch
+                </Body>
+                <SegmentedControl
+                  options={BRANCH_MODE_OPTIONS}
+                  value={branchMode}
+                  onChange={v => {
+                    setBranchMode(v as 'existing' | 'new');
+                    setBranchName(null);
+                  }}
+                />
+                <div style={{ marginTop: '8px' }}>
+                  {branchMode === 'existing' ? (
+                    <Dropdown
+                      data-testid="create-spec-branch-dropdown"
+                      options={branchOptions}
+                      value={branchName}
+                      onChange={v => setBranchName(v)}
+                      placeholder="Select branch..."
+                      searchable={true}
+                    />
+                  ) : (
+                    <InputField
+                      name="branch_name"
+                      label=""
+                      type="text"
+                      placeholder="Enter branch name..."
+                      value={branchName ?? ''}
+                      onChange={e => setBranchName(e.target.value || null)}
+                      data-testid="create-spec-branch-input"
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div
+              data-testid="create-spec-depends-on"
+              style={{ marginTop: '16px' }}
+            >
+              <Dropdown
+                options={specOptions}
+                value={dependsOn}
+                onChange={v => setDependsOn(v)}
+                placeholder="Select dependency (optional)..."
+                label="Depends On"
+                searchable={true}
+              />
+            </div>
+
+            <div
+              data-testid="create-spec-content"
+              style={{ marginTop: '16px' }}
+            >
               <MarkdownEditor
                 label="Spec"
                 value={content}
@@ -116,7 +217,10 @@ export const CreateSpecPanel = ({
               />
             </div>
 
-            <div data-testid="create-spec-figma-section" className="mt-4">
+            <div
+              data-testid="create-spec-figma-section"
+              style={{ marginTop: '16px' }}
+            >
               <Body weight="medium">Figma</Body>
               <Button
                 type="button"
@@ -166,12 +270,16 @@ export const CreateSpecPanel = ({
               <p
                 data-testid="create-spec-error"
                 className="text-sm text-red-500"
+                style={{ marginTop: '8px' }}
               >
-                {error.message}
+                {(error as Error).message}
               </p>
             )}
 
-            <div className="flex justify-end gap-3">
+            <div
+              className="flex justify-end gap-3"
+              style={{ marginTop: '16px' }}
+            >
               <Button
                 variant="secondary"
                 type="button"

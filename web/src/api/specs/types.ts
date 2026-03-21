@@ -47,8 +47,6 @@ export interface MergedSpecListItem {
   id: string;
   title: string;
   pipeline_status: DisplayPipelineStatus;
-  iteration_count: number | null;
-  inner_steps_count: number | null;
   cost: number | null;
   created_at: string | null;
   owner_id: string | null;

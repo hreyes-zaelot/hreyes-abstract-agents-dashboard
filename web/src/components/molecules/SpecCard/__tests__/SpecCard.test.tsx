@@ -9,8 +9,6 @@ const mockDbSpec: MergedSpecListItem = {
   id: 'abc12345-0000-0000-0000-000000000000',
   title: 'Auth Flow',
   pipeline_status: 'backlog',
-  iteration_count: 3,
-  inner_steps_count: 5,
   cost: 12.5,
   created_at: '2026-03-20T10:30:00Z',
   owner_id: 'owner-001',
@@ -21,8 +19,6 @@ const mockFolderSpec: MergedSpecListItem = {
   id: 'folder123-0000-0000-0000-000000000000',
   title: 'Folder Spec',
   pipeline_status: 'backlog',
-  iteration_count: null,
-  inner_steps_count: null,
   cost: null,
   created_at: null,
   owner_id: null,
@@ -31,23 +27,30 @@ const mockFolderSpec: MergedSpecListItem = {
 
 describe('SpecCard', () => {
   it('DB spec renders all six columns with values', () => {
+    const pipelineData: PipelineListData = {
+      step: 'final_report',
+      status: 'SUCCESS',
+      iteration: 1,
+      total_tokens: 6559721,
+      total_cost_usd: 4.69,
+    };
     render(
       <SpecCard
         spec={mockDbSpec}
         isSelected={false}
         onCardClick={vi.fn()}
         onIdClick={vi.fn()}
+        pipelineData={pipelineData}
       />
     );
     expect(screen.getByTestId('spec-card-id')).toBeInTheDocument();
     expect(screen.getByTestId('chip')).toBeInTheDocument();
-    expect(screen.getByTestId('spec-card-iterations')).toHaveTextContent('3');
-    expect(screen.getByTestId('spec-card-steps')).toHaveTextContent('5');
-    expect(screen.getByTestId('spec-card-cost')).toHaveTextContent('$12.50');
+    expect(screen.getByTestId('spec-card-tokens')).toBeInTheDocument();
+    expect(screen.getByTestId('spec-card-cost')).toHaveTextContent('$4.69');
     expect(screen.getByTestId('spec-card-date')).toBeInTheDocument();
   });
 
-  it('folder-only spec renders em-dash for iterations, steps, cost, and date', () => {
+  it('folder-only spec renders em-dash for cost and date', () => {
     render(
       <SpecCard
         spec={mockFolderSpec}
@@ -56,8 +59,7 @@ describe('SpecCard', () => {
         onIdClick={vi.fn()}
       />
     );
-    expect(screen.getByTestId('spec-card-iterations').textContent).toBe('—');
-    expect(screen.getByTestId('spec-card-steps').textContent).toBe('—');
+    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('—');
     expect(screen.getByTestId('spec-card-cost').textContent).toBe('—');
     expect(screen.getByTestId('spec-card-date').textContent).toBe('—');
   });
@@ -162,16 +164,114 @@ describe('SpecCard', () => {
     expect(card.className).toContain('border-l-primary-400');
   });
 
-  it('formats cost as currency for DB spec', () => {
+  it('formats cost as currency', () => {
+    const pipelineData: PipelineListData = {
+      step: 'final_report',
+      status: 'SUCCESS',
+      iteration: 1,
+      total_tokens: 100,
+      total_cost_usd: 12.5,
+    };
     render(
       <SpecCard
-        spec={{ ...mockDbSpec, cost: 12.5 }}
+        spec={mockDbSpec}
+        isSelected={false}
+        onCardClick={vi.fn()}
+        onIdClick={vi.fn()}
+        pipelineData={pipelineData}
+      />
+    );
+    expect(screen.getByTestId('spec-card-cost').textContent).toBe('$12.50');
+  });
+
+  it('formats tokens compactly — millions', () => {
+    const pipelineData: PipelineListData = {
+      step: 'final_report',
+      status: 'SUCCESS',
+      iteration: 1,
+      total_tokens: 6559721,
+      total_cost_usd: 4.69,
+    };
+    render(
+      <SpecCard
+        spec={mockDbSpec}
+        isSelected={false}
+        onCardClick={vi.fn()}
+        onIdClick={vi.fn()}
+        pipelineData={pipelineData}
+      />
+    );
+    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('6.6M');
+  });
+
+  it('formats tokens compactly — thousands', () => {
+    const pipelineData: PipelineListData = {
+      step: 'plan',
+      status: 'SUCCESS',
+      iteration: 1,
+      total_tokens: 494199,
+      total_cost_usd: 0.5,
+    };
+    render(
+      <SpecCard
+        spec={mockDbSpec}
+        isSelected={false}
+        onCardClick={vi.fn()}
+        onIdClick={vi.fn()}
+        pipelineData={pipelineData}
+      />
+    );
+    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('494K');
+  });
+
+  it('shows "Pending" when pipelineData has null total_tokens', () => {
+    const pipelineData: PipelineListData = {
+      step: 'plan',
+      status: 'RUNNING',
+      iteration: 1,
+      total_tokens: null,
+      total_cost_usd: null,
+    };
+    render(
+      <SpecCard
+        spec={mockDbSpec}
+        isSelected={false}
+        onCardClick={vi.fn()}
+        onIdClick={vi.fn()}
+        pipelineData={pipelineData}
+      />
+    );
+    const tokensCell = screen.getByTestId('spec-card-tokens');
+    const costCell = screen.getByTestId('spec-card-cost');
+    expect(tokensCell.textContent).toBe('Pending');
+    expect(costCell.textContent).toBe('Pending');
+  });
+
+  it('shows em-dash when pipelineData is undefined', () => {
+    render(
+      <SpecCard
+        spec={mockDbSpec}
+        isSelected={false}
+        onCardClick={vi.fn()}
+        onIdClick={vi.fn()}
+        pipelineData={undefined}
+      />
+    );
+    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('—');
+    expect(screen.getByTestId('spec-card-cost').textContent).toBe('—');
+  });
+
+  it('title cell has text-overflow ellipsis styling', () => {
+    render(
+      <SpecCard
+        spec={mockDbSpec}
         isSelected={false}
         onCardClick={vi.fn()}
         onIdClick={vi.fn()}
       />
     );
-    expect(screen.getByTestId('spec-card-cost').textContent).toBe('$12.50');
+    const titleEl = screen.getByTestId('spec-card-title');
+    expect(titleEl.getAttribute('style') ?? '').toContain('ellipsis');
   });
 
   it('formats creation date as readable string for DB spec', () => {
@@ -199,114 +299,5 @@ describe('SpecCard', () => {
     );
     const card = screen.getByTestId('spec-card');
     expect(card.getAttribute('data-source')).toBe('folder-only');
-  });
-
-  const mockPipelineData: PipelineListData = {
-    step: 'load_state',
-    status: 'success',
-    iteration: 2,
-  };
-
-  it('renders 3 pipeline columns when showPipelineColumns=true and pipelineData is provided', () => {
-    render(
-      <SpecCard
-        spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
-        onIdClick={vi.fn()}
-        showPipelineColumns={true}
-        pipelineData={mockPipelineData}
-      />
-    );
-    expect(screen.getByTestId('spec-card-pipeline-step')).toBeInTheDocument();
-    expect(screen.getByTestId('spec-card-step-status')).toBeInTheDocument();
-    expect(
-      screen.getByTestId('spec-card-pipeline-iteration')
-    ).toBeInTheDocument();
-  });
-
-  it('pipeline step shows monospace text', () => {
-    render(
-      <SpecCard
-        spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
-        onIdClick={vi.fn()}
-        showPipelineColumns={true}
-        pipelineData={mockPipelineData}
-      />
-    );
-    const stepEl = screen.getByTestId('spec-card-pipeline-step');
-    expect(stepEl.textContent).toBe('load_state');
-  });
-
-  it('step status renders as Chip with correct variant', () => {
-    render(
-      <SpecCard
-        spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
-        onIdClick={vi.fn()}
-        showPipelineColumns={true}
-        pipelineData={{ step: 'plan', status: 'success', iteration: 1 }}
-      />
-    );
-    expect(screen.getByTestId('spec-card-step-status')).toBeInTheDocument();
-  });
-
-  it('iteration shows plain number', () => {
-    render(
-      <SpecCard
-        spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
-        onIdClick={vi.fn()}
-        showPipelineColumns={true}
-        pipelineData={{ step: 'plan', status: 'success', iteration: 3 }}
-      />
-    );
-    expect(screen.getByTestId('spec-card-pipeline-iteration').textContent).toBe(
-      '3'
-    );
-  });
-
-  it('shows dashes when pipelineData is undefined', () => {
-    render(
-      <SpecCard
-        spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
-        onIdClick={vi.fn()}
-        showPipelineColumns={true}
-        pipelineData={undefined}
-      />
-    );
-    expect(screen.getByTestId('spec-card-pipeline-step').textContent).toMatch(
-      /[—-]/
-    );
-    expect(
-      screen.getByTestId('spec-card-pipeline-iteration').textContent
-    ).toMatch(/[—-]/);
-  });
-
-  it('does not render pipeline columns when showPipelineColumns=false', () => {
-    render(
-      <SpecCard
-        spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
-        onIdClick={vi.fn()}
-        showPipelineColumns={false}
-      />
-    );
-    expect(
-      screen.queryByTestId('spec-card-pipeline-step')
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByTestId('spec-card-step-status')
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByTestId('spec-card-pipeline-iteration')
-    ).not.toBeInTheDocument();
   });
 });

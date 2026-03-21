@@ -54,9 +54,28 @@ export const SpecDetailPanel = ({
         {isLoading && (
           <div
             data-testid="spec-detail-loading"
-            className="py-8 text-center text-neutral-400"
+            className="py-8 text-center"
+            style={{ color: 'var(--color-neutral-400)' }}
           >
-            Loading...
+            <div
+              style={{
+                width: '100%',
+                height: '24px',
+                borderRadius: '4px',
+                backgroundColor: 'var(--color-neutral-100)',
+                animation: 'pulse 1.5s ease-in-out infinite',
+                marginBottom: '12px',
+              }}
+            />
+            <div
+              style={{
+                width: '70%',
+                height: '16px',
+                borderRadius: '4px',
+                backgroundColor: 'var(--color-neutral-100)',
+                animation: 'pulse 1.5s ease-in-out infinite',
+              }}
+            />
           </div>
         )}
 
@@ -68,10 +87,12 @@ export const SpecDetailPanel = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 'var(--spacing-3, 12px)',
+                gap: '12px',
               }}
             >
-              <Label>{formatDate(spec.created_at)}</Label>
+              <Label style={{ color: 'var(--color-neutral-500)' }}>
+                {formatDate(spec.created_at)}
+              </Label>
               <Chip
                 status={
                   statusConfig[
@@ -91,38 +112,52 @@ export const SpecDetailPanel = ({
             <div
               data-testid="spec-detail-content"
               style={{
-                paddingTop: 'var(--spacing-4, 16px)',
+                paddingTop: '16px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 'var(--spacing-3, 12px)',
+                gap: '12px',
               }}
             >
-              <H2>Spec Detail</H2>
+              <H2 style={{ color: 'var(--color-neutral-700)' }}>Spec Detail</H2>
 
               {/* Title */}
-              <H3>{spec.title}</H3>
+              <H3 style={{ color: 'var(--color-neutral-700)' }}>
+                {spec.title}
+              </H3>
 
               {/* Content */}
-              <Body>{spec.content}</Body>
+              <Body style={{ color: 'var(--color-neutral-600)' }}>
+                {spec.content}
+              </Body>
 
               {/* Branch */}
               <div>
-                <Label>Branch</Label>
+                <Label
+                  style={{
+                    color: 'var(--color-neutral-500)',
+                    display: 'block',
+                  }}
+                >
+                  Branch
+                </Label>
                 {spec.branch_name ? (
                   <a
                     href={
                       repositoryFullName
                         ? `https://github.com/${repositoryFullName}/tree/${spec.branch_name}`
-                        : `#`
+                        : '#'
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{ fontFamily: 'monospace' }}
+                    style={{
+                      color: 'var(--color-primary-500)',
+                      fontFamily: 'monospace',
+                    }}
                   >
                     {spec.branch_name}
                   </a>
                 ) : (
-                  <span style={{ color: 'var(--color-neutral-500, #71717a)' }}>
+                  <span style={{ color: 'var(--color-neutral-400)' }}>
                     &mdash;
                   </span>
                 )}
@@ -131,8 +166,20 @@ export const SpecDetailPanel = ({
               {/* Depends On */}
               {spec.depends_on && (
                 <div>
-                  <Label>Depends On</Label>
-                  <a href={`#${spec.depends_on}`}>{spec.depends_on}</a>
+                  <Label
+                    style={{
+                      color: 'var(--color-neutral-500)',
+                      display: 'block',
+                    }}
+                  >
+                    Depends On
+                  </Label>
+                  <a
+                    href={`#${spec.depends_on}`}
+                    style={{ color: 'var(--color-primary-500)' }}
+                  >
+                    {spec.depends_on}
+                  </a>
                 </div>
               )}
             </div>
@@ -142,16 +189,21 @@ export const SpecDetailPanel = ({
               <div
                 data-testid="spec-detail-figma"
                 style={{
-                  paddingTop: 'var(--spacing-4, 16px)',
+                  paddingTop: '16px',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 'var(--spacing-2, 8px)',
+                  gap: '8px',
                 }}
               >
-                <H2>Figma</H2>
+                <H2 style={{ color: 'var(--color-neutral-700)' }}>Figma</H2>
                 {spec.figma.map((ref: FigmaRef) => (
                   <Body key={ref.url}>
-                    <a href={ref.url} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={ref.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: 'var(--color-primary-500)' }}
+                    >
                       {ref.name}
                     </a>
                   </Body>
@@ -160,11 +212,11 @@ export const SpecDetailPanel = ({
             )}
 
             {/* Section 3: Branch Commits */}
-            <div style={{ marginTop: 'var(--spacing-6, 24px)' }}>
+            <div style={{ marginTop: '24px' }}>
               {spec.branch_name && specId ? (
                 <BranchCommitsSection specId={specId} />
               ) : (
-                <p style={{ color: 'var(--color-neutral-500, #71717a)' }}>
+                <p style={{ color: 'var(--color-neutral-400)' }}>
                   No branch is associated with this spec.
                 </p>
               )}

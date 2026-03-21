@@ -80,4 +80,27 @@ describe('SidePanel', () => {
     );
     expect(screen.getByText('My Panel')).toBeInTheDocument();
   });
+
+  it('uses light theme — white background', () => {
+    render(
+      <SidePanel isOpen={true} onClose={vi.fn()}>
+        Content
+      </SidePanel>
+    );
+    const panel = screen.getByTestId('side-panel');
+    const surface = panel.querySelector('.bg-white');
+    expect(surface).not.toBeNull();
+  });
+
+  it('header has border-bottom separator', () => {
+    render(
+      <SidePanel isOpen={true} onClose={vi.fn()} title="Test">
+        Content
+      </SidePanel>
+    );
+    // Header is the direct parent of the title
+    const header = screen.getByText('Test').closest('div[style]');
+    expect(header).not.toBeNull();
+    expect(header?.getAttribute('style')).toContain('border-bottom');
+  });
 });

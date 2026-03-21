@@ -3,7 +3,7 @@
 import type { CommitsSummary } from '@/api/github/types';
 
 export interface MetricsSummaryBarProps {
-  summary: CommitsSummary;
+  summary: CommitsSummary | null;
   loading?: boolean;
 }
 
@@ -11,9 +11,14 @@ const formatNumber = (n: number): string => n.toLocaleString('en-US');
 
 const formatCost = (n: number): string => `$${n.toFixed(2)}`;
 
+const pendingStyle = {
+  color: 'var(--color-neutral-400)',
+  fontStyle: 'italic',
+};
+
 interface MetricCardProps {
   label: string;
-  value: string;
+  value: string | null;
 }
 
 const MetricCard = ({ label, value }: MetricCardProps) => (
@@ -27,21 +32,25 @@ const MetricCard = ({ label, value }: MetricCardProps) => (
   >
     <span
       style={{
-        color: 'var(--color-neutral-400, #a1a1aa)',
+        color: 'var(--color-neutral-500)',
         fontSize: 'var(--font-size-caption, 13px)',
       }}
     >
       {label}
     </span>
-    <span
-      style={{
-        color: '#ffffff',
-        fontWeight: 'var(--font-weight-semibold, 600)',
-        fontSize: '14px',
-      }}
-    >
-      {value}
-    </span>
+    {value !== null ? (
+      <span
+        style={{
+          color: 'var(--color-neutral-700)',
+          fontWeight: '600',
+          fontSize: '14px',
+        }}
+      >
+        {value}
+      </span>
+    ) : (
+      <span style={{ ...pendingStyle, fontSize: '14px' }}>Pending</span>
+    )}
   </div>
 );
 
@@ -52,7 +61,7 @@ const SkeletonCard = () => (
       width: '90px',
       height: '44px',
       borderRadius: '4px',
-      backgroundColor: 'var(--color-neutral-700, #3f3f46)',
+      backgroundColor: 'var(--color-neutral-100)',
       animation: 'pulse 1.5s ease-in-out infinite',
     }}
   />
@@ -65,13 +74,13 @@ export const MetricsSummaryBar = ({
   <div
     data-testid="metrics-summary-bar"
     style={{
-      backgroundColor: 'var(--color-neutral-800, #27272a)',
-      border: '1px solid var(--color-neutral-700, #3f3f46)',
-      borderRadius: 'var(--radius-lg, 8px)',
-      padding: 'var(--spacing-4, 16px)',
+      backgroundColor: '#ffffff',
+      border: '1px solid var(--color-neutral-200)',
+      borderRadius: '8px',
+      padding: '16px',
       display: 'flex',
       flexWrap: 'wrap',
-      gap: 'var(--spacing-4, 16px)',
+      gap: '16px',
     }}
   >
     {loading ? (
@@ -87,27 +96,39 @@ export const MetricsSummaryBar = ({
       <>
         <MetricCard
           label="Files Added"
-          value={formatNumber(summary.files_added)}
+          value={summary !== null ? formatNumber(summary.files_added) : null}
         />
         <MetricCard
           label="Files Modified"
-          value={formatNumber(summary.files_modified)}
+          value={summary !== null ? formatNumber(summary.files_modified) : null}
         />
         <MetricCard
           label="Files Deleted"
-          value={formatNumber(summary.files_deleted)}
+          value={summary !== null ? formatNumber(summary.files_deleted) : null}
         />
         <MetricCard
           label="Input Tokens"
-          value={formatNumber(summary.total_input_tokens)}
+          value={
+            summary !== null && summary.input_tokens !== null
+              ? formatNumber(summary.input_tokens)
+              : null
+          }
         />
         <MetricCard
           label="Output Tokens"
-          value={formatNumber(summary.total_output_tokens)}
+          value={
+            summary !== null && summary.output_tokens !== null
+              ? formatNumber(summary.output_tokens)
+              : null
+          }
         />
         <MetricCard
           label="Total Cost"
-          value={formatCost(summary.total_cost_usd)}
+          value={
+            summary !== null && summary.total_cost_usd !== null
+              ? formatCost(summary.total_cost_usd)
+              : null
+          }
         />
       </>
     )}

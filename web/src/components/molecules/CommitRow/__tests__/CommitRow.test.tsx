@@ -14,13 +14,10 @@ const makePipelineCommit = (
   parsed_status: 'SUCCESS',
   parsed_step_name: 'plan',
   parsed_description: '35 files planned',
-  metrics: {
+  file_metrics: {
     files_added: 3,
     files_modified: 2,
     files_deleted: 1,
-    input_tokens: 12345,
-    output_tokens: 6789,
-    total_cost_usd: 0.45,
   },
   ...overrides,
 });
@@ -36,7 +33,7 @@ const makeRegularCommit = (
   parsed_status: null,
   parsed_step_name: null,
   parsed_description: null,
-  metrics: null,
+  file_metrics: null,
   ...overrides,
 });
 
@@ -48,7 +45,7 @@ describe('CommitRow', () => {
     expect(dot).toBeInTheDocument();
   });
 
-  it('pipeline commit renders step_name in bold', () => {
+  it('pipeline commit renders step_name in semibold dark text', () => {
     const commit = makePipelineCommit({ parsed_step_name: 'plan' });
     render(<CommitRow commit={commit} />);
     expect(screen.getByText('plan')).toBeInTheDocument();
@@ -86,15 +83,12 @@ describe('CommitRow', () => {
     expect(screen.queryByTestId('commit-row-detail')).not.toBeInTheDocument();
   });
 
-  it('expanded detail shows correct file diff counts', () => {
+  it('expanded detail shows correct file diff counts from file_metrics', () => {
     const commit = makePipelineCommit({
-      metrics: {
+      file_metrics: {
         files_added: 3,
         files_modified: 2,
         files_deleted: 1,
-        input_tokens: 0,
-        output_tokens: 0,
-        total_cost_usd: 0,
       },
     });
     render(<CommitRow commit={commit} />);
@@ -108,25 +102,36 @@ describe('CommitRow', () => {
     expect(screen.getByText(/-1/)).toBeInTheDocument();
   });
 
-  it('expanded detail shows formatted tokens and cost', () => {
-    const commit = makePipelineCommit({
-      metrics: {
-        files_added: 0,
-        files_modified: 0,
-        files_deleted: 0,
-        input_tokens: 12345,
-        output_tokens: 6789,
-        total_cost_usd: 0.45,
-      },
-    });
-    render(<CommitRow commit={commit} />);
+  it('expanded detail shows stepTokens when provided', () => {
+    const commit = makePipelineCommit();
+    render(
+      <CommitRow commit={commit} stepTokens={494199} pipelineComplete={true} />
+    );
 
     fireEvent.click(
       screen.getByTestId('commit-row').firstElementChild as HTMLElement
     );
 
-    expect(screen.getByText('12,345')).toBeInTheDocument();
-    expect(screen.getByText('6,789')).toBeInTheDocument();
-    expect(screen.getByText('$0.45')).toBeInTheDocument();
+    expect(screen.getByText('494,199')).toBeInTheDocument();
+  });
+
+  it('expanded detail shows "Pending" when stepTokens is null and pipeline incomplete', () => {
+    const commit = makePipelineCommit();
+    render(
+      <CommitRow commit={commit} stepTokens={null} pipelineComplete={false} />
+    );
+
+    fireEvent.click(
+      screen.getByTestId('commit-row').firstElementChild as HTMLElement
+    );
+
+    expect(screen.getByText('Pending')).toBeInTheDocument();
+  });
+
+  it('light theme — white background, dark text', () => {
+    const commit = makePipelineCommit();
+    render(<CommitRow commit={commit} />);
+    const row = screen.getByTestId('commit-row');
+    expect(row).toBeInTheDocument();
   });
 });

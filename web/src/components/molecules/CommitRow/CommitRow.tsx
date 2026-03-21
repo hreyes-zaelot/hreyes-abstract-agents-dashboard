@@ -5,6 +5,8 @@ import type { BranchCommit } from '@/api/github/types';
 
 export interface CommitRowProps {
   commit: BranchCommit;
+  stepTokens?: number | null;
+  pipelineComplete?: boolean;
 }
 
 const formatDate = (dateStr: string): string => {
@@ -12,17 +14,12 @@ const formatDate = (dateStr: string): string => {
   return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
 };
 
-const formatNumber = (n: number | null | undefined): string =>
-  n != null ? n.toLocaleString('en-US') : '0';
-
-const formatCost = (n: number | null | undefined): string =>
-  `$${(n ?? 0).toFixed(2)}`;
+const formatNumber = (n: number): string => n.toLocaleString('en-US');
 
 const statusDotColor = (status: string | null): string => {
-  if (status === 'SUCCESS') return 'var(--color-success, #22c55e)';
-  if (status === 'FAILURE' || status === 'FAILED')
-    return 'var(--color-error, #ef4444)';
-  return 'var(--color-warning, #f59e0b)';
+  if (status === 'SUCCESS') return '#22c55e';
+  if (status === 'FAILURE' || status === 'FAILED') return '#ef4444';
+  return '#f59e0b';
 };
 
 const rowContentStyle = {
@@ -61,18 +58,23 @@ const RowContent = ({ commit, dotColor, dateDisplay }: RowContentProps) => (
           aria-hidden="true"
         />
         {commit.is_pipeline_step ? (
-          <span style={{ fontWeight: 'var(--font-weight-semibold, 600)' }}>
+          <span
+            style={{
+              fontWeight: '600',
+              color: 'var(--color-neutral-700)',
+            }}
+          >
             {commit.parsed_step_name}
           </span>
         ) : (
-          <span style={{ color: 'var(--color-neutral-400, #a1a1aa)' }}>
+          <span style={{ color: 'var(--color-neutral-500)' }}>
             {commit.message}
           </span>
         )}
       </div>
       <span
         style={{
-          color: 'var(--color-neutral-400, #a1a1aa)',
+          color: 'var(--color-neutral-400)',
           fontSize: 'var(--font-size-caption, 13px)',
           flexShrink: 0,
         }}
@@ -84,35 +86,51 @@ const RowContent = ({ commit, dotColor, dateDisplay }: RowContentProps) => (
       <span
         style={{
           fontFamily: 'monospace',
-          color: 'var(--color-neutral-500, #71717a)',
+          color: 'var(--color-neutral-500)',
           fontSize: '12px',
         }}
       >
         {commit.sha.slice(0, 7)}
       </span>
-      <span style={{ color: 'var(--color-neutral-500, #71717a)' }}>·</span>
-      <span style={{ color: 'var(--color-neutral-400, #a1a1aa)' }}>
-        {commit.author}
-      </span>
+      <span style={{ color: 'var(--color-neutral-500)' }}>·</span>
+      <span style={{ color: 'var(--color-neutral-400)' }}>{commit.author}</span>
     </div>
   </>
 );
 
-export const CommitRow = ({ commit }: CommitRowProps) => {
+const stepTokensDisplay = (
+  stepTokens: number | null | undefined,
+  pipelineComplete: boolean
+): string => {
+  if (typeof stepTokens === 'number') {
+    return formatNumber(stepTokens);
+  }
+  if (!pipelineComplete) {
+    return 'Pending';
+  }
+  return '—';
+};
+
+export const CommitRow = ({
+  commit,
+  stepTokens,
+  pipelineComplete = false,
+}: CommitRowProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const dotColor = commit.is_pipeline_step
     ? statusDotColor(commit.parsed_status)
-    : 'var(--color-neutral-600, #52525b)';
+    : 'var(--color-neutral-300)';
 
   const dateDisplay = formatDate(commit.date);
 
   const innerPaddingStyle = {
-    paddingTop: 'var(--spacing-3, 12px)',
-    paddingBottom: 'var(--spacing-3, 12px)',
-    paddingLeft: 'var(--spacing-4, 16px)',
-    paddingRight: 'var(--spacing-4, 16px)',
-    borderBottom: '1px solid var(--color-neutral-800, #27272a)',
+    paddingTop: '12px',
+    paddingBottom: '12px',
+    paddingLeft: '16px',
+    paddingRight: '16px',
+    borderBottom: '1px solid var(--color-neutral-200)',
+    backgroundColor: '#ffffff',
   } as const;
 
   return (
@@ -121,6 +139,7 @@ export const CommitRow = ({ commit }: CommitRowProps) => {
         <button
           type="button"
           onClick={() => setIsExpanded(prev => !prev)}
+          className="hover:bg-neutral-50"
           style={{
             all: 'unset',
             display: 'block',
@@ -146,39 +165,34 @@ export const CommitRow = ({ commit }: CommitRowProps) => {
         </div>
       )}
 
-      {commit.is_pipeline_step && isExpanded && commit.metrics && (
+      {commit.is_pipeline_step && isExpanded && (
         <div
           data-testid="commit-row-detail"
           style={{
-            backgroundColor: 'var(--color-neutral-900, #18181b)',
-            border: '1px solid var(--color-neutral-700, #3f3f46)',
-            borderRadius: 'var(--radius-md, 6px)',
-            padding: 'var(--spacing-3, 12px)',
-            margin: '0 var(--spacing-4, 16px) var(--spacing-3, 12px)',
+            backgroundColor: 'var(--color-neutral-50)',
+            border: '1px solid var(--color-neutral-200)',
+            borderRadius: '6px',
+            padding: '12px',
+            margin: '0 16px 12px',
           }}
         >
           <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-            <span>
-              <span style={{ color: 'var(--color-success, #22c55e)' }}>
-                +{commit.metrics.files_added}
-              </span>{' '}
-              <span style={{ color: 'var(--color-warning, #f59e0b)' }}>
-                ~{commit.metrics.files_modified}
-              </span>{' '}
-              <span style={{ color: 'var(--color-error, #ef4444)' }}>
-                -{commit.metrics.files_deleted}
+            {commit.file_metrics && (
+              <span>
+                <span style={{ color: '#22c55e' }}>
+                  +{commit.file_metrics.files_added}
+                </span>{' '}
+                <span style={{ color: '#f59e0b' }}>
+                  ~{commit.file_metrics.files_modified}
+                </span>{' '}
+                <span style={{ color: '#ef4444' }}>
+                  -{commit.file_metrics.files_deleted}
+                </span>
               </span>
-            </span>
-            <span>
-              Tokens In:{' '}
-              <strong>{formatNumber(commit.metrics.input_tokens)}</strong>
-            </span>
-            <span>
-              Tokens Out:{' '}
-              <strong>{formatNumber(commit.metrics.output_tokens)}</strong>
-            </span>
-            <span>
-              Cost: <strong>{formatCost(commit.metrics.total_cost_usd)}</strong>
+            )}
+            <span style={{ color: 'var(--color-neutral-700)' }}>
+              Step Tokens:{' '}
+              <strong>{stepTokensDisplay(stepTokens, pipelineComplete)}</strong>
             </span>
           </div>
         </div>

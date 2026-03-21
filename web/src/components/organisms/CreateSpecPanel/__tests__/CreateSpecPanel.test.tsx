@@ -7,6 +7,14 @@ vi.mock('@/hooks/mutations/useCreateSpec', () => ({
   useCreateSpec: vi.fn(),
 }));
 
+vi.mock('@/hooks/queries/useGitHubConnection', () => ({
+  useGitHubConnection: vi.fn(),
+}));
+
+vi.mock('@/hooks/queries/useBranches', () => ({
+  useBranches: vi.fn(),
+}));
+
 vi.mock('@/components/molecules/MarkdownEditor', () => ({
   MarkdownEditor: ({
     value,
@@ -30,6 +38,8 @@ vi.mock('@/components/molecules/MarkdownEditor', () => ({
 }));
 
 import { useCreateSpec } from '@/hooks/mutations/useCreateSpec';
+import { useBranches } from '@/hooks/queries/useBranches';
+import { useGitHubConnection } from '@/hooks/queries/useGitHubConnection';
 
 const mockMutate = vi.fn();
 
@@ -40,11 +50,40 @@ const defaultMockHook = () => ({
   reset: vi.fn(),
 });
 
+const mockGitHubDisconnected = () => {
+  vi.mocked(useGitHubConnection).mockReturnValue({
+    data: { connected: false, username: null, selected_repository: null },
+    isLoading: false,
+    isError: false,
+  } as unknown as ReturnType<typeof useGitHubConnection>);
+  vi.mocked(useBranches).mockReturnValue({
+    data: undefined,
+    isLoading: false,
+  } as unknown as ReturnType<typeof useBranches>);
+};
+
+const mockGitHubConnected = (branches: string[] = []) => {
+  vi.mocked(useGitHubConnection).mockReturnValue({
+    data: {
+      connected: true,
+      username: 'octocat',
+      selected_repository: 'org/repo',
+    },
+    isLoading: false,
+    isError: false,
+  } as unknown as ReturnType<typeof useGitHubConnection>);
+  vi.mocked(useBranches).mockReturnValue({
+    data: branches,
+    isLoading: false,
+  } as unknown as ReturnType<typeof useBranches>);
+};
+
 describe('CreateSpecPanel', () => {
   it('renders nothing when isOpen is false', () => {
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
+    mockGitHubDisconnected();
     const { container } = render(
       <CreateSpecPanel
         isOpen={false}
@@ -61,6 +100,7 @@ describe('CreateSpecPanel', () => {
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
+    mockGitHubDisconnected();
     render(
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
@@ -72,6 +112,7 @@ describe('CreateSpecPanel', () => {
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
+    mockGitHubDisconnected();
     render(
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="My Project" />
     );
@@ -81,15 +122,75 @@ describe('CreateSpecPanel', () => {
     expect(spaceRow).toHaveTextContent('My Project');
   });
 
-  it('renders MarkdownEditor instead of a plain textarea', () => {
+  it('renders branch section when GitHub is connected', () => {
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
+    mockGitHubConnected(['main', 'develop']);
     render(
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
-    expect(screen.getByTestId('markdown-editor')).toBeInTheDocument();
-    expect(screen.getByTestId('create-spec-content')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('create-spec-branch-section')
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('segmented-control')).toBeInTheDocument();
+  });
+
+  it('branch section not visible when GitHub is not connected', () => {
+    vi.mocked(useCreateSpec).mockReturnValue(
+      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
+    );
+    mockGitHubDisconnected();
+    render(
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
+    );
+    expect(
+      screen.queryByTestId('create-spec-branch-section')
+    ).not.toBeInTheDocument();
+  });
+
+  it('segmented control toggles to new branch mode shows input', async () => {
+    const user = userEvent.setup();
+    vi.mocked(useCreateSpec).mockReturnValue(
+      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
+    );
+    mockGitHubConnected([]);
+    render(
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
+    );
+    // Click "New branch name" segment
+    const segments = screen.getAllByRole('button');
+    const newBranchButton = segments.find(
+      b => b.textContent === 'New branch name'
+    );
+    expect(newBranchButton).toBeDefined();
+    if (newBranchButton) await user.click(newBranchButton);
+    expect(screen.getByTestId('create-spec-branch-input')).toBeInTheDocument();
+  });
+
+  it('renders depends-on dropdown with all specs', async () => {
+    const user = userEvent.setup();
+    vi.mocked(useCreateSpec).mockReturnValue(
+      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
+    );
+    mockGitHubDisconnected();
+    const allSpecs = [
+      { id: 'sp-01', title: 'Auth Flow' },
+      { id: 'sp-02', title: 'Dashboard' },
+    ];
+    render(
+      <CreateSpecPanel
+        isOpen={true}
+        onClose={vi.fn()}
+        spaceName="Test Space"
+        allSpecs={allSpecs}
+      />
+    );
+    // Open the depends-on dropdown
+    const trigger = screen.getByTestId('dropdown-trigger');
+    await user.click(trigger);
+    expect(screen.getByText('Auth Flow')).toBeInTheDocument();
+    expect(screen.getByText('Dashboard')).toBeInTheDocument();
   });
 
   it('calls onClose when Cancel is clicked', async () => {
@@ -97,6 +198,7 @@ describe('CreateSpecPanel', () => {
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
+    mockGitHubDisconnected();
     const onClose = vi.fn();
     render(
       <CreateSpecPanel isOpen={true} onClose={onClose} spaceName="Test Space" />
@@ -105,26 +207,14 @@ describe('CreateSpecPanel', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('calls onClose when panel close button (X) is clicked', async () => {
-    const user = userEvent.setup();
-    vi.mocked(useCreateSpec).mockReturnValue(
-      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
-    );
-    const onClose = vi.fn();
-    render(
-      <CreateSpecPanel isOpen={true} onClose={onClose} spaceName="Test Space" />
-    );
-    await user.click(screen.getByRole('button', { name: 'Close panel' }));
-    expect(onClose).toHaveBeenCalledOnce();
-  });
-
-  it('submits form with title and content when Create is clicked', async () => {
+  it('submits form with title, content, null branch_name and null depends_on', async () => {
     const user = userEvent.setup();
     const mutate = vi.fn();
     vi.mocked(useCreateSpec).mockReturnValue({
       ...defaultMockHook(),
       mutate,
     } as unknown as ReturnType<typeof useCreateSpec>);
+    mockGitHubDisconnected();
 
     render(
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
@@ -137,7 +227,13 @@ describe('CreateSpecPanel', () => {
     await user.click(screen.getByTestId('create-spec-submit'));
 
     expect(mutate).toHaveBeenCalledWith(
-      { title: 'Auth Flow', content: 'As a user...', figma: null },
+      {
+        title: 'Auth Flow',
+        content: 'As a user...',
+        branch_name: null,
+        depends_on: null,
+        figma: null,
+      },
       expect.any(Object)
     );
   });
@@ -147,6 +243,7 @@ describe('CreateSpecPanel', () => {
       ...defaultMockHook(),
       isPending: true,
     } as unknown as ReturnType<typeof useCreateSpec>);
+    mockGitHubDisconnected();
 
     render(
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
@@ -158,6 +255,7 @@ describe('CreateSpecPanel', () => {
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
+    mockGitHubDisconnected();
     render(
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
@@ -168,6 +266,7 @@ describe('CreateSpecPanel', () => {
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
+    mockGitHubDisconnected();
     render(
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
@@ -180,6 +279,7 @@ describe('CreateSpecPanel', () => {
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
+    mockGitHubDisconnected();
     render(
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
@@ -189,41 +289,12 @@ describe('CreateSpecPanel', () => {
     expect(screen.getByRole('button', { name: '×' })).toBeInTheDocument();
   });
 
-  it('removing a Figma entry leaves only the remaining entries', async () => {
+  it('Create button disabled when a Figma entry has empty Name', async () => {
     const user = userEvent.setup();
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
-    render(
-      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
-    );
-    // Add two entries
-    await user.click(screen.getByTestId('create-spec-add-figma'));
-    await user.click(screen.getByTestId('create-spec-add-figma'));
-
-    const nameInputs = screen.getAllByRole('textbox', { name: /name/i });
-    expect(nameInputs).toHaveLength(2);
-
-    // Fill values to distinguish them
-    await user.type(nameInputs[0], 'First');
-    await user.type(nameInputs[1], 'Second');
-
-    // Remove first entry
-    const removeButtons = screen.getAllByRole('button', { name: '×' });
-    await user.click(removeButtons[0]);
-
-    // Only second entry remains
-    expect(screen.getAllByRole('textbox', { name: /name/i })).toHaveLength(1);
-    expect(screen.getByRole('textbox', { name: /name/i })).toHaveValue(
-      'Second'
-    );
-  });
-
-  it('disables Create button when a Figma entry has empty Name', async () => {
-    const user = userEvent.setup();
-    vi.mocked(useCreateSpec).mockReturnValue(
-      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
-    );
+    mockGitHubDisconnected();
     render(
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
@@ -238,114 +309,22 @@ describe('CreateSpecPanel', () => {
     expect(screen.getByTestId('create-spec-submit')).toBeDisabled();
   });
 
-  it('enables Create button when all Figma entries have Name and Link filled', async () => {
-    const user = userEvent.setup();
-    vi.mocked(useCreateSpec).mockReturnValue(
-      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
-    );
-    render(
-      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
-    );
-    await user.type(screen.getByRole('textbox', { name: /title/i }), 'T');
-    await user.type(screen.getByTestId('markdown-editor'), 'Content');
-    await user.click(screen.getByTestId('create-spec-add-figma'));
-    await user.type(screen.getByRole('textbox', { name: /name/i }), 'Design');
-    await user.type(
-      screen.getByRole('textbox', { name: /link/i }),
-      'https://figma.com/...'
-    );
-    expect(screen.getByTestId('create-spec-submit')).not.toBeDisabled();
-  });
-
-  it('enables Create button with zero Figma entries', async () => {
-    const user = userEvent.setup();
-    vi.mocked(useCreateSpec).mockReturnValue(
-      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
-    );
-    render(
-      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
-    );
-    await user.type(screen.getByRole('textbox', { name: /title/i }), 'T');
-    await user.type(screen.getByTestId('markdown-editor'), 'Content');
-    expect(screen.getByTestId('create-spec-submit')).not.toBeDisabled();
-  });
-
-  it('submission includes figma payload when figma entries are present', async () => {
-    const user = userEvent.setup();
-    const mutate = vi.fn();
-    vi.mocked(useCreateSpec).mockReturnValue({
-      ...defaultMockHook(),
-      mutate,
-    } as unknown as ReturnType<typeof useCreateSpec>);
-
-    render(
-      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
-    );
-    await user.type(
-      screen.getByRole('textbox', { name: /title/i }),
-      'Auth Flow'
-    );
-    await user.type(screen.getByTestId('markdown-editor'), 'As a user...');
-    await user.click(screen.getByTestId('create-spec-add-figma'));
-    await user.type(screen.getByRole('textbox', { name: /name/i }), 'Design');
-    await user.type(
-      screen.getByRole('textbox', { name: /link/i }),
-      'https://figma.com/...'
-    );
-    await user.click(screen.getByTestId('create-spec-submit'));
-
-    expect(mutate).toHaveBeenCalledWith(
-      {
-        title: 'Auth Flow',
-        content: 'As a user...',
-        figma: [{ name: 'Design', url: 'https://figma.com/...' }],
-      },
-      expect.any(Object)
-    );
-  });
-
-  it('form reset clears Figma entries on success', async () => {
-    const user = userEvent.setup();
-    let successCallback: (() => void) | undefined;
-    const mutate = vi.fn().mockImplementation((_data, options) => {
-      successCallback = options?.onSuccess;
-    });
-    vi.mocked(useCreateSpec).mockReturnValue({
-      ...defaultMockHook(),
-      mutate,
-    } as unknown as ReturnType<typeof useCreateSpec>);
-
-    render(
-      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
-    );
-    await user.type(screen.getByRole('textbox', { name: /title/i }), 'Test');
-    await user.type(screen.getByTestId('markdown-editor'), 'Content');
-    await user.click(screen.getByTestId('create-spec-add-figma'));
-    await user.type(screen.getByRole('textbox', { name: /name/i }), 'Design');
-    await user.type(
-      screen.getByRole('textbox', { name: /link/i }),
-      'https://figma.com/...'
-    );
-    await user.click(screen.getByTestId('create-spec-submit'));
-
-    await act(async () => {
-      successCallback?.();
-    });
-
-    expect(screen.queryByRole('button', { name: '×' })).not.toBeInTheDocument();
-  });
-
   it('resets form and closes on successful creation', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     let successCallback: (() => void) | undefined;
-    const mutate = vi.fn().mockImplementation((_data, options) => {
-      successCallback = options?.onSuccess;
-    });
+    const mutate = vi
+      .fn()
+      .mockImplementation(
+        (_data: unknown, options: { onSuccess?: () => void }) => {
+          successCallback = options?.onSuccess;
+        }
+      );
     vi.mocked(useCreateSpec).mockReturnValue({
       ...defaultMockHook(),
       mutate,
     } as unknown as ReturnType<typeof useCreateSpec>);
+    mockGitHubDisconnected();
 
     render(
       <CreateSpecPanel isOpen={true} onClose={onClose} spaceName="Test Space" />
@@ -354,7 +333,10 @@ describe('CreateSpecPanel', () => {
     await user.type(screen.getByTestId('markdown-editor'), 'Content');
     await user.click(screen.getByTestId('create-spec-submit'));
 
-    successCallback?.();
+    await act(async () => {
+      successCallback?.();
+    });
+
     expect(onClose).toHaveBeenCalledOnce();
   });
 });

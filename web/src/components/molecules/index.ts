@@ -1,5 +1,6 @@
 export * from './CommitRow';
 export * from './ConfirmDialog';
+export * from './Dropdown';
 export * from './InputField';
 export * from './MarkdownEditor';
 export * from './MetricsSummaryBar';

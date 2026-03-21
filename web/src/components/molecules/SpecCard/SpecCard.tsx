@@ -2,7 +2,7 @@
 
 import type { KeyboardEvent } from 'react';
 import type { PipelineListData } from '@/api/github';
-import type { MergedSpecListItem, PipelineStatus } from '@/api/specs';
+import type { DisplayPipelineStatus, MergedSpecListItem } from '@/api/specs';
 import type { ChipProps } from '@/components/atoms/Chip';
 import { Chip } from '@/components/atoms/Chip';
 import { Body, Label } from '@/components/atoms/Typography';
@@ -12,7 +12,6 @@ export interface SpecCardProps {
   isSelected: boolean;
   onCardClick: (specId: string) => void;
   onIdClick: (specId: string) => void;
-  showPipelineColumns?: boolean;
   pipelineData?: PipelineListData | undefined;
 }
 
@@ -21,18 +20,12 @@ interface StatusConfig {
   label: string;
 }
 
-const statusConfig: Record<PipelineStatus, StatusConfig> = {
+const statusConfig: Record<DisplayPipelineStatus, StatusConfig> = {
   backlog: { chipStatus: 'backlog', label: 'Backlog' },
-  in_progress: { chipStatus: 'in-progress', label: 'In Progress' },
-  ready: { chipStatus: 'ready-for-review', label: 'Ready' },
   done: { chipStatus: 'done', label: 'Done' },
-  failed: { chipStatus: 'need-attention', label: 'Failed' },
 };
 
-const formatCurrency = (value: number): string =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(
-    value
-  );
+const formatCurrency = (value: number): string => `$${value.toFixed(2)}`;
 
 const formatDate = (isoString: string): string =>
   new Date(isoString).toLocaleDateString('en-US', {
@@ -41,16 +34,21 @@ const formatDate = (isoString: string): string =>
     day: 'numeric',
   });
 
+const formatTokensCompact = (n: number): string => {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `${Math.round(n / 1_000)}K`;
+  return String(n);
+};
+
 export const SpecCard = ({
   spec,
   isSelected,
   onCardClick,
   onIdClick,
-  showPipelineColumns = false,
   pipelineData,
 }: SpecCardProps) => {
   const isDb = spec.source === 'db';
-  const config = statusConfig[spec.pipeline_status as PipelineStatus];
+  const config = statusConfig[spec.pipeline_status];
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -59,10 +57,16 @@ export const SpecCard = ({
     }
   };
 
-  const selectedClasses =
+  const selectedStyle =
     isSelected && isDb
-      ? 'bg-primary-50 border-l-[3px] border-l-primary-400'
-      : 'bg-white border-l-[3px] border-l-transparent';
+      ? {
+          backgroundColor: 'var(--color-primary-50)',
+          borderLeft: '3px solid var(--color-primary-400)',
+        }
+      : {
+          backgroundColor: '#ffffff',
+          borderLeft: '3px solid transparent',
+        };
 
   const cardProps = isDb
     ? {
@@ -77,7 +81,17 @@ export const SpecCard = ({
     <div
       data-testid="spec-card"
       data-source={!isDb ? 'folder-only' : undefined}
-      className={`flex items-center gap-4 px-4 py-3 border-b border-neutral-100 transition-colors duration-150 ${isDb ? 'cursor-pointer hover:bg-neutral-50' : ''} ${selectedClasses}`}
+      style={{
+        display: 'grid',
+        gridTemplateColumns: '80px 1fr 100px 100px 80px 100px',
+        alignItems: 'center',
+        padding: '12px 16px',
+        borderBottom: '1px solid var(--color-neutral-100)',
+        transition: 'background-color 150ms ease',
+        cursor: isDb ? 'pointer' : 'default',
+        ...selectedStyle,
+      }}
+      className={isDb ? 'hover:bg-neutral-50' : ''}
       {...cardProps}
     >
       {/* Spec ID */}
@@ -85,7 +99,18 @@ export const SpecCard = ({
         <button
           type="button"
           data-testid="spec-card-id"
-          className="text-primary-500 cursor-pointer shrink-0"
+          style={{
+            color: 'var(--color-primary-500)',
+            cursor: 'pointer',
+            fontFamily: 'monospace',
+            background: 'none',
+            border: 'none',
+            padding: 0,
+            textAlign: 'left',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
           onClick={e => {
             e.stopPropagation();
             onIdClick(spec.id);
@@ -94,86 +119,92 @@ export const SpecCard = ({
           <Body as="span">{spec.id.slice(0, 8)}</Body>
         </button>
       ) : (
-        <span data-testid="spec-card-id" className="text-neutral-500 shrink-0">
+        <span
+          data-testid="spec-card-id"
+          style={{
+            color: 'var(--color-neutral-500)',
+            fontFamily: 'monospace',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
           <Body as="span">{spec.id.slice(0, 8)}</Body>
         </span>
       )}
 
-      {/* Pipeline Status */}
-      <div className="shrink-0">
+      {/* Title */}
+      <div
+        data-testid="spec-card-title"
+        style={{
+          overflow: 'hidden',
+          whiteSpace: 'nowrap',
+          textOverflow: 'ellipsis',
+          color: 'var(--color-neutral-700)',
+        }}
+      >
+        <Body as="span">{spec.title}</Body>
+      </div>
+
+      {/* Status */}
+      <div>
         <Chip status={config.chipStatus}>{config.label}</Chip>
       </div>
 
-      {/* Iteration Count */}
-      <Label data-testid="spec-card-iterations">
-        {spec.iteration_count !== null ? spec.iteration_count : '—'}
-      </Label>
-
-      {/* Inner Steps Count */}
-      <Label data-testid="spec-card-steps">
-        {spec.inner_steps_count !== null ? spec.inner_steps_count : '—'}
-      </Label>
+      {/* Tokens */}
+      <div data-testid="spec-card-tokens">
+        {pipelineData !== undefined ? (
+          pipelineData.total_tokens !== null ? (
+            <Label style={{ color: 'var(--color-neutral-700)' }}>
+              {formatTokensCompact(pipelineData.total_tokens)}
+            </Label>
+          ) : (
+            <Label
+              style={{
+                color: 'var(--color-neutral-400)',
+                fontStyle: 'italic',
+              }}
+            >
+              Pending
+            </Label>
+          )
+        ) : (
+          <Label style={{ color: 'var(--color-neutral-400)' }}>—</Label>
+        )}
+      </div>
 
       {/* Cost */}
-      <Label data-testid="spec-card-cost">
-        {spec.cost !== null ? formatCurrency(spec.cost) : '—'}
-      </Label>
+      <div data-testid="spec-card-cost">
+        {pipelineData !== undefined ? (
+          pipelineData.total_cost_usd !== null ? (
+            <Label style={{ color: 'var(--color-neutral-700)' }}>
+              {formatCurrency(pipelineData.total_cost_usd)}
+            </Label>
+          ) : (
+            <Label
+              style={{
+                color: 'var(--color-neutral-400)',
+                fontStyle: 'italic',
+              }}
+            >
+              Pending
+            </Label>
+          )
+        ) : (
+          <Label style={{ color: 'var(--color-neutral-400)' }}>—</Label>
+        )}
+      </div>
 
-      {/* Creation Date */}
-      <Label data-testid="spec-card-date">
-        {spec.created_at !== null ? formatDate(spec.created_at) : '—'}
-      </Label>
-
-      {/* Pipeline Columns (conditional) */}
-      {showPipelineColumns && (
-        <>
-          {/* Pipeline Step */}
-          <div
-            data-testid="spec-card-pipeline-step"
-            style={{ minWidth: '140px' }}
-            className="overflow-hidden"
-          >
-            {pipelineData ? (
-              <span
-                className="font-mono text-sm text-white overflow-hidden text-ellipsis whitespace-nowrap block"
-                title={pipelineData.step}
-              >
-                {pipelineData.step}
-              </span>
-            ) : (
-              <span className="text-neutral-500">—</span>
-            )}
-          </div>
-
-          {/* Step Status */}
-          <div
-            data-testid="spec-card-step-status"
-            style={{ width: '100px' }}
-            className="flex justify-center"
-          >
-            {pipelineData ? (
-              <Chip status={pipelineData.status as ChipProps['status']}>
-                {pipelineData.status}
-              </Chip>
-            ) : (
-              <Chip status="backlog">backlog</Chip>
-            )}
-          </div>
-
-          {/* Pipeline Iteration */}
-          <div
-            data-testid="spec-card-pipeline-iteration"
-            style={{ width: '60px' }}
-            className="text-center"
-          >
-            {pipelineData ? (
-              <Label>{pipelineData.iteration}</Label>
-            ) : (
-              <span className="text-neutral-500">—</span>
-            )}
-          </div>
-        </>
-      )}
+      {/* Date */}
+      <div data-testid="spec-card-date">
+        <Label
+          style={{
+            color: 'var(--color-neutral-700)',
+          }}
+        >
+          {spec.created_at !== null ? formatDate(spec.created_at) : '—'}
+        </Label>
+      </div>
     </div>
   );
 };

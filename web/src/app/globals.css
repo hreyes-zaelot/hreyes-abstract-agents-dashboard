@@ -16,7 +16,12 @@
   --color-neutral-500: #6b6b6b;
   --color-neutral-600: #3d3d3d;
   --color-neutral-700: #1a1a1a;
+  --color-neutral-800: #141414;
   --color-neutral-950: #111111;
+
+  /* Semantic error colors */
+  --color-danger-50: #fef2f2;
+  --color-danger-600: #dc2626;
 
   /* Font family override */
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
@@ -32,4 +37,5 @@
 
   /* Shadow tokens */
   --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-panel: -4px 0 16px rgba(0, 0, 0, 0.08);
 }

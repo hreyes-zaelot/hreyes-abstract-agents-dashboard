@@ -34,13 +34,10 @@ const mockCommitsResponse: BranchCommitsResponse = {
       parsed_status: 'SUCCESS',
       parsed_step_name: 'plan',
       parsed_description: '35 files',
-      metrics: {
+      file_metrics: {
         files_added: 5,
         files_modified: 2,
         files_deleted: 1,
-        input_tokens: 1000,
-        output_tokens: 500,
-        total_cost_usd: 0.015,
       },
     },
     {
@@ -52,7 +49,7 @@ const mockCommitsResponse: BranchCommitsResponse = {
       parsed_status: null,
       parsed_step_name: null,
       parsed_description: null,
-      metrics: null,
+      file_metrics: null,
     },
     {
       sha: 'abc3',
@@ -63,23 +60,24 @@ const mockCommitsResponse: BranchCommitsResponse = {
       parsed_status: 'SUCCESS',
       parsed_step_name: 'generate_ab_files',
       parsed_description: '34 ab files generated',
-      metrics: {
+      file_metrics: {
         files_added: 34,
         files_modified: 0,
         files_deleted: 0,
-        input_tokens: 2000,
-        output_tokens: 1000,
-        total_cost_usd: 0.03,
       },
     },
   ],
   summary: {
-    files_added: 5,
+    files_added: 39,
     files_modified: 2,
     files_deleted: 1,
-    total_input_tokens: 3000,
-    total_output_tokens: 1500,
-    total_cost_usd: 1.23,
+    total_tokens: 6559721,
+    input_tokens: 5000000,
+    output_tokens: 1559721,
+    total_cost_usd: 4.69,
+    tokens_by_skill: { plan: 494199, generate_ab_files: 686578 },
+    report_file: null,
+    pipeline_complete: true,
   },
 };
 
@@ -151,19 +149,10 @@ describe('useSpecBranchCommits', () => {
     expect(result.current.data).toBeUndefined();
   });
 
-  it('returns commits and summary on success', async () => {
-    const response: BranchCommitsResponse = {
-      ...mockCommitsResponse,
-      summary: {
-        ...mockCommitsResponse.summary,
-        files_added: 5,
-        total_cost_usd: 1.23,
-      },
-    };
-
+  it('returns commits with file_metrics and summary with tokens_by_skill', async () => {
     mockGetSpecBranchCommits.mockResolvedValue({
       ok: true,
-      data: response,
+      data: mockCommitsResponse,
       error: null,
       details: null,
     });
@@ -176,7 +165,44 @@ describe('useSpecBranchCommits', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(result.current.data?.commits).toHaveLength(3);
-    expect(result.current.data?.summary.files_added).toBe(5);
-    expect(result.current.data?.summary.total_cost_usd).toBe(1.23);
+    const pipelineCommit = result.current.data?.commits[0];
+    expect(pipelineCommit?.file_metrics).toBeDefined();
+    expect(pipelineCommit?.file_metrics?.files_added).toBe(5);
+    expect(result.current.data?.summary.total_tokens).toBe(6559721);
+    expect(result.current.data?.summary.tokens_by_skill?.plan).toBe(494199);
+    expect(result.current.data?.summary.pipeline_complete).toBe(true);
+  });
+
+  it('returns null token fields when pipeline incomplete', async () => {
+    const incompleteResponse: BranchCommitsResponse = {
+      ...mockCommitsResponse,
+      summary: {
+        ...mockCommitsResponse.summary,
+        pipeline_complete: false,
+        total_tokens: null,
+        input_tokens: null,
+        output_tokens: null,
+        total_cost_usd: null,
+        tokens_by_skill: null,
+      },
+    };
+
+    mockGetSpecBranchCommits.mockResolvedValue({
+      ok: true,
+      data: incompleteResponse,
+      error: null,
+      details: null,
+    });
+
+    const wrapper = createWrapper();
+    const { result } = renderHook(() => useSpecBranchCommits('sp-01'), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data?.summary.pipeline_complete).toBe(false);
+    expect(result.current.data?.summary.total_tokens).toBeNull();
+    expect(result.current.data?.summary.tokens_by_skill).toBeNull();
   });
 });

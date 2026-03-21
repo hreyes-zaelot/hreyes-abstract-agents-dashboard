@@ -31,6 +31,7 @@ const makeDbSpec = (
   cost: 1.5,
   created_at: '2026-03-20T10:00:00Z',
   owner_id: 'owner-001',
+  branch_name: null,
   ...overrides,
 });
 
@@ -92,12 +93,10 @@ describe('useMergedSpecs', () => {
     expect(result.current.folderOnlySpecs[0].id).toBe('s3');
   });
 
-  it('DB specs retain all numeric fields', () => {
+  it('DB specs retain cost field', () => {
     mockUseSpecs([
       [
         makeDbSpec('s1', {
-          iteration_count: 5,
-          inner_steps_count: 3,
           cost: 1.5,
         }),
       ],
@@ -109,9 +108,26 @@ describe('useMergedSpecs', () => {
 
     const spec = result.current.dbSpecPages.flat()[0];
     expect(spec.source).toBe('db');
-    expect(spec.iteration_count).toBe(5);
-    expect(spec.inner_steps_count).toBe(3);
     expect(spec.cost).toBe(1.5);
+  });
+
+  it('MergedSpecListItem does not include iteration_count or inner_steps_count', () => {
+    mockUseSpecs([
+      [
+        makeDbSpec('s1', {
+          iteration_count: 5,
+          inner_steps_count: 3,
+        }),
+      ],
+    ]);
+
+    const { result } = renderHook(() => useMergedSpecs(), {
+      wrapper: makeWrapper(),
+    });
+
+    const spec = result.current.dbSpecPages.flat()[0];
+    expect(spec).not.toHaveProperty('iteration_count');
+    expect(spec).not.toHaveProperty('inner_steps_count');
   });
 
   it('folder-only specs have null for DB-only fields', () => {
@@ -122,8 +138,6 @@ describe('useMergedSpecs', () => {
     });
 
     const spec = result.current.folderOnlySpecs[0];
-    expect(spec.iteration_count).toBeNull();
-    expect(spec.inner_steps_count).toBeNull();
     expect(spec.cost).toBeNull();
     expect(spec.created_at).toBeNull();
     expect(spec.owner_id).toBeNull();

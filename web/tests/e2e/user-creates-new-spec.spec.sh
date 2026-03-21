@@ -55,7 +55,17 @@ if ! echo "$SPACE_TEXT" | grep -qE '[A-Za-z]'; then
 fi
 echo "[user-creates-spec] AC3 PASS: Space Context row visible with value: $SPACE_TEXT"
 
-# Step 7: Assert AC4 — Submit button is disabled initially (fields empty)
+# Step 7: Assert AC10 — Branch section NOT visible (no GitHub connected in E2E)
+HAS_BRANCH_SECTION=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-branch-section]')")
+if ! echo "$HAS_BRANCH_SECTION" | grep -qw 'false'; then
+  echo "[user-creates-spec] FAIL: AC10 — create-spec-branch-section should not be visible when GitHub not connected" >&2
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac10.png"
+  pwcli close
+  exit 1
+fi
+echo "[user-creates-spec] AC10 PASS: Branch section not visible when GitHub not connected"
+
+# Step 8: Assert AC4 — Submit button is disabled initially (fields empty)
 SUBMIT_DISABLED=$(pwcli eval "document.querySelector('[data-testid=create-spec-submit]').disabled")
 if ! echo "$SUBMIT_DISABLED" | grep -qw 'true'; then
   echo "[user-creates-spec] FAIL: AC4 — submit button should be disabled when fields empty" >&2

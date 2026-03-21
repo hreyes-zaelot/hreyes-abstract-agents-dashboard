@@ -225,6 +225,31 @@ def get_pipeline_specs() -> tuple[Any, int]:
     return jsonify(summary), 200
 
 
+@github_bp.get("/branches")
+@jwt_required()
+def get_branches() -> tuple[Any, int]:
+    """Return list of branch names from the connected repository."""
+    user = _get_current_user()
+    if user is None:
+        return jsonify({"message": "User not found"}), 404
+
+    if not user.github_access_token:
+        return jsonify({"message": "GitHub account not connected"}), 400
+
+    if not user.selected_repository:
+        return jsonify({"message": "No repository selected"}), 400
+
+    try:
+        branches = github_service.list_branches(
+            user.github_access_token, user.selected_repository
+        )
+    except Exception as exc:
+        logger.error("Failed to list branches: %s", exc)
+        return jsonify({"message": "Failed to fetch branches from GitHub"}), 502
+
+    return jsonify(branches), 200
+
+
 @github_bp.get("/specs/<spec_id>/commits")
 @jwt_required()
 def get_spec_commits(spec_id: str) -> tuple[Any, int]:

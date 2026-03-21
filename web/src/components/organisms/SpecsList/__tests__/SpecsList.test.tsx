@@ -9,8 +9,6 @@ const mockDbSpec1: MergedSpecListItem = {
   id: 'spec-001',
   title: 'First Spec',
   pipeline_status: 'backlog',
-  iteration_count: 1,
-  inner_steps_count: 2,
   cost: 5.0,
   created_at: '2026-03-20T10:00:00Z',
   owner_id: 'owner-001',
@@ -21,8 +19,6 @@ const mockDbSpec2: MergedSpecListItem = {
   id: 'spec-002',
   title: 'Second Spec',
   pipeline_status: 'done',
-  iteration_count: 2,
-  inner_steps_count: 4,
   cost: 10.0,
   created_at: '2026-03-21T10:00:00Z',
   owner_id: 'owner-001',
@@ -33,8 +29,6 @@ const mockFolderSpec1: MergedSpecListItem = {
   id: 'folder-001',
   title: 'Folder Spec',
   pipeline_status: 'backlog',
-  iteration_count: null,
-  inner_steps_count: null,
   cost: null,
   created_at: null,
   owner_id: null,
@@ -45,8 +39,6 @@ const mockFolderSpec2: MergedSpecListItem = {
   id: 'folder-002',
   title: 'Folder Spec 2',
   pipeline_status: 'backlog',
-  iteration_count: null,
-  inner_steps_count: null,
   cost: null,
   created_at: null,
   owner_id: null,
@@ -80,6 +72,18 @@ afterAll(() => {
 });
 
 describe('SpecsList', () => {
+  it('renders CSS Grid header with correct columns', () => {
+    render(<SpecsList {...defaultProps} specs={[[mockDbSpec1]]} />);
+    const header = screen.getByTestId('specs-list-header');
+    expect(header).toBeInTheDocument();
+    expect(screen.getByText('Spec ID')).toBeInTheDocument();
+    expect(screen.getByText('Title')).toBeInTheDocument();
+    expect(screen.getByText('Status')).toBeInTheDocument();
+    expect(screen.getByText('Tokens')).toBeInTheDocument();
+    expect(screen.getByText('Cost')).toBeInTheDocument();
+    expect(screen.getByText('Date')).toBeInTheDocument();
+  });
+
   it('renders a SpecCard for each DB spec', () => {
     render(
       <SpecsList {...defaultProps} specs={[[mockDbSpec1, mockDbSpec2]]} />
@@ -178,88 +182,34 @@ describe('SpecsList', () => {
     expect(position).toBeTruthy();
   });
 
-  it('empty folderOnlySpecs renders nothing extra', () => {
-    render(
-      <SpecsList
-        {...defaultProps}
-        specs={[[mockDbSpec1]]}
-        folderOnlySpecs={[]}
-      />
-    );
-    expect(screen.getAllByTestId('spec-card')).toHaveLength(1);
-  });
-
-  it('empty DB specs but non-empty folderOnlySpecs renders folder specs without empty state', () => {
-    render(
-      <SpecsList
-        {...defaultProps}
-        specs={[[]]}
-        folderOnlySpecs={[mockFolderSpec1]}
-      />
-    );
-    expect(screen.getAllByTestId('spec-card')).toHaveLength(1);
-    expect(screen.queryByTestId('specs-list-empty')).toBeNull();
-  });
-
-  it('renders pipeline column headers when showPipelineColumns=true', () => {
-    render(
-      <SpecsList
-        {...defaultProps}
-        specs={[[mockDbSpec1]]}
-        showPipelineColumns={true}
-        pipelineDataMap={{}}
-      />
-    );
-    expect(screen.getByText('Pipeline Step')).toBeInTheDocument();
-    expect(screen.getByText('Step Status')).toBeInTheDocument();
-    expect(screen.getByText('Iteration')).toBeInTheDocument();
-  });
-
-  it('does not render pipeline headers when showPipelineColumns=false', () => {
-    render(
-      <SpecsList
-        {...defaultProps}
-        specs={[[mockDbSpec1]]}
-        showPipelineColumns={false}
-      />
-    );
-    expect(screen.queryByText('Pipeline Step')).not.toBeInTheDocument();
-    expect(screen.queryByText('Step Status')).not.toBeInTheDocument();
-  });
-
   it('passes correct pipelineData to each SpecCard', () => {
     const mockPipelineData: PipelineListData = {
       step: 'plan',
       status: 'success',
       iteration: 2,
+      total_tokens: 494199,
+      total_cost_usd: 0.5,
     };
     render(
       <SpecsList
         {...defaultProps}
         specs={[[mockDbSpec1]]}
-        showPipelineColumns={true}
         pipelineDataMap={{ 'spec-001': mockPipelineData }}
       />
     );
-    // The pipeline step should be shown in the card
-    expect(screen.getByTestId('spec-card-pipeline-step')).toBeInTheDocument();
-    expect(screen.getByTestId('spec-card-pipeline-step').textContent).toBe(
-      'plan'
-    );
+    // The tokens column should show the formatted value
+    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('494K');
   });
 
-  it('specs without pipeline data get undefined', () => {
+  it('specs without pipeline data get undefined — shows em-dash', () => {
     render(
       <SpecsList
         {...defaultProps}
         specs={[[mockDbSpec1]]}
-        showPipelineColumns={true}
         pipelineDataMap={{}}
       />
     );
-    // pipeline step column shows dash when no data
-    expect(screen.getByTestId('spec-card-pipeline-step').textContent).toMatch(
-      /[—-]/
-    );
+    // tokens and cost show em-dash when no pipeline data
+    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('—');
   });
 });

@@ -35,10 +35,22 @@ describe('useSpecsPipelineData', () => {
     expect(result.current.data).toBeUndefined();
   });
 
-  it('returns pipeline data map on success', async () => {
+  it('returns pipeline data map on success with token and cost fields', async () => {
     const mockData = {
-      'sp-01': { step: 'plan', status: 'success', iteration: 1 },
-      'sp-02': { step: 'load_state', status: 'in_progress', iteration: 2 },
+      'sp-01': {
+        step: 'plan',
+        status: 'success',
+        iteration: 1,
+        total_tokens: 6559721,
+        total_cost_usd: 4.69,
+      },
+      'sp-02': {
+        step: 'load_state',
+        status: 'in_progress',
+        iteration: 2,
+        total_tokens: null,
+        total_cost_usd: null,
+      },
     };
     vi.mocked(getSpecsPipelineData).mockResolvedValue({
       ok: true,
@@ -56,7 +68,10 @@ describe('useSpecsPipelineData', () => {
     expect(result.current.data?.['sp-01']).toBeDefined();
     expect(result.current.data?.['sp-02']).toBeDefined();
     expect(result.current.data?.['sp-01'].step).toBe('plan');
-    expect(result.current.data?.['sp-02'].iteration).toBe(2);
+    expect(result.current.data?.['sp-01'].total_tokens).toBe(6559721);
+    expect(result.current.data?.['sp-01'].total_cost_usd).toBe(4.69);
+    expect(result.current.data?.['sp-02'].total_tokens).toBeNull();
+    expect(result.current.data?.['sp-02'].total_cost_usd).toBeNull();
   });
 
   it('disabled when enabled is false', async () => {
@@ -71,9 +86,27 @@ describe('useSpecsPipelineData', () => {
 
   it('data is keyed by spec_id', async () => {
     const mockData = {
-      'sp-01': { step: 'plan', status: 'success', iteration: 1 },
-      'sp-03': { step: 'initialize', status: 'success', iteration: 1 },
-      'sp-07': { step: 'lint_code', status: 'in_progress', iteration: 3 },
+      'sp-01': {
+        step: 'plan',
+        status: 'success',
+        iteration: 1,
+        total_tokens: 100,
+        total_cost_usd: 0.1,
+      },
+      'sp-03': {
+        step: 'initialize',
+        status: 'success',
+        iteration: 1,
+        total_tokens: null,
+        total_cost_usd: null,
+      },
+      'sp-07': {
+        step: 'lint_code',
+        status: 'in_progress',
+        iteration: 3,
+        total_tokens: null,
+        total_cost_usd: null,
+      },
     };
     vi.mocked(getSpecsPipelineData).mockResolvedValue({
       ok: true,

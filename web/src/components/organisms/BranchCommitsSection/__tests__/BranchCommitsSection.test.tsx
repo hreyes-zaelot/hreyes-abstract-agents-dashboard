@@ -19,9 +19,13 @@ const baseSummary: CommitsSummary = {
   files_added: 5,
   files_modified: 3,
   files_deleted: 1,
-  total_input_tokens: 10000,
-  total_output_tokens: 5000,
+  total_tokens: 6559721,
+  input_tokens: 5000000,
+  output_tokens: 1559721,
   total_cost_usd: 0.25,
+  tokens_by_skill: { plan: 494199 },
+  report_file: null,
+  pipeline_complete: true,
 };
 
 const makePipelineCommit = (sha: string): BranchCommit => ({
@@ -33,13 +37,10 @@ const makePipelineCommit = (sha: string): BranchCommit => ({
   parsed_status: 'SUCCESS',
   parsed_step_name: 'plan',
   parsed_description: '35 files planned',
-  metrics: {
+  file_metrics: {
     files_added: 2,
     files_modified: 1,
     files_deleted: 0,
-    input_tokens: 500,
-    output_tokens: 250,
-    total_cost_usd: 0.01,
   },
 });
 
@@ -52,7 +53,7 @@ const makeRegularCommit = (sha: string): BranchCommit => ({
   parsed_status: null,
   parsed_step_name: null,
   parsed_description: null,
-  metrics: null,
+  file_metrics: null,
 });
 
 describe('BranchCommitsSection', () => {
@@ -74,7 +75,7 @@ describe('BranchCommitsSection', () => {
     expect(screen.getByTestId('metrics-summary-bar')).toBeInTheDocument();
   });
 
-  it('renders error card with retry button', () => {
+  it('renders error card with semantic colors and retry button', () => {
     const mockRefetch = vi.fn();
     mockUseSpecBranchCommits.mockReturnValue({
       data: undefined,
@@ -110,6 +111,52 @@ describe('BranchCommitsSection', () => {
 
     expect(screen.getByTestId('metrics-summary-bar')).toBeInTheDocument();
     expect(screen.getAllByTestId('commit-row')).toHaveLength(3);
+  });
+
+  it('passes stepTokens from tokens_by_skill to CommitRow', () => {
+    const commit = makePipelineCommit('sha-plan');
+
+    mockUseSpecBranchCommits.mockReturnValue({
+      data: {
+        commits: [commit],
+        summary: baseSummary,
+      } satisfies BranchCommitsResponse,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useSpecBranchCommits>);
+
+    render(<BranchCommitsSection specId="sp-01" />);
+
+    // Expand the commit to see tokens
+    const row = screen.getByTestId('commit-row');
+    fireEvent.click(row.firstElementChild as HTMLElement);
+    expect(screen.getByText('494,199')).toBeInTheDocument();
+  });
+
+  it('passes pipelineComplete to CommitRow — shows Pending when incomplete', () => {
+    const incompleteSummary: CommitsSummary = {
+      ...baseSummary,
+      pipeline_complete: false,
+      tokens_by_skill: null,
+    };
+    const commit = makePipelineCommit('sha-plan');
+
+    mockUseSpecBranchCommits.mockReturnValue({
+      data: {
+        commits: [commit],
+        summary: incompleteSummary,
+      } satisfies BranchCommitsResponse,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useSpecBranchCommits>);
+
+    render(<BranchCommitsSection specId="sp-01" />);
+
+    const row = screen.getByTestId('commit-row');
+    fireEvent.click(row.firstElementChild as HTMLElement);
+    expect(screen.getByText('Pending')).toBeInTheDocument();
   });
 
   it('retry button calls refetch', () => {
