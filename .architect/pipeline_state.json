@@ -1,5 +1,5 @@
 {
-  "step": "review_code",
+  "step": "test_and_fix",
   "spec_id": "sp-15-spec-branch-commits",
   "spec_name": "sp-15-spec-branch-commits.spec",
   "iteration": 1,

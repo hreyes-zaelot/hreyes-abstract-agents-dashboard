@@ -1,11 +1,18 @@
 {
   "success": true,
-  "total_tests": 391,
-  "passed": 391,
+  "total_tests": 80,
+  "passed": 80,
   "failed": 0,
   "failed_tests": [],
   "ab_files_fixed": [],
-  "fixes_applied": [],
-  "summary": "All 391 unit tests passing. The only changed file (web/tests/e2e/user-connects-github-integration.spec.sh) is an e2e test script with no related unit tests.",
+  "fixes_applied": [
+    {
+      "file": "api/tests/test_github.py",
+      "type": "direct_fix",
+      "description": "Fixed mock data in test_get_spec_commits_returns_branch_commits to match actual get_branch_commits return shape. Replaced incorrect field names (status/step_name/description/committed_at/files_changed/additions/deletions) with correct ones (parsed_status/parsed_step_name/parsed_description/date/author/files_added/files_modified/files_deleted). Also fixed summary fields from total_files_changed/total_additions/total_deletions to files_added/files_modified/files_deleted.",
+      "ab_file_updated": "api/tests/test_github.ab"
+    }
+  ],
+  "summary": "All 80 tests passing. 1 trivial mock data fix applied to API test.",
   "next_step": "install_and_start"
 }

@@ -122,6 +122,7 @@ external dependencies.
 - The callback test must generate a valid HMAC state matching the test user's JWT identity and the app's JWT_SECRET_KEY
 - exchange_code_for_token mock must accept client_id and client_secret keyword arguments
 - For commits endpoint tests, create a Spec record in the database using spec_repository.create_spec with branch_name set appropriately
+- IMPORTANT: The mock data for get_branch_commits must match the exact shape returned by the service: each commit has fields sha, message, author, date, is_pipeline_step, parsed_status, parsed_step_name, parsed_description, and metrics with keys files_added/files_modified/files_deleted/input_tokens/output_tokens/total_cost_usd. The summary has fields files_added, files_modified, files_deleted, total_input_tokens, total_output_tokens, total_cost_usd. Do NOT use the old field names: status/step_name/description/committed_at/files_changed/additions/deletions/total_files_changed/total_additions/total_deletions.
 - Database assertions verify that User model fields are actually persisted, not just returned in the response
 - Each test is independent and does not rely on state from other tests
 - The test for JWT enforcement iterates over all endpoints to ensure none are accidentally left unprotected
