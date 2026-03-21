@@ -1,0 +1,112 @@
+================================================================================
+ARCHITECT PIPELINE EXECUTION REPORT
+================================================================================
+Spec:      std-01-standards-alignment.spec
+Status:    SUCCESS
+Timestamp: 2026-03-20T00:00:00Z
+Cost:      $27.74
+Tokens:    2,201,716 total (2,079,729 input / 55,030 output)
+================================================================================
+
+OVERVIEW
+--------
+Standards alignment pass across the full dashboard codebase (web + api). The
+pipeline enforced four categories of changes: (1) phantom/orphaned file cleanup,
+(2) dependency path corrections, (3) barrel export creation, and (4) convention
+compliance fixes across atoms, molecules, organisms, API layers, and tests.
+
+All 167 unit tests pass with zero failures.
+
+STAGES
+------
+Planning         SUCCESS  — 991,040 tokens
+  Produced a detailed plan: 5 files to create, 79 to modify, 5 files to move
+  from (auth) → (public) route group, 8 files to delete (phantom/orphaned).
+
+Generation       SUCCESS  — 259,548 tokens
+  5 new AB files created (barrel exports: atoms/index.ab, molecules/index.ab,
+  organisms/index.ab, components/index.ab, api/index.ab).
+  79 AB files modified. 91 files confirmed already-compliant and skipped.
+
+Translation      SUCCESS  — 234,826 tokens
+  All 79 AB files successfully translated to implementation code.
+  384 tests passing at translation time, 0 lint warnings.
+
+Review           SKIPPED  — review disabled
+
+Lint             SUCCESS  — 66,957 tokens
+  0 lint issues. No auto-fixes required.
+
+Test & Fix       SUCCESS  — 280,090 tokens
+  167 unit tests run: 167 passed, 0 failed.
+  Web: 158 tests across 20 test files.
+  API: 9 tests in test_auth.py.
+  No iterations needed — tests passed on first attempt.
+
+E2E Test         SKIPPED  — 53,729 tokens
+  No e2e_command configured in ab.config.
+
+CHANGES SUMMARY
+---------------
+Files created (AB):   5
+Files modified (AB):  79
+Files deleted:        8
+  - specs.zip.ab (phantom)
+  - 3 report JSON phantom stubs
+  - web/src/app/globals.css (orphaned, replaced by .ab)
+  - web/src/app/(auth)/login/page.tsx (orphaned, moved to (public))
+  - web/src/app/(auth)/create-user/page.tsx (orphaned, moved to (public))
+  - web/tsconfig.tsbuildinfo.ab (phantom)
+
+KEY CONVENTION FIXES
+--------------------
+API layer:
+  - apiFetch now returns ApiResponse<T> (never-throw pattern)
+  - HTTP method wrappers return Promise<ApiResponse<T>>
+  - ApiResponse<T> includes details field for field-level validation errors
+  - auth_routes.ab: @jwt_required() decorator fixed (missing parentheses)
+  - user.ab / github_routes.ab: dependency paths corrected
+
+Auth store (web):
+  - Full bidirectional cookie sync for 3 cookies:
+    specrun-auth-token, specrun-refresh-token, specrun-user
+  - Hydration from cookies on store creation
+
+Typography atoms:
+  - className prop removed from all 5 atoms (Display, H1, H2, Body, Label)
+  - InputField, NavButton, MarkdownEditor now use Typography atoms for labels
+
+Components:
+  - ConfirmDialog: migrated to native <dialog> with showModal()/close() API
+  - Button, Chip, ConfirmDialog: concrete TypeScript interface syntax removed
+  - UserAvatarMenu test: any type removed
+  - Molecule/organism barrel indices: default exports removed, Props re-exported
+
+Routing:
+  - (auth) route group fully renamed to (public)
+  - layout.ab references updated accordingly
+
+TOKEN BREAKDOWN BY SKILL
+-------------------------
+plan                    991,040  (45.0%)
+generate_ab_files       259,548  (11.8%)
+translate_ab_to_code    234,826  (10.7%)
+fix_compilation_errors  315,526  (14.3%)
+test_and_fix            280,090  (12.7%)
+lint_code                66,957   (3.0%)
+e2e_test_and_fix         53,729   (2.4%)
+
+ISSUES
+------
+None.
+
+RECOMMENDATIONS
+---------------
+- Consider adding an e2e_command to ab.config to enable E2E test coverage.
+- The fix_compilation_errors stage consumed 315,526 tokens (14.3% of total),
+  suggesting some translation artifacts required post-processing; reviewing the
+  most common fix patterns may reduce future iteration costs.
+
+================================================================================
+END OF REPORT
+================================================================================
