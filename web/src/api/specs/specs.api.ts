@@ -1,4 +1,5 @@
 import { apiFetch } from '@/api/fetch';
+import type { ApiResponse } from '@/api/fetch/types';
 import type {
   CreateSpecRequest,
   FolderSpec,
@@ -9,7 +10,7 @@ import type {
 export const getSpecs = async (
   cursor?: string,
   limit?: number
-): Promise<SpecListItem[]> => {
+): Promise<ApiResponse<SpecListItem[]>> => {
   const params = new URLSearchParams();
   if (cursor !== undefined) params.set('cursor', cursor);
   if (limit !== undefined) params.set('limit', String(limit));
@@ -17,17 +18,19 @@ export const getSpecs = async (
   return apiFetch<SpecListItem[]>(`/api/specs${query ? `?${query}` : ''}`);
 };
 
-export const getSpec = async (id: string): Promise<Spec> =>
+export const getSpec = async (id: string): Promise<ApiResponse<Spec>> =>
   apiFetch<Spec>(`/api/specs/${id}`);
 
-export const createSpec = async (body: CreateSpecRequest): Promise<Spec> =>
+export const createSpec = async (
+  body: CreateSpecRequest
+): Promise<ApiResponse<Spec>> =>
   apiFetch<Spec>('/api/specs', {
     method: 'POST',
     body: JSON.stringify(body),
   });
 
-export const getSpecsFolder = async (): Promise<FolderSpec[]> =>
+export const getSpecsFolder = async (): Promise<ApiResponse<FolderSpec[]>> =>
   apiFetch<FolderSpec[]>('/api/specs/folder');
 
-export const getCompletedSpecs = async (): Promise<string[]> =>
+export const getCompletedSpecs = async (): Promise<ApiResponse<string[]>> =>
   apiFetch<string[]>('/api/specs/completed');

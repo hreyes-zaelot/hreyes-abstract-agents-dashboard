@@ -64,18 +64,12 @@ const makeUser = () => ({
 
 // ---------------------------------------------------------------------------
 // Reset mocks and state before each test.
-// Note: vi.resetModules() is intentionally NOT used — the static import of
-// @/store/auth in fetch.ts ensures both concurrent requests share the same
-// module instance with no async timing issues. The module-level refreshPromise
-// is always reset to null by the finally{} block after each apiFetch completes.
 // ---------------------------------------------------------------------------
 
 beforeEach(() => {
   vi.clearAllMocks();
   mockFetch.mockReset();
 
-  // Re-apply state-updating implementations each time so the retry path in apiFetch
-  // reads the correct updated token after a successful refresh.
   mockSetAuth.mockImplementation(
     (
       token: string,
@@ -109,11 +103,17 @@ beforeEach(() => {
 // ---------------------------------------------------------------------------
 
 describe('apiFetch — base behavior', () => {
-  it('test_successful_request_returns_parsed_json', async () => {
+  it('test_successful_request_returns_api_response_with_data', async () => {
     mockFetch.mockReturnValueOnce(makeResponse(200, { id: '1', name: 'Test' }));
     const { apiFetch } = await import('../fetch');
     const result = await apiFetch('/users/1');
-    expect(result).toEqual({ id: '1', name: 'Test' });
+    expect(result).toEqual({
+      ok: true,
+      status: 200,
+      error: null,
+      details: null,
+      data: { id: '1', name: 'Test' },
+    });
   });
 
   it('test_attaches_authorization_header_when_token_exists', async () => {
@@ -145,10 +145,59 @@ describe('apiFetch — base behavior', () => {
     );
   });
 
-  it('test_throws_error_with_message_from_response', async () => {
-    mockFetch.mockReturnValueOnce(makeResponse(400, { message: 'Bad input' }));
+  it('test_error_returns_api_response_with_error_and_details', async () => {
+    mockFetch.mockReturnValueOnce(
+      makeResponse(400, {
+        code: 'BAD_REQUEST',
+        message: 'Bad input',
+        details: null,
+      })
+    );
     const { apiFetch } = await import('../fetch');
-    await expect(apiFetch('/users')).rejects.toThrow('Bad input');
+    const result = await apiFetch('/users');
+    expect(result).toEqual({
+      ok: false,
+      status: 400,
+      error: 'Bad input',
+      details: null,
+      data: null,
+    });
+  });
+
+  it('test_validation_error_returns_field_level_details', async () => {
+    mockFetch.mockReturnValueOnce(
+      makeResponse(422, {
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid input',
+        details: [{ field: 'email', error: 'Invalid format' }],
+      })
+    );
+    const { apiFetch } = await import('../fetch');
+    const result = await apiFetch('/users');
+    expect(result).toEqual({
+      ok: false,
+      status: 422,
+      error: 'Invalid input',
+      details: [{ field: 'email', error: 'Invalid format' }],
+      data: null,
+    });
+  });
+
+  it('test_non_json_error_returns_generic_message', async () => {
+    mockFetch.mockReturnValueOnce({
+      ok: false,
+      status: 500,
+      json: () => Promise.reject(new Error('not json')),
+    });
+    const { apiFetch } = await import('../fetch');
+    const result = await apiFetch('/users');
+    expect(result).toEqual({
+      ok: false,
+      status: 500,
+      error: 'Request failed with status 500',
+      details: null,
+      data: null,
+    });
   });
 });
 
@@ -194,7 +243,13 @@ describe('apiFetch — 401 interception: refresh succeeds', () => {
       Authorization: 'Bearer new-token',
     });
 
-    expect(result).toEqual({ data: 'ok' });
+    expect(result).toEqual({
+      ok: true,
+      status: 200,
+      error: null,
+      details: null,
+      data: { data: 'ok' },
+    });
   });
 });
 
@@ -213,11 +268,11 @@ describe('apiFetch — 401 interception: refresh fails', () => {
       .mockReturnValueOnce(makeResponse(401, {})); // refresh → 401 (fails)
 
     const { apiFetch } = await import('../fetch');
-
-    await expect(apiFetch('/protected')).rejects.toThrow();
+    const result = await apiFetch('/protected');
 
     expect(mockClearAuth).toHaveBeenCalled();
     expect(window.location.href).toBe('/login');
+    expect(result.ok).toBe(false);
   });
 });
 
@@ -233,11 +288,11 @@ describe('apiFetch — 401 interception: no refresh token', () => {
     mockFetch.mockReturnValueOnce(makeResponse(401, {}));
 
     const { apiFetch } = await import('../fetch');
-
-    await expect(apiFetch('/protected')).rejects.toThrow();
+    const result = await apiFetch('/protected');
 
     expect(mockClearAuth).toHaveBeenCalled();
     expect(window.location.href).toBe('/login');
+    expect(result.ok).toBe(false);
   });
 });
 
@@ -279,8 +334,8 @@ describe('apiFetch — 401 interception: concurrent deduplication', () => {
     expect(refreshCalls).toHaveLength(1);
 
     // Both requests resolved successfully
-    expect(resultA).toBeDefined();
-    expect(resultB).toBeDefined();
+    expect(resultA.ok).toBe(true);
+    expect(resultB.ok).toBe(true);
   });
 });
 
@@ -297,11 +352,12 @@ describe('apiFetch — 401 interception: infinite loop prevention', () => {
 
     const { apiFetch } = await import('../fetch');
 
-    await expect(apiFetch('/api/auth/refresh')).rejects.toThrow();
+    const result = await apiFetch('/api/auth/refresh');
 
     // Only one fetch call — no retry
     expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(mockClearAuth).toHaveBeenCalled();
     expect(window.location.href).toBe('/login');
+    expect(result.ok).toBe(false);
   });
 });

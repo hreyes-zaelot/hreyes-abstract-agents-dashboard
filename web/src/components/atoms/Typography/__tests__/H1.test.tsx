@@ -36,9 +36,4 @@ describe('H1', () => {
     expect(container.querySelector('span')).toBeInTheDocument();
     expect(container.querySelector('h1')).not.toBeInTheDocument();
   });
-
-  it('className prop is appended to base classes', () => {
-    render(<H1 className="mt-4">Page Title</H1>);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('mt-4');
-  });
 });

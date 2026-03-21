@@ -40,7 +40,13 @@ describe('useSpecsPipelineData', () => {
       'sp-01': { step: 'plan', status: 'success', iteration: 1 },
       'sp-02': { step: 'load_state', status: 'in_progress', iteration: 2 },
     };
-    vi.mocked(getSpecsPipelineData).mockResolvedValue(mockData);
+    vi.mocked(getSpecsPipelineData).mockResolvedValue({
+      ok: true,
+      status: 200,
+      error: null,
+      details: null,
+      data: mockData,
+    });
 
     const { result } = renderHook(() => useSpecsPipelineData(true), {
       wrapper: createWrapper(),
@@ -69,7 +75,13 @@ describe('useSpecsPipelineData', () => {
       'sp-03': { step: 'initialize', status: 'success', iteration: 1 },
       'sp-07': { step: 'lint_code', status: 'in_progress', iteration: 3 },
     };
-    vi.mocked(getSpecsPipelineData).mockResolvedValue(mockData);
+    vi.mocked(getSpecsPipelineData).mockResolvedValue({
+      ok: true,
+      status: 200,
+      error: null,
+      details: null,
+      data: mockData,
+    });
 
     const { result } = renderHook(() => useSpecsPipelineData(true), {
       wrapper: createWrapper(),

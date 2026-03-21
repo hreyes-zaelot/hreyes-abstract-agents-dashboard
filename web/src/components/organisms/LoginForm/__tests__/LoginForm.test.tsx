@@ -121,7 +121,13 @@ describe('LoginForm', () => {
   });
 
   it('shows error message on failed login', async () => {
-    mockLogin.mockRejectedValueOnce(new Error('Invalid credentials'));
+    mockLogin.mockResolvedValueOnce({
+      ok: false,
+      status: 401,
+      error: 'Invalid credentials',
+      details: null,
+      data: null,
+    });
     render(<LoginForm />);
     await userEvent.type(
       screen.getByRole('textbox', { name: /email/i }),
@@ -136,9 +142,11 @@ describe('LoginForm', () => {
 
   it('calls login API with correct payload on submit', async () => {
     mockLogin.mockResolvedValueOnce({
-      access_token: 'abc',
-      refresh_token: 'ref123',
-      user: makeUser(),
+      ok: true,
+      status: 200,
+      error: null,
+      details: null,
+      data: { access_token: 'abc', refresh_token: 'ref123', user: makeUser() },
     });
     render(<LoginForm />);
     await userEvent.type(
@@ -158,9 +166,11 @@ describe('LoginForm', () => {
   it('stores auth and redirects on successful login', async () => {
     const user = makeUser();
     mockLogin.mockResolvedValueOnce({
-      access_token: 'abc',
-      refresh_token: 'ref123',
-      user,
+      ok: true,
+      status: 200,
+      error: null,
+      details: null,
+      data: { access_token: 'abc', refresh_token: 'ref123', user },
     });
     render(<LoginForm />);
     await userEvent.type(

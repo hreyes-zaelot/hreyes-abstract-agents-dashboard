@@ -6,7 +6,13 @@ export const useCreateSpec = () => {
   const queryClient = useQueryClient();
 
   return useMutation<Spec, Error, CreateSpecRequest>({
-    mutationFn: createSpec,
+    mutationFn: async body => {
+      const res = await createSpec(body);
+      if (!res.ok || res.data === null) {
+        throw new Error(res.error ?? 'Failed to create spec');
+      }
+      return res.data;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['specs'] });
     },

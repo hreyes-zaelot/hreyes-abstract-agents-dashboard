@@ -23,7 +23,13 @@ const PIPELINE_STEPS = [
 export const useSpecPipeline = (specId: string | null) => {
   const query = useQuery<SpecPipelineDetail>({
     queryKey: ['github', 'pipeline', specId],
-    queryFn: () => getSpecPipeline(specId ?? ''),
+    queryFn: async () => {
+      const res = await getSpecPipeline(specId ?? '');
+      if (!res.ok || res.data === null) {
+        throw new Error(res.error ?? 'Failed to fetch pipeline detail');
+      }
+      return res.data;
+    },
     enabled: Boolean(specId),
   });
 

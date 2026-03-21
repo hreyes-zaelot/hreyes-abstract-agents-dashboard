@@ -1,4 +1,5 @@
 import { apiFetch } from '@/api/fetch';
+import type { ApiResponse } from '@/api/fetch/types';
 import type {
   GitHubConnectionStatus,
   GitHubRepository,
@@ -6,29 +7,32 @@ import type {
   SpecPipelineDetail,
 } from './types';
 
-export const getGitHubStatus = (): Promise<GitHubConnectionStatus> =>
-  apiFetch<GitHubConnectionStatus>('/api/github/status');
+export const getGitHubStatus = (): Promise<
+  ApiResponse<GitHubConnectionStatus>
+> => apiFetch<GitHubConnectionStatus>('/api/github/status');
 
-export const getConnectUrl = (): Promise<{ url: string }> =>
+export const getConnectUrl = (): Promise<ApiResponse<{ url: string }>> =>
   apiFetch<{ url: string }>('/api/github/connect');
 
-export const disconnectGitHub = (): Promise<void> =>
+export const disconnectGitHub = (): Promise<ApiResponse<void>> =>
   apiFetch<void>('/api/github/disconnect', { method: 'POST' });
 
-export const getRepositories = (): Promise<GitHubRepository[]> =>
+export const getRepositories = (): Promise<ApiResponse<GitHubRepository[]>> =>
   apiFetch<GitHubRepository[]>('/api/github/repositories');
 
 export const selectRepository = (
   fullName: string
-): Promise<{ selected_repository: string }> =>
+): Promise<ApiResponse<{ selected_repository: string }>> =>
   apiFetch<{ selected_repository: string }>('/api/github/repository', {
     method: 'PUT',
     body: JSON.stringify({ repository: fullName }),
   });
 
 export const getSpecsPipelineData = (): Promise<
-  Record<string, PipelineListData>
+  ApiResponse<Record<string, PipelineListData>>
 > => apiFetch<Record<string, PipelineListData>>('/api/github/pipeline/specs');
 
-export const getSpecPipeline = (specId: string): Promise<SpecPipelineDetail> =>
+export const getSpecPipeline = (
+  specId: string
+): Promise<ApiResponse<SpecPipelineDetail>> =>
   apiFetch<SpecPipelineDetail>(`/api/github/pipeline/specs/${specId}`);

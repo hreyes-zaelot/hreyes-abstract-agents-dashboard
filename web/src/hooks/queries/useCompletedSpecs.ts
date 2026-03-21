@@ -4,6 +4,12 @@ import { getCompletedSpecs } from '@/api/specs';
 export const useCompletedSpecs = () =>
   useQuery<string[]>({
     queryKey: ['specs', 'completed'],
-    queryFn: () => getCompletedSpecs(),
+    queryFn: async () => {
+      const res = await getCompletedSpecs();
+      if (!res.ok || res.data === null) {
+        throw new Error(res.error ?? 'Failed to fetch completed specs');
+      }
+      return res.data;
+    },
     staleTime: 30_000,
   });

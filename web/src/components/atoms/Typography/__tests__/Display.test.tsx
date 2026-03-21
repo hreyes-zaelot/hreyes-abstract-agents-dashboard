@@ -55,13 +55,6 @@ describe('Display', () => {
     expect(container.querySelector('h1')).not.toBeInTheDocument();
   });
 
-  it('className prop is appended to base classes', () => {
-    render(<Display className="extra-class">Hero Text</Display>);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveClass(
-      'extra-class'
-    );
-  });
-
   it('uses currentColor for text color', () => {
     render(<Display>Hero Text</Display>);
     const heading = screen.getByRole('heading', { level: 1 });

@@ -1,12 +1,13 @@
 import { ENV } from '@/constants';
-import { useAuthStore } from '@/store/auth';
+import type { ApiResponse } from './types';
 
 let refreshPromise: Promise<string | null> | null = null;
 
 export const apiFetch = async <T>(
   path: string,
   options: RequestInit = {}
-): Promise<T> => {
+): Promise<ApiResponse<T>> => {
+  const { useAuthStore } = await import('@/store/auth');
   const { token } = useAuthStore.getState();
 
   const storeHeaders: Record<string, string> = {};
@@ -14,7 +15,6 @@ export const apiFetch = async <T>(
     storeHeaders.Authorization = `Bearer ${token}`;
   }
 
-  // Caller-supplied headers take precedence over the store token
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...storeHeaders,
@@ -27,37 +27,43 @@ export const apiFetch = async <T>(
   });
 
   if (res.status === 401) {
+    const { useAuthStore: authStore } = await import('@/store/auth');
     const {
       clearAuth,
       setAuth,
       refresh_token: refreshToken,
-    } = useAuthStore.getState();
+    } = authStore.getState();
 
     // Infinite loop prevention: never retry if we're on the refresh endpoint
     if (path.includes('/auth/refresh')) {
       clearAuth();
       window.location.href = '/login';
-      throw new Error('Unauthorized');
+      return {
+        ok: false,
+        status: 401,
+        error: 'Unauthorized',
+        details: null,
+        data: null,
+      };
     }
 
     // No refresh token available
     if (!refreshToken) {
-      // Only redirect when there was an existing auth session (token was set).
-      // If neither token nor refresh_token exists, the caller (e.g. LoginForm)
-      // is unauthenticated and should handle the 401 itself (show an error).
       if (token) {
         clearAuth();
         window.location.href = '/login';
       }
-      throw new Error('Unauthorized');
+      return {
+        ok: false,
+        status: 401,
+        error: 'Unauthorized',
+        details: null,
+        data: null,
+      };
     }
 
-    // Check if the token was already refreshed by a concurrent call that
-    // completed before this 401 handler ran.
-    const { token: currentToken } = useAuthStore.getState();
+    const { token: currentToken } = authStore.getState();
 
-    // Deduplicate concurrent 401s — only one refresh call in flight at a time.
-    // Also skip if the token has already been updated since this request started.
     let pendingRefresh = refreshPromise;
     if (!pendingRefresh && currentToken === token) {
       pendingRefresh = (async (): Promise<string | null> => {
@@ -74,8 +80,9 @@ export const apiFetch = async <T>(
             const refreshData = (await refreshRes.json()) as {
               access_token: string;
             };
+            const { useAuthStore: store } = await import('@/store/auth');
             const { refresh_token: currentRefreshToken, user: currentUser } =
-              useAuthStore.getState();
+              store.getState();
             if (currentRefreshToken !== null && currentUser !== null) {
               setAuth(
                 refreshData.access_token,
@@ -102,11 +109,18 @@ export const apiFetch = async <T>(
     if (pendingRefresh) {
       await pendingRefresh;
     }
-    const { token: updatedToken } = useAuthStore.getState();
 
-    // If auth was cleared during refresh, abort
+    const { useAuthStore: authStoreRetry } = await import('@/store/auth');
+    const { token: updatedToken } = authStoreRetry.getState();
+
     if (!updatedToken) {
-      throw new Error('Session expired');
+      return {
+        ok: false,
+        status: 401,
+        error: 'Session expired',
+        details: null,
+        data: null,
+      };
     }
 
     // Retry the original request exactly once with the refreshed token
@@ -121,34 +135,61 @@ export const apiFetch = async <T>(
       headers: retryHeaders,
     });
 
-    if (!retryRes.ok) {
-      let errorMessage = `Request failed with status ${retryRes.status}`;
-      try {
-        const errBody = (await retryRes.json()) as { message?: string };
-        if (errBody.message) {
-          errorMessage = errBody.message;
-        }
-      } catch {
-        // Ignore JSON parse errors
-      }
-      throw new Error(errorMessage);
+    if (retryRes.ok) {
+      const data = (await retryRes.json()) as T;
+      return {
+        ok: true,
+        status: retryRes.status,
+        error: null,
+        details: null,
+        data,
+      };
     }
 
-    return retryRes.json() as Promise<T>;
-  }
-
-  if (!res.ok) {
-    let errorMessage = `Request failed with status ${res.status}`;
+    let retryError = `Request failed with status ${retryRes.status}`;
+    let retryDetails: Array<{ field: string; error: string }> | null = null;
     try {
-      const errBody = (await res.json()) as { message?: string };
-      if (errBody.message) {
-        errorMessage = errBody.message;
-      }
+      const errBody = (await retryRes.json()) as {
+        message?: string;
+        details?: Array<{ field: string; error: string }> | null;
+      };
+      if (errBody.message) retryError = errBody.message;
+      if (errBody.details) retryDetails = errBody.details;
     } catch {
       // Ignore JSON parse errors
     }
-    throw new Error(errorMessage);
+    return {
+      ok: false,
+      status: retryRes.status,
+      error: retryError,
+      details: retryDetails,
+      data: null,
+    };
   }
 
-  return res.json() as Promise<T>;
+  if (res.ok) {
+    const data = (await res.json()) as T;
+    return { ok: true, status: res.status, error: null, details: null, data };
+  }
+
+  // Non-2xx error — parse body
+  let errorMessage = `Request failed with status ${res.status}`;
+  let errorDetails: Array<{ field: string; error: string }> | null = null;
+  try {
+    const errBody = (await res.json()) as {
+      message?: string;
+      details?: Array<{ field: string; error: string }> | null;
+    };
+    if (errBody.message) errorMessage = errBody.message;
+    if (errBody.details) errorDetails = errBody.details;
+  } catch {
+    // Ignore JSON parse errors
+  }
+  return {
+    ok: false,
+    status: res.status,
+    error: errorMessage,
+    details: errorDetails,
+    data: null,
+  };
 };

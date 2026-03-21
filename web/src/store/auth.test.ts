@@ -3,6 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // Reset the store before each test
 beforeEach(() => {
   vi.resetModules();
+  // Clear all cookies
+  for (const cookie of document.cookie.split('; ')) {
+    const name = cookie.split('=')[0];
+    // biome-ignore lint/suspicious/noDocumentCookie: test setup requires direct cookie manipulation
+    document.cookie = `${name}=; path=/; max-age=0`;
+  }
 });
 
 const makeUser = () => ({
@@ -13,12 +19,37 @@ const makeUser = () => ({
 });
 
 describe('Auth store', () => {
-  it('initial state has null token, null refresh_token, and null user', async () => {
+  it('initial state has null token, null refresh_token, and null user when no cookies exist', async () => {
     const { useAuthStore } = await import('./auth');
     const state = useAuthStore.getState();
     expect(state.token).toBeNull();
     expect(state.refresh_token).toBeNull();
     expect(state.user).toBeNull();
+  });
+
+  it('initial state hydrates token from specrun-auth-token cookie', async () => {
+    // biome-ignore lint/suspicious/noDocumentCookie: test requires direct cookie manipulation
+    document.cookie = 'specrun-auth-token=persisted-token; path=/';
+    const { useAuthStore } = await import('./auth');
+    const state = useAuthStore.getState();
+    expect(state.token).toBe('persisted-token');
+  });
+
+  it('initial state hydrates refresh_token from specrun-refresh-token cookie', async () => {
+    // biome-ignore lint/suspicious/noDocumentCookie: test requires direct cookie manipulation
+    document.cookie = 'specrun-refresh-token=persisted-refresh; path=/';
+    const { useAuthStore } = await import('./auth');
+    const state = useAuthStore.getState();
+    expect(state.refresh_token).toBe('persisted-refresh');
+  });
+
+  it('initial state hydrates user from specrun-user cookie (JSON parsed)', async () => {
+    const user = makeUser();
+    // biome-ignore lint/suspicious/noDocumentCookie: test requires direct cookie manipulation
+    document.cookie = `specrun-user=${JSON.stringify(user)}; path=/`;
+    const { useAuthStore } = await import('./auth');
+    const state = useAuthStore.getState();
+    expect(state.user?.email).toBe('alex@acme.com');
   });
 
   it('setAuth stores token, refresh_token, and user in state', async () => {
@@ -30,12 +61,41 @@ describe('Auth store', () => {
     expect(state.user?.email).toBe('alex@acme.com');
   });
 
-  it('setAuth writes specrun-auth-token cookie with access token only', async () => {
+  it('setAuth writes specrun-auth-token cookie with access token', async () => {
     const { useAuthStore } = await import('./auth');
     const cookieSpy = vi.spyOn(document, 'cookie', 'set');
     useAuthStore.getState().setAuth('abc123', 'refresh456', makeUser());
     expect(cookieSpy).toHaveBeenCalledWith(
       expect.stringContaining('specrun-auth-token=abc123')
+    );
+    expect(cookieSpy).toHaveBeenCalledWith(expect.stringContaining('path=/'));
+    expect(cookieSpy).toHaveBeenCalledWith(
+      expect.stringContaining('SameSite=Lax')
+    );
+    cookieSpy.mockRestore();
+  });
+
+  it('setAuth writes specrun-refresh-token cookie with refresh token', async () => {
+    const { useAuthStore } = await import('./auth');
+    const cookieSpy = vi.spyOn(document, 'cookie', 'set');
+    useAuthStore.getState().setAuth('abc123', 'refresh456', makeUser());
+    expect(cookieSpy).toHaveBeenCalledWith(
+      expect.stringContaining('specrun-refresh-token=refresh456')
+    );
+    expect(cookieSpy).toHaveBeenCalledWith(expect.stringContaining('path=/'));
+    expect(cookieSpy).toHaveBeenCalledWith(
+      expect.stringContaining('SameSite=Lax')
+    );
+    cookieSpy.mockRestore();
+  });
+
+  it('setAuth writes specrun-user cookie with JSON-stringified user', async () => {
+    const { useAuthStore } = await import('./auth');
+    const user = makeUser();
+    const cookieSpy = vi.spyOn(document, 'cookie', 'set');
+    useAuthStore.getState().setAuth('abc123', 'refresh456', user);
+    expect(cookieSpy).toHaveBeenCalledWith(
+      expect.stringContaining(`specrun-user=${JSON.stringify(user)}`)
     );
     expect(cookieSpy).toHaveBeenCalledWith(expect.stringContaining('path=/'));
     expect(cookieSpy).toHaveBeenCalledWith(
@@ -54,7 +114,7 @@ describe('Auth store', () => {
     expect(state.user).toBeNull();
   });
 
-  it('clearAuth removes cookie by setting max-age=0', async () => {
+  it('clearAuth removes all three cookies by setting max-age=0', async () => {
     const { useAuthStore } = await import('./auth');
     useAuthStore.getState().setAuth('abc123', 'refresh456', makeUser());
     const cookieSpy = vi.spyOn(document, 'cookie', 'set');
@@ -64,6 +124,12 @@ describe('Auth store', () => {
     );
     expect(cookieSpy).toHaveBeenCalledWith(
       expect.stringContaining('max-age=0')
+    );
+    expect(cookieSpy).toHaveBeenCalledWith(
+      expect.stringContaining('specrun-refresh-token=')
+    );
+    expect(cookieSpy).toHaveBeenCalledWith(
+      expect.stringContaining('specrun-user=')
     );
     cookieSpy.mockRestore();
   });

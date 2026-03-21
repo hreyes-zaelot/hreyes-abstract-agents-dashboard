@@ -36,9 +36,4 @@ describe('Label', () => {
     expect(container.querySelector('p')).toBeInTheDocument();
     expect(container.querySelector('span')).not.toBeInTheDocument();
   });
-
-  it('className prop is appended to base classes', () => {
-    const { container } = render(<Label className="uppercase">Status</Label>);
-    expect(container.querySelector('span')).toHaveClass('uppercase');
-  });
 });

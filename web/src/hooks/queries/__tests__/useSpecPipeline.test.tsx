@@ -59,7 +59,13 @@ describe('useSpecPipeline', () => {
       },
       report: null,
     };
-    vi.mocked(getSpecPipeline).mockResolvedValue(mockDetail);
+    vi.mocked(getSpecPipeline).mockResolvedValue({
+      ok: true,
+      status: 200,
+      error: null,
+      details: null,
+      data: mockDetail,
+    });
 
     const { result } = renderHook(() => useSpecPipeline('sp-01'), {
       wrapper: createWrapper(),
@@ -72,9 +78,15 @@ describe('useSpecPipeline', () => {
 
   it('derived steps array has 14 entries in canonical order', async () => {
     vi.mocked(getSpecPipeline).mockResolvedValue({
-      pipeline_state: mockPipelineState,
-      step_results: {},
-      report: null,
+      ok: true,
+      status: 200,
+      error: null,
+      details: null,
+      data: {
+        pipeline_state: mockPipelineState,
+        step_results: {},
+        report: null,
+      },
     });
 
     const { result } = renderHook(() => useSpecPipeline('sp-01'), {
@@ -89,20 +101,26 @@ describe('useSpecPipeline', () => {
 
   it('completed steps have status, tokens, and cost from step_results', async () => {
     vi.mocked(getSpecPipeline).mockResolvedValue({
-      pipeline_state: { ...mockPipelineState, step: 'load_specs' },
-      step_results: {
-        initialize: {
-          status: 'success' as const,
-          next_step: 'load_specs',
-          data: {},
-          error: null,
-          actual_tokens: 300,
-          input_tokens: 100,
-          output_tokens: 200,
-          total_cost_usd: 0.05,
+      ok: true,
+      status: 200,
+      error: null,
+      details: null,
+      data: {
+        pipeline_state: { ...mockPipelineState, step: 'load_specs' },
+        step_results: {
+          initialize: {
+            status: 'success' as const,
+            next_step: 'load_specs',
+            data: {},
+            error: null,
+            actual_tokens: 300,
+            input_tokens: 100,
+            output_tokens: 200,
+            total_cost_usd: 0.05,
+          },
         },
+        report: null,
       },
-      report: null,
     });
 
     const { result } = renderHook(() => useSpecPipeline('sp-01'), {
@@ -119,13 +137,19 @@ describe('useSpecPipeline', () => {
 
   it('pending steps have null values', async () => {
     vi.mocked(getSpecPipeline).mockResolvedValue({
-      pipeline_state: {
-        ...mockPipelineState,
-        step: 'plan',
-        status: 'in_progress' as const,
+      ok: true,
+      status: 200,
+      error: null,
+      details: null,
+      data: {
+        pipeline_state: {
+          ...mockPipelineState,
+          step: 'plan',
+          status: 'in_progress' as const,
+        },
+        step_results: {},
+        report: null,
       },
-      step_results: {},
-      report: null,
     });
 
     const { result } = renderHook(() => useSpecPipeline('sp-01'), {
@@ -143,13 +167,19 @@ describe('useSpecPipeline', () => {
 
   it('currently executing step is correctly identified when pipeline status is in_progress', async () => {
     vi.mocked(getSpecPipeline).mockResolvedValue({
-      pipeline_state: {
-        ...mockPipelineState,
-        step: 'plan',
-        status: 'in_progress' as const,
+      ok: true,
+      status: 200,
+      error: null,
+      details: null,
+      data: {
+        pipeline_state: {
+          ...mockPipelineState,
+          step: 'plan',
+          status: 'in_progress' as const,
+        },
+        step_results: {},
+        report: null,
       },
-      step_results: {},
-      report: null,
     });
 
     const { result } = renderHook(() => useSpecPipeline('sp-01'), {

@@ -36,12 +36,16 @@ export const LoginForm = () => {
     setLoading(true);
     setError(null);
 
-    try {
-      const result = await login({ email, password });
-      setAuth(result.access_token, result.refresh_token, result.user);
+    const result = await login({ email, password });
+    if (result.ok && result.data) {
+      setAuth(
+        result.data.access_token,
+        result.data.refresh_token,
+        result.data.user
+      );
       router.push('/specs');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
+    } else {
+      setError(result.error ?? 'Login failed');
       setLoading(false);
     }
   };

@@ -124,7 +124,13 @@ describe('CreateUserForm', () => {
   });
 
   it('shows error on duplicate email', async () => {
-    mockRegister.mockRejectedValueOnce(new Error('Email already in use'));
+    mockRegister.mockResolvedValueOnce({
+      ok: false,
+      status: 409,
+      error: 'Email already in use',
+      details: null,
+      data: null,
+    });
     render(<CreateUserForm />);
     await userEvent.type(screen.getByLabelText('Name'), 'Jane Smith');
     await userEvent.type(
@@ -140,9 +146,11 @@ describe('CreateUserForm', () => {
 
   it('calls register API with correct payload', async () => {
     mockRegister.mockResolvedValueOnce({
-      access_token: 'xyz',
-      refresh_token: 'ref456',
-      user: makeUser(),
+      ok: true,
+      status: 201,
+      error: null,
+      details: null,
+      data: { access_token: 'xyz', refresh_token: 'ref456', user: makeUser() },
     });
     render(<CreateUserForm />);
     await userEvent.type(screen.getByLabelText('Name'), 'Jane Smith');
@@ -164,9 +172,11 @@ describe('CreateUserForm', () => {
   it('stores auth and redirects on success', async () => {
     const user = makeUser();
     mockRegister.mockResolvedValueOnce({
-      access_token: 'xyz',
-      refresh_token: 'ref456',
-      user,
+      ok: true,
+      status: 201,
+      error: null,
+      details: null,
+      data: { access_token: 'xyz', refresh_token: 'ref456', user },
     });
     render(<CreateUserForm />);
     await userEvent.type(screen.getByLabelText('Name'), 'Jane Smith');

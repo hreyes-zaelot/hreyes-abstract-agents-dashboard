@@ -7,8 +7,10 @@ import {
 
 export const useConnectGitHub = () => {
   const connect = async () => {
-    const { url } = await getConnectUrl();
-    window.location.href = url;
+    const res = await getConnectUrl();
+    if (res.ok && res.data) {
+      window.location.href = res.data.url;
+    }
   };
   return { connect };
 };
@@ -16,7 +18,12 @@ export const useConnectGitHub = () => {
 export const useDisconnectGitHub = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: disconnectGitHub,
+    mutationFn: async () => {
+      const res = await disconnectGitHub();
+      if (!res.ok) {
+        throw new Error(res.error ?? 'Failed to disconnect GitHub');
+      }
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: ['github', 'connection'],
@@ -29,7 +36,13 @@ export const useDisconnectGitHub = () => {
 export const useSelectRepository = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (fullName: string) => selectRepository(fullName),
+    mutationFn: async (fullName: string) => {
+      const res = await selectRepository(fullName);
+      if (!res.ok || res.data === null) {
+        throw new Error(res.error ?? 'Failed to select repository');
+      }
+      return res.data;
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: ['github', 'connection'],

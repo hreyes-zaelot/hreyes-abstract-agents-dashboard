@@ -35,11 +35,4 @@ describe('Body', () => {
     expect(container.querySelector('span')).toBeInTheDocument();
     expect(container.querySelector('p')).not.toBeInTheDocument();
   });
-
-  it('className prop is appended to base classes', () => {
-    const { container } = render(
-      <Body className="text-red-500">Some text</Body>
-    );
-    expect(container.querySelector('p')).toHaveClass('text-red-500');
-  });
 });

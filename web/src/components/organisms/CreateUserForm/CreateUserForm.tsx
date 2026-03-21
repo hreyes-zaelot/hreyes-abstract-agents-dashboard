@@ -47,12 +47,16 @@ export const CreateUserForm = () => {
     setLoading(true);
     setError(null);
 
-    try {
-      const result = await register({ name, email, password });
-      setAuth(result.access_token, result.refresh_token, result.user);
+    const result = await register({ name, email, password });
+    if (result.ok && result.data) {
+      setAuth(
+        result.data.access_token,
+        result.data.refresh_token,
+        result.data.user
+      );
       router.push('/specs');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed');
+    } else {
+      setError(result.error ?? 'Registration failed');
       setLoading(false);
     }
   };
