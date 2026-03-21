@@ -116,19 +116,22 @@ export const SpecDetailPanel = ({
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '12px',
+                color: 'var(--color-neutral-700)',
               }}
             >
-              <H2 style={{ color: 'var(--color-neutral-700)' }}>Spec Detail</H2>
+              <H2>Spec Detail</H2>
 
               {/* Title */}
-              <H3 style={{ color: 'var(--color-neutral-700)' }}>
+              <H3>
                 {spec.title}
               </H3>
 
               {/* Content */}
-              <Body style={{ color: 'var(--color-neutral-600)' }}>
-                {spec.content}
-              </Body>
+              <span style={{ color: 'var(--color-neutral-600)' }}>
+                <Body>
+                  {spec.content}
+                </Body>
+              </span>
 
               {/* Branch */}
               <div>
@@ -193,9 +196,10 @@ export const SpecDetailPanel = ({
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '8px',
+                  color: 'var(--color-neutral-700)',
                 }}
               >
-                <H2 style={{ color: 'var(--color-neutral-700)' }}>Figma</H2>
+                <H2>Figma</H2>
                 {spec.figma.map((ref: FigmaRef) => (
                   <Body key={ref.url}>
                     <a

@@ -44,10 +44,10 @@ export const SidePanel = ({
         {/* Header */}
         <div
           className="flex items-center justify-between px-6 py-4"
-          style={{ borderBottom: '1px solid var(--color-neutral-200)' }}
+          style={{ borderBottom: '1px solid var(--color-neutral-200)', color: 'var(--color-neutral-700)' }}
         >
           {title && (
-            <H2 weight="semibold" style={{ color: 'var(--color-neutral-700)' }}>
+            <H2 weight="semibold">
               {title}
             </H2>
           )}

@@ -48,7 +48,7 @@ buttons. Uses the useCreateSpec mutation hook. Client component.
 
 ### Space Context Row
 - First element in the panel body, below the SidePanel header
-- Displays label "Space" (using Body atom, weight="medium", `--color-neutral-500`) and the spaceName value (using Body atom)
+- Displays label "Space": wrap Body in `<span style={{ color: 'var(--color-neutral-500)' }}>` (Body does not accept style prop). Body weight="medium" as="span"
 - Read-only, no interaction
 - `data-testid="create-spec-space-name"`
 - Margin bottom: `--spacing-4` (16px)
@@ -62,7 +62,7 @@ buttons. Uses the useCreateSpec mutation hook. Client component.
 
 2. **Branch Field** (only shown when GitHub is connected with a selected repository):
    - data-testid="create-spec-branch-section"
-   - Label: "Branch" (using Body atom, weight="medium")
+   - Label: "Branch" wrapped in `<div style={{ color: 'var(--color-neutral-700)', display: 'block', marginBottom: '8px' }}>` containing `<Body weight="medium">` (Body does not accept style prop)
    - SegmentedControl to toggle between 'existing' and 'new' modes:
      - options: [{value:'existing', label:'Existing branch'}, {value:'new', label:'New branch name'}]
      - value: branchMode state (default 'existing')

@@ -80,9 +80,9 @@ export default function SpecsPage() {
       className="flex flex-col h-full"
       style={{ color: 'var(--color-neutral-700)' }}
     >
-      <H1 style={{ color: 'var(--color-neutral-700)', marginBottom: '16px' }}>
-        Specs
-      </H1>
+      <div style={{ marginBottom: '16px' }}>
+        <H1>Specs</H1>
+      </div>
 
       <div
         data-testid="specs-filter-row"

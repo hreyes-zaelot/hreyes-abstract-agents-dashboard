@@ -35,8 +35,8 @@ interface BranchCommitsSectionProps {
 - Destructures: data, isLoading, error, refetch
 
 ### Section Heading
-- "Branch Commits" rendered via H2 atom
-- Text color: `--color-neutral-700` (dark text on light background)
+- "Branch Commits" rendered via H2 atom (no style prop — H2 does not accept style)
+- Text color `--color-neutral-700` applied to the outer container div so it is inherited
 
 ### Loading State (isLoading is true)
 - data-testid="branch-commits-loading"

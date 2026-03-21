@@ -53,7 +53,7 @@ and total_cost_usd from final_report_result.json. Client component under the (ap
 
 ### Layout
 - Main container: flex column, full height, light theme (white background, dark text)
-- Page header: H1 "Specs" at the top, `--color-neutral-700`, margin-bottom `--spacing-4`
+- Page header: H1 "Specs" wrapped in a `<div style={{ marginBottom: '16px' }}>` — do NOT pass `style` prop directly to H1 (H1Props does not accept style). Color is inherited from the parent container.
 - Filter row: horizontal flex between page header and specs list
   - Contains the Create button (Button, variant="primary")
   - data-testid="specs-filter-row"

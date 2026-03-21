@@ -57,14 +57,14 @@ metrics show "Pending". Client component.
 
 ### Section 2 — Spec Detail
 - data-testid="spec-detail-content"
-- Section heading: "Spec Detail" via H2, `--color-neutral-700`
+- Section heading: "Spec Detail" via H2 (no style prop — H2 does not accept style). Apply `--color-neutral-700` to the section container div so H2 and H3 inherit the color.
 - Vertical stack with `--spacing-3` gap containing:
 
 #### Title
-- Spec title rendered via H3 atom, `--color-neutral-700`
+- Spec title rendered via H3 atom (no style prop — H3 does not accept style). Color inherited from container.
 
 #### Content
-- Spec content rendered via Body atom, `--color-neutral-600`
+- Spec content rendered via Body atom (no style prop — Body does not accept style). Wrap in `<span style={{ color: 'var(--color-neutral-600)' }}>` to override the inherited neutral-700.
 
 #### Branch
 - Label "Branch" in `--color-neutral-500`
@@ -79,7 +79,7 @@ metrics show "Pending". Client component.
 #### Figma References
 - data-testid="spec-detail-figma"
 - Only rendered when `spec.figma` is a non-empty array
-- Section heading: "Figma" via H2
+- Section heading: "Figma" via H2 (no style prop — H2 does not accept style). Apply `--color-neutral-700` to the figma container div so H2 inherits.
 - Renders each FigmaRef as a named external link: `--color-primary-500`, target="_blank"
 - Layout: vertical list, gap `--spacing-2` (8px)
 

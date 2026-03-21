@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "errors_analyzed": 6,
+  "ab_files_fixed": [],
+  "fixes_applied": [
+    "web/src/app/(app)/specs/page.tsx: Wrapped H1 in <div style={{ marginBottom: '16px' }}> instead of passing style directly to H1 (H1Props does not accept style). Updated .ab to document this constraint.",
+    "web/src/components/molecules/SidePanel/SidePanel.tsx: Moved color: --color-neutral-700 from H2 style prop to parent header div. Updated .ab.",
+    "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.tsx: Moved color: --color-neutral-700 from H2 style prop to parent container div. Updated .ab.",
+    "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx: Added color: --color-neutral-700 to spec-detail-content and spec-detail-figma container divs; removed style from H2/H3; wrapped Body in <span style={{ color: --color-neutral-600 }}>. Updated .ab.",
+    "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx: Wrapped Body (Space label) in <span style={{ color: --color-neutral-500 }}>; wrapped Body (Branch label) in <div style={{ ... }}>. Updated .ab."
+  ],
+  "notes": "All errors were the same root cause: H1, H2, H3, Body, and Display Typography atoms do not accept a style prop. Label does (uses ComponentPropsWithoutRef spread). Fixed by applying styles to wrapper elements or parent containers instead. Build succeeds with no errors.",
+  "next_step": "review_code"
+}

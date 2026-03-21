@@ -123,13 +123,11 @@ export const CreateSpecPanel = ({
           data-testid="create-spec-space-name"
           className="flex items-center gap-2 mb-4"
         >
-          <Body
-            weight="medium"
-            as="span"
-            style={{ color: 'var(--color-neutral-500)' }}
-          >
-            Space
-          </Body>
+          <span style={{ color: 'var(--color-neutral-500)' }}>
+            <Body weight="medium" as="span">
+              Space
+            </Body>
+          </span>
           <Body as="span">{spaceName}</Body>
         </div>
 
@@ -149,16 +147,9 @@ export const CreateSpecPanel = ({
                 data-testid="create-spec-branch-section"
                 style={{ marginTop: '16px' }}
               >
-                <Body
-                  weight="medium"
-                  style={{
-                    color: 'var(--color-neutral-700)',
-                    display: 'block',
-                    marginBottom: '8px',
-                  }}
-                >
-                  Branch
-                </Body>
+                <div style={{ color: 'var(--color-neutral-700)', display: 'block', marginBottom: '8px' }}>
+                  <Body weight="medium">Branch</Body>
+                </div>
                 <SegmentedControl
                   options={BRANCH_MODE_OPTIONS}
                   value={branchMode}

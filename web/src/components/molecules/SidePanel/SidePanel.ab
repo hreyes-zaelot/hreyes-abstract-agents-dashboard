@@ -39,7 +39,7 @@ Client component.
 
 ### Header
 - Horizontal flex container with items centered vertically, justify between
-- Left side: title text rendered via H2 typography atom (if title prop provided), `--color-neutral-700`
+- Left side: title text rendered via H2 typography atom (if title prop provided). Do NOT pass `style` prop to H2 (H2Props does not accept it). Apply `--color-neutral-700` to the header container div instead so it is inherited.
 - Right side: close button (X) using Button atom with variant="icon"
 - Close button has `aria-label="Close panel"`
 - Padding: `--spacing-6` (24px) horizontal, `--spacing-4` (16px) vertical
