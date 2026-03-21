@@ -4,7 +4,6 @@ export * from './CreateSpecPanel';
 export * from './CreateUserForm';
 export * from './GitHubIntegration';
 export * from './LoginForm';
-export * from './PipelineBreakdown';
 export * from './Sidebar';
 export * from './SpecDetailPanel';
 export * from './SpecsList';

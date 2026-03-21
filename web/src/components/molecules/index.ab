@@ -34,3 +34,4 @@ into individual component directories.
 ## Implementation Notes
 - Pure re-export file — no logic, no side effects
 - Uses named re-exports only (no default exports)
+- ONLY export the molecules listed in the Interface section above — do NOT add exports for non-existent modules (e.g., ExecutionReport)

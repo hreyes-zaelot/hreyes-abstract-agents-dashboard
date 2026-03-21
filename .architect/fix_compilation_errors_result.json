@@ -1,8 +1,13 @@
 {
   "success": true,
-  "errors_analyzed": 0,
+  "errors_analyzed": 4,
   "ab_files_fixed": [],
-  "fixes_applied": [],
-  "notes": "Build succeeded for both web/ (Next.js) and api/ (Python). No compilation errors.",
+  "fixes_applied": [
+    "Removed exports for non-existent modules from web/src/components/molecules/index.ts: ExecutionReport, PipelineStepsTable, PipelineSummaryRow (directories exist but are empty)",
+    "Removed export for non-existent module from web/src/components/organisms/index.ts: PipelineBreakdown (directory exists but is empty)",
+    "Updated web/src/components/molecules/index.ab Implementation Notes to prevent translator from adding exports for non-existent modules",
+    "Updated web/src/components/organisms/index.ab Implementation Notes to prevent translator from adding exports for non-existent modules"
+  ],
+  "notes": "All errors were trivial: the translator included re-exports for empty placeholder directories (PipelineStepsTable, PipelineSummaryRow, ExecutionReport, PipelineBreakdown) that have no source files. Fixed directly in generated code and updated .ab Implementation Notes. Both api/ and web/ builds now succeed.",
   "next_step": "review_code"
 }
