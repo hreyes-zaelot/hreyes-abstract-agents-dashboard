@@ -1794,15 +1794,17 @@
       "file_path": "web/src/app/api/github/callback/route.ab",
       "dependencies": [],
       "action": "update",
-      "purpose": "Next.js Route Handler that intercepts the GitHub OAuth provider redirect and forwards to backend"
+      "purpose": "Next.js Route Handler that intercepts the GitHub OAuth provider redirect and forwards to backend",
+      "implementation_file": "web/src/app/api/github/callback/route.test.ts"
     },
     {
       "file_path": "web/src/app/api/github/callback/route.test.ab",
       "dependencies": [
         "web/src/app/api/github/callback/route.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the GitHub OAuth callback Route Handler"
+      "action": "update",
+      "purpose": "Unit tests for the GitHub OAuth callback Route Handler",
+      "implementation_file": "web/src/app/api/github/callback/route.test.ts"
     }
   ]
 }
