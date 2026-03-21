@@ -1,5 +1,5 @@
 {
-  "step": "review_code",
+  "step": "test_and_fix",
   "spec_id": "std-01-standards-alignment",
   "spec_name": "std-01-standards-alignment.spec",
   "iteration": 1,
