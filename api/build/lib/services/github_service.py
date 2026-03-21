@@ -261,7 +261,8 @@ def get_spec_pipeline_detail(
     matching_branch: dict[str, Any] | None = None
     for branch in branches:
         parsed = _parse_spec_id_from_branch(branch["name"])
-        if parsed == spec_id:
+        if f"spec/{spec_id}" == branch["name"][: len(f"spec/{spec_id}")]:
+            print(branch["name"], branch["name"][: len(f"spec/{spec_id}")], f"spec/{spec_id}")
             matching_branch = branch
             break
 
