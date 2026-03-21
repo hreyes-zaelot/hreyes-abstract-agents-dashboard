@@ -8,9 +8,13 @@ source "$(dirname "$0")/_lib/playwright-wrapper.sh"
 SCENARIO_ARTIFACTS="${E2E_ARTIFACTS_DIR:-.artifacts/playwright-cli}/user-creates-spec"
 mkdir -p "$SCENARIO_ARTIFACTS"
 
-# Step 1: Log in as testuser to establish authenticated session
-pwcli open "$E2E_BASE_URL/login" --browser=chromium
-pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'testuser@example.com'); await page.fill('input[name=\"password\"]', 'ValidPassword123'); await page.click('[data-testid=\"login-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+# Step 1: Register a unique user (self-contained — no dependency on seeded users)
+UNIQUE_EMAIL="createspec_$(date +%s)@example.com"
+pwcli open "$E2E_BASE_URL/create-user" --browser=chromium
+pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Create Spec User'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
+pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
 # Step 2: Take initial snapshot (now at /specs after login redirect)
 pwcli snapshot --filename="$SCENARIO_ARTIFACTS/before-create.yaml"
@@ -83,8 +87,8 @@ pwcli run-code "async page => { await page.click('[data-testid=\"markdown-editor
 pwcli run-code "async page => { await page.keyboard.type('This is a test specification created during E2E testing.'); }"
 
 # Step 10: Assert AC7 — Click 'Add Figma file' button and wait for entry row
-pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-add-figma\"]'); await page.waitForSelector('[data-testid^=\"figma-entry-name-\"]', { timeout: 3000 }); }"
-HAS_FIGMA_ENTRY=$(pwcli eval "!!document.querySelector('[data-testid^=\"figma-entry-name-\"]')")
+pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-add-figma\"]'); await page.waitForSelector('[data-testid=\"input-field-figma-name\"]', { timeout: 3000 }); }"
+HAS_FIGMA_ENTRY=$(pwcli eval "!!document.querySelector('[data-testid=\"input-field-figma-name\"]')")
 if ! echo "$HAS_FIGMA_ENTRY" | grep -qw 'true'; then
   echo "[user-creates-spec] FAIL: AC7 — figma entry row not found after clicking Add" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac7.png"

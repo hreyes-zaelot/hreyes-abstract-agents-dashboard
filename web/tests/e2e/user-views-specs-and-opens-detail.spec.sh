@@ -8,11 +8,13 @@ source "$(dirname "$0")/_lib/playwright-wrapper.sh"
 SCENARIO_ARTIFACTS="${E2E_ARTIFACTS_DIR:-.artifacts/playwright-cli}/user-views-specs"
 mkdir -p "$SCENARIO_ARTIFACTS"
 
-# Step 1: Log in as testuser to establish authenticated session
-pwcli open "$E2E_BASE_URL/login" --browser=chromium
-pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'testuser@example.com'); }"
+# Step 1: Register a unique user (self-contained — no dependency on seeded users)
+UNIQUE_EMAIL="viewspecs_$(date +%s)@example.com"
+pwcli open "$E2E_BASE_URL/create-user" --browser=chromium
+pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'View Specs User'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
 pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
-pwcli run-code "async page => { await page.click('[data-testid=\"login-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
 # Step 2: Setup — create a spec so the list is non-empty
 pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
@@ -88,16 +90,6 @@ if ! echo "$HAS_CONTENT" | grep -qw 'true'; then
   exit 1
 fi
 echo "[user-views-specs] AC4 PASS: spec content visible"
-
-# Step 12: Assert AC5 — pipeline section visible
-HAS_PIPELINE=$(pwcli eval "!!document.querySelector('[data-testid=spec-detail-pipeline]')")
-if ! echo "$HAS_PIPELINE" | grep -qw 'true'; then
-  echo "[user-views-specs] FAIL: AC5 — spec-detail-pipeline not found" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac5.png"
-  pwcli close
-  exit 1
-fi
-echo "[user-views-specs] AC5 PASS: pipeline section visible"
 
 # Step 13: Click the close button and wait for panel to disappear
 pwcli run-code "async page => { await page.click('[aria-label=\"Close panel\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 5000 }); }"

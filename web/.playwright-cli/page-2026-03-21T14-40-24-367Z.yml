@@ -1,0 +1,50 @@
+- generic [ref=e2]:
+  - generic [ref=e7]:
+    - generic [ref=e8]:
+      - generic [ref=e10]: SR
+      - generic [ref=e11]: SpecRun
+    - generic [ref=e12]:
+      - paragraph [ref=e13]: QA testing,
+      - paragraph [ref=e14]: streamlined.
+    - paragraph [ref=e15]: Run your end-to-end specs faster with AI-powered test generation, smart retries, and real-time reporting.
+    - list [ref=e16]:
+      - listitem [ref=e17]:
+        - img [ref=e18]
+        - generic [ref=e20]: AI-generated test scenarios
+      - listitem [ref=e21]:
+        - img [ref=e22]
+        - generic [ref=e24]: Parallel spec execution
+      - listitem [ref=e25]:
+        - img [ref=e26]
+        - generic [ref=e28]: Instant failure analysis
+    - generic [ref=e29]:
+      - img "lightning" [ref=e31]: ⚡
+      - generic [ref=e32]:
+        - paragraph [ref=e33]: 3 runs completed today
+        - paragraph [ref=e34]: 12 specs passed · 0 failed
+  - generic [ref=e36]:
+    - generic [ref=e37]:
+      - heading "Create account" [level=1] [ref=e38]
+      - paragraph [ref=e39]: Set up your SpecRun account
+    - generic [ref=e40]:
+      - generic [ref=e41]:
+        - generic [ref=e43]: Name
+        - textbox "Name" [ref=e45]:
+          - /placeholder: Jane Smith
+      - generic [ref=e46]:
+        - generic [ref=e48]: Email address
+        - textbox "Email address" [ref=e50]:
+          - /placeholder: alex@acme.com
+      - generic [ref=e51]:
+        - generic [ref=e53]: Password
+        - generic [ref=e54]:
+          - textbox "Password" [ref=e55]:
+            - /placeholder: At least 8 characters
+          - button "Show password" [ref=e57]:
+            - img [ref=e58]
+      - button "Create Account" [disabled]:
+        - generic: Create Account
+    - paragraph [ref=e61]:
+      - text: Already have an account?
+      - link "Sign in" [ref=e62] [cursor=pointer]:
+        - /url: /login

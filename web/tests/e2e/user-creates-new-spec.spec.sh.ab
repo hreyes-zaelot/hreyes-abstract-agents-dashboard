@@ -11,7 +11,7 @@ markdown editor and space context display.
 web/src/app/(app)/specs/page.tsx, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx, web/src/components/molecules/SidePanel/SidePanel.tsx, web/src/components/molecules/MarkdownEditor/MarkdownEditor.tsx, api/src/api/spec_routes.py, api/src/services/spec_service.py, api/src/repositories/spec_repository.py
 
 ## Business Actor
-Authenticated user (logged in, wants to create a spec)
+Self-registered user (registers with unique email and auto-logs in — no dependency on seeded users)
 
 ## Business Goal
 Create a new spec with a title, markdown content, optional branch selection, optional depends-on
@@ -69,7 +69,7 @@ spec, and optional Figma file references
 - For content input, use run-code to click into the editor content area and type text
 
 ## Steps
-1. Log in: open $E2E_BASE_URL/login, fill email=testuser@example.com and password=ValidPassword123 using run-code page.fill, click [data-testid=login-submit-button] and waitForLoadState networkidle
+1. Register unique user: UNIQUE_EMAIL="createspec_$(date +%s)@example.com", open $E2E_BASE_URL/create-user, fill name="Create Spec User", email=$UNIQUE_EMAIL, password="ValidPassword123" using run-code page.fill, click [data-testid=create-user-submit-button] and waitForLoadState networkidle
 2. Take initial snapshot -> $E2E_ARTIFACTS_DIR/user-creates-spec/before-create.yaml
 3. Assert AC1: Create button visible — use grep -qw 'true' on eval "!!document.querySelector('[data-testid=specs-create-button]')"
 4. Click Create button and wait for panel: run-code click+waitForSelector('[data-testid=create-spec-panel]')
@@ -79,7 +79,7 @@ spec, and optional Figma file references
 8. Assert AC4: Submit button disabled initially — use grep -qw 'true' on eval "document.querySelector('[data-testid=create-spec-submit]').disabled"
 8. Fill Title using run-code page.fill('input[name="title"]', 'E2E Test Spec')
 9. Fill Content: click into the markdown editor content area and type text — run-code page.click('[data-testid="markdown-editor-content"]') then run-code page.keyboard.type('This is a test specification...')
-10. Assert AC7: Click 'Add Figma file' button (data-testid="create-spec-add-figma") — run-code click and waitForSelector to confirm a figma entry row appears
+10. Assert AC7: Click 'Add Figma file' button (data-testid="create-spec-add-figma") — run-code click and waitForSelector('[data-testid="input-field-figma-name"]') to confirm a figma entry row appears (InputField renders data-testid=input-field-{name}, not forwarded from props — use input-field-figma-name)
 11. Fill Figma Link first, leave Name empty — run-code page.fill on the Link input of the figma entry with 'https://figma.com/design/test123'
 12. Assert AC8: Submit button disabled with incomplete figma — use grep -qw 'true' on eval "document.querySelector('[data-testid=create-spec-submit]').disabled"
 13. Fill Figma Name — run-code page.fill on the Name input of the figma entry with 'Hero Design'
