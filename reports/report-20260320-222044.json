@@ -1,0 +1,173 @@
+{
+  "started_at": "2026-03-20T21:26:59.243409",
+  "completed_at": "2026-03-20T22:20:44.777798",
+  "duration_seconds": 3225.534389,
+  "status": "success",
+  "solution_dir": "./dashboard",
+  "specs_processed": [],
+  "stages": [
+    {
+      "stage_name": "Initialization",
+      "status": "success",
+      "started_at": "2026-03-20T21:26:59.243775",
+      "completed_at": "2026-03-20T21:26:59.243822",
+      "duration_seconds": 4.7e-05,
+      "details": {},
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Load Specifications",
+      "status": "success",
+      "started_at": "2026-03-20T21:26:59.568436",
+      "completed_at": "2026-03-20T21:26:59.578493",
+      "duration_seconds": 0.010057,
+      "details": {
+        "specs_count": 14
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Load Current State",
+      "status": "success",
+      "started_at": "2026-03-20T21:26:59.813162",
+      "completed_at": "2026-03-20T21:28:28.212804",
+      "duration_seconds": 88.399642,
+      "details": {
+        "ab_files": 173,
+        "templates": 0,
+        "technologies": []
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Load External Context",
+      "status": "success",
+      "started_at": "2026-03-20T21:28:28.483248",
+      "completed_at": "2026-03-20T21:28:28.609826",
+      "duration_seconds": 0.126578,
+      "details": {
+        "figma_sources": 0
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Planning - sp-13-github-pipeline-status.spec",
+      "status": "success",
+      "started_at": "2026-03-20T21:28:28.610672",
+      "completed_at": "2026-03-20T21:37:27.672856",
+      "duration_seconds": 539.062184,
+      "details": {
+        "files_planned": 52
+      },
+      "errors": [],
+      "tokens": 392450
+    },
+    {
+      "stage_name": "Generate .ab Files",
+      "status": "success",
+      "started_at": "2026-03-20T21:37:27.870010",
+      "completed_at": "2026-03-20T21:45:54.078935",
+      "duration_seconds": 506.208925,
+      "details": {
+        "ab_files": 52
+      },
+      "errors": [],
+      "tokens": 876479
+    },
+    {
+      "stage_name": "Translate to Code (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T21:45:54.586369",
+      "completed_at": "2026-03-20T22:10:25.618472",
+      "duration_seconds": 1471.032103,
+      "details": {},
+      "errors": [],
+      "tokens": 191730
+    },
+    {
+      "stage_name": "Validate Mapping (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T22:10:26.107748",
+      "completed_at": "2026-03-20T22:10:26.108451",
+      "duration_seconds": 0.000703,
+      "details": {},
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Lint Code (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T22:10:26.209967",
+      "completed_at": "2026-03-20T22:10:41.112468",
+      "duration_seconds": 14.902501,
+      "details": {
+        "issues": 0
+      },
+      "errors": [],
+      "tokens": 67755
+    },
+    {
+      "stage_name": "Build & Fix Compilation (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T22:10:41.231708",
+      "completed_at": "2026-03-20T22:14:24.673040",
+      "duration_seconds": 223.441332,
+      "details": {},
+      "errors": [],
+      "tokens": 1243214
+    },
+    {
+      "stage_name": "Test & Fix (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T22:14:24.975060",
+      "completed_at": "2026-03-20T22:19:04.874426",
+      "duration_seconds": 279.899366,
+      "details": {},
+      "errors": [],
+      "tokens": 1026991
+    },
+    {
+      "stage_name": "E2E Test & Fix (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-20T22:19:05.265613",
+      "completed_at": "2026-03-20T22:19:17.966875",
+      "duration_seconds": 12.701262,
+      "details": {},
+      "errors": [],
+      "tokens": 53778
+    },
+    {
+      "stage_name": "Generate Final Report",
+      "status": "success",
+      "started_at": "2026-03-20T22:19:18.316928",
+      "completed_at": "2026-03-20T22:20:44.613663",
+      "duration_seconds": 86.296735,
+      "details": {},
+      "errors": [],
+      "tokens": 203313
+    }
+  ],
+  "files_created": [],
+  "files_updated": [],
+  "git_branch": null,
+  "token_usage": {
+    "input": 3905106,
+    "output": 82849,
+    "total": 4055710
+  },
+  "summary": "\u2705 Pipeline completed successfully!\n\nProcessed 0 spec file(s)\nCreated 0 file(s)\nUpdated 0 file(s)\nExecuted 13 stage(s)",
+  "tokens_by_skill": {
+    "plan": 392450,
+    "generate_ab_files": 876479,
+    "translate_ab_to_code": 191730,
+    "lint_code": 67755,
+    "fix_compilation_errors": 1243214,
+    "test_and_fix": 1026991,
+    "e2e_test_and_fix": 53778,
+    "final_report": 203313
+  }
+}

@@ -1,4 +1,0 @@
-
-> template@0.1.0 type-check /Users/ramiro/Projects/Zaelot Tools/abstract-agents/dashboard/web
-> tsc --noEmit
-
