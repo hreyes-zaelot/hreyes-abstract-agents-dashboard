@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { PipelineListData } from '@/api/github';
 import type { MergedSpecListItem } from '@/api/specs';
 import { SpecsList } from '../SpecsList';
 
@@ -198,5 +199,67 @@ describe('SpecsList', () => {
     );
     expect(screen.getAllByTestId('spec-card')).toHaveLength(1);
     expect(screen.queryByTestId('specs-list-empty')).toBeNull();
+  });
+
+  it('renders pipeline column headers when showPipelineColumns=true', () => {
+    render(
+      <SpecsList
+        {...defaultProps}
+        specs={[[mockDbSpec1]]}
+        showPipelineColumns={true}
+        pipelineDataMap={{}}
+      />
+    );
+    expect(screen.getByText('Pipeline Step')).toBeInTheDocument();
+    expect(screen.getByText('Step Status')).toBeInTheDocument();
+    expect(screen.getByText('Iteration')).toBeInTheDocument();
+  });
+
+  it('does not render pipeline headers when showPipelineColumns=false', () => {
+    render(
+      <SpecsList
+        {...defaultProps}
+        specs={[[mockDbSpec1]]}
+        showPipelineColumns={false}
+      />
+    );
+    expect(screen.queryByText('Pipeline Step')).not.toBeInTheDocument();
+    expect(screen.queryByText('Step Status')).not.toBeInTheDocument();
+  });
+
+  it('passes correct pipelineData to each SpecCard', () => {
+    const mockPipelineData: PipelineListData = {
+      step: 'plan',
+      status: 'success',
+      iteration: 2,
+    };
+    render(
+      <SpecsList
+        {...defaultProps}
+        specs={[[mockDbSpec1]]}
+        showPipelineColumns={true}
+        pipelineDataMap={{ 'spec-001': mockPipelineData }}
+      />
+    );
+    // The pipeline step should be shown in the card
+    expect(screen.getByTestId('spec-card-pipeline-step')).toBeInTheDocument();
+    expect(screen.getByTestId('spec-card-pipeline-step').textContent).toBe(
+      'plan'
+    );
+  });
+
+  it('specs without pipeline data get undefined', () => {
+    render(
+      <SpecsList
+        {...defaultProps}
+        specs={[[mockDbSpec1]]}
+        showPipelineColumns={true}
+        pipelineDataMap={{}}
+      />
+    );
+    // pipeline step column shows dash when no data
+    expect(screen.getByTestId('spec-card-pipeline-step').textContent).toMatch(
+      /[—-]/
+    );
   });
 });

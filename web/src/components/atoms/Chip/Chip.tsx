@@ -9,46 +9,110 @@ export interface ChipProps {
     | 'in-progress'
     | 'ready-for-review'
     | 'need-attention'
-    | 'done';
+    | 'done'
+    | 'success'
+    | 'needs_work'
+    | 'failure'
+    | 'partial'
+    | 'skip'
+    | 'in_progress'
+    | 'pending';
   selected?: boolean;
   disabled?: boolean;
   onRemove?: () => void;
   children: ReactNode;
 }
 
-type Status = ChipProps['status'];
+type BaseStatus =
+  | 'backlog'
+  | 'in-progress'
+  | 'ready-for-review'
+  | 'need-attention'
+  | 'done';
+type StepStatus =
+  | 'success'
+  | 'needs_work'
+  | 'failure'
+  | 'partial'
+  | 'skip'
+  | 'in_progress'
+  | 'pending';
 
-interface StatusStyle {
+const STEP_STATUSES = new Set<ChipProps['status']>([
+  'success',
+  'needs_work',
+  'failure',
+  'partial',
+  'skip',
+  'in_progress',
+  'pending',
+]);
+
+interface BaseStatusStyle {
   container: string;
   dot: string;
   text: string;
 }
 
-const statusStyles: Record<Status, StatusStyle> = {
+const baseStatusStyles: Record<BaseStatus, BaseStatusStyle> = {
   backlog: {
-    container: 'bg-neutral-50 border-neutral-200',
+    container: 'bg-neutral-50 border border-neutral-200',
     dot: 'bg-neutral-400',
     text: 'text-neutral-500',
   },
   'in-progress': {
-    container: 'bg-blue-50 border-blue-200',
+    container: 'bg-blue-50 border border-blue-200',
     dot: 'bg-blue-500',
     text: 'text-blue-700',
   },
   'ready-for-review': {
-    container: 'bg-violet-50 border-violet-200',
+    container: 'bg-violet-50 border border-violet-200',
     dot: 'bg-violet-500',
     text: 'text-violet-700',
   },
   'need-attention': {
-    container: 'bg-red-50 border-red-200',
+    container: 'bg-red-50 border border-red-200',
     dot: 'bg-red-500',
     text: 'text-red-700',
   },
   done: {
-    container: 'bg-green-50 border-green-200',
+    container: 'bg-green-50 border border-green-200',
     dot: 'bg-green-500',
     text: 'text-green-700',
+  },
+};
+
+const stepStatusStyles: Record<
+  StepStatus,
+  { container: string; text: string }
+> = {
+  success: {
+    container: 'bg-green-500/15',
+    text: 'text-green-500',
+  },
+  needs_work: {
+    container: 'bg-yellow-500/15',
+    text: 'text-yellow-500',
+  },
+  failure: {
+    container: 'bg-red-500/15',
+    text: 'text-red-500',
+  },
+  partial: {
+    container: 'bg-yellow-500/15',
+    text: 'text-yellow-500',
+  },
+  skip: {
+    container: 'bg-neutral-700',
+    text: 'text-neutral-400',
+  },
+  in_progress: {
+    container: 'bg-primary-400/15',
+    text: 'text-primary-400',
+  },
+  pending: {
+    container: 'bg-neutral-700',
+    text: 'text-neutral-500',
   },
 };
 
@@ -59,14 +123,27 @@ export const Chip = ({
   onRemove,
   children,
 }: ChipProps) => {
-  const styles = statusStyles[status];
-  const borderWidth = selected ? 'border-2' : 'border';
-  const disabledClasses = disabled ? ' opacity-50' : '';
+  const disabledClasses = disabled ? ' opacity-50 pointer-events-none' : '';
+
+  if (STEP_STATUSES.has(status)) {
+    const styles = stepStatusStyles[status as StepStatus];
+    return (
+      <span
+        data-testid="chip"
+        className={`inline-flex items-center rounded-full py-1 px-3 text-xs font-semibold ${styles.container} ${styles.text}${disabledClasses}`}
+      >
+        {children}
+      </span>
+    );
+  }
+
+  const styles = baseStatusStyles[status as BaseStatus];
+  const borderWidth = selected ? 'border-2' : '';
 
   return (
     <span
       data-testid="chip"
-      className={`inline-flex items-center gap-1.5 rounded-full ${borderWidth} ${styles.container} ${styles.text} py-1.5 px-2${disabledClasses}`}
+      className={`inline-flex items-center gap-1.5 rounded-full ${styles.container} ${styles.text} py-1.5 px-2${selected ? ` ${borderWidth}` : ''}${disabledClasses}`}
     >
       <span
         className={`h-1.5 w-1.5 rounded-full ${styles.dot}`}

@@ -1,0 +1,80 @@
+'use client';
+
+import { useEffect, useId } from 'react';
+import { Button } from '@/components/atoms/Button';
+
+export interface ConfirmDialogProps {
+  isOpen: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  variant?: 'default' | 'destructive';
+}
+
+export const ConfirmDialog = ({
+  isOpen,
+  onConfirm,
+  onCancel,
+  title,
+  message,
+  confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
+  variant = 'default',
+}: ConfirmDialogProps) => {
+  const titleId = useId();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [isOpen, onCancel]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      data-testid="confirm-dialog"
+      className="fixed inset-0 z-50 flex items-center justify-center"
+    >
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
+
+      {/* Dialog box */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative z-10 w-full max-w-md rounded-lg border border-neutral-700 bg-neutral-800 p-5"
+      >
+        <h2 id={titleId} className="text-white font-semibold text-base">
+          {title}
+        </h2>
+        <p className="mt-2 text-neutral-400 text-sm">{message}</p>
+        <div className="mt-5 flex justify-end gap-3">
+          <Button variant="secondary" onClick={onCancel}>
+            {cancelLabel}
+          </Button>
+          {variant === 'destructive' ? (
+            <button
+              type="button"
+              onClick={onConfirm}
+              className="rounded px-4 py-2 text-sm font-semibold bg-red-600 text-white hover:bg-red-700 transition-colors"
+            >
+              {confirmLabel}
+            </button>
+          ) : (
+            <Button variant="primary" onClick={onConfirm}>
+              {confirmLabel}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

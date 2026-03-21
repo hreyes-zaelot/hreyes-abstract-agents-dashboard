@@ -18,7 +18,6 @@ vi.mock('@/store/auth', () => ({
 import type { UserResponse } from '@/api/auth/types';
 import { useAuthStore } from '@/store/auth';
 
-
 const mockUser: UserResponse = {
   id: '1',
   name: 'John Smith',

@@ -1,0 +1,413 @@
+"""Integration tests for GitHub routes covering OAuth flow, repository operations, and pipeline status."""
+
+from __future__ import annotations
+
+from unittest.mock import patch
+
+import bcrypt
+import pytest
+from flask.testing import FlaskClient
+
+from src.app import create_app
+from src.core.config import AppConfig
+from src.core.database import db
+from src.models.user import User
+
+
+@pytest.fixture
+def app():
+    """Create Flask app configured for tests with an in-memory SQLite database."""
+    config = AppConfig(
+        testing=True,
+        debug=False,
+        github_client_id="test-client-id",
+        github_client_secret="test-client-secret",
+        github_redirect_uri="http://localhost:3000/api/github/callback",
+    )
+    return create_app(config)
+
+
+@pytest.fixture
+def client(app) -> FlaskClient:
+    """Create Flask test client."""
+    with app.test_client() as test_client:
+        yield test_client
+
+
+@pytest.fixture
+def seed_user(app):
+    """Insert a known user into the test database."""
+    with app.app_context():
+        password_hash = bcrypt.hashpw(
+            b"correct-password", bcrypt.gensalt()
+        ).decode("utf-8")
+        user = User(
+            name="Test User",
+            email="test@example.com",
+            password_hash=password_hash,
+        )
+        db.session.add(user)
+        db.session.commit()
+        yield user
+        db.session.delete(user)
+        db.session.commit()
+
+
+@pytest.fixture
+def seed_user_with_github(app):
+    """Insert a user with GitHub fields populated."""
+    with app.app_context():
+        password_hash = bcrypt.hashpw(
+            b"correct-password", bcrypt.gensalt()
+        ).decode("utf-8")
+        user = User(
+            name="GitHub User",
+            email="github@example.com",
+            password_hash=password_hash,
+            github_access_token="gho_test_token",
+            github_username="octocat",
+            selected_repository="octocat/my-project",
+        )
+        db.session.add(user)
+        db.session.commit()
+        yield user
+        db.session.delete(user)
+        db.session.commit()
+
+
+def _get_access_token(client: FlaskClient, email: str, password: str) -> str:
+    """Helper to login and return JWT access token."""
+    resp = client.post(
+        "/api/auth/login",
+        json={"email": email, "password": password},
+    )
+    assert resp.status_code == 200, f"Login failed: {resp.get_json()}"
+    return resp.get_json()["access_token"]
+
+
+# ---------------------------------------------------------------------------
+# GET /api/github/status
+# ---------------------------------------------------------------------------
+
+
+def test_get_status_not_connected(client: FlaskClient, seed_user) -> None:
+    """Status endpoint returns connected=false when no GitHub token is set."""
+    token = _get_access_token(client, "test@example.com", "correct-password")
+    response = client.get(
+        "/api/github/status",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["connected"] is False
+    assert data["username"] is None
+    assert data["selected_repository"] is None
+
+
+def test_get_status_connected(client: FlaskClient, seed_user_with_github) -> None:
+    """Status endpoint returns connected=true with username and repo when GitHub is linked."""
+    token = _get_access_token(client, "github@example.com", "correct-password")
+    response = client.get(
+        "/api/github/status",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["connected"] is True
+    assert data["username"] == "octocat"
+    assert data["selected_repository"] == "octocat/my-project"
+
+
+# ---------------------------------------------------------------------------
+# GET /api/github/connect
+# ---------------------------------------------------------------------------
+
+
+def test_get_connect_returns_oauth_url(client: FlaskClient, seed_user) -> None:
+    """Connect endpoint returns OAuth URL with required parameters."""
+    token = _get_access_token(client, "test@example.com", "correct-password")
+    response = client.get(
+        "/api/github/connect",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    data = response.get_json()
+    assert "url" in data
+    assert "github.com/login/oauth/authorize" in data["url"]
+    assert "test-client-id" in data["url"]
+    assert "repo" in data["url"]
+    assert "state=" in data["url"]
+
+
+# ---------------------------------------------------------------------------
+# GET /api/github/callback
+# ---------------------------------------------------------------------------
+
+
+def test_callback_exchanges_code_and_stores_token(
+    client: FlaskClient, seed_user, app
+) -> None:
+    """Callback endpoint exchanges code for token, stores it, and redirects to /settings."""
+    token = _get_access_token(client, "test@example.com", "correct-password")
+
+    # First get a valid state
+    connect_resp = client.get(
+        "/api/github/connect",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert connect_resp.status_code == 200
+    url = connect_resp.get_json()["url"]
+    # Extract state from URL
+    state = url.split("state=")[1].split("&")[0]
+
+    with (
+        patch("src.services.github_service.exchange_code_for_token") as mock_exchange,
+        patch("src.services.github_service.get_user_info") as mock_user_info,
+    ):
+        mock_exchange.return_value = "gho_test_token"
+        mock_user_info.return_value = "testuser"
+
+        response = client.get(
+            f"/api/github/callback?code=test_code&state={state}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 302
+
+    # Verify DB was updated
+    with app.app_context():
+        user = User.query.filter_by(email="test@example.com").first()
+        assert user.github_access_token == "gho_test_token"
+        assert user.github_username == "testuser"
+
+
+def test_callback_rejects_invalid_state(client: FlaskClient, seed_user) -> None:
+    """Callback with invalid state returns HTTP 400."""
+    token = _get_access_token(client, "test@example.com", "correct-password")
+    response = client.get(
+        "/api/github/callback?code=test_code&state=invalid_state_xyz",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 400
+
+
+# ---------------------------------------------------------------------------
+# POST /api/github/disconnect
+# ---------------------------------------------------------------------------
+
+
+def test_disconnect_clears_github_fields(
+    client: FlaskClient, seed_user_with_github, app
+) -> None:
+    """Disconnect endpoint clears GitHub fields and returns 200."""
+    token = _get_access_token(client, "github@example.com", "correct-password")
+    response = client.post(
+        "/api/github/disconnect",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+
+    with app.app_context():
+        user = User.query.filter_by(email="github@example.com").first()
+        assert user.github_access_token is None
+        assert user.github_username is None
+        assert user.selected_repository is None
+
+
+# ---------------------------------------------------------------------------
+# GET /api/github/repositories
+# ---------------------------------------------------------------------------
+
+
+def test_get_repositories_returns_list(
+    client: FlaskClient, seed_user_with_github
+) -> None:
+    """Repositories endpoint returns list when GitHub is connected."""
+    token = _get_access_token(client, "github@example.com", "correct-password")
+
+    mock_repos = [
+        {"full_name": "octocat/hello-world", "private": False, "default_branch": "main"},
+        {"full_name": "octocat/another-repo", "private": True, "default_branch": "main"},
+    ]
+
+    with patch("src.services.github_service.list_repositories") as mock_list:
+        mock_list.return_value = mock_repos
+        response = client.get(
+            "/api/github/repositories",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 200
+    data = response.get_json()
+    assert isinstance(data, list)
+    assert len(data) == 2
+    assert data[0]["full_name"] == "octocat/hello-world"
+
+
+def test_get_repositories_requires_connection(
+    client: FlaskClient, seed_user
+) -> None:
+    """Repositories endpoint returns 400 when not connected."""
+    token = _get_access_token(client, "test@example.com", "correct-password")
+    response = client.get(
+        "/api/github/repositories",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 400
+
+
+# ---------------------------------------------------------------------------
+# PUT /api/github/repository
+# ---------------------------------------------------------------------------
+
+
+def test_put_repository_stores_selection(
+    client: FlaskClient, seed_user_with_github, app
+) -> None:
+    """Repository selection endpoint stores the selection and returns 200."""
+    token = _get_access_token(client, "github@example.com", "correct-password")
+    response = client.put(
+        "/api/github/repository",
+        json={"repository": "octocat/hello-world"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["selected_repository"] == "octocat/hello-world"
+
+    with app.app_context():
+        user = User.query.filter_by(email="github@example.com").first()
+        assert user.selected_repository == "octocat/hello-world"
+
+
+def test_put_repository_rejects_empty_string(
+    client: FlaskClient, seed_user_with_github
+) -> None:
+    """Repository selection endpoint returns 422 for empty repository string."""
+    token = _get_access_token(client, "github@example.com", "correct-password")
+    response = client.put(
+        "/api/github/repository",
+        json={"repository": ""},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# GET /api/github/pipeline/specs
+# ---------------------------------------------------------------------------
+
+
+def test_get_pipeline_specs_returns_summary(
+    client: FlaskClient, seed_user_with_github
+) -> None:
+    """Pipeline specs endpoint returns summary dict keyed by spec_id."""
+    token = _get_access_token(client, "github@example.com", "correct-password")
+
+    mock_summary = {
+        "SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1},
+        "SP-02": {"step": "build", "status": "RUNNING", "iteration": 2},
+    }
+
+    with patch("src.services.github_service.get_specs_pipeline_summary") as mock_fn:
+        mock_fn.return_value = mock_summary
+        response = client.get(
+            "/api/github/pipeline/specs",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 200
+    data = response.get_json()
+    assert "SP-01" in data
+    assert data["SP-01"]["step"] == "plan"
+    assert data["SP-02"]["iteration"] == 2
+
+
+# ---------------------------------------------------------------------------
+# GET /api/github/pipeline/specs/<spec_id>
+# ---------------------------------------------------------------------------
+
+
+def test_get_pipeline_spec_detail_returns_full_data(
+    client: FlaskClient, seed_user_with_github
+) -> None:
+    """Pipeline spec detail endpoint returns full pipeline data for a spec."""
+    token = _get_access_token(client, "github@example.com", "correct-password")
+
+    mock_detail = {
+        "pipeline_state": {
+            "step": "plan",
+            "spec_id": "SP-01",
+            "spec_name": "Feature Spec",
+            "iteration": 1,
+            "status": "in_progress",
+            "branch_name": "spec/SP-01-feature",
+        },
+        "step_results": {
+            "initialize": {
+                "status": "success",
+                "next_step": "load_specs",
+                "data": {},
+                "error": None,
+                "actual_tokens": 300,
+                "input_tokens": 100,
+                "output_tokens": 200,
+                "total_cost_usd": 0.005,
+            }
+        },
+        "report": None,
+    }
+
+    with patch("src.services.github_service.get_spec_pipeline_detail") as mock_fn:
+        mock_fn.return_value = mock_detail
+        response = client.get(
+            "/api/github/pipeline/specs/SP-01",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 200
+    data = response.get_json()
+    assert "pipeline_state" in data
+    assert "step_results" in data
+    assert "report" in data
+
+
+def test_get_pipeline_spec_detail_not_found(
+    client: FlaskClient, seed_user_with_github
+) -> None:
+    """Pipeline spec detail endpoint returns 404 when spec not found."""
+    token = _get_access_token(client, "github@example.com", "correct-password")
+
+    with patch("src.services.github_service.get_spec_pipeline_detail") as mock_fn:
+        mock_fn.return_value = None
+        response = client.get(
+            "/api/github/pipeline/specs/SP-99",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+
+    assert response.status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# JWT enforcement
+# ---------------------------------------------------------------------------
+
+
+def test_all_endpoints_require_jwt(client: FlaskClient) -> None:
+    """All GitHub endpoints return 401 when no Authorization header is provided."""
+    endpoints = [
+        ("GET", "/api/github/status"),
+        ("GET", "/api/github/connect"),
+        ("GET", "/api/github/callback"),
+        ("POST", "/api/github/disconnect"),
+        ("GET", "/api/github/repositories"),
+        ("PUT", "/api/github/repository"),
+        ("GET", "/api/github/pipeline/specs"),
+        ("GET", "/api/github/pipeline/specs/SP-01"),
+    ]
+
+    for method, path in endpoints:
+        response = client.open(path, method=method)
+        assert response.status_code == 401, (
+            f"{method} {path} should return 401 but got {response.status_code}"
+        )

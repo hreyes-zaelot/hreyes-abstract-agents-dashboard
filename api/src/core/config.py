@@ -42,6 +42,17 @@ class AppConfig:
             "COMPLETED_SPECS_PATH", "./.architect/completed_specs.json"
         )
     )
+    github_client_id: str = field(
+        default_factory=lambda: os.environ.get("GITHUB_CLIENT_ID", "")
+    )
+    github_client_secret: str = field(
+        default_factory=lambda: os.environ.get("GITHUB_CLIENT_SECRET", "")
+    )
+    github_redirect_uri: str = field(
+        default_factory=lambda: os.environ.get(
+            "GITHUB_REDIRECT_URI", "http://localhost:3000/api/github/callback"
+        )
+    )
 
 
 def load_config() -> AppConfig:
@@ -70,5 +81,10 @@ def load_config() -> AppConfig:
         specs_folder_dir=os.environ.get("SPECS_FOLDER_DIR", "./specs"),
         completed_specs_path=os.environ.get(
             "COMPLETED_SPECS_PATH", "./.architect/completed_specs.json"
+        ),
+        github_client_id=os.environ.get("GITHUB_CLIENT_ID", ""),
+        github_client_secret=os.environ.get("GITHUB_CLIENT_SECRET", ""),
+        github_redirect_uri=os.environ.get(
+            "GITHUB_REDIRECT_URI", "http://localhost:3000/api/github/callback"
         ),
     )

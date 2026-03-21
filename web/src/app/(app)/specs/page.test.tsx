@@ -16,9 +16,19 @@ vi.mock('@/hooks/mutations/useCreateSpec', () => ({
   useCreateSpec: vi.fn(),
 }));
 
+vi.mock('@/hooks/queries/useGitHubConnection', () => ({
+  useGitHubConnection: vi.fn(),
+}));
+
+vi.mock('@/hooks/queries/useSpecsPipelineData', () => ({
+  useSpecsPipelineData: vi.fn(),
+}));
+
 import { useCreateSpec } from '@/hooks/mutations/useCreateSpec';
+import { useGitHubConnection } from '@/hooks/queries/useGitHubConnection';
 import { useMergedSpecs } from '@/hooks/queries/useMergedSpecs';
 import { useSpec } from '@/hooks/queries/useSpec';
+import { useSpecsPipelineData } from '@/hooks/queries/useSpecsPipelineData';
 
 const mockDbSpec: MergedSpecListItem = {
   id: 'spec-001',
@@ -67,6 +77,22 @@ const defaultUseCreateSpec = {
   reset: vi.fn(),
 };
 
+const defaultUseGitHubConnection = {
+  data: {
+    connected: false,
+    username: undefined,
+    selected_repository: undefined,
+  },
+  isLoading: false,
+  isError: false,
+};
+
+const defaultUseSpecsPipelineData = {
+  data: undefined,
+  isLoading: false,
+  isError: false,
+};
+
 beforeAll(() => {
   const mockObserver = {
     observe: vi.fn(),
@@ -83,17 +109,31 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
+const setupDefaultMocks = () => {
+  vi.mocked(useMergedSpecs).mockReturnValue(
+    defaultUseMergedSpecs as unknown as ReturnType<typeof useMergedSpecs>
+  );
+  vi.mocked(useSpec).mockReturnValue(
+    defaultUseSpec as unknown as ReturnType<typeof useSpec>
+  );
+  vi.mocked(useCreateSpec).mockReturnValue(
+    defaultUseCreateSpec as unknown as ReturnType<typeof useCreateSpec>
+  );
+  vi.mocked(useGitHubConnection).mockReturnValue(
+    defaultUseGitHubConnection as unknown as ReturnType<
+      typeof useGitHubConnection
+    >
+  );
+  vi.mocked(useSpecsPipelineData).mockReturnValue(
+    defaultUseSpecsPipelineData as unknown as ReturnType<
+      typeof useSpecsPipelineData
+    >
+  );
+};
+
 describe('SpecsPage', () => {
   it('renders the page with Create button and specs list', () => {
-    vi.mocked(useMergedSpecs).mockReturnValue(
-      defaultUseMergedSpecs as unknown as ReturnType<typeof useMergedSpecs>
-    );
-    vi.mocked(useSpec).mockReturnValue(
-      defaultUseSpec as unknown as ReturnType<typeof useSpec>
-    );
-    vi.mocked(useCreateSpec).mockReturnValue(
-      defaultUseCreateSpec as unknown as ReturnType<typeof useCreateSpec>
-    );
+    setupDefaultMocks();
 
     render(<SpecsPage />);
     expect(screen.getByText('Specs')).toBeInTheDocument();
@@ -102,50 +142,34 @@ describe('SpecsPage', () => {
   });
 
   it('renders loading state while data is loading', () => {
+    setupDefaultMocks();
     vi.mocked(useMergedSpecs).mockReturnValue({
       ...defaultUseMergedSpecs,
       isLoading: true,
       dbSpecPages: [],
     } as unknown as ReturnType<typeof useMergedSpecs>);
-    vi.mocked(useSpec).mockReturnValue(
-      defaultUseSpec as unknown as ReturnType<typeof useSpec>
-    );
-    vi.mocked(useCreateSpec).mockReturnValue(
-      defaultUseCreateSpec as unknown as ReturnType<typeof useCreateSpec>
-    );
 
     render(<SpecsPage />);
-    // Page renders (no crash); empty specs list
     expect(screen.getByTestId('specs-page')).toBeInTheDocument();
   });
 
   it('renders specs list with both DB and folder-only specs', () => {
+    setupDefaultMocks();
     vi.mocked(useMergedSpecs).mockReturnValue({
       ...defaultUseMergedSpecs,
       folderOnlySpecs: [mockFolderSpec],
     } as unknown as ReturnType<typeof useMergedSpecs>);
-    vi.mocked(useSpec).mockReturnValue(
-      defaultUseSpec as unknown as ReturnType<typeof useSpec>
-    );
-    vi.mocked(useCreateSpec).mockReturnValue(
-      defaultUseCreateSpec as unknown as ReturnType<typeof useCreateSpec>
-    );
 
     render(<SpecsPage />);
     expect(screen.getAllByTestId('spec-card')).toHaveLength(2);
   });
 
   it('passes folderOnlySpecs to SpecsList', () => {
+    setupDefaultMocks();
     vi.mocked(useMergedSpecs).mockReturnValue({
       ...defaultUseMergedSpecs,
       folderOnlySpecs: [mockFolderSpec],
     } as unknown as ReturnType<typeof useMergedSpecs>);
-    vi.mocked(useSpec).mockReturnValue(
-      defaultUseSpec as unknown as ReturnType<typeof useSpec>
-    );
-    vi.mocked(useCreateSpec).mockReturnValue(
-      defaultUseCreateSpec as unknown as ReturnType<typeof useCreateSpec>
-    );
 
     render(<SpecsPage />);
     const folderCards = screen
@@ -155,16 +179,11 @@ describe('SpecsPage', () => {
   });
 
   it('handles graceful degradation when folder query fails', () => {
+    setupDefaultMocks();
     vi.mocked(useMergedSpecs).mockReturnValue({
       ...defaultUseMergedSpecs,
       folderOnlySpecs: [],
     } as unknown as ReturnType<typeof useMergedSpecs>);
-    vi.mocked(useSpec).mockReturnValue(
-      defaultUseSpec as unknown as ReturnType<typeof useSpec>
-    );
-    vi.mocked(useCreateSpec).mockReturnValue(
-      defaultUseCreateSpec as unknown as ReturnType<typeof useCreateSpec>
-    );
 
     render(<SpecsPage />);
     expect(screen.queryByTestId('specs-list-empty')).toBeNull();
@@ -173,15 +192,7 @@ describe('SpecsPage', () => {
 
   it('opens CreateSpecPanel when Create button is clicked', async () => {
     const user = userEvent.setup();
-    vi.mocked(useMergedSpecs).mockReturnValue(
-      defaultUseMergedSpecs as unknown as ReturnType<typeof useMergedSpecs>
-    );
-    vi.mocked(useSpec).mockReturnValue(
-      defaultUseSpec as unknown as ReturnType<typeof useSpec>
-    );
-    vi.mocked(useCreateSpec).mockReturnValue(
-      defaultUseCreateSpec as unknown as ReturnType<typeof useCreateSpec>
-    );
+    setupDefaultMocks();
 
     render(<SpecsPage />);
     await user.click(screen.getByTestId('specs-create-button'));
@@ -190,15 +201,7 @@ describe('SpecsPage', () => {
 
   it('opens SpecDetailPanel when a spec ID is clicked', async () => {
     const user = userEvent.setup();
-    vi.mocked(useMergedSpecs).mockReturnValue(
-      defaultUseMergedSpecs as unknown as ReturnType<typeof useMergedSpecs>
-    );
-    vi.mocked(useSpec).mockReturnValue(
-      defaultUseSpec as unknown as ReturnType<typeof useSpec>
-    );
-    vi.mocked(useCreateSpec).mockReturnValue(
-      defaultUseCreateSpec as unknown as ReturnType<typeof useCreateSpec>
-    );
+    setupDefaultMocks();
 
     render(<SpecsPage />);
     await user.click(screen.getByTestId('spec-card-id'));
@@ -207,15 +210,7 @@ describe('SpecsPage', () => {
 
   it('highlights card when card body is clicked', async () => {
     const user = userEvent.setup();
-    vi.mocked(useMergedSpecs).mockReturnValue(
-      defaultUseMergedSpecs as unknown as ReturnType<typeof useMergedSpecs>
-    );
-    vi.mocked(useSpec).mockReturnValue(
-      defaultUseSpec as unknown as ReturnType<typeof useSpec>
-    );
-    vi.mocked(useCreateSpec).mockReturnValue(
-      defaultUseCreateSpec as unknown as ReturnType<typeof useCreateSpec>
-    );
+    setupDefaultMocks();
 
     render(<SpecsPage />);
     const card = screen.getByTestId('spec-card');
@@ -225,20 +220,57 @@ describe('SpecsPage', () => {
 
   it('closes detail panel when close is triggered', async () => {
     const user = userEvent.setup();
-    vi.mocked(useMergedSpecs).mockReturnValue(
-      defaultUseMergedSpecs as unknown as ReturnType<typeof useMergedSpecs>
-    );
-    vi.mocked(useSpec).mockReturnValue(
-      defaultUseSpec as unknown as ReturnType<typeof useSpec>
-    );
-    vi.mocked(useCreateSpec).mockReturnValue(
-      defaultUseCreateSpec as unknown as ReturnType<typeof useCreateSpec>
-    );
+    setupDefaultMocks();
 
     render(<SpecsPage />);
     await user.click(screen.getByTestId('spec-card-id'));
     expect(screen.getByTestId('side-panel')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Close panel' }));
     expect(screen.queryByTestId('side-panel')).toBeNull();
+  });
+
+  it('fetches GitHub connection status', () => {
+    setupDefaultMocks();
+    render(<SpecsPage />);
+    expect(vi.mocked(useGitHubConnection)).toHaveBeenCalled();
+  });
+
+  it('conditionally fetches pipeline data when connected', () => {
+    setupDefaultMocks();
+    vi.mocked(useGitHubConnection).mockReturnValue({
+      data: {
+        connected: true,
+        username: 'octocat',
+        selected_repository: 'org/repo',
+      },
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useGitHubConnection>);
+
+    render(<SpecsPage />);
+    expect(vi.mocked(useSpecsPipelineData)).toHaveBeenCalledWith(true);
+  });
+
+  it('passes showPipelineColumns=true when connected with repo', () => {
+    setupDefaultMocks();
+    vi.mocked(useGitHubConnection).mockReturnValue({
+      data: {
+        connected: true,
+        username: 'octocat',
+        selected_repository: 'org/repo',
+      },
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useGitHubConnection>);
+
+    render(<SpecsPage />);
+    // Pipeline Step header should be visible
+    expect(screen.getByText('Pipeline Step')).toBeInTheDocument();
+  });
+
+  it('passes showPipelineColumns=false when not connected', () => {
+    setupDefaultMocks();
+    render(<SpecsPage />);
+    expect(screen.queryByText('Pipeline Step')).not.toBeInTheDocument();
   });
 });

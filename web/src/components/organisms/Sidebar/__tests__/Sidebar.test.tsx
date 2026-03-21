@@ -51,7 +51,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 describe('Sidebar', () => {
-  it('renders all five navigation buttons', () => {
+  it('renders all six navigation buttons', () => {
     mockPathname.mockReturnValue('/summary');
     render(<Sidebar />);
     expect(screen.getByText('Summary')).toBeInTheDocument();
@@ -59,6 +59,7 @@ describe('Sidebar', () => {
     expect(screen.getByText('Runs')).toBeInTheDocument();
     expect(screen.getByText('Board')).toBeInTheDocument();
     expect(screen.getByText('Space')).toBeInTheDocument();
+    expect(screen.getByText('Settings')).toBeInTheDocument();
   });
 
   it('renders the SpecRun logo', () => {
@@ -119,5 +120,29 @@ describe('Sidebar', () => {
     // After clicking hamburger, the slide-over panel is visible
     // All nav items should still be accessible (they're in the slide-over)
     expect(screen.getAllByText('Summary').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('Settings nav item is rendered with correct label', () => {
+    mockPathname.mockReturnValue('/summary');
+    render(<Sidebar />);
+    expect(screen.getByText('Settings')).toBeInTheDocument();
+  });
+
+  it('Settings nav item links to /settings', () => {
+    render(<Sidebar />);
+    // Find the link that contains Settings text
+    const settingsLink = screen
+      .getAllByRole('link')
+      .find(el => el.getAttribute('href') === '/settings');
+    expect(settingsLink).toBeDefined();
+  });
+
+  it('Settings nav item shows active styling when on /settings route', () => {
+    mockPathname.mockReturnValue('/settings');
+    render(<Sidebar />);
+    expect(screen.getByTestId('nav-button-settings')).toHaveAttribute(
+      'data-active',
+      'true'
+    );
   });
 });

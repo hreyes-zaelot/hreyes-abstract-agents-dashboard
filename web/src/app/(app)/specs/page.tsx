@@ -6,7 +6,9 @@ import { H1 } from '@/components/atoms/Typography';
 import { CreateSpecPanel } from '@/components/organisms/CreateSpecPanel';
 import { SpecDetailPanel } from '@/components/organisms/SpecDetailPanel';
 import { SpecsList } from '@/components/organisms/SpecsList';
+import { useGitHubConnection } from '@/hooks/queries/useGitHubConnection';
 import { useMergedSpecs } from '@/hooks/queries/useMergedSpecs';
+import { useSpecsPipelineData } from '@/hooks/queries/useSpecsPipelineData';
 
 export default function SpecsPage() {
   const [selectedSpecId, setSelectedSpecId] = useState<string | null>(null);
@@ -20,6 +22,12 @@ export default function SpecsPage() {
     hasNextPage,
     isFetchingNextPage,
   } = useMergedSpecs();
+
+  const { data: githubConnection } = useGitHubConnection();
+  const isGitHubConnected = githubConnection?.connected ?? false;
+  const repositoryFullName = githubConnection?.selected_repository;
+
+  const { data: pipelineDataMap } = useSpecsPipelineData(isGitHubConnected);
 
   return (
     <div data-testid="specs-page" className="flex flex-col h-full">
@@ -44,11 +52,15 @@ export default function SpecsPage() {
         hasNextPage={hasNextPage}
         isFetchingNextPage={isFetchingNextPage}
         fetchNextPage={fetchNextPage}
+        showPipelineColumns={isGitHubConnected}
+        pipelineDataMap={pipelineDataMap}
       />
 
       <SpecDetailPanel
         specId={detailSpecId}
         onClose={() => setDetailSpecId(null)}
+        isGitHubConnected={isGitHubConnected}
+        repositoryFullName={repositoryFullName}
       />
 
       <CreateSpecPanel

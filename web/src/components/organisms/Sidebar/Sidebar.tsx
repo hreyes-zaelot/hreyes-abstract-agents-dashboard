@@ -141,6 +141,27 @@ const navItems = [
       </svg>
     ),
   },
+  {
+    label: 'Settings',
+    href: '/settings',
+    icon: (
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 14 14"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle cx="7" cy="7" r="2" stroke="currentColor" strokeWidth="1.5" />
+        <path
+          d="M7 1.5v1M7 11.5v1M1.5 7h1M11.5 7h1M3.05 3.05l.71.71M10.24 10.24l.71.71M10.24 3.76l-.71.71M3.76 10.24l-.71.71"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
 ];
 
 const hamburgerIcon = (

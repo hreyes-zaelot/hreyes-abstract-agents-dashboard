@@ -8,6 +8,22 @@ vi.mock('@/hooks/queries/useSpec', () => ({
   useSpec: vi.fn(),
 }));
 
+vi.mock('@/components/organisms/PipelineBreakdown', () => ({
+  PipelineBreakdown: ({
+    specId,
+    repositoryFullName,
+  }: {
+    specId: string;
+    repositoryFullName: string;
+  }) => (
+    <div
+      data-testid="pipeline-breakdown"
+      data-spec-id={specId}
+      data-repo={repositoryFullName}
+    />
+  ),
+}));
+
 import { useSpec } from '@/hooks/queries/useSpec';
 
 const mockSpec: Spec = {
@@ -141,5 +157,76 @@ describe('SpecDetailPanel', () => {
     render(<SpecDetailPanel specId="spec-123" onClose={onClose} />);
     await user.click(screen.getByRole('button', { name: 'Close panel' }));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('renders PipelineBreakdown when isGitHubConnected=true', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: mockSpec,
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+    render(
+      <SpecDetailPanel
+        specId="spec-123"
+        onClose={vi.fn()}
+        isGitHubConnected={true}
+        repositoryFullName="org/repo"
+      />
+    );
+    expect(screen.getByTestId('pipeline-breakdown')).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('spec-detail-pipeline')
+    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId('spec-detail-steps')).not.toBeInTheDocument();
+  });
+
+  it('renders original pipeline sections when isGitHubConnected=false', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: mockSpec,
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+    render(
+      <SpecDetailPanel
+        specId="spec-123"
+        onClose={vi.fn()}
+        isGitHubConnected={false}
+      />
+    );
+    expect(screen.getByTestId('spec-detail-pipeline')).toBeInTheDocument();
+    expect(screen.getByTestId('spec-detail-steps')).toBeInTheDocument();
+    expect(screen.queryByTestId('pipeline-breakdown')).not.toBeInTheDocument();
+  });
+
+  it('PipelineBreakdown receives correct specId and repositoryFullName', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: mockSpec,
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+    render(
+      <SpecDetailPanel
+        specId="SP-42"
+        onClose={vi.fn()}
+        isGitHubConnected={true}
+        repositoryFullName="org/repo"
+      />
+    );
+    const breakdown = screen.getByTestId('pipeline-breakdown');
+    expect(breakdown).toHaveAttribute('data-spec-id', 'SP-42');
+    expect(breakdown).toHaveAttribute('data-repo', 'org/repo');
+  });
+
+  it('Spec Content section renders independently of pipeline section', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: mockSpec,
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+    render(
+      <SpecDetailPanel
+        specId="spec-123"
+        onClose={vi.fn()}
+        isGitHubConnected={true}
+        repositoryFullName="org/repo"
+      />
+    );
+    expect(screen.getByTestId('spec-detail-content')).toBeInTheDocument();
   });
 });

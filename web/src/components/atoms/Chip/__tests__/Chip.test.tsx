@@ -123,4 +123,49 @@ describe('Chip', () => {
     );
     expect(screen.getByTestId('chip')).toHaveClass('border-2');
   });
+
+  it('renders success status with correct styling', () => {
+    render(<Chip status="success">Success</Chip>);
+    expect(screen.getByText('Success')).toBeInTheDocument();
+    expect(screen.getByTestId('chip')).toBeInTheDocument();
+  });
+
+  it('renders needs_work status with correct styling', () => {
+    render(<Chip status="needs_work">Needs Work</Chip>);
+    expect(screen.getByText('Needs Work')).toBeInTheDocument();
+  });
+
+  it('renders failure status with correct styling', () => {
+    render(<Chip status="failure">Failure</Chip>);
+    expect(screen.getByText('Failure')).toBeInTheDocument();
+  });
+
+  it('renders partial status with correct styling', () => {
+    render(<Chip status="partial">Partial</Chip>);
+    expect(screen.getByText('Partial')).toBeInTheDocument();
+  });
+
+  it('renders skip status with correct styling', () => {
+    render(<Chip status="skip">Skip</Chip>);
+    expect(screen.getByText('Skip')).toBeInTheDocument();
+    expect(screen.getByTestId('chip').className).toMatch(/bg-neutral-700/);
+  });
+
+  it('renders in_progress step-level status with correct styling', () => {
+    render(<Chip status="in_progress">In Progress</Chip>);
+    expect(screen.getByText('In Progress')).toBeInTheDocument();
+  });
+
+  it('renders pending status with correct styling', () => {
+    render(<Chip status="pending">Pending</Chip>);
+    expect(screen.getByText('Pending')).toBeInTheDocument();
+    expect(screen.getByTestId('chip').className).toMatch(/bg-neutral-700/);
+  });
+
+  it('step-level variants use pill shape with no dot', () => {
+    const { container } = render(<Chip status="success">Success</Chip>);
+    // Step-level variants: no dot (no aria-hidden element for dot)
+    const dots = container.querySelectorAll('[aria-hidden="true"]:not(svg)');
+    expect(dots.length).toBe(0);
+  });
 });

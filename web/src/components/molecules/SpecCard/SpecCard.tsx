@@ -1,6 +1,7 @@
 'use client';
 
 import type { KeyboardEvent } from 'react';
+import type { PipelineListData } from '@/api/github';
 import type { MergedSpecListItem, PipelineStatus } from '@/api/specs';
 import type { ChipProps } from '@/components/atoms/Chip';
 import { Chip } from '@/components/atoms/Chip';
@@ -11,6 +12,8 @@ export interface SpecCardProps {
   isSelected: boolean;
   onCardClick: (specId: string) => void;
   onIdClick: (specId: string) => void;
+  showPipelineColumns?: boolean;
+  pipelineData?: PipelineListData | undefined;
 }
 
 interface StatusConfig {
@@ -43,6 +46,8 @@ export const SpecCard = ({
   isSelected,
   onCardClick,
   onIdClick,
+  showPipelineColumns = false,
+  pipelineData,
 }: SpecCardProps) => {
   const isDb = spec.source === 'db';
   const config = statusConfig[spec.pipeline_status as PipelineStatus];
@@ -118,6 +123,57 @@ export const SpecCard = ({
       <Label data-testid="spec-card-date">
         {spec.created_at !== null ? formatDate(spec.created_at) : '—'}
       </Label>
+
+      {/* Pipeline Columns (conditional) */}
+      {showPipelineColumns && (
+        <>
+          {/* Pipeline Step */}
+          <div
+            data-testid="spec-card-pipeline-step"
+            style={{ minWidth: '140px' }}
+            className="overflow-hidden"
+          >
+            {pipelineData ? (
+              <span
+                className="font-mono text-sm text-white overflow-hidden text-ellipsis whitespace-nowrap block"
+                title={pipelineData.step}
+              >
+                {pipelineData.step}
+              </span>
+            ) : (
+              <span className="text-neutral-500">—</span>
+            )}
+          </div>
+
+          {/* Step Status */}
+          <div
+            data-testid="spec-card-step-status"
+            style={{ width: '100px' }}
+            className="flex justify-center"
+          >
+            {pipelineData ? (
+              <Chip status={pipelineData.status as ChipProps['status']}>
+                {pipelineData.status}
+              </Chip>
+            ) : (
+              <Chip status="backlog">backlog</Chip>
+            )}
+          </div>
+
+          {/* Pipeline Iteration */}
+          <div
+            data-testid="spec-card-pipeline-iteration"
+            style={{ width: '60px' }}
+            className="text-center"
+          >
+            {pipelineData ? (
+              <Label>{pipelineData.iteration}</Label>
+            ) : (
+              <span className="text-neutral-500">—</span>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 };

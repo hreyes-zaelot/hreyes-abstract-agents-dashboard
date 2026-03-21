@@ -5,11 +5,14 @@ import type { ChipProps } from '@/components/atoms/Chip';
 import { Chip } from '@/components/atoms/Chip';
 import { Body, H2, Label } from '@/components/atoms/Typography';
 import { SidePanel } from '@/components/molecules/SidePanel';
+import { PipelineBreakdown } from '@/components/organisms/PipelineBreakdown';
 import { useSpec } from '@/hooks/queries/useSpec';
 
 export interface SpecDetailPanelProps {
   specId: string | null;
   onClose: () => void;
+  isGitHubConnected?: boolean;
+  repositoryFullName?: string | undefined;
 }
 
 interface StatusConfig {
@@ -37,7 +40,12 @@ const formatDate = (isoString: string): string =>
     day: 'numeric',
   });
 
-export const SpecDetailPanel = ({ specId, onClose }: SpecDetailPanelProps) => {
+export const SpecDetailPanel = ({
+  specId,
+  onClose,
+  isGitHubConnected = false,
+  repositoryFullName,
+}: SpecDetailPanelProps) => {
   const { data: spec, isLoading } = useSpec(specId);
 
   return (
@@ -86,42 +94,54 @@ export const SpecDetailPanel = ({ specId, onClose }: SpecDetailPanelProps) => {
               <Body>{spec.content}</Body>
             </div>
 
-            {/* Pipeline Execution */}
-            <div
-              data-testid="spec-detail-pipeline"
-              className="pt-4 flex flex-col gap-2"
-            >
-              <H2>Pipeline Execution</H2>
-              <Label>Iterations: {spec.iteration_count}</Label>
-              <Label>Total Cost: {formatCurrency(spec.cost)}</Label>
-            </div>
+            {/* Pipeline section — conditional on GitHub connection */}
+            {isGitHubConnected && specId && repositoryFullName ? (
+              <div className="pt-4">
+                <PipelineBreakdown
+                  specId={specId}
+                  repositoryFullName={repositoryFullName}
+                />
+              </div>
+            ) : (
+              <>
+                {/* Pipeline Execution */}
+                <div
+                  data-testid="spec-detail-pipeline"
+                  className="pt-4 flex flex-col gap-2"
+                >
+                  <H2>Pipeline Execution</H2>
+                  <Label>Iterations: {spec.iteration_count}</Label>
+                  <Label>Total Cost: {formatCurrency(spec.cost)}</Label>
+                </div>
 
-            {/* Inner Steps */}
-            <div
-              data-testid="spec-detail-steps"
-              className="pt-4 flex flex-col gap-2"
-            >
-              <H2>Inner Steps</H2>
-              {spec.inner_steps.length === 0 ? (
-                <Body>No steps recorded yet</Body>
-              ) : (
-                spec.inner_steps.map(step => (
-                  <div key={step.name} className="flex items-center gap-3">
-                    <Body as="span">{step.name}</Body>
-                    <Chip
-                      status={
-                        statusConfig[
-                          (step.status ?? 'backlog') as PipelineStatus
-                        ]?.chipStatus ?? 'backlog'
-                      }
-                    >
-                      {step.status}
-                    </Chip>
-                    <Label>{formatCurrency(step.cost)}</Label>
-                  </div>
-                ))
-              )}
-            </div>
+                {/* Inner Steps */}
+                <div
+                  data-testid="spec-detail-steps"
+                  className="pt-4 flex flex-col gap-2"
+                >
+                  <H2>Inner Steps</H2>
+                  {spec.inner_steps.length === 0 ? (
+                    <Body>No steps recorded yet</Body>
+                  ) : (
+                    spec.inner_steps.map(step => (
+                      <div key={step.name} className="flex items-center gap-3">
+                        <Body as="span">{step.name}</Body>
+                        <Chip
+                          status={
+                            statusConfig[
+                              (step.status ?? 'backlog') as PipelineStatus
+                            ]?.chipStatus ?? 'backlog'
+                          }
+                        >
+                          {step.status}
+                        </Chip>
+                        <Label>{formatCurrency(step.cost)}</Label>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </>
+            )}
 
             {/* Figma References */}
             {spec.figma && spec.figma.length > 0 && (

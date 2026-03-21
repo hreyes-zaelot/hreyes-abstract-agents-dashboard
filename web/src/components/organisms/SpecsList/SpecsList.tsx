@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import type { PipelineListData } from '@/api/github';
 import type { MergedSpecListItem } from '@/api/specs';
 import { SpecCard } from '@/components/molecules/SpecCard';
 
@@ -13,6 +14,8 @@ export interface SpecsListProps {
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   fetchNextPage: () => void;
+  showPipelineColumns?: boolean;
+  pipelineDataMap?: Record<string, PipelineListData> | undefined;
 }
 
 export const SpecsList = ({
@@ -24,6 +27,8 @@ export const SpecsList = ({
   hasNextPage,
   isFetchingNextPage,
   fetchNextPage,
+  showPipelineColumns = false,
+  pipelineDataMap,
 }: SpecsListProps) => {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const flatDbSpecs = specs.flat();
@@ -46,6 +51,33 @@ export const SpecsList = ({
 
   return (
     <div data-testid="specs-list" className="flex flex-col">
+      {/* Column headers */}
+      {showPipelineColumns && (
+        <div className="flex items-center gap-4 px-4 py-2 border-b border-neutral-100">
+          <span className="text-xs font-semibold text-neutral-500 flex-1">
+            Spec
+          </span>
+          <span
+            className="text-xs font-semibold text-neutral-500"
+            style={{ minWidth: '140px' }}
+          >
+            Pipeline Step
+          </span>
+          <span
+            className="text-xs font-semibold text-neutral-500 text-center"
+            style={{ width: '100px' }}
+          >
+            Step Status
+          </span>
+          <span
+            className="text-xs font-semibold text-neutral-500 text-center"
+            style={{ width: '60px' }}
+          >
+            Iteration
+          </span>
+        </div>
+      )}
+
       {isEmpty && (
         <div
           data-testid="specs-list-empty"
@@ -62,6 +94,8 @@ export const SpecsList = ({
           isSelected={spec.id === selectedSpecId}
           onCardClick={onCardClick}
           onIdClick={onIdClick}
+          showPipelineColumns={showPipelineColumns}
+          pipelineData={pipelineDataMap?.[spec.id]}
         />
       ))}
 
@@ -83,6 +117,8 @@ export const SpecsList = ({
           isSelected={false}
           onCardClick={onCardClick}
           onIdClick={onIdClick}
+          showPipelineColumns={showPipelineColumns}
+          pipelineData={undefined}
         />
       ))}
     </div>
