@@ -1,0 +1,14 @@
+# File: web/src/components/atoms/SegmentedControl/index.ab
+# Purpose: Barrel export for SegmentedControl atom
+# Dependencies: [web/src/components/atoms/SegmentedControl/SegmentedControl.ab]
+
+## Overview
+Re-exports the SegmentedControl component and SegmentedControlProps type from ./SegmentedControl.
+
+## Interface
+### Named Exports (re-exported)
+- SegmentedControl (from ./SegmentedControl)
+- SegmentedControlProps (from ./SegmentedControl)
+
+## Implementation Notes
+- Pure re-export file — no logic, no side effects

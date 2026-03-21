@@ -5,8 +5,9 @@
 ## Overview
 Business scenario: an authenticated user with GitHub connected opens a spec detail panel and views
 branch commits with pipeline metrics. The E2E test verifies the spec detail panel renders the
-Branch Commits section with a metrics summary bar and a timeline of commit rows, including
-expandable pipeline step commits with file diffs and cost metrics.
+Branch Commits section with a metrics summary bar and a timeline of commit rows. Metrics come
+from final_report_result.json on the branch. When the final report doesn't exist, metrics show
+"Pending". Light theme throughout — white backgrounds, dark text, semantic error colors.
 
 ## Covers
 web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx, web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.tsx, web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.tsx, web/src/components/molecules/CommitRow/CommitRow.tsx, api/src/api/github_routes.py (GET /github/specs/{specId}/commits)
@@ -19,7 +20,7 @@ View pipeline execution metrics for a spec through branch commits displayed in t
 
 ## Business Scenarios
 - Scenario A (no branch, E2E testable): User opens a spec with null branch_name, sees a muted empty state message instead of Branch Commits section
-- Scenario B (happy path, requires GitHub OAuth — not E2E testable): User opens a spec that has a branch_name and GitHub connected, sees the Branch Commits section with metrics summary bar and commit rows
+- Scenario B (happy path, requires GitHub OAuth — not E2E testable): User opens a spec that has a branch_name and GitHub connected, sees the Branch Commits section with metrics summary bar (populated from final_report or showing "Pending") and commit rows with step tokens from tokens_by_skill
 
 ## Actor Variants
 - Self-registered user: registers with unique email, auto-logs in — self-contained, no dependency on seeded users
@@ -31,6 +32,7 @@ View pipeline execution metrics for a spec through branch commits displayed in t
 ## Business Boundaries
 - GitHub OAuth: E2E environment cannot complete OAuth flows against external providers; branch commits data assertions (AC1-AC5) require a seeded spec with branch_name and are not testable in E2E
 - API error state: retry button appears when API fails (covered by unit tests)
+- Pending state: when pipeline is running (no final_report), metrics show "Pending" — covered by unit tests
 
 ## Acceptance Criteria
 - AC6: Spec with null branch_name shows "No branch is associated with this spec." empty state text

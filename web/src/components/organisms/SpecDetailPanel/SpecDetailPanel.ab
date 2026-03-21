@@ -1,12 +1,13 @@
 # File: web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab
-# Purpose: Spec detail slide-in panel showing full spec information with branch commits
+# Purpose: Spec detail slide-in panel showing full spec information with branch commits, light theme
 # Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/hooks/queries/useSpec.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/H3.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/api/specs/types.ab, web/src/components/organisms/BranchCommitsSection/index.ab]
 
 ## Overview
 An organism that displays the full details of a spec in a slide-in panel. Structured into
 three sections: Header, Spec Detail, and Branch Commits. Fetches spec data using the useSpec
 hook and renders metadata, content, branch info, and pipeline metrics via branch commits.
-Client component.
+Light theme throughout. When no final_report commit exists (pipeline running), token/cost
+metrics show "Pending". Client component.
 
 ## Interface
 
@@ -14,7 +15,7 @@ Client component.
   - specId: string | null — the ID of the spec to display; null means panel is closed
   - onClose: () => void — called when the panel should close
   - isGitHubConnected?: boolean — whether GitHub integration is active (default false)
-  - repositoryFullName?: string | undefined — the full name of the selected GitHub repository (e.g., "org/repo")
+  - repositoryFullName?: string | undefined — the full name of the selected GitHub repository
 
 ### Named Exports
   - SpecDetailPanel
@@ -29,7 +30,7 @@ Client component.
 - web/src/components/atoms/Typography/Body.ab — content text
 - web/src/components/atoms/Typography/Label.ab — metadata values
 - web/src/api/specs/types.ab — Spec, FigmaRef, PipelineStatus types
-- web/src/components/organisms/BranchCommitsSection/index.ab — BranchCommitsSection organism for commits view
+- web/src/components/organisms/BranchCommitsSection/index.ab — BranchCommitsSection organism
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
@@ -46,47 +47,48 @@ Client component.
 - SidePanel variant = 'default'
 - SidePanel title = Spec ID string
 
-### Section 1 — Header (unchanged)
+### Section 1 — Header
 - data-testid="spec-detail-header"
+- Light background (white), dark text for proper contrast
 - Spec ID: rendered as the panel title via SidePanel title prop
-- Creation date: Label atom showing formatted date
+- Creation date: Label atom showing formatted date, `--color-neutral-500`
 - Pipeline Status: use Chip atom with status mapped from pipeline_status. Use fallback: `spec.pipeline_status ?? 'backlog'`
 - Layout: horizontal flex, items centered, gap `--spacing-3` (12px)
 
 ### Section 2 — Spec Detail
 - data-testid="spec-detail-content"
-- Section heading: "Spec Detail" via H2
+- Section heading: "Spec Detail" via H2, `--color-neutral-700`
 - Vertical stack with `--spacing-3` gap containing:
 
 #### Title
-- Spec title rendered via H3 atom
+- Spec title rendered via H3 atom, `--color-neutral-700`
 
 #### Content
-- Spec content rendered via Body atom
+- Spec content rendered via Body atom, `--color-neutral-600`
 
 #### Branch
-- Label "Branch" in monospace
-- If spec.branch_name is non-null: render as a clickable link to the GitHub repository branch (href constructed from repositoryFullName and branch_name)
-- If spec.branch_name is null: render an em-dash character in `--color-neutral-500`
+- Label "Branch" in `--color-neutral-500`
+- If spec.branch_name is non-null: render as a clickable link to the GitHub repository branch, `--color-primary-500`
+- If spec.branch_name is null: render an em-dash character in `--color-neutral-400`
 
 #### Depends On
 - Only rendered when spec.depends_on is non-null
-- Label "Depends On"
-- Clickable spec ID link
+- Label "Depends On" in `--color-neutral-500`
+- Clickable spec ID link in `--color-primary-500`
 
 #### Figma References
 - data-testid="spec-detail-figma"
 - Only rendered when `spec.figma` is a non-empty array
 - Section heading: "Figma" via H2
-- Renders each FigmaRef as a named external link: display the `name` as link text, `url` as the href, target="_blank" rel="noopener noreferrer"
-- Use Body atom for each link row
+- Renders each FigmaRef as a named external link: `--color-primary-500`, target="_blank"
 - Layout: vertical list, gap `--spacing-2` (8px)
 
 ### Section 3 — Branch Commits
 - Gap `--spacing-6` from preceding section
-- If spec.branch_name is null: render muted text indicating no branch is associated
+- If spec.branch_name is null: render muted text "No branch is associated with this spec." in `--color-neutral-400`
 - If spec.branch_name is truthy: render BranchCommitsSection with specId prop
 
 ### Loading State
 - When useSpec isLoading is true, show a loading indicator inside the panel
+- Loading skeleton uses light neutral tones (`--color-neutral-100`)
 - data-testid="spec-detail-loading"

@@ -36,13 +36,14 @@ Returns an object with:
    - For each SpecListItem, produce MergedSpecListItem with:
      - source: 'db'
      - pipeline_status: completedSet.has(id) ? 'done' : 'backlog'
-     - All numeric fields (iteration_count, inner_steps_count, cost) preserved as-is
+     - cost preserved as-is
      - created_at, owner_id preserved as-is
+     - iteration_count and inner_steps_count are NOT mapped to MergedSpecListItem (removed from table display)
 4. Filter folder specs: remove any whose id is already in the DB set → remaining are folder-only specs
 5. Map folder-only specs → MergedSpecListItem[]:
    - source: 'folder-only'
    - pipeline_status: completedSet.has(id) ? 'done' : 'backlog'
-   - iteration_count, inner_steps_count, cost: null
+   - cost: null
    - created_at, owner_id: null
 6. Sort folder-only specs: by sort ascending (nulls last), then by title alphabetically as tiebreaker
 

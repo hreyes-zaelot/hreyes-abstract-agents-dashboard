@@ -1,11 +1,12 @@
 # File: web/src/components/molecules/SidePanel/SidePanel.ab
-# Purpose: Reusable slide-in panel component from the right side of the screen
+# Purpose: Reusable slide-in panel component from the right side of the screen, light theme
 # Dependencies: [web/src/components/atoms/Button/Button.ab, web/src/app/globals.css.ab]
 
 ## Overview
 A reusable slide-in panel that slides in from the right edge of the screen. Used by both
 SpecDetailPanel and CreateSpecPanel. Supports two width variants and provides a close button,
-backdrop overlay, and vertical scrolling for overflowing content. Client component.
+backdrop overlay, and vertical scrolling for overflowing content. Light theme for panel content.
+Client component.
 
 ## Interface
 
@@ -38,15 +39,17 @@ backdrop overlay, and vertical scrolling for overflowing content. Client compone
 
 ### Header
 - Horizontal flex container with items centered vertically, justify between
-- Left side: title text rendered via H2 typography atom (if title prop provided)
+- Left side: title text rendered via H2 typography atom (if title prop provided), `--color-neutral-700`
 - Right side: close button (X) using Button atom with variant="icon"
 - Close button has `aria-label="Close panel"`
 - Padding: `--spacing-6` (24px) horizontal, `--spacing-4` (16px) vertical
+- Border-bottom: 1px solid `--color-neutral-200` (subtle separator)
 
 ### Body
 - Below the header, fills remaining height
 - Vertically scrollable if content exceeds available height (overflow-y auto)
 - Padding: `--spacing-6` (24px) horizontal, `--spacing-4` (16px) vertical
+- Content never touches the panel edges
 
 ### Backdrop
 - Semi-transparent overlay behind the panel, covers the rest of the screen
@@ -54,10 +57,11 @@ backdrop overlay, and vertical scrolling for overflowing content. Client compone
 - Background: black with low opacity (~20%)
 
 ### Styling
-- Panel surface: white background
-- Shadow: `--shadow-card` on the left edge for depth
+- Panel surface: white background (light theme)
+- Shadow: `--shadow-panel` on the left edge for depth
 - Z-index: high enough to overlay page content (use Tailwind's z-50)
 - Border: none (shadow provides visual separation)
+- All text defaults to dark (`--color-neutral-700`) for proper contrast
 
 ### Hooks ordering
 - All hooks must be called before any conditional return

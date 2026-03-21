@@ -1,0 +1,27 @@
+# File: web/src/hooks/queries/useBranches.ab
+# Purpose: TanStack Query hook for fetching branch names from the connected repository
+# Dependencies: [web/src/api/github/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch all branch names from the connected
+GitHub repository. Used by the CreateSpecPanel for the branch selector dropdown.
+
+## Interface
+
+### Hook: useBranches(enabled: boolean)
+Returns: UseQueryResult with string[] data (array of branch names)
+
+## Dependencies
+- web/src/api/github/index.ab — getBranches API function
+
+## Implementation Notes
+- Uses useQuery with queryKey ['github', 'branches']
+- queryFn calls getBranches()
+- enabled: controlled by the boolean parameter — only fetches when enabled is true (GitHub connected with repo selected)
+- staleTime: 60000ms (1 minute) — branch list changes infrequently
+- Returns the standard useQuery result object
+
+## Examples
+# const { data, isLoading } = useBranches(isGitHubConnected && hasSelectedRepo)
+# data is string[] | undefined
+# data might be ["main", "develop", "spec/SP-01-feature"]

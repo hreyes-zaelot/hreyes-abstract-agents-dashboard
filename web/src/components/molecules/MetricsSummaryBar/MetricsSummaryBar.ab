@@ -1,10 +1,11 @@
 # File: web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.tsx
-# Purpose: Presentational molecule displaying 6 metric cards in a horizontal bar
+# Purpose: Presentational molecule displaying metric cards in a horizontal bar with light theme
 # Dependencies: [web/src/api/github/types.ab, web/src/app/globals.css.ab]
 
 ## Overview
-A presentational molecule that renders a horizontal bar of 6 metric cards summarizing pipeline
-commit metrics. Supports a loading skeleton state. Client component.
+A presentational molecule that renders a horizontal bar of metric cards summarizing pipeline
+commit metrics. Light theme treatment. Supports loading skeleton state and "Pending" state
+when pipeline is incomplete. Client component.
 
 ## Interface
 - Named export: `MetricsSummaryBar`
@@ -12,7 +13,7 @@ commit metrics. Supports a loading skeleton state. Client component.
 
 ```
 interface MetricsSummaryBarProps {
-  summary: CommitsSummary
+  summary: CommitsSummary | null
   loading?: boolean
 }
 ```
@@ -27,32 +28,41 @@ interface MetricsSummaryBarProps {
 - data-testid="metrics-summary-bar"
 
 ### Container
-- Background: `--color-neutral-800`
-- Border: 1px solid `--color-neutral-700`
-- Border radius: `--radius-lg`
-- Padding: `--spacing-4`
-- Layout: horizontal flex, wrap allowed, gap `--spacing-4`
+- Background: white
+- Border: 1px solid `--color-neutral-200`
+- Border radius: `rounded-lg`
+- Padding: `--spacing-4` (16px)
+- Layout: horizontal flex, wrap allowed, gap `--spacing-4` (16px)
 
 ### Metric Cards (6 total)
 Each card is a vertical stack:
-- Caption label: `--color-neutral-400`, `--font-size-caption` (13px)
-- Value: white, `--font-weight-semibold`, body font size (14px)
+- Caption label: `--color-neutral-500`, `--font-size-caption` (13px)
+- Value: `--color-neutral-700` (dark text on light background), `--font-weight-semibold`, body font size (14px)
 
 Cards in order:
 1. "Files Added" — summary.files_added, comma-formatted
 2. "Files Modified" — summary.files_modified, comma-formatted
 3. "Files Deleted" — summary.files_deleted, comma-formatted
-4. "Input Tokens" — summary.total_input_tokens, comma-formatted
-5. "Output Tokens" — summary.total_output_tokens, comma-formatted
-6. "Total Cost" — summary.total_cost_usd, formatted as $X.XX
+4. "Input Tokens" — summary.input_tokens, comma-formatted. When null: show "Pending" in `--color-neutral-400` italic
+5. "Output Tokens" — summary.output_tokens, comma-formatted. When null: show "Pending" in `--color-neutral-400` italic
+6. "Total Cost" — summary.total_cost_usd, formatted as $X.XX. When null: show "Pending" in `--color-neutral-400` italic
+
+### Pending State
+- When summary is null OR when individual token/cost fields are null: display "Pending" text instead of zero values
+- "Pending" text uses `--color-neutral-400`, italic style — distinct from loading skeleton and from zero values
 
 ### Loading State
 - When loading is true, render 6 skeleton blocks with pulsing animation
 - Each skeleton block matches the approximate size of a metric card
+- Skeleton color: `--color-neutral-100` (light neutral matching light theme)
 - data-testid="metrics-summary-skeleton"
+
+### Responsive
+- Wrap gracefully on narrower panels — flex-wrap handles this
 
 ## Examples
 ```
 <MetricsSummaryBar summary={commitsSummary} />
 <MetricsSummaryBar summary={commitsSummary} loading={true} />
+<MetricsSummaryBar summary={null} /> <!-- shows all Pending -->
 ```

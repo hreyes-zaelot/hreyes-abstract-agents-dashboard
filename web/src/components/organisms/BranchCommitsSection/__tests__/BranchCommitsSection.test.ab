@@ -3,8 +3,8 @@
 # Dependencies: [web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab]
 
 ## Overview
-Unit tests for the BranchCommitsSection organism verifying loading, error, and success states,
-retry behavior, and commit row interactivity.
+Unit tests for the BranchCommitsSection organism verifying loading, error, success states,
+tokens_by_skill passthrough, Pending state, light theme, and semantic error colors.
 
 ## Test Cases
 
@@ -13,15 +13,25 @@ retry behavior, and commit row interactivity.
   - When: The DOM is inspected
   - Then: data-testid="branch-commits-loading" is present, MetricsSummaryBar shows loading state, 8 skeleton rows are visible
 
-- Test: Renders error card with retry button
+- Test: Renders error card with semantic colors and retry button
   - Given: useSpecBranchCommits returns error with message "Network error"
   - When: The DOM is inspected
-  - Then: data-testid="branch-commits-error" is present, text "Could not load branch commits from GitHub" is visible, a Retry button is present
+  - Then: data-testid="branch-commits-error" is present, uses light red background and dark red text, text "Could not load branch commits from GitHub" is visible, a Retry button is present
 
 - Test: Renders metrics bar and commit rows on success
-  - Given: useSpecBranchCommits returns data with 3 commits and a summary
+  - Given: useSpecBranchCommits returns data with 3 commits and a summary with pipeline_complete=true and tokens_by_skill={"plan": 494199}
   - When: The DOM is inspected
   - Then: MetricsSummaryBar is rendered with summary data, 3 CommitRow elements are present
+
+- Test: Passes stepTokens from tokens_by_skill to CommitRow
+  - Given: useSpecBranchCommits returns data with a pipeline commit (parsed_step_name="plan") and summary.tokens_by_skill={"plan": 494199}
+  - When: The commit rows are inspected
+  - Then: The "plan" CommitRow receives stepTokens=494199
+
+- Test: Passes pipelineComplete to CommitRow
+  - Given: useSpecBranchCommits returns data with summary.pipeline_complete=false
+  - When: The commit rows are inspected
+  - Then: Each CommitRow receives pipelineComplete=false
 
 - Test: Retry button calls refetch
   - Given: useSpecBranchCommits returns error state with a refetch mock
@@ -43,5 +53,4 @@ Vitest + React Testing Library
 
 ## Notes
 - Mock useSpecBranchCommits hook with vi.mock() to control loading, error, and success states
-- Mock CommitRow and MetricsSummaryBar if needed for isolation, or render fully for integration-level tests
-- Provide complete mock BranchCommitsResponse data for success state tests
+- Provide complete mock BranchCommitsResponse data with new shape (file_metrics, tokens_by_skill, pipeline_complete)

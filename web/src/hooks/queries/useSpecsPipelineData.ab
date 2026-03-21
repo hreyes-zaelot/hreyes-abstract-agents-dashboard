@@ -4,7 +4,8 @@
 
 ## Overview
 Custom hook that wraps TanStack Query's useQuery to fetch pipeline summary data for all specs.
-Returns a map keyed by spec ID with pipeline step, status, and iteration info.
+Returns a map keyed by spec ID with pipeline step, status, iteration, and now also total_tokens
+and total_cost_usd from the final_report.
 
 ## Interface
 
@@ -20,8 +21,10 @@ Returns: UseQueryResult with Record<string, PipelineListData> data
 - enabled: controlled by the enabled boolean prop — only fetches when enabled is true
 - staleTime set to 30 seconds (30000 ms) — pipeline data changes frequently during active runs
 - Returns the standard useQuery result object
+- The PipelineListData type now includes total_tokens (number | null) and total_cost_usd (number | null) — no logic change needed in the hook, the API response shape drives the type
 
 ## Examples
 # const { data, isLoading } = useSpecsPipelineData(isGitHubConnected)
 # data is Record<string, PipelineListData> | undefined
-# data['sp-01'] gives { step: 'plan', status: 'in_progress', iteration: 2 }
+# data['sp-01'] gives { step: 'plan', status: 'in_progress', iteration: 2, total_tokens: 6559721, total_cost_usd: 4.69 }
+# data['sp-02'] gives { step: 'generate_ab_files', status: 'RUNNING', iteration: 1, total_tokens: null, total_cost_usd: null }

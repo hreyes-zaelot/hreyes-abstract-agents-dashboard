@@ -1,0 +1,86 @@
+# File: web/src/components/molecules/Dropdown/__tests__/Dropdown.test.ab
+# Purpose: Unit tests for Dropdown molecule
+# Dependencies: [web/src/components/molecules/Dropdown/Dropdown.ab]
+
+## Overview
+Unit tests for the Dropdown molecule covering rendering, search, selection, keyboard navigation,
+outside click, and disabled state.
+
+## Test Cases
+
+- Test: Renders with placeholder when no value selected
+  - Given: Dropdown with value=null and placeholder="Select..."
+  - When: The DOM is inspected
+  - Then: The trigger shows "Select..." text
+
+- Test: Renders selected option label
+  - Given: Dropdown with value="opt1" and options=[{value:"opt1",label:"Option 1"}]
+  - When: The DOM is inspected
+  - Then: The trigger shows "Option 1" text
+
+- Test: Opens menu on trigger click
+  - Given: Dropdown with options
+  - When: The trigger (data-testid="dropdown-trigger") is clicked
+  - Then: The menu (data-testid="dropdown-menu") is visible with all options
+
+- Test: Displays all options in the menu
+  - Given: Dropdown with 3 options, menu is open
+  - When: The menu is inspected
+  - Then: 3 option items are visible
+
+- Test: Filters options on search input
+  - Given: Dropdown with searchable=true and options=[{label:"Alpha"},{label:"Beta"},{label:"Alphabet"}], menu is open
+  - When: "Alp" is typed into the search input (data-testid="dropdown-search")
+  - Then: Only "Alpha" and "Alphabet" options are visible
+
+- Test: Selects option on click and closes menu
+  - Given: Dropdown with an onChange mock, menu is open
+  - When: An option is clicked
+  - Then: onChange is called with the option's value, menu closes
+
+- Test: Closes menu on Escape key
+  - Given: Dropdown with menu open
+  - When: Escape key is pressed
+  - Then: The menu is no longer visible
+
+- Test: Closes menu on outside click
+  - Given: Dropdown with menu open
+  - When: A click occurs outside the dropdown container
+  - Then: The menu is no longer visible
+
+- Test: Keyboard navigation — ArrowDown moves highlight
+  - Given: Dropdown with 3 options, menu is open, first option highlighted
+  - When: ArrowDown is pressed
+  - Then: The second option has highlighted styling
+
+- Test: Keyboard navigation — ArrowUp wraps to last option
+  - Given: Dropdown with 3 options, menu is open, first option highlighted
+  - When: ArrowUp is pressed
+  - Then: The third (last) option has highlighted styling
+
+- Test: Keyboard navigation — Enter selects highlighted option
+  - Given: Dropdown with an onChange mock, menu is open, second option highlighted
+  - When: Enter is pressed
+  - Then: onChange is called with the second option's value
+
+- Test: Shows selected state (checkmark) for current value
+  - Given: Dropdown with value="opt2" and menu open
+  - When: The options are inspected
+  - Then: The "opt2" option has selected styling (aria-selected="true")
+
+- Test: Disabled state prevents opening
+  - Given: Dropdown with disabled=true
+  - When: The trigger is clicked
+  - Then: The menu does not open
+
+- Test: Renders label when provided
+  - Given: Dropdown with label="Branch"
+  - When: The DOM is inspected
+  - Then: "Branch" label text is visible above the trigger
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use userEvent for click, type, and keyboard interactions
+- Provide simple string option values for test simplicity

@@ -50,6 +50,12 @@ functions:
     returns: Promise<ApiResponse<BranchCommitsResponse>>
     implementation: GET request to "/github/specs/{specId}/commits". Returns parsed BranchCommitsResponse containing commits array and summary.
 
+  getBranches:
+    description: Fetch list of branch names from the connected repository.
+    params: (none)
+    returns: Promise<ApiResponse<string[]>>
+    implementation: GET request to "/github/branches". Returns an array of branch name strings.
+
 notes:
   - Uses project-level fetch wrapper (get, post, put from ../fetch).
   - All request/response payloads use snake_case field names matching the API wire format.

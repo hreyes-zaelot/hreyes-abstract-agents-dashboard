@@ -3,7 +3,8 @@
 # Dependencies: [web/src/app/(app)/specs/page.ab]
 
 ## Overview
-Unit tests for the Specs Dashboard page component, updated to mock useMergedSpecs.
+Unit tests for the Specs Dashboard page component. Updated for CSS Grid table layout,
+pipeline data with total_tokens/total_cost_usd, light theme, and removed showPipelineColumns.
 
 ## Test Cases
 
@@ -67,25 +68,25 @@ Unit tests for the Specs Dashboard page component, updated to mock useMergedSpec
   - When: The page is rendered
   - Then: useSpecsPipelineData is called with enabled=true
 
-- Test: Passes showPipelineColumns=true when connected with repo
-  - Given: useGitHubConnection returns isConnected=true and selectedRepository="org/repo"
+- Test: Passes pipeline data map with tokens and cost to SpecsList
+  - Given: useSpecsPipelineData returns pipelineData with entries containing total_tokens and total_cost_usd
   - When: The SpecsList props are inspected
-  - Then: SpecsList receives showPipelineColumns=true
-
-- Test: Passes showPipelineColumns=false when not connected
-  - Given: useGitHubConnection returns isConnected=false
-  - When: The SpecsList props are inspected
-  - Then: SpecsList receives showPipelineColumns=false
-
-- Test: Passes pipeline data map to SpecsList
-  - Given: useSpecsPipelineData returns pipelineData with entries
-  - When: The SpecsList props are inspected
-  - Then: SpecsList receives pipelineDataMap matching the pipeline data
+  - Then: SpecsList receives pipelineDataMap matching the pipeline data including token/cost fields
 
 - Test: Passes isGitHubConnected to SpecDetailPanel
   - Given: useGitHubConnection returns isConnected=true and selectedRepository="org/repo", and detail panel is open
   - When: The SpecDetailPanel props are inspected
   - Then: SpecDetailPanel receives isGitHubConnected=true and repositoryFullName="org/repo"
+
+- Test: Passes allSpecs to CreateSpecPanel for depends-on dropdown
+  - Given: useMergedSpecs returns dbSpecPages and folderOnlySpecs, and the create panel is open
+  - When: The CreateSpecPanel props are inspected
+  - Then: CreateSpecPanel receives allSpecs containing both DB and folder-only specs
+
+- Test: Light theme — page uses dark text on white background
+  - Given: The page is rendered
+  - When: The page container is inspected
+  - Then: The page title uses dark neutral color, background is white/light
 
 ## Test Framework
 Vitest + React Testing Library
@@ -96,4 +97,5 @@ Vitest + React Testing Library
 - Mock useCreateSpec hook (used inside CreateSpecPanel)
 - Mock useGitHubConnection hook to return controlled connection status and selectedRepository
 - Mock useSpecsPipelineData hook to return controlled pipeline data
+- Pipeline data fixtures must include total_tokens and total_cost_usd fields
 - Use userEvent for click interactions

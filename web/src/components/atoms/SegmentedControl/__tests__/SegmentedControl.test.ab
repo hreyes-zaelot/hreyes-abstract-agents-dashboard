@@ -1,0 +1,40 @@
+# File: web/src/components/atoms/SegmentedControl/__tests__/SegmentedControl.test.ab
+# Purpose: Unit tests for SegmentedControl atom
+# Dependencies: [web/src/components/atoms/SegmentedControl/SegmentedControl.ab]
+
+## Overview
+Unit tests for the SegmentedControl atom covering rendering, selection styling, and click behavior.
+
+## Test Cases
+
+- Test: Renders two segments with correct labels
+  - Given: SegmentedControl with options=[{value:'a',label:'Option A'},{value:'b',label:'Option B'}] and value='a'
+  - When: The DOM is inspected
+  - Then: Both "Option A" and "Option B" text are visible
+
+- Test: Highlights the selected segment
+  - Given: SegmentedControl with value='a'
+  - When: The segments are inspected
+  - Then: The "Option A" segment has white background (selected styling), "Option B" has transparent background
+
+- Test: Calls onChange when clicking the unselected segment
+  - Given: SegmentedControl with value='a' and an onChange mock
+  - When: "Option B" is clicked
+  - Then: onChange is called with 'b'
+
+- Test: Does not call onChange when clicking the already-selected segment
+  - Given: SegmentedControl with value='a' and an onChange mock
+  - When: "Option A" is clicked
+  - Then: onChange is NOT called
+
+- Test: Applies correct styling to selected vs unselected
+  - Given: SegmentedControl with value='b'
+  - When: The segments are inspected
+  - Then: "Option B" has selected styling (white bg, medium weight), "Option A" has unselected styling (transparent bg, neutral text)
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use userEvent for click interactions
+- Query by text content for segment selection

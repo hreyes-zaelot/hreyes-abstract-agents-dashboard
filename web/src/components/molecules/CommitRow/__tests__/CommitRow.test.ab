@@ -3,8 +3,8 @@
 # Dependencies: [web/src/components/molecules/CommitRow/CommitRow.ab]
 
 ## Overview
-Unit tests for the CommitRow molecule verifying pipeline vs non-pipeline rendering,
-expand/collapse behavior, status dot colors, and metrics formatting.
+Unit tests for the CommitRow molecule verifying light theme, pipeline vs non-pipeline rendering,
+expand/collapse behavior, status dot colors, stepTokens prop, and Pending state.
 
 ## Test Cases
 
@@ -13,10 +13,10 @@ expand/collapse behavior, status dot colors, and metrics formatting.
   - When: The status dot element is inspected
   - Then: The dot has a success (green) color
 
-- Test: Pipeline commit renders step_name in bold
+- Test: Pipeline commit renders step_name in semibold dark text
   - Given: CommitRow with a pipeline commit where parsed_step_name="plan"
   - When: The DOM is inspected
-  - Then: Text "plan" is present with semibold font weight
+  - Then: Text "plan" is present with semibold font weight and `--color-neutral-700`
 
 - Test: Pipeline commit expands and collapses on click
   - Given: CommitRow with a pipeline commit
@@ -28,26 +28,36 @@ expand/collapse behavior, status dot colors, and metrics formatting.
 - Test: Non-pipeline commit renders non-interactively
   - Given: CommitRow with a non-pipeline commit (is_pipeline_step=false)
   - When: The DOM is inspected
-  - Then: The message text is displayed in `--color-neutral-400`, status dot uses `--color-neutral-600`
+  - Then: The message text is displayed in `--color-neutral-500`, status dot uses `--color-neutral-300`
 
 - Test: Non-pipeline commit does not expand on click
   - Given: CommitRow with a non-pipeline commit
   - When: The row is clicked
   - Then: No detail card (data-testid="commit-row-detail") appears
 
-- Test: Expanded detail shows correct file diff counts
-  - Given: CommitRow with a pipeline commit, metrics.files_added=3, metrics.files_modified=2, metrics.files_deleted=1
+- Test: Expanded detail shows correct file diff counts from file_metrics
+  - Given: CommitRow with a pipeline commit, commit.file_metrics.files_added=3, files_modified=2, files_deleted=1
   - When: The row is clicked to expand
   - Then: The detail card shows "+3", "~2", "-1"
 
-- Test: Expanded detail shows formatted tokens and cost
-  - Given: CommitRow with a pipeline commit, metrics.input_tokens=12345, metrics.output_tokens=6789, metrics.total_cost_usd=0.45
+- Test: Expanded detail shows stepTokens when provided
+  - Given: CommitRow with stepTokens=494199, pipelineComplete=true
   - When: The row is clicked to expand
-  - Then: The detail card shows "12,345", "6,789", "$0.45"
+  - Then: The detail card shows "494,199" for step tokens
+
+- Test: Expanded detail shows "Pending" when stepTokens is null and pipeline incomplete
+  - Given: CommitRow with stepTokens=null, pipelineComplete=false
+  - When: The row is clicked to expand
+  - Then: The detail card shows "Pending" for step tokens
+
+- Test: Light theme — white background, dark text
+  - Given: CommitRow with a pipeline commit
+  - When: The row container is inspected
+  - Then: Background is white, text uses dark neutral colors
 
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
-- Component uses internal state — use fireEvent.click or userEvent.click for interaction tests
-- Provide complete BranchCommit mock objects for each variant
+- Component uses internal state — use userEvent.click for interaction tests
+- Provide complete BranchCommit mock objects with file_metrics (not the old metrics shape)

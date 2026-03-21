@@ -1,0 +1,64 @@
+# File: web/src/components/atoms/SegmentedControl/SegmentedControl.ab
+# Purpose: Two-option segmented toggle control atom
+# Dependencies: [web/src/app/globals.css.ab, web/src/components/atoms/Typography/Label.ab]
+
+## Overview
+A two-option segmented toggle control atom used for mode switching (e.g., "Existing branch" vs
+"New branch name"). Simple, stateless presentation component that takes options and a selected
+value. Client component.
+
+## Interface
+
+### Props (SegmentedControlProps)
+  - options: Array<{ value: string, label: string }> — exactly 2 items
+  - value: string — the currently selected option value
+  - onChange: (value: string) => void — called when the user clicks a different segment
+
+### Named Exports
+  - SegmentedControl
+  - SegmentedControlProps (TypeScript interface)
+
+## Dependencies
+- web/src/app/globals.css.ab — design tokens
+- web/src/components/atoms/Typography/Label.ab — for segment text
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export
+- `data-testid="segmented-control"`
+
+### Container
+- Horizontal flex, inline-flex
+- Background: `--color-neutral-100`
+- Border-radius: `rounded-lg`
+- Padding: 2px (to create inset effect)
+- Gap: 0 (segments are adjacent)
+
+### Segment
+- Padding: `--spacing-2` vertical (8px), `--spacing-4` horizontal (16px)
+- Border-radius: `rounded-md` (slightly smaller than container)
+- Cursor: pointer
+- Transition: background-color 150ms ease
+
+### Selected Segment
+- Background: white
+- Text: `--color-neutral-700`, `--font-weight-medium`
+- Shadow: subtle (0 1px 2px rgba(0,0,0,0.06)) for elevated appearance
+
+### Unselected Segment
+- Background: transparent
+- Text: `--color-neutral-500`
+- Hover: `--color-neutral-50` background
+
+### Click Behavior
+- Clicking the unselected segment calls onChange with that segment's value
+- Clicking the already-selected segment does nothing (no onChange call)
+
+## Examples
+```
+<SegmentedControl
+  options={[{value:'existing', label:'Existing branch'}, {value:'new', label:'New branch name'}]}
+  value="existing"
+  onChange={setBranchMode}
+/>
+```

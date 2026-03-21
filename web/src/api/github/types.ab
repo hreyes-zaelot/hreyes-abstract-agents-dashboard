@@ -18,14 +18,13 @@ types:
     step: string
     status: string
     iteration: number
+    total_tokens: number | null
+    total_cost_usd: number | null
 
-  CommitMetrics:
+  CommitFileMetrics:
     files_added: number
     files_modified: number
     files_deleted: number
-    input_tokens: number | null
-    output_tokens: number | null
-    total_cost_usd: number | null
 
   BranchCommit:
     sha: string
@@ -36,15 +35,19 @@ types:
     parsed_status: string | null
     parsed_step_name: string | null
     parsed_description: string | null
-    metrics: CommitMetrics | null
+    file_metrics: CommitFileMetrics | null
 
   CommitsSummary:
     files_added: number
     files_modified: number
     files_deleted: number
-    total_input_tokens: number
-    total_output_tokens: number
-    total_cost_usd: number
+    total_tokens: number | null
+    input_tokens: number | null
+    output_tokens: number | null
+    total_cost_usd: number | null
+    tokens_by_skill: Record<string, number> | null
+    report_file: string | null
+    pipeline_complete: boolean
 
   BranchCommitsResponse:
     commits: BranchCommit[]

@@ -3,19 +3,20 @@
 # Dependencies: [web/src/components/molecules/SpecCard/SpecCard.ab]
 
 ## Overview
-Unit tests for the SpecCard molecule component, covering both DB-sourced and folder-only spec behavior.
+Unit tests for the SpecCard molecule component, covering both DB-sourced and folder-only spec behavior,
+CSS Grid layout, new Tokens/Cost columns, Pending and em-dash states, and light theme.
 
 ## Test Cases
 
 - Test: DB spec renders all six columns with values
-  - Given: A SpecCard with a mock MergedSpecListItem (source='db', all fields populated)
+  - Given: A SpecCard with a mock MergedSpecListItem (source='db', all fields populated) and pipelineData with total_tokens=6559721, total_cost_usd=4.69
   - When: The DOM is inspected
-  - Then: Spec ID, pipeline status chip, iteration count, inner steps, cost, and date are all visible with actual values
+  - Then: Spec ID, Title, pipeline status chip, Tokens (formatted compact), Cost ($4.69), and Date are all visible
 
-- Test: Folder-only spec renders em-dash for iterations, steps, cost, and date
-  - Given: A SpecCard with a mock MergedSpecListItem (source='folder-only', numeric/date fields null)
+- Test: Folder-only spec renders em-dash for cost and date
+  - Given: A SpecCard with a mock MergedSpecListItem (source='folder-only', cost/date null) and pipelineData=undefined
   - When: The DOM is inspected
-  - Then: data-testid="spec-card-iterations", "spec-card-steps", "spec-card-cost", and "spec-card-date" all display '—'
+  - Then: data-testid="spec-card-cost" and "spec-card-date" display '—', "spec-card-tokens" displays '—'
 
 - Test: Folder-only spec ID is not clickable
   - Given: A SpecCard with source='folder-only' and onIdClick mock
@@ -52,10 +53,35 @@ Unit tests for the SpecCard molecule component, covering both DB-sourced and fol
   - When: The card element is inspected
   - Then: The card has highlighted background and left border indicator
 
-- Test: Formats cost as currency for DB spec
-  - Given: A SpecCard with source='db' and spec.cost = 12.5
+- Test: Formats cost as currency
+  - Given: A SpecCard with pipelineData.total_cost_usd=12.5
   - When: The cost column is inspected
   - Then: The cost is displayed as "$12.50"
+
+- Test: Formats tokens compactly — millions
+  - Given: A SpecCard with pipelineData.total_tokens=6559721
+  - When: The tokens column is inspected
+  - Then: Tokens displayed as "6.6M"
+
+- Test: Formats tokens compactly — thousands
+  - Given: A SpecCard with pipelineData.total_tokens=494199
+  - When: The tokens column is inspected
+  - Then: Tokens displayed as "494K"
+
+- Test: Shows "Pending" when pipelineData has null total_tokens (pipeline running)
+  - Given: A SpecCard with pipelineData={step:'plan', status:'RUNNING', iteration:1, total_tokens:null, total_cost_usd:null}
+  - When: The tokens and cost columns are inspected
+  - Then: Both show "Pending" text
+
+- Test: Shows em-dash when pipelineData is undefined (no branch)
+  - Given: A SpecCard with pipelineData=undefined
+  - When: The tokens and cost columns are inspected
+  - Then: Both show '—' character
+
+- Test: Title is truncated with ellipsis
+  - Given: A SpecCard with a very long title
+  - When: The title cell is inspected
+  - Then: It has text-overflow ellipsis styling
 
 - Test: Formats creation date as readable string for DB spec
   - Given: A SpecCard with source='db' and spec.created_at = "2026-03-20T10:30:00Z"
@@ -66,41 +92,6 @@ Unit tests for the SpecCard molecule component, covering both DB-sourced and fol
   - Given: A SpecCard with source='folder-only'
   - When: The card element is inspected
   - Then: The card has data-source="folder-only" attribute
-
-- Test: Renders 3 pipeline columns when showPipelineColumns=true and pipelineData is provided
-  - Given: A SpecCard with showPipelineColumns=true and pipelineData={step: 'load_state', status: 'success', iteration: 2}
-  - When: The DOM is inspected
-  - Then: data-testid="spec-card-pipeline-step", "spec-card-step-status", and "spec-card-pipeline-iteration" are all present
-
-- Test: Pipeline step shows monospace text with truncation
-  - Given: A SpecCard with showPipelineColumns=true and pipelineData with a long step name
-  - When: The pipeline step column is inspected
-  - Then: The text uses monospace font (`--font-family-code`) and has text-overflow ellipsis styling
-
-- Test: Step status renders as Chip with correct variant
-  - Given: A SpecCard with showPipelineColumns=true and pipelineData with status='success'
-  - When: The step status column is inspected
-  - Then: A Chip is rendered with status="success"
-
-- Test: Iteration shows plain number
-  - Given: A SpecCard with showPipelineColumns=true and pipelineData with iteration=3
-  - When: The pipeline iteration column is inspected
-  - Then: The number "3" is displayed
-
-- Test: Shows dashes when pipelineData is null (no branch)
-  - Given: A SpecCard with showPipelineColumns=true and pipelineData=undefined
-  - When: The pipeline columns are inspected
-  - Then: Pipeline step and iteration columns show dash characters, step status shows 'backlog' Chip
-
-- Test: Does not render pipeline columns when showPipelineColumns=false
-  - Given: A SpecCard with showPipelineColumns=false (or omitted)
-  - When: The DOM is inspected
-  - Then: No elements with data-testid="spec-card-pipeline-step", "spec-card-step-status", or "spec-card-pipeline-iteration" are present
-
-- Test: Tooltip appears on hover for truncated step name
-  - Given: A SpecCard with showPipelineColumns=true and pipelineData with step name
-  - When: The pipeline step text is hovered
-  - Then: A tooltip showing the full step name is visible
 
 ## Test Framework
 Vitest + React Testing Library

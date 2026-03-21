@@ -1,11 +1,12 @@
 # File: web/src/components/molecules/CommitRow/CommitRow.tsx
-# Purpose: Interactive molecule for a single commit row with expand/collapse
+# Purpose: Interactive molecule for a single commit row with expand/collapse, light theme
 # Dependencies: [web/src/api/github/types.ab, web/src/app/globals.css.ab]
 
 ## Overview
 An interactive molecule that renders a single commit row in the branch commits timeline.
-Supports two variants: pipeline step commits (clickable, expandable with metrics detail)
-and non-pipeline commits (non-interactive, muted). Client component.
+Light theme design. Supports two variants: pipeline step commits (clickable, expandable with
+file and token detail) and non-pipeline commits (non-interactive, muted). Token display in
+expanded card comes from a stepTokens prop (from tokens_by_skill). Client component.
 
 ## Interface
 - Named export: `CommitRow`
@@ -14,11 +15,13 @@ and non-pipeline commits (non-interactive, muted). Client component.
 ```
 interface CommitRowProps {
   commit: BranchCommit
+  stepTokens?: number | null
+  pipelineComplete?: boolean
 }
 ```
 
 ## Dependencies
-- web/src/api/github/types.ab — BranchCommit, CommitMetrics types
+- web/src/api/github/types.ab — BranchCommit, CommitFileMetrics types
 - React (useState for expand/collapse state)
 
 ## Implementation Notes
@@ -28,19 +31,20 @@ interface CommitRowProps {
 - Internal state: isExpanded (useState, default false)
 
 ### Row Container
-- Vertical padding: `--spacing-3`
-- Horizontal padding: `--spacing-4`
-- Bottom border: 1px solid `--color-neutral-800`
+- Vertical padding: `--spacing-3` (12px)
+- Horizontal padding: `--spacing-4` (16px)
+- Bottom border: 1px solid `--color-neutral-200` (light border)
+- Background: white
 
 ### Pipeline Step Variant (commit.is_pipeline_step === true)
 - Clickable: cursor pointer
-- Hover: background `--color-neutral-800` at 50% opacity
+- Hover: background `--color-neutral-50`
 - **First line:**
   - Status dot: 8px circle, color based on commit.parsed_status:
     - "SUCCESS" → success color (green)
     - "FAILURE" → error color (red)
     - Other → warning color
-  - Step name (commit.parsed_step_name): `--font-weight-semibold`
+  - Step name (commit.parsed_step_name): `--color-neutral-700`, `--font-weight-semibold`
   - Date right-aligned: `--color-neutral-400`, `--font-size-caption`, formatted as 'MMM DD'
 - **Second line:**
   - SHA: first 7 characters, monospace font, `--color-neutral-500`
@@ -50,27 +54,26 @@ interface CommitRowProps {
 
 ### Expanded Detail Card (visible when isExpanded is true)
 - data-testid="commit-row-detail"
-- Background: `--color-neutral-900`
-- Border: 1px solid `--color-neutral-700`
-- Border radius: `--radius-md`
-- Padding: `--spacing-3`
+- Background: `--color-neutral-50` (light)
+- Border: 1px solid `--color-neutral-200`
+- Border radius: `rounded-md`
+- Padding: `--spacing-3` (12px)
 - Content:
-  - Files: +N (success color) ~N (warning color) -N (error color) from commit.metrics
-  - Tokens In: comma-formatted commit.metrics.input_tokens
-  - Tokens Out: comma-formatted commit.metrics.output_tokens
-  - Cost: $X.XX from commit.metrics.total_cost_usd
+  - Files: +N (success color) ~N (warning color) -N (error color) from commit.file_metrics
+  - Step Tokens: When stepTokens is a number: show comma-formatted value. When stepTokens is null and pipelineComplete is false: show "Pending". When stepTokens is null and pipelineComplete is true: show "—" (no data for this step).
 
 ### Non-Pipeline Variant (commit.is_pipeline_step === false)
 - Not clickable: default cursor
 - No hover effect
-- Status dot: `--color-neutral-600`
-- Message (commit.message): `--color-neutral-400`
+- Status dot: `--color-neutral-300`
+- Message (commit.message): `--color-neutral-500`
 - Date right-aligned: same as pipeline variant
 - Second line: SHA + author, same styling
 - Click does NOT toggle expand — no expand behavior
 
 ## Examples
 ```
-<CommitRow commit={pipelineCommit} />
+<CommitRow commit={pipelineCommit} stepTokens={494199} pipelineComplete={true} />
+<CommitRow commit={pipelineCommit} stepTokens={null} pipelineComplete={false} />
 <CommitRow commit={regularCommit} />
 ```

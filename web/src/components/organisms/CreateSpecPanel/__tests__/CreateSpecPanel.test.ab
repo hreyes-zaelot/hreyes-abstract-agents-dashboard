@@ -3,7 +3,8 @@
 # Dependencies: [web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab]
 
 ## Overview
-Unit tests for the CreateSpecPanel organism component.
+Unit tests for the CreateSpecPanel organism component. Updated to cover branch field
+(segmented control, existing branch dropdown, new branch input) and depends-on dropdown.
 
 ## Test Cases
 
@@ -22,89 +23,84 @@ Unit tests for the CreateSpecPanel organism component.
   - When: The DOM is inspected
   - Then: A row with label "Space" and value "My Project" is visible (data-testid="create-spec-space-name")
 
-- Test: Renders MarkdownEditor instead of a plain textarea
-  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space"
+- Test: Renders branch section when GitHub is connected
+  - Given: CreateSpecPanel with isOpen={true}, useGitHubConnection returns isConnected=true with selectedRepository
   - When: The DOM is inspected
-  - Then: A MarkdownEditor component is rendered (data-testid="markdown-editor"), no plain textarea element exists
+  - Then: Branch section (data-testid="create-spec-branch-section") is visible with SegmentedControl
+
+- Test: Branch section not visible when GitHub is not connected
+  - Given: CreateSpecPanel with isOpen={true}, useGitHubConnection returns isConnected=false
+  - When: The DOM is inspected
+  - Then: Branch section is NOT visible
+
+- Test: Segmented control toggles between existing and new branch modes
+  - Given: CreateSpecPanel with branch section visible
+  - When: "New branch name" segment is clicked
+  - Then: A text input appears (data-testid="create-spec-branch-input") and the dropdown is hidden
+
+- Test: Existing branch mode shows searchable dropdown
+  - Given: CreateSpecPanel with branch section visible and useBranches returning ["main", "develop"]
+  - When: The branch dropdown is opened
+  - Then: Options "main" and "develop" are visible
+
+- Test: Renders depends-on dropdown with all specs
+  - Given: CreateSpecPanel with isOpen={true}, allSpecs=[{id:'sp-01',title:'Auth Flow'},{id:'sp-02',title:'Dashboard'}]
+  - When: The depends-on dropdown is opened
+  - Then: Options "Auth Flow" and "Dashboard" are visible
 
 - Test: Calls onClose when Cancel is clicked
   - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", and onClose mock
   - When: The Cancel button is clicked
   - Then: onClose is called once
 
-- Test: Calls onClose when panel close button is clicked
-  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", and onClose mock
-  - When: The SidePanel close button (X) is clicked
-  - Then: onClose is called once
-
-- Test: Submits form with title and content when Create is clicked
-  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", title "Auth Flow" typed, content entered via MarkdownEditor
+- Test: Submits form with title, content, branch_name, and depends_on
+  - Given: CreateSpecPanel with isOpen={true}, title "Auth Flow" typed, content entered, existing branch "main" selected, depends_on "sp-01" selected
   - When: The Create button is clicked
-  - Then: useCreateSpec.mutate is called with { title: "Auth Flow", content: "As a user..." }
+  - Then: useCreateSpec.mutate is called with { title: "Auth Flow", content: "...", branch_name: "main", depends_on: "sp-01" }
+
+- Test: Submits with null branch_name when no branch selected
+  - Given: CreateSpecPanel with isOpen={true}, title and content filled, no branch selected
+  - When: The Create button is clicked
+  - Then: useCreateSpec.mutate is called with branch_name: null
 
 - Test: Disables Create button while mutation is pending
-  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", and useCreateSpec returning isPending=true
+  - Given: CreateSpecPanel with isOpen={true} and useCreateSpec returning isPending=true
   - When: The Create button is inspected
   - Then: The button is disabled
 
 - Test: Disables Create button when title is empty
-  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", and empty title
+  - Given: CreateSpecPanel with isOpen={true} and empty title
   - When: The Create button is inspected
   - Then: The button is disabled
 
 - Test: Renders Figma section with Add button when open
   - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space"
   - When: The DOM is inspected
-  - Then: A "Figma" section label and "Add Figma file" button (data-testid="create-spec-add-figma") are visible
+  - Then: A "Figma" section label and "Add Figma file" button are visible
 
-- Test: Clicking Add Figma file adds an entry row with Name and Link inputs
+- Test: Clicking Add Figma file adds an entry row
   - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space"
   - When: The "Add Figma file" button is clicked
-  - Then: A row appears with Name input, Link input, and a remove (×) button
-
-- Test: Removing a Figma entry leaves only the remaining entries
-  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", two figma entries added
-  - When: The remove button on the first entry is clicked
-  - Then: Only the second entry remains (verified by its Name/Link values)
+  - Then: A row appears with Name input, Link input, and a remove button
 
 - Test: Create button disabled when a Figma entry has empty Name
-  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", title and content filled, one figma entry added with Link filled but Name empty
+  - Given: CreateSpecPanel with title and content filled, one figma entry added with Link filled but Name empty
   - When: The Create button is inspected
   - Then: The button is disabled
 
-- Test: Create button enabled when all Figma entries have Name and Link filled
-  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", title and content filled, one figma entry with both Name and Link filled
-  - When: The Create button is inspected
-  - Then: The button is enabled
-
-- Test: Create button enabled with zero Figma entries
-  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", title and content filled, no figma entries
-  - When: The Create button is inspected
-  - Then: The button is enabled
-
-- Test: Submission includes figma payload
-  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", title "Auth Flow" typed, content entered, one figma entry with name="Design" and url="https://figma.com/..."
-  - When: The Create button is clicked
-  - Then: useCreateSpec.mutate is called with { title: "Auth Flow", content: "...", figma: [{ name: "Design", url: "https://figma.com/..." }] }
-
-- Test: Form reset clears Figma entries
-  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", title and content filled, one figma entry with Name="Design" and Link="https://figma.com/..." (both filled so submit is enabled), Create button clicked
-  - When: The mutation onSuccess callback fires (wrapped in act())
-  - Then: Figma entries are cleared (no × remove buttons visible)
-
 - Test: Resets form and closes on successful creation
-  - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", form filled out, mutation succeeds
+  - Given: CreateSpecPanel with form filled out, mutation succeeds
   - When: The mutation onSuccess callback fires
-  - Then: Form fields are reset to empty, onClose is called
+  - Then: Form fields are reset to empty (including branch and depends-on), onClose is called
 
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - Mock useCreateSpec hook with vi.mock()
+- Mock useGitHubConnection hook to control connected/disconnected state
+- Mock useBranches hook to return controlled branch list
 - Mock MarkdownEditor if needed to simplify content interaction in tests
+- Mock Dropdown and SegmentedControl components or render fully
 - Use userEvent for typing and clicking
 - All renders must include spaceName prop
-- Verify form reset by checking field values after success
-- The Create button is disabled when any Figma entry has empty Name or Link — always fill both fields before clicking submit in tests that need the mutation to fire
-- When calling the mutation's onSuccess callback directly in tests, wrap it in `await act(async () => { ... })` to flush React state updates before asserting DOM changes

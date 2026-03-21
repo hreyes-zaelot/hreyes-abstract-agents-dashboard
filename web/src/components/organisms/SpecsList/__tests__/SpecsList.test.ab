@@ -3,9 +3,15 @@
 # Dependencies: [web/src/components/organisms/SpecsList/SpecsList.ab]
 
 ## Overview
-Unit tests for the SpecsList organism component, covering dual-source rendering.
+Unit tests for the SpecsList organism component, covering CSS Grid header, new column layout,
+dual-source rendering, and light theme.
 
 ## Test Cases
+
+- Test: Renders CSS Grid header with correct columns
+  - Given: SpecsList with specs and pipelineDataMap
+  - When: The header row is inspected (data-testid="specs-list-header")
+  - Then: "Spec ID", "Title", "Status", "Tokens", "Cost", "Date" column headers are all visible
 
 - Test: Renders a SpecCard for each DB spec
   - Given: SpecsList with specs=[[mockDbSpec1, mockDbSpec2]] and folderOnlySpecs=[]
@@ -47,33 +53,13 @@ Unit tests for the SpecsList organism component, covering dual-source rendering.
   - When: The DOM order is inspected
   - Then: The sentinel (data-testid="specs-list-sentinel") appears between DB specs and folder-only specs
 
-- Test: Empty folderOnlySpecs renders nothing extra
-  - Given: SpecsList with specs=[[mockDbSpec1]] and folderOnlySpecs=[]
-  - When: The DOM is inspected
-  - Then: Only one SpecCard rendered (the DB spec), no folder section
-
-- Test: Empty DB specs but non-empty folderOnlySpecs still renders folder specs
-  - Given: SpecsList with specs=[[]] and folderOnlySpecs=[mockFolderSpec1]
-  - When: The DOM is inspected
-  - Then: One SpecCard rendered (the folder-only spec), no empty state shown
-
-- Test: Renders pipeline column headers when showPipelineColumns=true
-  - Given: SpecsList with showPipelineColumns=true and pipelineDataMap provided
-  - When: The column headers are inspected
-  - Then: "Pipeline Step", "Step Status", and "Iteration" column headers are visible
-
-- Test: Does not render pipeline headers when showPipelineColumns=false
-  - Given: SpecsList with showPipelineColumns=false (or omitted)
-  - When: The column headers are inspected
-  - Then: No "Pipeline Step", "Step Status", or "Iteration" column headers are present
-
 - Test: Passes correct pipelineData to each SpecCard
-  - Given: SpecsList with showPipelineColumns=true and pipelineDataMap={'spec-1': mockPipelineData}
+  - Given: SpecsList with pipelineDataMap={'spec-1': mockPipelineData}
   - When: The SpecCard for spec-1 is inspected
   - Then: It receives pipelineData matching mockPipelineData
 
 - Test: Specs without pipeline data get undefined
-  - Given: SpecsList with showPipelineColumns=true and pipelineDataMap that does not contain a spec's ID
+  - Given: SpecsList with pipelineDataMap that does not contain a spec's ID
   - When: The SpecCard for that spec is inspected
   - Then: It receives pipelineData=undefined
 

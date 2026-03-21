@@ -3,7 +3,8 @@
 # Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab]
 
 ## Overview
-Unit tests for the SidePanel molecule component.
+Unit tests for the SidePanel molecule component. Updated for light theme styling and
+proper internal structure (header with border, content area, consistent padding).
 
 ## Test Cases
 
@@ -41,6 +42,16 @@ Unit tests for the SidePanel molecule component.
   - Given: SidePanel is rendered with isOpen={true} and title="My Panel"
   - When: The DOM is inspected
   - Then: The text "My Panel" is visible in the header
+
+- Test: Uses light theme — white background
+  - Given: SidePanel is rendered with isOpen={true}
+  - When: The panel surface is inspected
+  - Then: Background is white
+
+- Test: Header has border-bottom separator
+  - Given: SidePanel is rendered with isOpen={true} and title="Test"
+  - When: The header area is inspected
+  - Then: It has a bottom border for visual separation
 
 ## Test Framework
 Vitest + React Testing Library

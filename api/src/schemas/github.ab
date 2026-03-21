@@ -5,7 +5,7 @@
 ## Overview
 Defines all Pydantic model classes used for validating and serializing GitHub-related
 API requests and responses. Covers OAuth status, repository listing, repository selection,
-pipeline summary, and branch commit details with metrics.
+pipeline summary (with token/cost from final_report), and branch commit details with file metrics.
 
 ## Interface
 
@@ -49,16 +49,15 @@ Fields:
   - step: str — the current or last completed pipeline step name
   - status: str — current status
   - iteration: int — the pipeline iteration number
+  - total_tokens: int | None = None — total tokens from final_report, null if pipeline incomplete
+  - total_cost_usd: float | None = None — total cost from final_report, null if pipeline incomplete
 
 ### Schema: SpecsPipelineSummaryResponse
 Structure: dict[str, PipelineListData] — map of spec_id to its pipeline summary data
-Note: This is represented as a plain dict type alias or a model with a root type of dict[str, PipelineListData], depending on Pydantic version conventions.
+Note: This is represented as a RootModel (Pydantic v2) wrapping dict[str, PipelineListData].
 
-### Schema: CommitMetricsResponse
+### Schema: CommitFileMetricsResponse
 Fields:
-  - input_tokens: int, default 0 — input/prompt tokens consumed by this step
-  - output_tokens: int, default 0 — output/completion tokens consumed by this step
-  - total_cost_usd: float, default 0.0 — estimated cost in USD for this step
   - files_changed: int, default 0 — number of files changed in the commit
   - additions: int, default 0 — lines added in the commit
   - deletions: int, default 0 — lines deleted in the commit
@@ -71,22 +70,26 @@ Fields:
   - step_name: str | None — parsed pipeline step name, or None if not a pipeline commit
   - description: str | None — parsed description from commit message, or None if not a pipeline commit
   - is_pipeline_step: bool — whether this commit corresponds to a known pipeline step
-  - metrics: CommitMetricsResponse | None — token and file metrics, or None if not a pipeline commit
+  - file_metrics: CommitFileMetricsResponse | None — file change metrics, or None if not a pipeline commit
   - committed_at: str — ISO 8601 timestamp of the commit
 
 ### Schema: CommitsSummaryResponse
 Fields:
-  - total_input_tokens: int — sum of input tokens across all pipeline commits
-  - total_output_tokens: int — sum of output tokens across all pipeline commits
-  - total_cost_usd: float — sum of costs across all pipeline commits
   - total_files_changed: int — sum of files changed across all pipeline commits
   - total_additions: int — sum of additions across all pipeline commits
   - total_deletions: int — sum of deletions across all pipeline commits
+  - total_tokens: int | None — total tokens from final_report, or None if pipeline incomplete
+  - input_tokens: int | None — input tokens from final_report, or None if pipeline incomplete
+  - output_tokens: int | None — output tokens from final_report, or None if pipeline incomplete
+  - total_cost_usd: float | None — total cost from final_report, or None if pipeline incomplete
+  - tokens_by_skill: dict[str, int] | None — per-step token breakdown from final_report, or None
+  - report_file: str | None — path to execution report text file on the branch, or None
+  - pipeline_complete: bool — whether the final_report commit was found
 
 ### Schema: BranchCommitsResponse
 Fields:
   - commits: list[BranchCommitResponse] — all commits on the branch, ordered by commit date
-  - summary: CommitsSummaryResponse — aggregated metrics across all pipeline commits
+  - summary: CommitsSummaryResponse — aggregated metrics
 
 ## Dependencies
 None — this is a leaf module with no internal imports.
@@ -97,18 +100,14 @@ None — this is a leaf module with no internal imports.
 - SelectRepositoryRequest uses Pydantic field validation (min_length=1) to reject empty strings
 - SpecsPipelineSummaryResponse can be implemented as a RootModel (Pydantic v2) wrapping dict[str, PipelineListData]
 - All response schemas should have model_config with from_attributes=True if they may be constructed from ORM objects
-- SpecPipelineDetailResponse, StepResultResponse, and ExecutionReportResponse have been removed — pipeline detail is now served via the commits endpoint
-- CommitMetricsResponse combines both token metrics (from step result files) and file metrics (from commit detail) into a single schema
-- BranchCommitResponse includes parsed fields from the commit message pattern and associated metrics
+- CommitMetricsResponse has been renamed to CommitFileMetricsResponse — it now contains only file metrics (files_changed, additions, deletions). Token metrics are no longer per-commit; they come from the final_report summary.
+- BranchCommitResponse.metrics has been renamed to file_metrics using CommitFileMetricsResponse
+- CommitsSummaryResponse now includes nullable token fields from final_report and a pipeline_complete boolean
 
 ## Examples
 # GitHubStatusResponse(connected=True, username="octocat", selected_repository="octocat/my-project")
-# GitHubConnectResponse(url="https://github.com/login/oauth/authorize?client_id=...&scope=repo+read:user&state=...")
-# GitHubRepositoryResponse(full_name="octocat/hello-world", private=False, default_branch="main")
-# SelectRepositoryRequest(repository="octocat/hello-world")
-# PipelineListData(step="plan", status="SUCCESS", iteration=1)
-# CommitMetricsResponse(input_tokens=1000, output_tokens=500, total_cost_usd=0.015, files_changed=5, additions=200, deletions=50)
-# BranchCommitResponse(sha="abc123", message="[SUCCESS] plan - 35 files planned", status="SUCCESS", step_name="plan", description="35 files planned", is_pipeline_step=True, metrics=CommitMetricsResponse(...), committed_at="2026-03-20T10:00:00Z")
-# BranchCommitResponse(sha="def456", message="Initial commit", status=None, step_name=None, description=None, is_pipeline_step=False, metrics=None, committed_at="2026-03-20T09:00:00Z")
-# CommitsSummaryResponse(total_input_tokens=50000, total_output_tokens=25000, total_cost_usd=1.25, total_files_changed=35, total_additions=2000, total_deletions=500)
-# BranchCommitsResponse(commits=[...], summary=CommitsSummaryResponse(...))
+# PipelineListData(step="plan", status="SUCCESS", iteration=1, total_tokens=6559721, total_cost_usd=4.69)
+# PipelineListData(step="plan", status="RUNNING", iteration=1, total_tokens=None, total_cost_usd=None)
+# CommitFileMetricsResponse(files_changed=5, additions=200, deletions=50)
+# CommitsSummaryResponse(total_files_changed=35, total_additions=2000, total_deletions=500, total_tokens=6559721, input_tokens=6498321, output_tokens=61400, total_cost_usd=4.69, tokens_by_skill={"plan": 494199, "generate_ab_files": 686578}, report_file="comments/sp-01.txt", pipeline_complete=True)
+# CommitsSummaryResponse(total_files_changed=10, total_additions=500, total_deletions=100, total_tokens=None, input_tokens=None, output_tokens=None, total_cost_usd=None, tokens_by_skill=None, report_file=None, pipeline_complete=False)

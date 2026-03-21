@@ -1,0 +1,36 @@
+# File: web/src/hooks/queries/__tests__/useBranches.test.ab
+# Purpose: Unit tests for useBranches hook
+# Dependencies: [web/src/hooks/queries/useBranches.ab]
+
+## Overview
+Unit tests for the useBranches hook. Validates query behavior, enable/disable logic,
+and correct shape of the returned data.
+
+## Test Cases
+
+- Test: Fetches branches when enabled
+  - Given: enabled is true and the API returns ["main", "develop", "feature/test"]
+  - When: The query resolves
+  - Then: data is an array of 3 branch name strings
+
+- Test: Does not fetch when disabled
+  - Given: enabled is false
+  - When: The hook is rendered
+  - Then: The query does not execute, data is undefined
+
+- Test: Returns branch name array
+  - Given: enabled is true and the API returns branch names
+  - When: The query resolves
+  - Then: data is string[] with exact branch names from the API
+
+- Test: Handles error state
+  - Given: enabled is true and the API returns an error
+  - When: The query rejects
+  - Then: error is truthy, data is undefined
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use renderHook from @testing-library/react with a QueryClientProvider wrapper
+- Mock the getBranches API function to control responses

@@ -1,0 +1,61 @@
+# File: web/tests/e2e/user-creates-spec-with-branch-selection.spec.sh.ab
+# Purpose: E2E scenario for creating a spec with branch selection and depends-on
+# Dependencies: [web/src/app/(app)/specs/page.ab, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab, web/src/components/molecules/Dropdown/Dropdown.ab, web/src/components/atoms/SegmentedControl/SegmentedControl.ab, web/src/hooks/queries/useBranches.ab, api/src/api/github_routes.ab, api/src/api/spec_routes.ab]
+
+## Overview
+Business scenario: an authenticated user with GitHub connected creates a new spec by selecting
+an existing branch from a dropdown and optionally selecting a depends-on spec. This validates
+the branch selection flow (segmented control toggling between existing/new branch modes) and
+the depends-on searchable dropdown. Requires GitHub OAuth — not fully E2E testable without
+a connected GitHub account.
+
+## Covers
+web/src/app/(app)/specs/page.tsx, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx, web/src/components/molecules/Dropdown/Dropdown.tsx, web/src/components/atoms/SegmentedControl/SegmentedControl.tsx, web/src/hooks/queries/useBranches.tsx, api/src/api/github_routes.py (GET /github/branches), api/src/api/spec_routes.py (POST /specs)
+
+## Business Actor
+Authenticated user with GitHub connected and a repository selected
+
+## Business Goal
+Create a new spec with an associated branch (existing or new) and an optional dependency on another spec
+
+## Business Scenarios
+- Scenario A (requires GitHub OAuth — not E2E testable): User with GitHub connected opens Create panel, sees branch selector with segmented control, selects an existing branch from dropdown, fills other fields, and submits
+- Scenario B (requires GitHub OAuth — not E2E testable): User toggles to "New branch name" mode, types a branch name, and submits
+- Scenario C (requires GitHub OAuth — not E2E testable): User selects a depends-on spec from the searchable dropdown
+
+## Actor Variants
+- Self-registered user with GitHub connected (requires OAuth — not achievable in E2E environment)
+
+## Outcome Branches
+- All branches require GitHub OAuth which is not achievable in E2E environment
+
+## Business Boundaries
+- GitHub OAuth: E2E environment cannot complete OAuth flows against external providers
+- Branch selection and depends-on features are only visible when GitHub is connected
+- Without GitHub OAuth, these features cannot be tested end-to-end
+
+## Acceptance Criteria
+- AC1: Branch selection section appears in Create panel when GitHub is connected
+- AC2: Segmented control toggles between "Existing branch" and "New branch name" modes
+- AC3: Existing branch mode shows a searchable dropdown populated from GET /github/branches
+- AC4: New branch name mode shows a free-text input field
+- AC5: Depends-on dropdown lists all known specs and allows search/selection
+- AC6: Form submission includes branch_name and depends_on values
+
+## Steps
+Note: All scenarios require GitHub OAuth which is not possible in the E2E environment.
+This spec documents the intended behavior for reference. Coverage is provided by unit tests.
+
+1. Generate unique email: UNIQUE_EMAIL="branchselect_$(date +%s)@example.com"
+2. Open $E2E_BASE_URL/create-user --browser=chromium
+3. Fill registration form: pwcli run-code fills name "Branch Select User", email $UNIQUE_EMAIL, password "ValidPassword123"
+4. Submit registration and wait for auto-login: click create-user-submit-button, wait for networkidle
+5. Assert redirect to /specs: pwcli eval "window.location.pathname" should include "/specs"
+6. Open Create panel: click specs-create-button, wait for create-spec-panel visible
+7. Assert branch section NOT visible (no GitHub connected): use grep -qw 'false' on eval "!!document.querySelector('[data-testid=create-spec-branch-section]')"
+8. Assert depends-on section IS visible (works without GitHub): use grep -qw 'true' on eval "!!document.querySelector('[data-testid=create-spec-depends-on]')"
+9. Take screenshot: $SCENARIO_ARTIFACTS/create-panel-no-github.png
+10. Close the browser
+
+## Artifacts
+All written to $E2E_ARTIFACTS_DIR/branch-selection/ with explicit filenames.

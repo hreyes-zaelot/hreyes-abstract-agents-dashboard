@@ -1,12 +1,12 @@
 # File: api/src/api/github_routes.ab
-# Purpose: Flask blueprint for GitHub integration endpoints (OAuth, repository selection, pipeline status, branch commits)
+# Purpose: Flask blueprint for GitHub integration endpoints (OAuth, repository selection, pipeline status, branch commits, branch listing)
 # Dependencies: [api/src/services/github_service.ab, api/src/schemas/github.ab, api/src/models/user.ab, api/src/repositories/spec_repository.ab]
 
 ## Overview
 Defines the github_bp blueprint with prefix /github. All routes require JWT authentication.
 Provides endpoints for connecting/disconnecting a GitHub account via OAuth, listing and
-selecting repositories, retrieving pipeline status for specs, and fetching branch commit
-details for individual specs.
+selecting repositories, retrieving pipeline status for specs, fetching branch commit
+details for individual specs, and listing branches in the connected repository.
 
 ## Interface
 
@@ -73,7 +73,7 @@ URL prefix: /github
   - Requires connected GitHub account and a selected_repository
   - If either is missing, returns HTTP 400
   - Calls github_service.get_specs_pipeline_summary(user.github_access_token, user.selected_repository)
-  - Response body: SpecsPipelineSummaryResponse (dict of spec_id to PipelineListData)
+  - Response body: SpecsPipelineSummaryResponse (dict of spec_id to PipelineListData, now including total_tokens and total_cost_usd)
   - HTTP 200
 
 ### Endpoint: GET /specs/<spec_id>/commits
@@ -88,6 +88,15 @@ URL prefix: /github
   - Response body: BranchCommitsResponse
   - HTTP 200
 
+### Endpoint: GET /branches
+  - Requires connected GitHub account (github_access_token is not None)
+  - If not connected, returns HTTP 400 with error message
+  - Requires selected_repository on the user
+  - If not set, returns HTTP 400 with error message
+  - Calls github_service.list_branches(user.github_access_token, user.selected_repository)
+  - Response body: JSON array of branch name strings (list[str])
+  - HTTP 200
+
 ## Dependencies
 - api/src/services/github_service.ab — github_service functions for GitHub API interaction
 - api/src/schemas/github.ab — Pydantic request/response schemas
@@ -99,23 +108,13 @@ URL prefix: /github
 - All endpoints are decorated with @jwt_required() to enforce authentication
 - The current user is resolved from the JWT identity and loaded from the database
 - Error responses from GitHub API calls should be caught and returned as HTTP 502 with a descriptive message
-- The /callback endpoint returns JSON (HTTP 200), not a redirect — because the caller is the frontend Route Handler (which includes JWT), not the browser directly
+- The /callback endpoint returns JSON (HTTP 200), not a redirect — because the caller is the frontend Route Handler
 - CSRF state protection uses HMAC-SHA256 with JWT_SECRET_KEY as the signing secret, binding the state to the user_id
-- The connect endpoint passes client_id and client_secret explicitly to exchange_code_for_token, following the OAuth skill pattern where the route reads config and the service is a pure API caller
-- The GET /specs/<spec_id>/commits endpoint depends on spec_repository for looking up the spec and its branch_name
-- The GET /pipeline/specs/<spec_id> endpoint has been removed — pipeline detail is now accessed via the commits endpoint
+- The GET /branches endpoint is a new endpoint for the branch selector dropdown in spec creation
 
 ## Examples
 # GET /api/github/status -> 200 {"connected": false, "username": null, "selected_repository": null}
-# GET /api/github/status -> 200 {"connected": true, "username": "octocat", "selected_repository": "octocat/my-project"}
-# GET /api/github/connect -> 200 {"url": "https://github.com/login/oauth/authorize?client_id=...&redirect_uri=...&scope=repo+read:user&state=..."}
-# GET /api/github/callback?code=abc123&state=valid_hmac -> 200 {"message": "Connected", "username": "octocat"}
-# GET /api/github/callback?code=abc123&state=invalid -> 400 {"message": "Invalid state parameter"}
-# GET /api/github/callback?state=valid_hmac -> 400 {"message": "Missing code parameter"}
-# POST /api/github/disconnect -> 200 {"message": "GitHub account disconnected"}
-# GET /api/github/repositories -> 200 [{"full_name": "octocat/hello-world", "private": false, "default_branch": "main"}]
-# PUT /api/github/repository {"repository": "octocat/hello-world"} -> 200 {"selected_repository": "octocat/hello-world"}
-# GET /api/github/pipeline/specs -> 200 {"SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1}}
-# GET /api/github/specs/660e8400-.../commits -> 200 {"commits": [...], "summary": {...}}
-# GET /api/github/specs/nonexistent-id/commits -> 404
-# GET /api/github/specs/id-without-branch/commits -> 404 {"message": "No branch associated with this spec"}
+# GET /api/github/branches -> 200 ["main", "spec/SP-01-feature", "develop"]
+# GET /api/github/branches (not connected) -> 400 {"message": "GitHub account not connected"}
+# GET /api/github/branches (no repo selected) -> 400 {"message": "No repository selected"}
+# GET /api/github/pipeline/specs -> 200 {"SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1, "total_tokens": 6559721, "total_cost_usd": 4.69}}

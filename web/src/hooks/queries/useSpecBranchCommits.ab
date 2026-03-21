@@ -4,7 +4,8 @@
 
 ## Overview
 Custom hook that wraps TanStack Query's useQuery to fetch branch commits and pipeline metrics
-for a single spec. Returns the list of commits and an aggregated summary of metrics.
+for a single spec. Returns the list of commits and a summary with file metrics and token data
+from the final_report.
 
 ## Interface
 
@@ -19,8 +20,9 @@ Returns: UseQueryResult with BranchCommitsResponse data
 - queryFn calls getSpecBranchCommits(specId!)
 - enabled: only when specId is truthy (Boolean(specId))
 - Returns the standard useQuery result object
+- The BranchCommitsResponse type now includes an updated summary shape with nullable token fields, tokens_by_skill, report_file, and pipeline_complete — no logic change in the hook
 
 ## Examples
 # const { data, isLoading, error, refetch } = useSpecBranchCommits(specId)
-# data?.commits is BranchCommit[]
-# data?.summary is CommitsSummary
+# data?.commits is BranchCommit[] (with file_metrics only, no per-commit token metrics)
+# data?.summary is CommitsSummary (with total_tokens, tokens_by_skill, pipeline_complete, etc.)

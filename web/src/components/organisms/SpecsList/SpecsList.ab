@@ -1,11 +1,12 @@
 # File: web/src/components/organisms/SpecsList/SpecsList.ab
-# Purpose: Specs list container with infinite scroll and folder-only specs section
+# Purpose: Specs list container with CSS Grid table layout, infinite scroll, and folder-only specs section
 # Dependencies: [web/src/components/molecules/SpecCard/SpecCard.ab, web/src/api/specs/types.ab, web/src/api/github/types.ab]
 
 ## Overview
-A container organism that renders a vertical list of SpecCard components from two sources:
+A container organism that renders a CSS Grid table of SpecCard components from two sources:
 paginated DB specs with infinite scroll, followed by folder-only specs as a flat list.
-Client component.
+The table has a sticky header row with columns matching SpecCard grid layout.
+Light theme. Client component.
 
 ## Interface
 
@@ -18,8 +19,7 @@ Client component.
   - hasNextPage: boolean — whether more DB pages are available
   - isFetchingNextPage: boolean — whether the next DB page is currently loading
   - fetchNextPage: () => void — function to trigger loading the next DB page
-  - showPipelineColumns?: boolean — whether to render pipeline column headers and pass pipeline data to SpecCards (default false)
-  - pipelineDataMap?: Record<string, PipelineListData> | undefined — map of spec ID to pipeline data (from web/src/api/github/types.ab)
+  - pipelineDataMap?: Record<string, PipelineListData> | undefined — map of spec ID to pipeline data
 
 ### Named Exports
   - SpecsList
@@ -35,6 +35,19 @@ Client component.
 - Named arrow function export
 - `data-testid="specs-list"`
 
+### CSS Grid Table Layout
+- The header and all SpecCard rows share the same grid-template-columns: 80px 1fr 100px 100px 80px 100px
+- This ensures perfect column alignment between header and data rows
+
+### Header Row
+- Sticky at top of the scrollable container
+- Background: `--color-neutral-50` (light gray)
+- Padding: `--spacing-2` (8px) vertical, `--spacing-4` (16px) horizontal
+- Border-bottom: 1px solid `--color-neutral-200`
+- Text: `--color-neutral-500`, `--font-size-label` (11px), uppercase, `--font-weight-medium`
+- Columns: Spec ID, Title, Status, Tokens, Cost, Date
+- data-testid="specs-list-header"
+
 ### Layout
 - Vertical flex container
 - Two sections rendered sequentially:
@@ -42,12 +55,8 @@ Client component.
 #### Section 1: DB Specs (Paginated)
 - Flattens the specs pages array (MergedSpecListItem[][]) into a single array for rendering
 - Renders one SpecCard per spec in the flattened list
-- Each SpecCard receives: spec, isSelected (spec.id === selectedSpecId), onCardClick, onIdClick, showPipelineColumns, pipelineData={pipelineDataMap?.[spec.id]}
+- Each SpecCard receives: spec, isSelected (spec.id === selectedSpecId), onCardClick, onIdClick, pipelineData={pipelineDataMap?.[spec.id]}
 - Key prop on each SpecCard: spec.id
-
-#### Column Headers
-- When showPipelineColumns is true, render 3 extra column headers after the existing headers: Pipeline Step (140px), Step Status (100px), Iteration (60px)
-- When showPipelineColumns is false, do not render pipeline column headers
 
 #### Infinite Scroll (applies only to DB specs section)
 - A sentinel div at the bottom of the DB specs section, data-testid="specs-list-sentinel"
@@ -59,7 +68,7 @@ Client component.
 - Rendered AFTER the sentinel element
 - Renders each MergedSpecListItem in folderOnlySpecs via SpecCard
 - No pagination, no sentinel for this section
-- Each SpecCard receives same props pattern: spec, isSelected (always false for folder-only in practice since they're not selectable), onCardClick, onIdClick, showPipelineColumns, pipelineData=undefined (folder-only specs always get undefined pipeline data)
+- Each SpecCard receives same props pattern: spec, isSelected (always false), onCardClick, onIdClick, pipelineData=undefined
 - Key prop on each SpecCard: spec.id
 - If folderOnlySpecs is empty, nothing is rendered in this section
 
@@ -70,3 +79,6 @@ Client component.
 ### Empty State
 - When both the flattened DB specs array AND folderOnlySpecs are empty, shows a message like "No specs yet"
 - data-testid="specs-list-empty"
+
+### Row Hover States
+- Row hover states span the full row width (handled in SpecCard)

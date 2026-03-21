@@ -1,13 +1,13 @@
 # File: web/src/components/molecules/SpecCard/SpecCard.ab
-# Purpose: Spec card row component displaying spec summary columns
+# Purpose: Spec card row component displaying spec summary columns in CSS Grid
 # Dependencies: [web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Typography/Body.ab, web/src/api/specs/types.ab, web/src/api/github/types.ab, web/src/app/globals.css.ab]
 
 ## Overview
-A horizontal card row that displays a spec's summary information in six columns. Supports
-click interactions for both opening the detail panel (Spec ID click) and selection mode
-(card body click). Shows a visual selection state with highlighted background and left
-border indicator. Handles both DB-sourced specs (fully interactive) and folder-only specs
-(display-only with em-dash placeholders). Client component.
+A CSS Grid row that displays a spec's summary information in six columns: Spec ID, Title, Status,
+Tokens, Cost, and Date. Supports click interactions for opening the detail panel (Spec ID click)
+and selection mode (card body click). Shows a visual selection state. Handles both DB-sourced
+specs (fully interactive) and folder-only specs (display-only with em-dash placeholders).
+Light theme. Client component.
 
 ## Interface
 
@@ -16,8 +16,7 @@ border indicator. Handles both DB-sourced specs (fully interactive) and folder-o
   - isSelected: boolean — whether the card is in selected state
   - onCardClick: (specId: string) => void — called when the card body is clicked (selection)
   - onIdClick: (specId: string) => void — called when the Spec ID is clicked (detail panel)
-  - showPipelineColumns?: boolean — whether to render pipeline columns (default false)
-  - pipelineData?: PipelineListData | undefined — pipeline data from GitHub (from web/src/api/github/types.ab)
+  - pipelineData?: PipelineListData | undefined — pipeline data from GitHub for token/cost display
 
 ### Named Exports
   - SpecCard
@@ -26,7 +25,7 @@ border indicator. Handles both DB-sourced specs (fully interactive) and folder-o
 ## Dependencies
 - web/src/components/atoms/Chip/Chip.ab — use Chip for pipeline status display
 - web/src/components/atoms/Typography/Label.ab — use Label for column values
-- web/src/components/atoms/Typography/Body.ab — use Body for Spec ID text
+- web/src/components/atoms/Typography/Body.ab — use Body for Spec ID and Title text
 - web/src/api/specs/types.ab — MergedSpecListItem, DisplayPipelineStatus types
 - web/src/api/github/types.ab — PipelineListData type
 - web/src/app/globals.css.ab — design tokens
@@ -38,59 +37,52 @@ border indicator. Handles both DB-sourced specs (fully interactive) and folder-o
 - When spec.source is 'folder-only', add `data-source="folder-only"` attribute to the card element
 
 ### Layout
-- Horizontal flex container with items centered vertically
-- Gap between columns: `--spacing-4` (16px)
+- CSS Grid row matching the table header column definitions
+- grid-template-columns: 80px 1fr 100px 100px 80px 100px
+- Items aligned center vertically
 - Padding: `--spacing-3` (12px) vertical, `--spacing-4` (16px) horizontal
 - When spec.source is 'db': the entire card is clickable (triggers onCardClick with spec.id), cursor: pointer
 - When spec.source is 'folder-only': the card is NOT clickable — no onCardClick trigger, no role="button", no cursor:pointer, no hover state
 
 ### Columns (left to right)
-1. **Spec ID**:
-   - When spec.source is 'db': Clickable text, rendered via Body atom. Triggers onIdClick with stopPropagation. Text color: `--color-primary-500` (link-like appearance). Cursor: pointer.
-   - When spec.source is 'folder-only': Plain text via Body atom. NOT clickable — no onIdClick trigger, no link-like styling, text color: `--color-neutral-500`.
+1. **Spec ID** (80px):
+   - When spec.source is 'db': Clickable text, rendered via Body atom. Triggers onIdClick with stopPropagation. Text color: `--color-primary-500` (link-like appearance). Cursor: pointer. Monospace font.
+   - When spec.source is 'folder-only': Plain text via Body atom. NOT clickable, text color: `--color-neutral-500`. Monospace font.
+   - Truncated with ellipsis if needed
    - data-testid="spec-card-id"
-2. **Pipeline Status**: use Chip atom with status mapped from spec.pipeline_status. Since pipeline_status is now always 'done' or 'backlog' (derived by useMergedSpecs), the mapping is:
+
+2. **Title** (1fr, flexible):
+   - Body atom showing spec.title
+   - Text color: `--color-neutral-700`
+   - Truncated with ellipsis (overflow hidden, white-space nowrap, text-overflow ellipsis)
+   - data-testid="spec-card-title"
+
+3. **Status** (100px):
+   - Use Chip atom with status mapped from spec.pipeline_status
    - 'backlog' → { chipStatus: 'backlog', label: 'Backlog' }
    - 'done' → { chipStatus: 'done', label: 'Done' }
-   The full statusConfig mapping is preserved for type safety but only 'backlog' and 'done' will appear in practice:
-   - 'in_progress' → { chipStatus: 'in-progress', label: 'In Progress' }
-   - 'ready' → { chipStatus: 'ready-for-review', label: 'Ready' }
-   - 'failed' → { chipStatus: 'need-attention', label: 'Failed' }
-   Access: `statusConfig[spec.pipeline_status]` — no null fallback needed since pipeline_status is always set.
-3. **Iteration count**:
-   - When spec.iteration_count is not null: Label atom showing the value
-   - When spec.iteration_count is null: Label atom showing '—' (em-dash)
-   - data-testid="spec-card-iterations"
-4. **Inner steps count**:
-   - When spec.inner_steps_count is not null: Label atom showing the value
-   - When spec.inner_steps_count is null: Label atom showing '—' (em-dash)
-   - data-testid="spec-card-steps"
-5. **Cost**:
-   - When spec.cost is not null: Label atom showing formatted currency (e.g., "$0.00")
-   - When spec.cost is null: Label atom showing '—' (em-dash)
+   - Access: `statusConfig[spec.pipeline_status]`
+
+4. **Tokens** (100px):
+   - When pipelineData is defined AND pipelineData.total_tokens is not null: Label atom showing compactly formatted number (e.g., "6.5M", "494K", "1,234")
+   - When pipelineData is defined AND pipelineData.total_tokens is null: Label atom showing "Pending" in `--color-neutral-400` italic
+   - When pipelineData is undefined AND spec has no branch (source='folder-only' or no pipeline data available): Label atom showing '—' (em-dash) in `--color-neutral-400`
+   - data-testid="spec-card-tokens"
+
+5. **Cost** (80px):
+   - When pipelineData is defined AND pipelineData.total_cost_usd is not null: Label atom showing formatted $X.XX
+   - When pipelineData is defined AND pipelineData.total_cost_usd is null: Label atom showing "Pending" in `--color-neutral-400` italic
+   - When pipelineData is undefined: Label atom showing '—' (em-dash) in `--color-neutral-400`
    - data-testid="spec-card-cost"
-6. **Creation date**:
+
+6. **Date** (100px):
    - When spec.created_at is not null: Label atom showing formatted readable date
    - When spec.created_at is null: Label atom showing '—' (em-dash)
    - data-testid="spec-card-date"
 
-#### Conditional Pipeline Columns (only rendered when showPipelineColumns is true)
-
-7. **Pipeline Step** (140px min, left-aligned):
-   - When pipelineData is defined: monospace text (`--font-family-code`) showing pipelineData.step, truncated with ellipsis (overflow hidden, white-space nowrap, text-overflow ellipsis), tooltip on hover showing full step name
-   - When pipelineData is null/undefined: dash character in `--color-neutral-500`
-   - data-testid="spec-card-pipeline-step"
-
-8. **Step Status** (100px, center-aligned):
-   - When pipelineData is defined: Chip badge with pipelineData.status mapped to step-level variant
-   - When pipelineData is null/undefined: Chip badge with 'backlog' status
-   - Not rendered when showPipelineColumns is false
-   - data-testid="spec-card-step-status"
-
-9. **Iteration** (60px, center-aligned):
-   - When pipelineData is defined: plain number from pipelineData.iteration
-   - When pipelineData is null/undefined: dash character in `--color-neutral-500`
-   - data-testid="spec-card-pipeline-iteration"
+### Token Formatting Helper
+- Compact format: >= 1,000,000 → "X.XM", >= 1,000 → "XXXK", < 1,000 → plain number
+- Example: 6559721 → "6.6M", 494199 → "494K", 500 → "500"
 
 ### Selection State
 - When isSelected is true AND spec.source is 'db':
@@ -99,12 +91,13 @@ border indicator. Handles both DB-sourced specs (fully interactive) and folder-o
 - When isSelected is false or spec.source is 'folder-only':
   - Background: white
   - Left border: 3px solid transparent (maintains consistent layout)
-- Hover state (only when spec.source is 'db'): background shifts slightly toward `--color-neutral-50`
+- Hover state (only when spec.source is 'db'): background shifts to `--color-neutral-50`
 
 ### Styling
 - Border-bottom: 1px solid `--color-neutral-100` (subtle row separator)
 - Border-radius: none (cards are stacked in a list)
 - Transition: background-color 150ms ease
+- Light theme: white background, dark text
 
 ### Accessibility
 - When spec.source is 'db': Card is a `<div>` with `role="button"` and `tabIndex={0}` for keyboard accessibility. onKeyDown handler: Enter or Space triggers onCardClick. Spec ID click area uses a `<button>` element for proper semantics.

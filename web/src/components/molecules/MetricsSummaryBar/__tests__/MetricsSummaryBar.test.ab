@@ -3,18 +3,18 @@
 # Dependencies: [web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab]
 
 ## Overview
-Unit tests for the MetricsSummaryBar molecule verifying label rendering, number formatting,
-cost formatting, and loading skeleton state.
+Unit tests for the MetricsSummaryBar molecule verifying light theme styling, label rendering,
+number formatting, cost formatting, Pending state, and loading skeleton state.
 
 ## Test Cases
 
 - Test: Renders all 6 metric labels
-  - Given: MetricsSummaryBar with a valid summary object
+  - Given: MetricsSummaryBar with a valid summary object (all fields populated)
   - When: The DOM is inspected
   - Then: Labels "Files Added", "Files Modified", "Files Deleted", "Input Tokens", "Output Tokens", "Total Cost" are all visible
 
 - Test: Formats numbers with commas
-  - Given: MetricsSummaryBar with summary containing total_input_tokens=1234567
+  - Given: MetricsSummaryBar with summary containing input_tokens=1234567
   - When: The DOM is inspected
   - Then: The value "1,234,567" is visible
 
@@ -23,10 +23,25 @@ cost formatting, and loading skeleton state.
   - When: The DOM is inspected
   - Then: The value "$15.50" is visible
 
+- Test: Shows "Pending" for null token fields when pipeline incomplete
+  - Given: MetricsSummaryBar with summary where input_tokens=null, output_tokens=null, total_cost_usd=null, pipeline_complete=false
+  - When: The DOM is inspected
+  - Then: "Pending" text appears for Input Tokens, Output Tokens, and Total Cost values; file metrics still show numbers
+
+- Test: Shows "Pending" for all fields when summary is null
+  - Given: MetricsSummaryBar with summary=null
+  - When: The DOM is inspected
+  - Then: All 6 metric values show "Pending"
+
 - Test: Renders skeletons when loading
   - Given: MetricsSummaryBar with loading=true
   - When: The DOM is inspected
   - Then: 6 skeleton elements are present (data-testid="metrics-summary-skeleton"), no metric labels are visible
+
+- Test: Uses light theme styling
+  - Given: MetricsSummaryBar with a valid summary
+  - When: The container is inspected
+  - Then: Background is white (not dark), border is light neutral
 
 ## Test Framework
 Vitest + React Testing Library

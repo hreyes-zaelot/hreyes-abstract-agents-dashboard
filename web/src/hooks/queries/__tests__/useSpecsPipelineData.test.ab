@@ -4,7 +4,7 @@
 
 ## Overview
 Unit tests for the useSpecsPipelineData hook. Validates query behavior, enable/disable logic,
-and correct shape of the returned pipeline data map.
+and correct shape of the returned pipeline data map including token/cost fields.
 
 ## Test Cases
 
@@ -13,10 +13,10 @@ and correct shape of the returned pipeline data map.
   - When: The hook is rendered
   - Then: isLoading is true, data is undefined
 
-- Test: Returns pipeline data map on success
-  - Given: enabled is true and the API returns a map with entries for 'sp-01' and 'sp-02'
+- Test: Returns pipeline data map on success with token and cost fields
+  - Given: enabled is true and the API returns a map with entries for 'sp-01' (with total_tokens and total_cost_usd) and 'sp-02' (with null token/cost)
   - When: The query resolves
-  - Then: data is a Record with keys 'sp-01' and 'sp-02', each containing PipelineListData with step, status, and iteration fields
+  - Then: data is a Record with keys 'sp-01' and 'sp-02', sp-01 has total_tokens=6559721 and total_cost_usd=4.69, sp-02 has total_tokens=null and total_cost_usd=null
 
 - Test: Disabled when enabled is false
   - Given: enabled is false
@@ -26,7 +26,7 @@ and correct shape of the returned pipeline data map.
 - Test: Data is keyed by spec_id
   - Given: The API returns entries for spec IDs 'sp-01', 'sp-03', 'sp-07'
   - When: The query resolves
-  - Then: Object.keys(data) contains exactly ['sp-01', 'sp-03', 'sp-07'] and each value has the expected PipelineListData shape
+  - Then: Object.keys(data) contains exactly ['sp-01', 'sp-03', 'sp-07'] and each value has the expected PipelineListData shape including total_tokens and total_cost_usd
 
 ## Test Framework
 Vitest + React Testing Library
@@ -34,4 +34,4 @@ Vitest + React Testing Library
 ## Notes
 - Use renderHook from @testing-library/react with a QueryClientProvider wrapper
 - Mock the getSpecsPipelineData API function to control responses
-- Each test provides controlled mock return data for the pipeline summary endpoint
+- Each test provides controlled mock return data including the new total_tokens and total_cost_usd fields

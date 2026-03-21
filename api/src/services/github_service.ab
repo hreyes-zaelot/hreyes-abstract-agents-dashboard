@@ -1,13 +1,16 @@
 # File: api/src/services/github_service.ab
-# Purpose: Service encapsulating all GitHub API interaction for OAuth, repository listing, pipeline status, and branch commit retrieval
+# Purpose: Service encapsulating all GitHub API interaction for OAuth, repository listing, pipeline status, branch commit retrieval, and branch listing
 # Dependencies: []
 
 ## Overview
 Provides functions that communicate with the GitHub REST API to support OAuth authentication,
-repository enumeration, pipeline state retrieval, and branch commit analysis. All GitHub API
-calls use the user's personal access token obtained through the OAuth flow. Includes internal
-helpers for branch name parsing, file content fetching, commit message parsing, and short-TTL
-caching to avoid rate limiting.
+repository enumeration, pipeline state retrieval, branch commit analysis, and branch listing.
+All GitHub API calls use the user's personal access token obtained through the OAuth flow.
+Includes internal helpers for branch name parsing, file content fetching, commit message parsing,
+and short-TTL caching to avoid rate limiting.
+
+Token and cost metrics are sourced exclusively from the final_report_result.json file on the
+spec's branch. Individual step result files are NOT fetched.
 
 ## Interface
 
@@ -33,6 +36,15 @@ caching to avoid rate limiting.
   - Returns a list of dicts, each containing: full_name, private, default_branch
   - Only returns the three relevant fields, discarding the rest of the GitHub response
 
+### Function: list_branches(access_token: str, repo_full_name: str) -> list[str]
+  - Sends a GET request to https://api.github.com/repos/{repo_full_name}/branches with params: per_page=100
+  - Paginates through all pages using the Link header
+  - Uses Authorization: Bearer header
+  - Sets Accept header to application/vnd.github+json
+  - Sets X-GitHub-Api-Version header to 2022-11-28
+  - Returns a list of branch name strings
+  - Uses the same caching strategy as other branch-related calls
+
 ### Function: get_specs_pipeline_summary(access_token: str, repo_full_name: str) -> dict
   - Lists all branches in the repository via GET /repos/{repo_full_name}/branches (paginated if needed)
   - Sets Accept header to application/vnd.github+json
@@ -42,7 +54,10 @@ caching to avoid rate limiting.
   - When multiple branches match the same spec_id, selects the most recently updated branch
   - For each selected branch, fetches .architect/pipeline_state.json via the GitHub contents API
   - Extracts step, status, and iteration from each pipeline_state.json
-  - Returns a dict mapping spec_id to PipelineListData { step, status, iteration }
+  - **NEW**: Also fetches .architect/final_report_result.json via the GitHub contents API
+  - If final_report_result.json exists, extracts metrics.total_tokens and metrics.total_cost_usd and includes them in PipelineListData
+  - If final_report_result.json does not exist, total_tokens and total_cost_usd are None
+  - Returns a dict mapping spec_id to PipelineListData { step, status, iteration, total_tokens, total_cost_usd }
   - Branches without a valid pipeline_state.json are silently skipped
 
 ### Function: get_branch_commits(access_token: str, repo_full_name: str, branch_name: str) -> dict
@@ -50,18 +65,22 @@ caching to avoid rate limiting.
   - Sets Accept header to application/vnd.github+json
   - Sets X-GitHub-Api-Version header to 2022-11-28
   - For each commit, parses the first line of the commit message against the pattern: [STATUS] step_name - description
-  - Identifies pipeline step commits by matching step_name against the known 15 pipeline steps: initialize, load_specs, load_state, load_external_context, plan, generate_ab_files, translate_ab_to_code, validate_mapping, lint_code, fix_compilation_errors, review_code, test_and_fix, install_and_start, e2e_test_and_fix, final_report
-  - For each recognized pipeline step commit (except final_report):
-    - Fetches token metrics from .architect/steps/{NN}_{step_name}_result.json on the branch via the GitHub contents API
-    - Step number mapping: initialize=01, load_specs=02, load_state=03, load_external_context=04, plan=05, generate_ab_files=06, translate_ab_to_code=07, validate_mapping=08, lint_code=09, fix_compilation_errors=10, review_code=11, test_and_fix=12, install_and_start=13, e2e_test_and_fix=14
-    - Extracts token metrics (input_tokens, output_tokens, total_cost_usd) from the result file
-    - If the result file is not found or fails to parse, token metrics default to zero
-  - For all recognized pipeline step commits (including final_report):
+  - Identifies pipeline step commits by matching step_name against the known 15 pipeline steps
+  - For each recognized pipeline step commit:
     - Fetches the commit detail via GET /repos/{repo_full_name}/commits/{sha} to get file change statistics
     - Extracts files_changed count, additions, and deletions from the commit detail
-  - Non-pipeline commits (those not matching the pattern or not matching a known step) are included in the response but without token or file metrics
-  - Aggregates summary metrics across all pipeline commits: total_input_tokens, total_output_tokens, total_cost_usd, total_files_changed, total_additions, total_deletions
-  - Returns a dict containing: commits (list of commit data), summary (aggregated metrics)
+    - Token metrics are NOT fetched per-commit (removed individual step result file fetching)
+  - Non-pipeline commits are included in the response but without file metrics
+  - **Final Report handling:**
+    - Looks for the [SUCCESS] final_report commit on the branch
+    - If found: fetches .architect/final_report_result.json from the branch via _fetch_file_content
+    - Extracts: metrics.total_tokens, metrics.input_tokens, metrics.output_tokens, metrics.total_cost_usd, metrics.tokens_by_skill, report_file
+    - These go into the response summary
+    - If NOT found: all token/cost summary fields are None, pipeline_complete is false
+  - Aggregates file metrics across all pipeline commits: total_files_changed, total_additions, total_deletions
+  - Returns a dict containing:
+    - commits: list of commit data with file_metrics only (no token metrics per commit)
+    - summary: { total_files_changed, total_additions, total_deletions, total_tokens, input_tokens, output_tokens, total_cost_usd, tokens_by_skill, report_file, pipeline_complete }
 
 ### Internal: _parse_spec_id_from_branch(branch_name: str) -> str | None
   - Extracts spec_id from branch names matching "spec/{spec_id}-..." pattern
@@ -93,24 +112,20 @@ None — config values (client_id, client_secret) are now passed as parameters b
 
 ## Implementation Notes
 - All GitHub API requests must include a User-Agent header (GitHub API requirement)
-- Accept header must be set to "application/vnd.github+json" for all GitHub API calls (not the old "application/vnd.github.v3+json")
+- Accept header must be set to "application/vnd.github+json" for all GitHub API calls
 - All GitHub API requests must include header X-GitHub-Api-Version: 2022-11-28
 - Rate limiting: GitHub allows 5000 requests/hour for authenticated users; the caching strategy helps stay well within limits
 - Error handling: network errors and non-2xx responses should raise descriptive exceptions that the route layer can translate to appropriate HTTP error codes
 - The 15 pipeline steps are: initialize, load_specs, load_state, load_external_context, plan, generate_ab_files, translate_ab_to_code, validate_mapping, lint_code, fix_compilation_errors, review_code, test_and_fix, install_and_start, e2e_test_and_fix, final_report
-- The step number mapping for result file paths: initialize=01, load_specs=02, load_state=03, load_external_context=04, plan=05, generate_ab_files=06, translate_ab_to_code=07, validate_mapping=08, lint_code=09, fix_compilation_errors=10, review_code=11, test_and_fix=12, install_and_start=13, e2e_test_and_fix=14
-- final_report has no step result file — it only has file metrics from the commit detail
+- Individual step result file fetching (.architect/steps/NN_*_result.json) has been REMOVED ENTIRELY
+- All token and cost metrics come from .architect/final_report_result.json only
 - File content from the GitHub contents API is base64-encoded and must be decoded before JSON parsing
-- exchange_code_for_token receives client_id and client_secret as explicit parameters from the caller (the route), keeping this service decoupled from the app config
-- get_spec_pipeline_detail has been removed — pipeline detail is now retrieved via get_branch_commits
+- exchange_code_for_token receives client_id and client_secret as explicit parameters from the caller
 
 ## Examples
 # exchange_code_for_token("abc123", "my_client_id", "my_secret") -> "gho_xxxxxxxxxxxx"
 # get_user_info("gho_xxxxxxxxxxxx") -> "octocat"
 # list_repositories("gho_xxx") -> [{"full_name": "octocat/hello-world", "private": false, "default_branch": "main"}]
-# get_specs_pipeline_summary("gho_xxx", "octocat/my-project") -> {"SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1}}
-# get_branch_commits("gho_xxx", "octocat/my-project", "spec/SP-15-branch-commits") -> {"commits": [...], "summary": {"total_input_tokens": 50000, "total_output_tokens": 25000, "total_cost_usd": 1.25, "total_files_changed": 35, "total_additions": 2000, "total_deletions": 500}}
-# _parse_spec_id_from_branch("spec/SP-01-some-feature") -> "SP-01"
-# _parse_spec_id_from_branch("main") -> None
-# _parse_commit_message("[SUCCESS] plan - 35 files planned") -> ("SUCCESS", "plan", "35 files planned")
-# _parse_commit_message("Initial commit") -> (None, None, None)
+# list_branches("gho_xxx", "octocat/my-project") -> ["main", "spec/SP-01-feature", "spec/SP-02-bugfix"]
+# get_specs_pipeline_summary("gho_xxx", "octocat/my-project") -> {"SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1, "total_tokens": 6559721, "total_cost_usd": 4.69}}
+# get_branch_commits("gho_xxx", "octocat/my-project", "spec/SP-15-branch-commits") -> {"commits": [...], "summary": {"total_files_changed": 35, "total_additions": 2000, "total_deletions": 500, "total_tokens": 6559721, "input_tokens": 6498321, "output_tokens": 61400, "total_cost_usd": 4.69, "tokens_by_skill": {"plan": 494199, "generate_ab_files": 686578}, "report_file": "comments/sp-15.txt", "pipeline_complete": true}}

@@ -4,7 +4,7 @@
 
 ## Overview
 Unit tests for the useSpecBranchCommits hook. Validates query behavior, enable/disable logic,
-loading state, error handling, and correct data shape.
+loading state, error handling, and correct data shape with updated summary format.
 
 ## Test Cases
 
@@ -28,10 +28,15 @@ loading state, error handling, and correct data shape.
   - When: The query rejects
   - Then: error is truthy, data is undefined
 
-- Test: Returns commits and summary on success
-  - Given: specId is "sp-01" and the API returns 3 commits with a summary containing files_added=5, total_cost_usd=1.23
+- Test: Returns commits with file_metrics and summary with tokens_by_skill
+  - Given: specId is "sp-01" and the API returns 3 commits with file_metrics (no per-commit token metrics) and a summary containing total_tokens=6559721, total_cost_usd=4.69, tokens_by_skill={"plan": 494199, "generate_ab_files": 686578}, pipeline_complete=true
   - When: The query resolves
-  - Then: data.commits has length 3, data.summary.files_added is 5, data.summary.total_cost_usd is 1.23
+  - Then: data.commits has length 3, each commit has file_metrics (no input_tokens/output_tokens/total_cost_usd), data.summary.total_tokens is 6559721, data.summary.tokens_by_skill has "plan" key, data.summary.pipeline_complete is true
+
+- Test: Returns null token fields when pipeline incomplete
+  - Given: specId is "sp-01" and the API returns a summary with pipeline_complete=false, total_tokens=null, tokens_by_skill=null
+  - When: The query resolves
+  - Then: data.summary.pipeline_complete is false, data.summary.total_tokens is null, data.summary.tokens_by_skill is null
 
 ## Test Framework
 Vitest + React Testing Library
@@ -39,4 +44,4 @@ Vitest + React Testing Library
 ## Notes
 - Use renderHook from @testing-library/react with a QueryClientProvider wrapper
 - Mock the getSpecBranchCommits API function to control responses
-- Each test provides controlled mock return data for the commits endpoint
+- Each test provides controlled mock return data matching the new BranchCommitsResponse shape

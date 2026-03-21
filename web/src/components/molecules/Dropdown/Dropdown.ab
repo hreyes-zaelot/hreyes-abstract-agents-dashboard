@@ -1,0 +1,98 @@
+# File: web/src/components/molecules/Dropdown/Dropdown.ab
+# Purpose: Custom searchable dropdown molecule replacing browser-native select elements
+# Dependencies: [web/src/app/globals.css.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab]
+
+## Overview
+A custom searchable dropdown molecule that replaces all browser-native `<select>` elements.
+Supports search/filter input, keyboard navigation, outside-click-to-close, and proper z-index
+stacking. Generic over option value type. Client component.
+
+## Interface
+
+### Props (generic: DropdownProps<T>)
+  - options: Array<{ value: T, label: string }> — the selectable options
+  - value: T | null — the currently selected value, or null for no selection
+  - onChange: (value: T) => void — called when the user selects an option
+  - placeholder?: string — text displayed when no value is selected (default "Select...")
+  - searchable?: boolean — whether to show a search/filter input (default true)
+  - disabled?: boolean — whether the dropdown is disabled (default false)
+  - label?: string — optional field label displayed above the trigger
+
+### Named Exports
+  - Dropdown
+  - DropdownProps (TypeScript interface)
+
+## Dependencies
+- web/src/app/globals.css.ab — design tokens
+- web/src/components/atoms/Typography/Body.ab — for option text
+- web/src/components/atoms/Typography/Label.ab — for field label
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export
+- `data-testid="dropdown"`
+
+### Internal State
+- isOpen: boolean (whether menu is visible)
+- searchQuery: string (current search filter text)
+- highlightedIndex: number (index of keyboard-highlighted option in filtered list)
+
+### Trigger Element
+- Styled consistently with InputField molecule: same height (`--spacing-10` / 40px), border (1px solid `--color-neutral-200`), border-radius (`rounded-lg`), padding (`--spacing-3` horizontal)
+- Background: white
+- Text: selected option label in `--color-neutral-700`, or placeholder in `--color-neutral-400`
+- Right side: chevron-down icon that rotates when open
+- On click (when not disabled): toggles isOpen
+- When disabled: `--color-neutral-300` text, `--color-neutral-100` background, cursor not-allowed
+- data-testid="dropdown-trigger"
+
+### Dropdown Menu
+- Positioned absolutely below the trigger, full width of trigger
+- Background: white
+- Border: 1px solid `--color-neutral-200`
+- Border-radius: `rounded-lg`
+- Shadow: `--shadow-card`
+- Z-index: z-50 (above page content)
+- Max height: 240px, overflow-y auto for scrolling
+- data-testid="dropdown-menu"
+
+### Search Input (when searchable=true)
+- Rendered at the top of the dropdown menu, inside the menu container
+- Sticky position within the scrolling container
+- Padding: `--spacing-3`
+- Border-bottom: 1px solid `--color-neutral-100`
+- Placeholder: "Search..."
+- Filters options by label (case-insensitive includes match)
+- Auto-focused when menu opens
+- data-testid="dropdown-search"
+
+### Option Items
+- Padding: `--spacing-2` vertical, `--spacing-3` horizontal
+- Hover state: `--color-neutral-50` background
+- Highlighted (keyboard): `--color-neutral-100` background
+- Selected state: `--color-primary-50` background, checkmark icon on right
+- Text: Body atom, `--color-neutral-700`
+- On click: calls onChange with option value, closes menu, clears search
+- data-testid="dropdown-option"
+
+### Keyboard Navigation
+- ArrowDown: move highlight to next option (wraps to top)
+- ArrowUp: move highlight to previous option (wraps to bottom)
+- Enter: select highlighted option
+- Escape: close menu
+- Typing in search input filters options and resets highlight to 0
+
+### Outside Click
+- useRef on the container + useEffect with mousedown listener on document
+- If click target is outside the container ref, close the menu
+
+### Accessibility
+- Trigger element: role="combobox", aria-expanded={isOpen}, aria-haspopup="listbox"
+- Menu: role="listbox"
+- Options: role="option", aria-selected for the currently selected value
+
+## Examples
+```
+<Dropdown options={branchOptions} value={selectedBranch} onChange={setSelectedBranch} placeholder="Select branch..." />
+<Dropdown options={specOptions} value={dependsOn} onChange={setDependsOn} placeholder="Select dependency..." searchable={true} />
+```

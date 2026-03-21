@@ -1,11 +1,12 @@
 # File: web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.tsx
-# Purpose: Data-fetching organism for branch commits with pipeline metrics
+# Purpose: Data-fetching organism for branch commits with pipeline metrics, light theme
 # Dependencies: [web/src/hooks/queries/useSpecBranchCommits.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/molecules/MetricsSummaryBar/index.ab, web/src/components/molecules/CommitRow/index.ab]
 
 ## Overview
 A data-fetching organism that displays branch commits with pipeline metrics for a spec.
 Fetches commit data via the useSpecBranchCommits hook and renders a metrics summary bar
 followed by a timeline of commit rows. Handles loading, error, and success states.
+Light theme. Uses the new response shape with tokens_by_skill and pipeline_complete.
 Client component.
 
 ## Interface
@@ -35,23 +36,34 @@ interface BranchCommitsSectionProps {
 
 ### Section Heading
 - "Branch Commits" rendered via H2 atom
+- Text color: `--color-neutral-700` (dark text on light background)
 
 ### Loading State (isLoading is true)
 - data-testid="branch-commits-loading"
 - MetricsSummaryBar with loading=true
 - 8 skeleton rows with pulsing animation below the bar
+- Skeleton color: `--color-neutral-100` (light neutral)
 
 ### Error State (error is truthy)
 - data-testid="branch-commits-error"
-- Warning icon
-- Primary text: "Could not load branch commits from GitHub"
-- Subtext: error message or generic fallback
+- Semantic error styling: `--color-danger-50` background, `--color-danger-600` text
+- Border: 1px solid `--color-danger-600` at 20% opacity
+- Border radius: `rounded-lg`
+- Padding: `--spacing-4` (16px)
+- Warning icon in `--color-danger-600`
+- Primary text: "Could not load branch commits from GitHub" in `--color-danger-600`
+- Subtext: error message or generic fallback in `--color-neutral-500`
 - Retry button that calls refetch()
 
 ### Success State (data is available)
 - MetricsSummaryBar with summary={data.summary}, gap `--spacing-3` below heading
+  - Pass summary as-is — MetricsSummaryBar handles null token fields by showing "Pending"
 - Commits timeline with `--spacing-4` gap below the bar
 - Maps data.commits to a list of CommitRow components, keyed by commit.sha
+- Each CommitRow receives:
+  - commit: the commit object
+  - stepTokens: data.summary.tokens_by_skill?.[commit.parsed_step_name ?? ''] ?? null
+  - pipelineComplete: data.summary.pipeline_complete
 
 ## Examples
 ```

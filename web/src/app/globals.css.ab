@@ -37,9 +37,14 @@ The single source of truth for all design tokens in the project. Uses Tailwind C
 - `--color-neutral-500: #6B6B6B`
 - `--color-neutral-600: #3D3D3D`
 - `--color-neutral-700: #1A1A1A`
+- `--color-neutral-800: #141414`
 - `--color-neutral-950: #111111`
 
 White (#FFFFFF) and Black (#111111 = neutral-950) use existing tokens — no additional tokens needed. Status chip colors (blue, violet, red, green) use Tailwind built-in defaults — no custom tokens needed.
+
+**Semantic error colors:**
+- `--color-danger-50: #FEF2F2` — light red background for error states
+- `--color-danger-600: #DC2626` — dark red text for error messages
 
 ### Typography Tokens (inside `@theme`)
 
@@ -59,6 +64,7 @@ Chip text at 10px maps to Tailwind's built-in `text-xs` (12px) — closest match
 
 ### Shadow Tokens (inside `@theme`)
 - `--shadow-card: 0 8px 24px rgba(0,0,0,0.12)` (Stats card shadow on brand panel)
+- `--shadow-panel: -4px 0 16px rgba(0,0,0,0.08)` (Side panel left-edge shadow for depth)
 
 ### Border Radius
 No custom tokens needed — all values match Tailwind v4 defaults:

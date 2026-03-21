@@ -1,6 +1,6 @@
 # File: web/src/components/atoms/index.ab
 # Purpose: Level-aggregation barrel for all atom components
-# Dependencies: [web/src/components/atoms/Button/index.ab, web/src/components/atoms/Chip/index.ab, web/src/components/atoms/Typography/index.ab]
+# Dependencies: [web/src/components/atoms/Button/index.ab, web/src/components/atoms/Chip/index.ab, web/src/components/atoms/Typography/index.ab, web/src/components/atoms/SegmentedControl/index.ab]
 
 ## Overview
 Re-exports all atom components and their prop types from a single entry point.
@@ -18,11 +18,13 @@ individual component directories.
 - H3, H3Props (from Typography/index)
 - Body, BodyProps (from Typography/index)
 - Label, LabelProps (from Typography/index)
+- SegmentedControl, SegmentedControlProps (from SegmentedControl/index)
 
 ## Dependencies
 - web/src/components/atoms/Button/index.ab — Button component barrel
 - web/src/components/atoms/Chip/index.ab — Chip component barrel
 - web/src/components/atoms/Typography/index.ab — Typography components barrel
+- web/src/components/atoms/SegmentedControl/index.ab — SegmentedControl component barrel
 
 ## Implementation Notes
 - Pure re-export file — no logic, no side effects

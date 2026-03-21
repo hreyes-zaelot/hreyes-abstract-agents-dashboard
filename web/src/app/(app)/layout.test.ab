@@ -3,7 +3,8 @@
 # Dependencies: [web/src/app/(app)/layout.ab]
 
 ## Overview
-Unit tests for the authenticated app shell layout verifying it renders children correctly within the expected container structure alongside the navigation sidebar.
+Unit tests for the authenticated app shell layout verifying it renders children correctly within
+the expected container structure alongside the navigation sidebar, with light background on main content.
 
 ## Test Cases
 - Test: Renders children within the layout
@@ -30,6 +31,16 @@ Unit tests for the authenticated app shell layout verifying it renders children 
   - Given: The layout is rendered
   - When: The main content area element is inspected
   - Then: It has flex-1 class to fill remaining width after sidebar
+
+- Test: Main content area has light background
+  - Given: The layout is rendered
+  - When: The main content area element is inspected
+  - Then: It has white background styling applied (bg-white class)
+
+- Test: Main content area has consistent padding
+  - Given: The layout is rendered
+  - When: The main content area element is inspected
+  - Then: It has padding applied on all sides (p-6 class)
 
 ## Test Framework
 Vitest + React Testing Library

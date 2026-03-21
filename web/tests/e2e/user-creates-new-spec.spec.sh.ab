@@ -14,13 +14,15 @@ web/src/app/(app)/specs/page.tsx, web/src/components/organisms/CreateSpecPanel/C
 Authenticated user (logged in, wants to create a spec)
 
 ## Business Goal
-Create a new spec with a title, markdown content, and optional Figma file references
+Create a new spec with a title, markdown content, optional branch selection, optional depends-on
+spec, and optional Figma file references
 
 ## Business Scenarios
 - Scenario A (happy path): User fills in the form and creates a spec successfully
 - Scenario B (happy path with figma): User fills in title, content, and adds Figma references, then creates successfully
 - Scenario C (validation): User tries to create with empty fields and is blocked
 - Scenario D (figma validation): User adds a Figma entry with incomplete fields and is blocked
+- Scenario E (branch selection — requires GitHub OAuth, not E2E testable): User selects an existing branch or enters a new branch name
 
 ## Actor Variants
 - User with no existing specs: creates the first spec, it appears as the only card
@@ -31,6 +33,7 @@ Create a new spec with a title, markdown content, and optional Figma file refere
 - Branch B -> Spec created with figma: panel closes, spec includes figma references
 - Branch C -> Validation blocked: Create button is disabled when title or content is empty
 - Branch D -> Figma validation blocked: Create button is disabled when a figma entry has empty name or url
+- Branch E -> Spec created with branch: branch_name stored in spec record (not directly verifiable in E2E without GitHub)
 
 ## Business Boundaries
 - Empty title: Create button disabled
@@ -40,6 +43,8 @@ Create a new spec with a title, markdown content, and optional Figma file refere
 - Figma entry with empty url: Create button disabled
 - Figma entry with both name and url filled: Create button enabled
 - Zero figma entries: Create button enabled (figma is optional)
+- Branch selection: optional — only visible when GitHub is connected (not testable in E2E without OAuth)
+- Depends-on selection: optional — can be left empty
 - After creation: new spec card is the first item in the list (most recent)
 
 ## Acceptance Criteria
@@ -52,6 +57,7 @@ Create a new spec with a title, markdown content, and optional Figma file refere
 - AC7: User can add a Figma reference with name and link fields
 - AC8: Create button is disabled when a Figma entry has an empty name field
 - AC9: Create button is re-enabled after filling the incomplete Figma entry
+- AC10: Branch selection section is not visible when GitHub is not connected (E2E environment has no GitHub OAuth)
 
 ## Implementation Notes
 - pwcli eval output includes "### Result\n" prefix — use grep -qw 'true' not direct string comparison
@@ -69,7 +75,8 @@ Create a new spec with a title, markdown content, and optional Figma file refere
 4. Click Create button and wait for panel: run-code click+waitForSelector('[data-testid=create-spec-panel]')
 5. Assert AC2: Create panel visible — use grep -qw 'true' on eval "!!document.querySelector('[data-testid=create-spec-panel]')"
 6. Assert AC3: Space Context row visible with space name — use grep -qw 'true' on eval "!!document.querySelector('[data-testid=create-spec-space-name]')" and eval "document.querySelector('[data-testid=create-spec-space-name]').textContent" to verify it contains a space name
-7. Assert AC4: Submit button disabled initially — use grep -qw 'true' on eval "document.querySelector('[data-testid=create-spec-submit]').disabled"
+7. Assert AC10: Branch selection section not visible (no GitHub connected) — use grep -qw 'false' on eval "!!document.querySelector('[data-testid=create-spec-branch-section]')"
+8. Assert AC4: Submit button disabled initially — use grep -qw 'true' on eval "document.querySelector('[data-testid=create-spec-submit]').disabled"
 8. Fill Title using run-code page.fill('input[name="title"]', 'E2E Test Spec')
 9. Fill Content: click into the markdown editor content area and type text — run-code page.click('[data-testid="markdown-editor-content"]') then run-code page.keyboard.type('This is a test specification...')
 10. Assert AC7: Click 'Add Figma file' button (data-testid="create-spec-add-figma") — run-code click and waitForSelector to confirm a figma entry row appears

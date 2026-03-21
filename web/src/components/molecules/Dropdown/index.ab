@@ -1,0 +1,14 @@
+# File: web/src/components/molecules/Dropdown/index.ab
+# Purpose: Barrel export for Dropdown molecule
+# Dependencies: [web/src/components/molecules/Dropdown/Dropdown.ab]
+
+## Overview
+Re-exports the Dropdown component and DropdownProps type from ./Dropdown.
+
+## Interface
+### Named Exports (re-exported)
+- Dropdown (from ./Dropdown)
+- DropdownProps (from ./Dropdown)
+
+## Implementation Notes
+- Pure re-export file — no logic, no side effects

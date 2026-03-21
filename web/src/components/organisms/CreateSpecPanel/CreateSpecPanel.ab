@@ -1,12 +1,12 @@
 # File: web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab
-# Purpose: Create spec form panel with title, space context, and markdown editor
-# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/molecules/InputField/InputField.ab, web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab, web/src/components/atoms/Button/Button.ab, web/src/hooks/mutations/useCreateSpec.ab, web/src/components/atoms/Typography/Body.ab]
+# Purpose: Create spec form panel with title, branch selection, depends-on, and markdown editor
+# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/molecules/InputField/InputField.ab, web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab, web/src/components/atoms/Button/Button.ab, web/src/hooks/mutations/useCreateSpec.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/molecules/Dropdown/Dropdown.ab, web/src/components/atoms/SegmentedControl/SegmentedControl.ab, web/src/hooks/queries/useBranches.ab, web/src/hooks/queries/useGitHubConnection.ab]
 
 ## Overview
 An organism that provides a form for creating a new spec. Renders inside a SidePanel
-with half-width variant. Contains a read-only space context row, title input,
-markdown editor for content, and action buttons. Uses the useCreateSpec mutation hook.
-Client component.
+with half-width variant. Contains a read-only space context row, title input, branch field
+with mode toggle, depends-on dropdown, markdown editor for content, figma section, and action
+buttons. Uses the useCreateSpec mutation hook. Client component.
 
 ## Interface
 
@@ -14,6 +14,7 @@ Client component.
   - isOpen: boolean — controls panel visibility
   - onClose: () => void — called when the panel should close
   - spaceName: string — name of the current space, displayed read-only
+  - allSpecs?: Array<{ id: string, title: string }> — list of all known specs for the depends-on dropdown
 
 ### Named Exports
   - CreateSpecPanel
@@ -21,11 +22,15 @@ Client component.
 
 ## Dependencies
 - web/src/components/molecules/SidePanel/SidePanel.ab — use SidePanel wrapper with variant='half'
-- web/src/components/molecules/InputField/InputField.ab — use InputField for the title field
+- web/src/components/molecules/InputField/InputField.ab — use InputField for title and new branch name fields
 - web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab — use MarkdownEditor for the spec content field
 - web/src/components/atoms/Button/Button.ab — use Button for Cancel and Create actions
 - web/src/hooks/mutations/useCreateSpec.ab — useCreateSpec hook for the mutation
-- web/src/components/atoms/Typography/Body.ab — for space context label and value text
+- web/src/components/atoms/Typography/Body.ab — for space context label and field labels
+- web/src/components/molecules/Dropdown/Dropdown.ab — use Dropdown for branch and depends-on selection
+- web/src/components/atoms/SegmentedControl/SegmentedControl.ab — use SegmentedControl for branch mode toggle
+- web/src/hooks/queries/useBranches.ab — useBranches hook for fetching branch list
+- web/src/hooks/queries/useGitHubConnection.ab — useGitHubConnection hook for checking GitHub status
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
@@ -33,7 +38,7 @@ Client component.
 - `data-testid="create-spec-panel"`
 
 ### Hook Ordering
-- All hooks (useState for title, useState for content, useState for figmaEntries, useCreateSpec) must be called before any conditional return
+- All hooks (useState for title, content, figmaEntries, branchMode, branchName, dependsOn, useCreateSpec, useGitHubConnection, useBranches) must be called before any conditional return
 
 ### Panel Control
 - SidePanel isOpen = isOpen prop
@@ -49,12 +54,46 @@ Client component.
 - Margin bottom: `--spacing-4` (16px)
 
 ### Form Fields
+
 1. **Title Field**: use InputField molecule
    - name="title", label="Title", type="text"
    - value and onChange bound to local state
    - data-testid="create-spec-title"
 
-2. **Content Field**: use MarkdownEditor molecule (replaces the previous plain textarea)
+2. **Branch Field** (only shown when GitHub is connected with a selected repository):
+   - data-testid="create-spec-branch-section"
+   - Label: "Branch" (using Body atom, weight="medium")
+   - SegmentedControl to toggle between 'existing' and 'new' modes:
+     - options: [{value:'existing', label:'Existing branch'}, {value:'new', label:'New branch name'}]
+     - value: branchMode state (default 'existing')
+     - onChange: sets branchMode
+   - When branchMode is 'existing':
+     - Render Dropdown (searchable) populated by useBranches hook data
+     - options: branches.map(name => ({value: name, label: name}))
+     - value: branchName state
+     - onChange: sets branchName
+     - placeholder: "Select branch..."
+     - data-testid="create-spec-branch-dropdown"
+   - When branchMode is 'new':
+     - Render InputField for free-text entry
+     - name="branch_name", label="", placeholder="Enter branch name..."
+     - value and onChange bound to branchName state
+     - data-testid="create-spec-branch-input"
+   - Both modes write to the same branchName state field
+   - Margin top: `--spacing-4` (16px)
+
+3. **Depends-On Field**:
+   - data-testid="create-spec-depends-on"
+   - Render Dropdown (searchable) listing all known specs from allSpecs prop
+   - options: allSpecs.map(s => ({value: s.id, label: s.title}))
+   - value: dependsOn state (string | null)
+   - onChange: sets dependsOn
+   - placeholder: "Select dependency (optional)..."
+   - label: "Depends On"
+   - Optional field — can be cleared
+   - Margin top: `--spacing-4` (16px)
+
+4. **Content Field**: use MarkdownEditor molecule
    - label="Spec"
    - value and onChange bound to local content state
    - data-testid="create-spec-content" on the wrapper
@@ -73,12 +112,12 @@ Client component.
 
 #### Figma Entry Rows
 - State: `figmaEntries` is an array of `{ id: string, name: string, url: string }` objects
-- Each entry uses its stable `id` as the React key (not array index) to avoid reconciliation bugs on removal
+- Each entry uses its stable `id` as the React key (not array index)
 - Each row contains:
   - InputField for Name — name="figma-name", label="Name", data-testid="figma-entry-name-{id}"
   - InputField for Link — name="figma-url", label="Link", data-testid="figma-entry-url-{id}"
   - Remove button (×) — data-testid="figma-entry-remove-{id}", on click filters the entry out by id
-- Layout per row: horizontal flex, gap `--spacing-3` (12px), items end (to align with input fields)
+- Layout per row: horizontal flex, gap `--spacing-3` (12px), items end
 - Vertical gap between rows: `--spacing-3` (12px)
 
 ### Action Buttons
@@ -86,14 +125,14 @@ Client component.
 - Layout: horizontal flex, gap `--spacing-3` (12px), justify end
 - **Cancel**: Button with variant="secondary", onClick calls onClose. data-testid="create-spec-cancel"
 - **Create**: Button with variant="primary", type="submit". data-testid="create-spec-submit"
-  - Disabled when useCreateSpec isPending is true, or when title is empty, or when content is empty, or when any figma entry has an empty name or empty url (i.e., `figmaEntries.some(e => !e.name.trim() || !e.url.trim())`). Zero figma entries is valid.
+  - Disabled when useCreateSpec isPending is true, or when title is empty, or when content is empty, or when any figma entry has an empty name or empty url
   - Shows loading state when isPending
 
 ### Form Submission
 - Form element wraps the fields and buttons with onSubmit handler
-- onSubmit calls preventDefault, then calls useCreateSpec.mutate with { title, content, figma: figmaEntries.length > 0 ? figmaEntries.map(e => ({ name: e.name, url: e.url })) : null }
-- On mutation success (onSuccess callback): reset title, content, and figmaEntries state to empty/[], call onClose
-- On mutation error: display error message (could use a simple error text below the form)
+- onSubmit calls preventDefault, then calls useCreateSpec.mutate with { title, content, branch_name: branchName || null, depends_on: dependsOn || null, figma: figmaEntries.length > 0 ? figmaEntries.map(e => ({ name: e.name, url: e.url })) : null }
+- On mutation success: reset title, content, figmaEntries, branchName, dependsOn state, call onClose
+- On mutation error: display error message below the form fields
 
 ### Error Display
 - If the mutation returns an error, show error message text below the form fields

@@ -1,12 +1,14 @@
 # File: web/src/app/(app)/specs/page.ab
-# Purpose: Specs Dashboard page at /specs route under the (app) group
+# Purpose: Specs Dashboard page at /specs route under the (app) group, light theme with CSS Grid table
 # Dependencies: [web/src/components/organisms/SpecsList/SpecsList.ab, web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab, web/src/hooks/queries/useMergedSpecs.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/H1.ab, web/src/hooks/queries/useGitHubConnection.ab, web/src/hooks/queries/useSpecsPipelineData.ab]
 
 ## Overview
 The Specs Dashboard page. Displays a merged list of specs (from DB and folder) with
 infinite scroll, a Create button to open the spec creation panel, and manages the state
 for opening the detail and create panels. Uses useMergedSpecs as the primary data source
-for the unified multi-source spec list. Client component under the (app) route group.
+for the unified multi-source spec list. Light theme with CSS Grid table layout showing
+Spec ID, Title, Status, Tokens, Cost, and Date columns. Pipeline data includes total_tokens
+and total_cost_usd from final_report_result.json. Client component under the (app) route group.
 
 ## Interface
 
@@ -46,16 +48,18 @@ for the unified multi-source spec list. Client component under the (app) route g
 - useGitHubConnection() provides: isConnected, selectedRepository
 - Derive: hasSelectedRepo = Boolean(selectedRepository)
 - useSpecsPipelineData(enabled: isConnected && hasSelectedRepo) provides: pipelineData (Record<string, PipelineListData>)
-- Pipeline data loading/error states are handled at the SpecCard level (columns show dashes when data is unavailable)
+- PipelineListData now includes total_tokens (number | null) and total_cost_usd (number | null) from final_report
+- Pipeline data loading/error states are handled at the SpecCard level (columns show "Pending" or "—" when data is unavailable)
 
 ### Layout
-- Main container: flex column, full height
-- Page header: H1 "Specs" at the top
+- Main container: flex column, full height, light theme (white background, dark text)
+- Page header: H1 "Specs" at the top, `--color-neutral-700`, margin-bottom `--spacing-4`
 - Filter row: horizontal flex between page header and specs list
   - Contains the Create button (Button, variant="primary")
   - data-testid="specs-filter-row"
   - Create button: data-testid="specs-create-button", onClick sets isCreatePanelOpen=true
-- Below filter row: SpecsList organism, receiving showPipelineColumns={isConnected && hasSelectedRepo} and pipelineDataMap={pipelineData}
+  - Margin-bottom `--spacing-4` before the specs list
+- Below filter row: SpecsList organism, receiving pipelineDataMap={pipelineData}
 
 ### Handler Mapping
 - onIdClick: (specId) => sets detailSpecId to open detail panel. SpecCard internally prevents this from firing for folder-only specs, so no conditional logic needed here.
@@ -65,4 +69,4 @@ for the unified multi-source spec list. Client component under the (app) route g
 
 ### Panel Rendering
 - SpecDetailPanel: specId={detailSpecId}, onClose resets detailSpecId to null, isGitHubConnected={isConnected && hasSelectedRepo}, repositoryFullName={selectedRepository}
-- CreateSpecPanel: isOpen={isCreatePanelOpen}, onClose resets isCreatePanelOpen to false, spaceName="" (this page has no space context, pass empty string as default)
+- CreateSpecPanel: isOpen={isCreatePanelOpen}, onClose resets isCreatePanelOpen to false, spaceName="" (this page has no space context, pass empty string as default), allSpecs={[...dbSpecPages, ...folderOnlySpecs]} (for depends-on dropdown)

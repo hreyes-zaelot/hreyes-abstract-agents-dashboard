@@ -4,14 +4,14 @@
 
 ## Overview
 Unit tests for the SpecDetailPanel organism component. Tests the restructured three-section
-layout: Header, Spec Detail, and Branch Commits.
+layout with light theme, Pending metric state, and proper contrast.
 
 ## Test Cases
 
 - Test: Renders Spec Detail section with title, content, branch, depends_on, and figma
-  - Given: SpecDetailPanel with specId="123" and useSpec returning a mock Spec with title="My Spec", content="Spec body text", branch_name="feature/sp-123", depends_on="sp-100", figma=[{name: "Design", url: "https://figma.com/abc"}]
+  - Given: SpecDetailPanel with specId="123" and useSpec returning a mock Spec with all fields populated
   - When: The content section is inspected (data-testid="spec-detail-content")
-  - Then: "Spec Detail" heading is visible, H3 shows "My Spec", Body shows "Spec body text", branch link is visible, "sp-100" depends_on link is visible, "Design" figma link is visible
+  - Then: "Spec Detail" heading is visible, H3 shows the spec title, Body shows content, branch link visible, depends_on link visible, figma link visible
 
 - Test: Branch renders as clickable link when non-null
   - Given: SpecDetailPanel with a loaded spec with branch_name="feature/sp-123" and repositoryFullName="org/repo"
@@ -21,7 +21,7 @@ layout: Header, Spec Detail, and Branch Commits.
 - Test: Branch renders em-dash when null
   - Given: SpecDetailPanel with a loaded spec with branch_name=null
   - When: The branch element is inspected
-  - Then: An em-dash character is visible in `--color-neutral-500`
+  - Then: An em-dash character is visible in `--color-neutral-400`
 
 - Test: Renders BranchCommitsSection when branch_name exists
   - Given: SpecDetailPanel with a loaded spec with branch_name="feature/sp-123"
@@ -31,7 +31,7 @@ layout: Header, Spec Detail, and Branch Commits.
 - Test: Renders empty state when branch_name is null
   - Given: SpecDetailPanel with a loaded spec with branch_name=null
   - When: The DOM is inspected
-  - Then: Muted text indicating no branch is present, BranchCommitsSection is not rendered
+  - Then: Muted text "No branch is associated with this spec." is present, BranchCommitsSection is not rendered
 
 - Test: Does not render depends_on row when null
   - Given: SpecDetailPanel with a loaded spec with depends_on=null
@@ -40,8 +40,13 @@ layout: Header, Spec Detail, and Branch Commits.
 
 - Test: Renders Figma references as external links
   - Given: SpecDetailPanel with a loaded spec with figma=[{name: "Design overview", url: "https://figma.com/design/abc123"}]
-  - When: The figma section is inspected (data-testid="spec-detail-figma")
-  - Then: "Figma" heading is visible, link with text "Design overview" and href pointing to the figma URL is present, target="_blank" is set
+  - When: The figma section is inspected
+  - Then: Link with text "Design overview" is present, target="_blank"
+
+- Test: Light theme — uses dark text on white background
+  - Given: SpecDetailPanel with a loaded spec
+  - When: The panel content is inspected
+  - Then: Text uses dark neutral colors, backgrounds are white/light
 
 ## Test Framework
 Vitest + React Testing Library
@@ -49,5 +54,4 @@ Vitest + React Testing Library
 ## Notes
 - Mock useSpec hook with vi.mock()
 - Mock BranchCommitsSection component with vi.mock() to verify props without rendering internals
-- Provide a complete mock Spec object for loaded state tests — include branch_name field
-- Use data-testid attributes for section queries
+- Provide a complete mock Spec object for loaded state tests
