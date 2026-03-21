@@ -1,0 +1,41 @@
+# File: api/migrations/versions/b2c3d4e5f6g7_add_github_fields_to_users.ab
+# Purpose: Alembic migration adding GitHub OAuth and repository selection fields to the users table
+# Dependencies: [api/migrations/versions/39f0a9b23df5_initial_users_table.ab]
+
+## Overview
+Adds three nullable columns to the "users" table to support GitHub integration: an access token
+for API calls, the GitHub username for display, and the selected repository for pipeline status lookups.
+
+## Interface
+
+### Migration metadata
+  - Revision ID: b2c3d4e5f6g7
+  - Revises (down_revision): 39f0a9b23df5
+  - Branch labels: None
+  - Depends on: None
+
+### Upgrade
+  - Adds column "github_access_token" to "users" table: Text type, nullable, default None
+  - Adds column "github_username" to "users" table: String(255), nullable, default None
+  - Adds column "selected_repository" to "users" table: String(255), nullable, default None
+
+### Downgrade
+  - Drops column "selected_repository" from "users" table
+  - Drops column "github_username" from "users" table
+  - Drops column "github_access_token" from "users" table
+
+## Dependencies
+- api/migrations/versions/39f0a9b23df5_initial_users_table.ab — the initial users table migration that this revision depends on
+
+## Implementation Notes
+- github_access_token uses Text type (not String) because OAuth tokens can be long and their length may change
+- github_username uses String(255) which is more than sufficient for GitHub's 39-character username limit
+- selected_repository stores the "owner/repo" format string, e.g., "octocat/hello-world"; String(255) is sufficient
+- All three columns are nullable because existing users will not have GitHub accounts linked
+- The downgrade drops columns in reverse order of addition for clean rollback
+- No data migration is needed since all new columns default to None
+
+## Examples
+# After upgrade: users table has columns [..., github_access_token, github_username, selected_repository]
+# A user row: github_access_token="gho_xxxx", github_username="octocat", selected_repository="octocat/my-project"
+# A user without GitHub: github_access_token=None, github_username=None, selected_repository=None

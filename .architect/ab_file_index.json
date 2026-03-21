@@ -1,5 +1,5 @@
 {
-  "total_files": 173,
+  "total_files": 210,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -726,7 +726,8 @@
       "file_path": "api/src/api/routes.ab",
       "dependencies": [
         "api/auth_routes.ab",
-        "api/src/api/spec_routes.ab"
+        "api/src/api/spec_routes.ab",
+        "api/src/api/github_routes.ab"
       ],
       "action": "update",
       "purpose": "Main API blueprint that registers all sub-blueprints and the health endpoint",
@@ -934,7 +935,8 @@
         "web/src/components/atoms/Typography/H2.ab",
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/components/atoms/Typography/Label.ab",
-        "web/src/api/specs/types.ab"
+        "web/src/api/specs/types.ab",
+        "web/src/components/organisms/PipelineBreakdown/index.ab"
       ],
       "action": "update",
       "purpose": "Spec detail slide-in panel showing full spec information",
@@ -990,6 +992,7 @@
         "web/src/components/atoms/Typography/Label.ab",
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/api/specs/types.ab",
+        "web/src/api/github/types.ab",
         "web/src/app/globals.css"
       ],
       "action": "update",
@@ -1039,7 +1042,9 @@
         "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
         "web/src/hooks/queries/useMergedSpecs.ab",
         "web/src/components/atoms/Button/Button.ab",
-        "web/src/components/atoms/Typography/H1.ab"
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/hooks/queries/useGitHubConnection.ab",
+        "web/src/hooks/queries/useSpecsPipelineData.ab"
       ],
       "action": "update",
       "purpose": "Specs Dashboard page at /specs route under the (app) group",
@@ -1049,7 +1054,8 @@
       "file_path": "web/src/components/organisms/SpecsList/SpecsList.ab",
       "dependencies": [
         "web/src/components/molecules/SpecCard/SpecCard.ab",
-        "web/src/api/specs/types.ab"
+        "web/src/api/specs/types.ab",
+        "web/src/api/github/types.ab"
       ],
       "action": "update",
       "purpose": "Specs list container with infinite scroll and folder-only specs section",
@@ -1375,6 +1381,282 @@
       "dependencies": [],
       "action": "update",
       "implementation_file": "reports/report-20260320-203344.json"
+    },
+    {
+      "file_path": "web/src/components/molecules/ConfirmDialog/__tests__/ConfirmDialog.test.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useSpecsPipelineData.ab",
+      "dependencies": [
+        "web/src/api/github/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching bulk specs pipeline data"
+    },
+    {
+      "file_path": "web/src/hooks/queries/__tests__/useSpecsPipelineData.test.ab",
+      "dependencies": [
+        "web/src/hooks/queries/useSpecsPipelineData.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for useSpecsPipelineData hook"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useSpecPipeline.ab",
+      "dependencies": [
+        "web/src/api/github/index.ab",
+        "web/src/api/github/types.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching single spec pipeline detail with derived step rows"
+    },
+    {
+      "file_path": "web/src/hooks/queries/__tests__/useSpecPipeline.test.ab",
+      "dependencies": [
+        "web/src/hooks/queries/useSpecPipeline.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for useSpecPipeline hook"
+    },
+    {
+      "file_path": "web/src/components/organisms/GitHubIntegration/__tests__/GitHubIntegration.test.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/app/(app)/settings/page.test.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/components/organisms/PipelineBreakdown/index.ab",
+      "dependencies": [],
+      "action": "update"
+    },
+    {
+      "file_path": "web/src/components/molecules/PipelineSummaryRow/index.ab",
+      "dependencies": [],
+      "action": "update"
+    },
+    {
+      "file_path": "web/src/components/molecules/PipelineStepsTable/index.ab",
+      "dependencies": [],
+      "action": "update"
+    },
+    {
+      "file_path": "web/src/components/molecules/ExecutionReport/index.ab",
+      "dependencies": [],
+      "action": "update"
+    },
+    {
+      "file_path": "web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab",
+      "dependencies": [
+        "web/src/hooks/queries/useSpecPipeline.ab",
+        "web/src/components/molecules/PipelineSummaryRow/index.ab",
+        "web/src/components/molecules/PipelineStepsTable/index.ab",
+        "web/src/components/molecules/ExecutionReport/index.ab",
+        "web/src/components/atoms/Button/Button.ab"
+      ],
+      "action": "create",
+      "purpose": "Pipeline execution breakdown organism for Spec Detail Panel"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useGitHubConnection.ab",
+      "dependencies": [
+        "web/src/api/github/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching GitHub connection status"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useRepositories.ab",
+      "dependencies": [
+        "web/src/api/github/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching GitHub repository list"
+    },
+    {
+      "file_path": "web/src/hooks/mutations/useGitHubActions.ab",
+      "dependencies": [
+        "web/src/api/github/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query mutation hooks for GitHub connection and repository actions"
+    },
+    {
+      "file_path": "web/src/components/molecules/ConfirmDialog/index.ab",
+      "dependencies": [],
+      "action": "update"
+    },
+    {
+      "file_path": "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
+      "dependencies": [
+        "web/src/hooks/queries/useGitHubConnection.ab",
+        "web/src/hooks/queries/useRepositories.ab",
+        "web/src/hooks/mutations/useGitHubActions.ab",
+        "web/src/components/molecules/ConfirmDialog/index.ab",
+        "web/src/components/atoms/Button/Button.ab"
+      ],
+      "action": "create",
+      "purpose": "GitHub Integration settings section organism with connect/disconnect and repository selection"
+    },
+    {
+      "file_path": "web/src/components/organisms/GitHubIntegration/index.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/components/molecules/PipelineSummaryRow/PipelineSummaryRow.ab",
+      "dependencies": [
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/components/atoms/Typography/Body.ab"
+      ],
+      "action": "create",
+      "purpose": "Pipeline summary row molecule displaying current step, status, iteration, and branch"
+    },
+    {
+      "file_path": "web/src/components/organisms/PipelineBreakdown/__tests__/PipelineBreakdown.test.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "api/src/api/github_routes.ab",
+      "dependencies": [
+        "api/src/services/github_service.ab",
+        "api/src/schemas/github.ab",
+        "api/src/models/user.ab"
+      ],
+      "action": "update",
+      "purpose": "Flask blueprint for GitHub integration endpoints (OAuth, repository selection, pipeline status)"
+    },
+    {
+      "file_path": "web/src/components/molecules/ExecutionReport/ExecutionReport.ab",
+      "dependencies": [
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/H2.ab"
+      ],
+      "action": "create",
+      "purpose": "Execution report molecule displaying pipeline run summary and token usage by skill"
+    },
+    {
+      "file_path": "api/migrations/versions/b2c3d4e5f6g7_add_github_fields_to_users.ab",
+      "dependencies": [
+        "api/migrations/versions/39f0a9b23df5_initial_users_table.ab"
+      ],
+      "action": "create",
+      "purpose": "Alembic migration adding GitHub OAuth and repository selection fields to the users table"
+    },
+    {
+      "file_path": "web/src/api/github/index.ab",
+      "dependencies": [],
+      "action": "update"
+    },
+    {
+      "file_path": "web/src/api/github/types.ab",
+      "dependencies": [],
+      "action": "update"
+    },
+    {
+      "file_path": "web/src/components/molecules/PipelineStepsTable/__tests__/PipelineStepsTable.test.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/api/github/github.api.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "api/src/services/github_service.ab",
+      "dependencies": [
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Service encapsulating all GitHub API interaction for OAuth, repository listing, and pipeline status"
+    },
+    {
+      "file_path": "api/src/schemas/github.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Pydantic schemas for GitHub integration request/response validation"
+    },
+    {
+      "file_path": "web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/SpecsList/SpecsList.ab",
+        "web/src/components/molecules/SpecCard/SpecCard.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab",
+        "api/src/api/github_routes.ab"
+      ],
+      "action": "create",
+      "purpose": "A user with GitHub connected views pipeline status on specs list and opens detail panel for full breakdown"
+    },
+    {
+      "file_path": "web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab",
+      "dependencies": [
+        "web/src/components/atoms/Button/Button.ab"
+      ],
+      "action": "create",
+      "purpose": "Reusable confirmation dialog molecule with configurable variant"
+    },
+    {
+      "file_path": "api/tests/test_github.ab",
+      "dependencies": [
+        "api/src/api/github_routes.ab",
+        "api/src/services/github_service.ab",
+        "api/src/schemas/github.ab",
+        "api/src/core/config.ab"
+      ],
+      "action": "create",
+      "purpose": "Integration tests for GitHub routes covering OAuth flow, repository operations, and pipeline status"
+    },
+    {
+      "file_path": "web/src/app/(app)/settings/page.ab",
+      "dependencies": [
+        "web/src/components/organisms/GitHubIntegration/index.ab",
+        "web/src/components/atoms/Typography/H1.ab"
+      ],
+      "action": "create",
+      "purpose": "Settings page at /settings route under the (app) group"
+    },
+    {
+      "file_path": "web/src/components/molecules/PipelineSummaryRow/__tests__/PipelineSummaryRow.test.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/components/molecules/ExecutionReport/__tests__/ExecutionReport.test.ab",
+      "dependencies": [],
+      "action": "create"
+    },
+    {
+      "file_path": "web/src/components/molecules/PipelineStepsTable/PipelineStepsTable.ab",
+      "dependencies": [
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Label.ab"
+      ],
+      "action": "create",
+      "purpose": "Pipeline steps table molecule displaying 14 step rows with status, tokens, cost, and error details"
+    },
+    {
+      "file_path": "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/settings/page.ab",
+        "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
+        "web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab",
+        "web/src/components/organisms/Sidebar/Sidebar.ab",
+        "api/src/api/github_routes.ab"
+      ],
+      "action": "create",
+      "purpose": "A user navigates to Settings, connects GitHub, selects a repository, and disconnects"
     }
   ]
 }

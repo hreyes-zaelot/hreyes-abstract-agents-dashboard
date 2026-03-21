@@ -6,10 +6,10 @@
 Unit tests for the Sidebar organism verifying navigation items, logo, active state, user section, and responsive behavior.
 
 ## Test Cases
-- Test: Renders all five navigation buttons
+- Test: Renders all six navigation buttons
   - Given: Sidebar is rendered with pathname "/summary"
   - When: The DOM is inspected
-  - Then: Text for "Summary", "Specs", "Runs", "Board", and "Space" are all present
+  - Then: Text for "Summary", "Specs", "Runs", "Board", "Space", and "Settings" are all present
 
 - Test: Renders the SpecRun logo
   - Given: Sidebar is rendered
@@ -45,6 +45,21 @@ Unit tests for the Sidebar organism verifying navigation items, logo, active sta
   - Given: Sidebar is rendered at a narrow viewport (below lg breakpoint)
   - When: The DOM is inspected
   - Then: An element with data-testid="sidebar-hamburger" is present
+
+- Test: Settings nav item is rendered with correct label
+  - Given: Sidebar is rendered with pathname "/summary"
+  - When: The DOM is inspected
+  - Then: Text "Settings" is present in a navigation button
+
+- Test: Settings nav item links to /settings
+  - Given: Sidebar is rendered
+  - When: The Settings nav button is inspected
+  - Then: It has href="/settings"
+
+- Test: Settings nav item shows active styling when on /settings route
+  - Given: Sidebar is rendered with pathname "/settings"
+  - When: The nav buttons are inspected
+  - Then: The Settings button has active styling and others do not
 
 - Test: Clicking hamburger opens mobile nav menu
   - Given: Sidebar is rendered at a narrow viewport and hamburger is visible

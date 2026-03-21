@@ -1,6 +1,6 @@
 # File: api/src/api/routes.ab
 # Purpose: Main API blueprint that registers all sub-blueprints and the health endpoint
-# Dependencies: [api/auth_routes.ab, api/src/api/spec_routes.ab]
+# Dependencies: [api/auth_routes.ab, api/src/api/spec_routes.ab, api/src/api/github_routes.ab]
 
 ## Overview
 Acts as the top-level API blueprint aggregator. Registers all feature-specific
@@ -19,10 +19,12 @@ URL prefix: applied when registered in app.ab
 ### Sub-blueprint Registration
   - auth_bp registered under /auth prefix
   - spec_bp registered under /specs prefix
+  - github_bp registered under /github prefix
 
 ## Dependencies
 - api/auth_routes.ab — auth_bp blueprint for authentication endpoints
 - api/src/api/spec_routes.ab — spec_bp blueprint for spec endpoints
+- api/src/api/github_routes.ab — github_bp blueprint for GitHub integration endpoints
 
 ## Implementation Notes
 - New feature blueprints are added here as the API grows
@@ -36,3 +38,7 @@ URL prefix: applied when registered in app.ab
 # GET /api/specs -> delegated to spec_routes
 # POST /api/specs -> delegated to spec_routes
 # GET /api/specs/:id -> delegated to spec_routes
+# GET /api/github/status -> delegated to github_routes
+# GET /api/github/connect -> delegated to github_routes
+# GET /api/github/repositories -> delegated to github_routes
+# GET /api/github/pipeline/specs -> delegated to github_routes

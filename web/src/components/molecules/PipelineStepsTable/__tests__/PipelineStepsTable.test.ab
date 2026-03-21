@@ -1,0 +1,73 @@
+meta:
+  type: test
+  name: PipelineStepsTable tests
+  subject: web/src/components/molecules/PipelineStepsTable/PipelineStepsTable.ab
+  framework: vitest + react-testing-library
+
+tests:
+  - name: renders 14 step rows in correct order
+    arrange: render PipelineStepsTable with 14 steps array
+    assert: 14 body rows are rendered with step numbers 1 through 14
+
+  - name: completed steps show formatted tokens and cost
+    arrange: render PipelineStepsTable with a completed step having input_tokens=12345, output_tokens=6789, cost=0.42
+    assert:
+      - input tokens display "12,345"
+      - output tokens display "6,789"
+      - cost displays "$0.42"
+
+  - name: pending steps show dashes and pending badge
+    arrange: render PipelineStepsTable with a step having status="pending"
+    assert:
+      - Chip displays "pending" text
+      - token columns show dashes
+      - cost column shows dash
+      - step name text has dimmed color
+
+  - name: currently executing step shows spinner and pulse animation class
+    arrange: render PipelineStepsTable with a step having isCurrentStep=true, pipelineStatus="in_progress"
+    assert:
+      - spinning/pulsing circle indicator is visible instead of step number
+      - row has highlighted background
+      - row has 3px left border in --color-primary-400
+      - status Chip has pulse animation
+
+  - name: error step shows warning icon
+    arrange: render PipelineStepsTable with a step having error="Something failed"
+    assert: red warning icon (14px) is visible next to the status badge
+
+  - name: clicking error row expands error detail
+    arrange: render PipelineStepsTable with a step having error="Something failed"
+    act: click the error step row
+    assert:
+      - expanded error section is visible
+      - error text "Something failed" is displayed in monospace font
+
+  - name: clicking expanded error row again collapses it
+    arrange: render PipelineStepsTable with a step having error="Something failed"
+    act: click the error step row, then click it again
+    assert: expanded error section is no longer visible
+
+  - name: footer shows correct sums from completed steps only
+    arrange: render PipelineStepsTable with mix of completed (input=1000, output=2000, cost=0.10 each) and pending steps
+    assert:
+      - footer input sum includes only completed steps, comma-formatted
+      - footer output sum includes only completed steps, comma-formatted
+      - footer cost sum includes only completed steps, formatted as $X.XX
+      - footer shows "Total" text in step column
+
+  - name: all 14 fixed step names are present
+    arrange: render PipelineStepsTable with all 14 steps
+    assert: all 14 step names are rendered in monospace font
+
+  - name: comma formatting is correct for large token numbers
+    arrange: render PipelineStepsTable with a completed step having input_tokens=1234567
+    assert: input tokens display "1,234,567"
+
+  - name: cost formatted as dollar amount with two decimals
+    arrange: render PipelineStepsTable with a completed step having cost=1.5
+    assert: cost displays "$1.50"
+
+  - name: has correct data-testid
+    arrange: render PipelineStepsTable
+    assert: element with data-testid "pipeline-steps-table" exists

@@ -1,0 +1,97 @@
+# File: api/src/api/github_routes.ab
+# Purpose: Flask blueprint for GitHub integration endpoints (OAuth, repository selection, pipeline status)
+# Dependencies: [api/src/services/github_service.ab, api/src/schemas/github.ab, api/src/models/user.ab]
+
+## Overview
+Defines the github_bp blueprint with prefix /github. All routes require JWT authentication.
+Provides endpoints for connecting/disconnecting a GitHub account via OAuth, listing and
+selecting repositories, and retrieving pipeline status for specs.
+
+## Interface
+
+### Blueprint: github_bp
+URL prefix: /github
+
+### Endpoint: GET /status
+  - Returns the current user's GitHub connection status
+  - Reads github_access_token, github_username, and selected_repository from the User model
+  - Response body: GitHubStatusResponse { connected: bool, username: str | None, selected_repository: str | None }
+  - "connected" is true when github_access_token is not None
+  - HTTP 200
+
+### Endpoint: GET /connect
+  - Generates a GitHub OAuth authorization URL
+  - Constructs the URL using config github_client_id, github_redirect_uri, scope='repo read:user'
+  - Generates a CSRF state token derived from the current JWT identity (e.g., a signed hash of the user ID)
+  - Stores the state token in the user's session or a short-lived cache for later validation
+  - Response body: GitHubConnectResponse { url: str }
+  - HTTP 200
+
+### Endpoint: GET /callback
+  - Handles the OAuth callback from GitHub after user authorizes
+  - Validates the state query parameter against the expected CSRF token
+  - If state is invalid, returns HTTP 400
+  - Calls github_service.exchange_code_for_token(code) to get an access token
+  - Calls github_service.get_user_info(access_token) to fetch the GitHub username
+  - Stores github_access_token and github_username on the current User model and commits
+  - Redirects (HTTP 302) to /settings on the frontend
+
+### Endpoint: POST /disconnect
+  - Clears github_access_token, github_username, and selected_repository on the current User model
+  - Commits changes to the database
+  - Invalidates any cached GitHub session data
+  - Response body: { "message": "GitHub account disconnected" }
+  - HTTP 200
+
+### Endpoint: GET /repositories
+  - Requires that the user has a connected GitHub account (github_access_token is not None)
+  - If not connected, returns HTTP 400 with error message
+  - Calls github_service.list_repositories(user.github_access_token)
+  - Response body: list of GitHubRepositoryResponse
+  - HTTP 200
+
+### Endpoint: PUT /repository
+  - Validates request body as SelectRepositoryRequest (repository field, min_length=1)
+  - If validation fails, returns HTTP 422
+  - Stores the repository value in selected_repository on the current User model and commits
+  - Response body: SelectRepositoryResponse { selected_repository: str }
+  - HTTP 200
+
+### Endpoint: GET /pipeline/specs
+  - Requires connected GitHub account and a selected_repository
+  - If either is missing, returns HTTP 400
+  - Calls github_service.get_specs_pipeline_summary(user.github_access_token, user.selected_repository)
+  - Response body: SpecsPipelineSummaryResponse (dict of spec_id to PipelineListData)
+  - HTTP 200
+
+### Endpoint: GET /pipeline/specs/<spec_id>
+  - Requires connected GitHub account and a selected_repository
+  - If either is missing, returns HTTP 400
+  - Calls github_service.get_spec_pipeline_detail(user.github_access_token, user.selected_repository, spec_id)
+  - If the spec is not found in any branch, returns HTTP 404
+  - Response body: SpecPipelineDetailResponse
+  - HTTP 200
+
+## Dependencies
+- api/src/services/github_service.ab — github_service functions for GitHub API interaction
+- api/src/schemas/github.ab — Pydantic request/response schemas
+- api/src/models/user.ab — User model for reading/writing GitHub fields
+- api/src/core/config.ab — AppConfig for github_client_id, github_client_secret, github_redirect_uri
+
+## Implementation Notes
+- All endpoints are decorated with @jwt_required to enforce authentication
+- The current user is resolved from the JWT identity and loaded from the database
+- Error responses from GitHub API calls should be caught and returned as HTTP 502 with a descriptive message
+- The /callback endpoint is the only one that performs a redirect rather than returning JSON
+- The state parameter for OAuth uses a signed token to prevent CSRF attacks
+
+## Examples
+# GET /api/github/status -> 200 {"connected": false, "username": null, "selected_repository": null}
+# GET /api/github/status -> 200 {"connected": true, "username": "octocat", "selected_repository": "octocat/my-project"}
+# GET /api/github/connect -> 200 {"url": "https://github.com/login/oauth/authorize?client_id=...&redirect_uri=...&scope=repo+read:user&state=..."}
+# GET /api/github/callback?code=abc123&state=xyz -> 302 Redirect to /settings
+# POST /api/github/disconnect -> 200 {"message": "GitHub account disconnected"}
+# GET /api/github/repositories -> 200 [{"full_name": "octocat/hello-world", "private": false, "default_branch": "main"}]
+# PUT /api/github/repository {"repository": "octocat/hello-world"} -> 200 {"selected_repository": "octocat/hello-world"}
+# GET /api/github/pipeline/specs -> 200 {"SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1}}
+# GET /api/github/pipeline/specs/SP-01 -> 200 { pipeline_state: {...}, step_results: {...}, report: {...} }

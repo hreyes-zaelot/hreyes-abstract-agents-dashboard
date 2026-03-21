@@ -39,6 +39,7 @@ Static array (defined outside the component or as a module-level constant):
 - Runs -> /runs, icon: play icon (inline SVG with `aria-hidden="true"`)
 - Board -> /board, icon: grid/board icon (inline SVG with `aria-hidden="true"`)
 - Space -> /space, icon: settings/gear icon (inline SVG with `aria-hidden="true"`)
+- Settings -> /settings, icon: gear/cog icon (inline SVG with `aria-hidden="true"`)
 
 ### Active Detection
 - Compare `usePathname()` result against each NavButton's href

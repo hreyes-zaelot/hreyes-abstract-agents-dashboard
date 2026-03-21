@@ -1,0 +1,62 @@
+meta:
+  type: test
+  name: GitHubIntegration tests
+  subject: web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab
+  framework: vitest + react-testing-library
+  mocks:
+    - web/src/hooks/queries/useGitHubConnection: mock connection state (isConnected, username, isLoading)
+    - web/src/hooks/queries/useRepositories: mock repository list
+    - web/src/hooks/mutations/useGitHubActions: mock connectGitHub, disconnectGitHub, useSelectRepository
+
+tests:
+  - name: renders not-connected state with connect button
+    arrange: mock useGitHubConnection to return isConnected=false, isLoading=false; render GitHubIntegration
+    assert:
+      - text "Connect to GitHub" exists
+      - text "Authorize read access to your repository contents" exists
+      - Button with text "Connect" exists
+
+  - name: renders connected state with username and repo dropdown
+    arrange: mock useGitHubConnection to return isConnected=true, username="octocat", isLoading=false; render GitHubIntegration
+    assert:
+      - text "Connected as octocat" exists
+      - text "Repository access authorized" exists
+      - Button with text "Disconnect" exists
+      - dropdown/select element exists with placeholder "Select a repository"
+
+  - name: clicking Connect calls connectGitHub
+    arrange: mock useGitHubConnection to return isConnected=false; render GitHubIntegration
+    act: click "Connect" button
+    assert: connectGitHub was called
+
+  - name: selecting repo calls selectRepository
+    arrange: mock useGitHubConnection to return isConnected=true; mock useRepositories to return ["org/repo-a", "org/repo-b"]; render GitHubIntegration
+    act: select "org/repo-a" from repository dropdown
+    assert: selectRepository was called with "org/repo-a"
+
+  - name: clicking Disconnect opens ConfirmDialog
+    arrange: mock useGitHubConnection to return isConnected=true, username="octocat"; render GitHubIntegration
+    act: click "Disconnect" button
+    assert: ConfirmDialog is visible with title "Disconnect GitHub"
+
+  - name: confirming disconnect calls disconnectGitHub
+    arrange: mock useGitHubConnection to return isConnected=true; render GitHubIntegration
+    act: click "Disconnect" button, then click confirm in dialog
+    assert: disconnectGitHub was called
+
+  - name: canceling disconnect closes dialog
+    arrange: mock useGitHubConnection to return isConnected=true; render GitHubIntegration
+    act: click "Disconnect" button, then click cancel in dialog
+    assert: ConfirmDialog is no longer visible
+
+  - name: repo dropdown shows placeholder when no repo selected
+    arrange: mock useGitHubConnection to return isConnected=true; render GitHubIntegration
+    assert: dropdown shows placeholder text "Select a repository"
+
+  - name: repo dropdown shows repositories from useRepositories
+    arrange: mock useGitHubConnection to return isConnected=true; mock useRepositories to return ["org/repo-a", "org/repo-b", "org/repo-c"]; render GitHubIntegration
+    assert: dropdown options contain "org/repo-a", "org/repo-b", "org/repo-c"
+
+  - name: has correct data-testid
+    arrange: render GitHubIntegration
+    assert: element with data-testid "github-integration" exists

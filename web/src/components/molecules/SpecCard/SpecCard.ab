@@ -1,6 +1,6 @@
 # File: web/src/components/molecules/SpecCard/SpecCard.ab
 # Purpose: Spec card row component displaying spec summary columns
-# Dependencies: [web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Typography/Body.ab, web/src/api/specs/types.ab, web/src/app/globals.css]
+# Dependencies: [web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Typography/Body.ab, web/src/api/specs/types.ab, web/src/api/github/types.ab, web/src/app/globals.css]
 
 ## Overview
 A horizontal card row that displays a spec's summary information in six columns. Supports
@@ -16,6 +16,8 @@ border indicator. Handles both DB-sourced specs (fully interactive) and folder-o
   - isSelected: boolean — whether the card is in selected state
   - onCardClick: (specId: string) => void — called when the card body is clicked (selection)
   - onIdClick: (specId: string) => void — called when the Spec ID is clicked (detail panel)
+  - showPipelineColumns?: boolean — whether to render pipeline columns (default false)
+  - pipelineData?: PipelineListData | undefined — pipeline data from GitHub (from web/src/api/github/types.ab)
 
 ### Named Exports
   - SpecCard
@@ -26,6 +28,7 @@ border indicator. Handles both DB-sourced specs (fully interactive) and folder-o
 - web/src/components/atoms/Typography/Label.ab — use Label for column values
 - web/src/components/atoms/Typography/Body.ab — use Body for Spec ID text
 - web/src/api/specs/types.ab — MergedSpecListItem, DisplayPipelineStatus types
+- web/src/api/github/types.ab — PipelineListData type
 - web/src/app/globals.css — design tokens
 
 ## Implementation Notes
@@ -70,6 +73,24 @@ border indicator. Handles both DB-sourced specs (fully interactive) and folder-o
    - When spec.created_at is not null: Label atom showing formatted readable date
    - When spec.created_at is null: Label atom showing '—' (em-dash)
    - data-testid="spec-card-date"
+
+#### Conditional Pipeline Columns (only rendered when showPipelineColumns is true)
+
+7. **Pipeline Step** (140px min, left-aligned):
+   - When pipelineData is defined: monospace text (`--font-family-code`) showing pipelineData.step, truncated with ellipsis (overflow hidden, white-space nowrap, text-overflow ellipsis), tooltip on hover showing full step name
+   - When pipelineData is null/undefined: dash character in `--color-neutral-500`
+   - data-testid="spec-card-pipeline-step"
+
+8. **Step Status** (100px, center-aligned):
+   - When pipelineData is defined: Chip badge with pipelineData.status mapped to step-level variant
+   - When pipelineData is null/undefined: Chip badge with 'backlog' status
+   - Not rendered when showPipelineColumns is false
+   - data-testid="spec-card-step-status"
+
+9. **Iteration** (60px, center-aligned):
+   - When pipelineData is defined: plain number from pipelineData.iteration
+   - When pipelineData is null/undefined: dash character in `--color-neutral-500`
+   - data-testid="spec-card-pipeline-iteration"
 
 ### Selection State
 - When isSelected is true AND spec.source is 'db':

@@ -1,0 +1,9 @@
+meta:
+  type: barrel
+  name: GitHubIntegration barrel export
+  description: Re-exports GitHubIntegration component.
+
+exports:
+  - source: ./GitHubIntegration
+    named: [GitHubIntegration]
+    default: GitHubIntegration

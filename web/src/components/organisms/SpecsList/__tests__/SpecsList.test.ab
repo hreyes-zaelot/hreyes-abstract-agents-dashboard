@@ -57,6 +57,26 @@ Unit tests for the SpecsList organism component, covering dual-source rendering.
   - When: The DOM is inspected
   - Then: One SpecCard rendered (the folder-only spec), no empty state shown
 
+- Test: Renders pipeline column headers when showPipelineColumns=true
+  - Given: SpecsList with showPipelineColumns=true and pipelineDataMap provided
+  - When: The column headers are inspected
+  - Then: "Pipeline Step", "Step Status", and "Iteration" column headers are visible
+
+- Test: Does not render pipeline headers when showPipelineColumns=false
+  - Given: SpecsList with showPipelineColumns=false (or omitted)
+  - When: The column headers are inspected
+  - Then: No "Pipeline Step", "Step Status", or "Iteration" column headers are present
+
+- Test: Passes correct pipelineData to each SpecCard
+  - Given: SpecsList with showPipelineColumns=true and pipelineDataMap={'spec-1': mockPipelineData}
+  - When: The SpecCard for spec-1 is inspected
+  - Then: It receives pipelineData matching mockPipelineData
+
+- Test: Specs without pipeline data get undefined
+  - Given: SpecsList with showPipelineColumns=true and pipelineDataMap that does not contain a spec's ID
+  - When: The SpecCard for that spec is inspected
+  - Then: It receives pipelineData=undefined
+
 ## Test Framework
 Vitest + React Testing Library
 

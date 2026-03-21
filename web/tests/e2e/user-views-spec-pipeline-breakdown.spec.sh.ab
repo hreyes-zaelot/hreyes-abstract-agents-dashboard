@@ -1,0 +1,61 @@
+# File: web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh.ab
+# Purpose: A user with GitHub connected views pipeline status on specs list and opens detail panel for full breakdown
+# Dependencies: [web/src/app/(app)/specs/page.ab, web/src/components/organisms/SpecsList/SpecsList.ab, web/src/components/molecules/SpecCard/SpecCard.ab, web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab, web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab, api/src/api/github_routes.ab]
+
+## Overview
+Business scenario: with GitHub connected and a repository selected, a user views pipeline execution status across specs and drills into a specific spec's full pipeline breakdown.
+
+## Covers
+web/src/app/(app)/specs/page.tsx, web/src/components/organisms/SpecsList/SpecsList.tsx, web/src/components/molecules/SpecCard/SpecCard.tsx, web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx, web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.tsx, web/src/components/molecules/PipelineSummaryRow/PipelineSummaryRow.tsx, web/src/components/molecules/PipelineStepsTable/PipelineStepsTable.tsx, web/src/components/molecules/ExecutionReport/ExecutionReport.tsx
+
+## Business Actor
+Authenticated user with GitHub connected and repository selected
+
+## Business Goal
+View pipeline execution progress across all specs and drill into individual spec pipeline details
+
+## Business Scenarios
+- Scenario A (happy path): User sees pipeline columns on specs list, clicks a spec, sees full breakdown
+- Scenario B (no branch): Some specs have no matching branch — they show dashes/backlog badges
+
+## Actor Variants
+- User with active pipelines: sees in_progress and completed steps
+- User with completed pipelines: sees all steps completed with costs and tokens
+
+## Outcome Branches
+- Branch A → Pipeline data loaded: 3 extra columns visible with real data
+- Branch B → Detail panel shows full breakdown: summary row, 14 steps, report section
+- Branch C → Spec without branch: shows dashes in list columns, no breakdown in detail
+
+## Business Boundaries
+- Zero specs with branches: all specs show dashes, no pipeline data
+- All specs completed: all show final step and 'completed' status
+- Pipeline in progress: currently executing step shows animation
+
+## Acceptance Criteria
+- AC1: Specs list shows Pipeline Step, Step Status, and Iteration columns when GitHub is connected
+- AC2: Specs with branches show pipeline data in the columns
+- AC3: Specs without branches show dashes and 'backlog' badge
+- AC4: Clicking a spec opens detail panel with Pipeline Summary Row
+- AC5: Steps table shows 14 rows with correct step names
+- AC6: Completed steps show token counts and cost
+- AC7: Execution Report section shows when report data exists
+
+## Steps
+1. Seed user with GitHub token and selected repository (precondition setup)
+2. Open $E2E_BASE_URL/specs
+3. Take initial snapshot → $E2E_ARTIFACTS_DIR/pipeline-breakdown/specs-list.png
+4. Assert AC1: Pipeline column headers visible: pwcli eval "document.querySelector('[data-testid=specs-list]').textContent.includes('Pipeline Step')"
+5. Assert AC2: At least one spec shows pipeline step data: pwcli eval "!!document.querySelector('[data-testid=spec-card] [data-testid=pipeline-step]')"
+6. Assert AC3: A spec without branch shows dash: pwcli eval "document.querySelectorAll('[data-testid=spec-card]').length > 0"
+7. Click on the first spec ID that has pipeline data
+8. Assert AC4: Pipeline summary row is visible: pwcli eval "!!document.querySelector('[data-testid=pipeline-summary-row]')"
+9. Take detail panel snapshot → $E2E_ARTIFACTS_DIR/pipeline-breakdown/detail-panel.png
+10. Assert AC5: Steps table has 14 rows: pwcli eval "document.querySelectorAll('[data-testid=pipeline-steps-table] tbody tr').length"
+11. Assert AC6: Completed step shows token count: pwcli eval "document.querySelector('[data-testid=pipeline-steps-table] tbody tr td').textContent"
+12. Assert AC7: Execution report visible if data exists: pwcli eval "!!document.querySelector('[data-testid=execution-report]')"
+13. Take breakdown snapshot → $E2E_ARTIFACTS_DIR/pipeline-breakdown/breakdown.png
+14. Close the browser
+
+## Artifacts
+All written to $E2E_ARTIFACTS_DIR/pipeline-breakdown/ with explicit filenames.

@@ -1,0 +1,72 @@
+# File: web/src/components/molecules/ConfirmDialog/ConfirmDialog.tsx
+# Purpose: Reusable confirmation dialog molecule with configurable variant
+# Dependencies: [web/src/components/atoms/Button/Button.ab]
+
+## Overview
+A reusable modal confirmation dialog molecule. Displays a centered dialog box over a semi-transparent backdrop with a title, message, and two action buttons (cancel and confirm). Supports a destructive variant for dangerous actions. Handles Escape key to cancel. Client component.
+
+## Interface
+- Named export: `ConfirmDialog`
+- Named export: `ConfirmDialogProps` (TypeScript interface)
+
+```
+interface ConfirmDialogProps {
+  isOpen: boolean
+  onConfirm: () => void
+  onCancel: () => void
+  title: string
+  message: string
+  confirmLabel?: string    // default: 'Confirm'
+  cancelLabel?: string     // default: 'Cancel'
+  variant?: 'default' | 'destructive'  // default: 'default'
+}
+```
+
+## Dependencies
+- web/src/components/atoms/Button/Button.ab — use Button atom for cancel (secondary variant) and confirm (primary or destructive variant) actions
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- `data-testid="confirm-dialog"`
+- When isOpen is false, the component renders nothing
+
+### Modal Overlay
+- Full-screen fixed overlay, centered content
+- Semi-transparent backdrop (dark overlay behind the dialog)
+- Clicking the backdrop area does not close the dialog (only Cancel button or Escape key)
+
+### Dialog Box
+- `--color-neutral-800` background
+- `--color-neutral-700` 1px border
+- `--radius-lg` border radius
+- `--spacing-5` padding
+- Reasonable max-width for dialog content (approximately 400-480px)
+
+### Content Layout
+- Title: white text, `--font-weight-semibold`
+- Message body: `--color-neutral-400` text, below the title
+- Button row: flex layout, justify-end alignment, `--spacing-3` gap between buttons
+  - Cancel button: use Button atom with secondary variant, label from cancelLabel prop
+  - Confirm button: use Button atom with primary variant (default) or destructive styling (when variant is 'destructive'), label from confirmLabel prop
+
+### Keyboard Handling
+- Escape key press calls onCancel
+- Register keydown listener when dialog is open, clean up when closed
+
+### Accessibility
+- Dialog should trap focus within itself when open
+- Use appropriate ARIA role="dialog" and aria-modal="true"
+- aria-labelledby pointing to the title element
+
+## Examples
+```
+<ConfirmDialog
+  isOpen={true}
+  onConfirm={handleConfirm}
+  onCancel={handleCancel}
+  title="Delete Item"
+  message="Are you sure you want to delete this item? This action cannot be undone."
+  variant="destructive"
+  confirmLabel="Delete"
+/>
+```

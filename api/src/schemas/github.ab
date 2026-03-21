@@ -1,0 +1,102 @@
+# File: api/src/schemas/github.ab
+# Purpose: Pydantic schemas for GitHub integration request/response validation
+# Dependencies: []
+
+## Overview
+Defines all Pydantic model classes used for validating and serializing GitHub-related
+API requests and responses. Covers OAuth status, repository listing, repository selection,
+pipeline summary, step results, execution reports, and full pipeline detail.
+
+## Interface
+
+### Schema: GitHubStatusResponse
+Fields:
+  - connected: bool — whether the user has a linked GitHub account
+  - username: str | None — the GitHub username, or None if not connected
+  - selected_repository: str | None — the selected repository in "owner/repo" format, or None
+
+### Schema: GitHubConnectResponse
+Fields:
+  - url: str — the full GitHub OAuth authorization URL for the user to visit
+
+### Schema: GitHubRepositoryResponse
+Fields:
+  - full_name: str — repository full name in "owner/repo" format
+  - private: bool — whether the repository is private
+  - default_branch: str — the repository's default branch name
+
+### Schema: SelectRepositoryRequest
+Fields:
+  - repository: str — the repository to select, in "owner/repo" format; min_length=1
+Validation:
+  - repository must be a non-empty string (min_length=1)
+
+### Schema: SelectRepositoryResponse
+Fields:
+  - selected_repository: str — the stored repository selection
+
+### Schema: PipelineStateResponse
+Fields:
+  - step: str — the current or last completed pipeline step name
+  - spec_id: str — the spec identifier (e.g., "SP-01")
+  - spec_name: str — human-readable spec name
+  - iteration: int — the pipeline iteration number
+  - status: str — current status (e.g., "SUCCESS", "RUNNING", "FAILED")
+  - branch_name: str — the Git branch name associated with this pipeline run
+
+### Schema: StepResultResponse
+Fields:
+  - status: str — step execution status (e.g., "SUCCESS", "FAILED", "SKIPPED")
+  - next_step: str | None — the name of the next step, or None if this is the last step
+  - data: dict — arbitrary step output data
+  - error: str | None — error message if the step failed, or None
+  - actual_tokens: int — total tokens consumed by this step
+  - input_tokens: int — input/prompt tokens consumed
+  - output_tokens: int — output/completion tokens consumed
+  - total_cost_usd: float — estimated cost in USD for this step
+
+### Schema: PipelineListData
+Fields:
+  - step: str — the current or last completed pipeline step name
+  - status: str — current status
+  - iteration: int — the pipeline iteration number
+
+### Schema: ExecutionReportResponse
+Fields:
+  - started_at: str — ISO 8601 timestamp of when the pipeline execution started
+  - completed_at: str | None — ISO 8601 timestamp of completion, or None if still running
+  - duration_seconds: float — total duration in seconds
+  - status: str — overall execution status
+  - files_created: list[str] — list of file paths created during execution
+  - files_updated: list[str] — list of file paths updated during execution
+  - token_usage: dict — aggregate token usage statistics
+  - tokens_by_skill: dict[str, int] — token usage broken down by skill name
+
+### Schema: SpecPipelineDetailResponse
+Fields:
+  - pipeline_state: PipelineStateResponse — the full pipeline state for the spec
+  - step_results: dict[str, StepResultResponse | None] — map of step name to its result, or None if the step has not run yet
+  - report: ExecutionReportResponse | None — the latest execution report, or None if no report exists
+
+### Schema: SpecsPipelineSummaryResponse
+Structure: dict[str, PipelineListData] — map of spec_id to its pipeline summary data
+Note: This is represented as a plain dict type alias or a model with a root type of dict[str, PipelineListData], depending on Pydantic version conventions.
+
+## Dependencies
+None — this is a leaf module with no internal imports.
+
+## Implementation Notes
+- All schemas inherit from Pydantic BaseModel
+- Use Optional (or | None) for nullable fields with default None
+- SelectRepositoryRequest uses Pydantic field validation (min_length=1) to reject empty strings
+- SpecsPipelineSummaryResponse can be implemented as a RootModel (Pydantic v2) wrapping dict[str, PipelineListData]
+- All response schemas should have model_config with from_attributes=True if they may be constructed from ORM objects
+
+## Examples
+# GitHubStatusResponse(connected=True, username="octocat", selected_repository="octocat/my-project")
+# GitHubConnectResponse(url="https://github.com/login/oauth/authorize?client_id=...&scope=repo+read:user&state=...")
+# GitHubRepositoryResponse(full_name="octocat/hello-world", private=False, default_branch="main")
+# SelectRepositoryRequest(repository="octocat/hello-world")
+# PipelineListData(step="plan", status="SUCCESS", iteration=1)
+# StepResultResponse(status="SUCCESS", next_step="generate_ab_files", data={"files_planned": 52}, error=None, actual_tokens=1500, input_tokens=1000, output_tokens=500, total_cost_usd=0.015)
+# ExecutionReportResponse(started_at="2026-03-20T10:00:00Z", completed_at="2026-03-20T10:05:00Z", duration_seconds=300.0, status="SUCCESS", files_created=["src/app.py"], files_updated=[], token_usage={"total": 5000}, tokens_by_skill={"plan": 1500, "generate": 3500})

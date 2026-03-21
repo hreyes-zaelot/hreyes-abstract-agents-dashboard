@@ -57,6 +57,36 @@ Unit tests for the Specs Dashboard page component, updated to mock useMergedSpec
   - When: The panel's close action is triggered
   - Then: The detail panel is no longer visible
 
+- Test: Fetches GitHub connection status
+  - Given: The page is rendered
+  - When: useGitHubConnection is called
+  - Then: The hook is invoked to check connection status
+
+- Test: Conditionally fetches pipeline data when connected
+  - Given: useGitHubConnection returns isConnected=true and selectedRepository="org/repo"
+  - When: The page is rendered
+  - Then: useSpecsPipelineData is called with enabled=true
+
+- Test: Passes showPipelineColumns=true when connected with repo
+  - Given: useGitHubConnection returns isConnected=true and selectedRepository="org/repo"
+  - When: The SpecsList props are inspected
+  - Then: SpecsList receives showPipelineColumns=true
+
+- Test: Passes showPipelineColumns=false when not connected
+  - Given: useGitHubConnection returns isConnected=false
+  - When: The SpecsList props are inspected
+  - Then: SpecsList receives showPipelineColumns=false
+
+- Test: Passes pipeline data map to SpecsList
+  - Given: useSpecsPipelineData returns pipelineData with entries
+  - When: The SpecsList props are inspected
+  - Then: SpecsList receives pipelineDataMap matching the pipeline data
+
+- Test: Passes isGitHubConnected to SpecDetailPanel
+  - Given: useGitHubConnection returns isConnected=true and selectedRepository="org/repo", and detail panel is open
+  - When: The SpecDetailPanel props are inspected
+  - Then: SpecDetailPanel receives isGitHubConnected=true and repositoryFullName="org/repo"
+
 ## Test Framework
 Vitest + React Testing Library
 
@@ -64,4 +94,6 @@ Vitest + React Testing Library
 - Mock useMergedSpecs hook to return controlled data (replaces useSpecs mock)
 - Mock useSpec hook (used inside SpecDetailPanel)
 - Mock useCreateSpec hook (used inside CreateSpecPanel)
+- Mock useGitHubConnection hook to return controlled connection status and selectedRepository
+- Mock useSpecsPipelineData hook to return controlled pipeline data
 - Use userEvent for click interactions

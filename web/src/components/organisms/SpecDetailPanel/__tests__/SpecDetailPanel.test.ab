@@ -57,10 +57,31 @@ Unit tests for the SpecDetailPanel organism component.
   - When: The close button is clicked
   - Then: onClose is called once
 
+- Test: Renders PipelineBreakdown when isGitHubConnected=true
+  - Given: SpecDetailPanel with specId="123", isGitHubConnected=true, repositoryFullName="org/repo"
+  - When: The DOM is inspected
+  - Then: PipelineBreakdown organism is rendered, and neither data-testid="spec-detail-pipeline" nor data-testid="spec-detail-steps" are present
+
+- Test: Renders original pipeline sections when isGitHubConnected=false
+  - Given: SpecDetailPanel with specId="123", isGitHubConnected=false
+  - When: The DOM is inspected
+  - Then: data-testid="spec-detail-pipeline" and data-testid="spec-detail-steps" are present, PipelineBreakdown is not rendered
+
+- Test: PipelineBreakdown receives correct specId and repositoryFullName
+  - Given: SpecDetailPanel with specId="SP-42", isGitHubConnected=true, repositoryFullName="org/repo"
+  - When: PipelineBreakdown props are inspected
+  - Then: PipelineBreakdown receives specId="SP-42" and repositoryFullName="org/repo"
+
+- Test: Spec Content section renders independently of pipeline section
+  - Given: SpecDetailPanel with specId="123" and isGitHubConnected toggled
+  - When: The content section is inspected in both cases
+  - Then: data-testid="spec-detail-content" is present regardless of isGitHubConnected value
+
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - Mock useSpec hook with vi.mock()
+- Mock PipelineBreakdown component with vi.mock() to verify props without rendering internals
 - Provide a complete mock Spec object for loaded state tests — use `figma: [{ name: 'Design', url: 'https://figma.com/...' }]` (FigmaRef[] shape, not Record)
 - Use data-testid attributes for section queries

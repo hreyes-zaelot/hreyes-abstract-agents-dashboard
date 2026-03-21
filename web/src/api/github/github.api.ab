@@ -1,0 +1,56 @@
+meta:
+  type: api
+  name: GitHub API functions
+  description: HTTP client functions for GitHub endpoints. Uses the project fetch layer.
+  dependencies:
+    - web/src/api/github/types.ab
+
+functions:
+  getGitHubStatus:
+    description: Fetch current GitHub connection status for the authenticated user.
+    params: (none)
+    returns: Promise<ApiResponse<GitHubConnectionStatus>>
+    implementation: GET request to "/github/status". Returns parsed GitHubConnectionStatus.
+
+  getConnectUrl:
+    description: Get the OAuth URL to initiate GitHub connection.
+    params: (none)
+    returns: Promise<ApiResponse<{ url: string }>>
+    implementation: GET request to "/github/connect". Returns an object with a url field for the OAuth redirect.
+
+  disconnectGitHub:
+    description: Disconnect the current GitHub account.
+    params: (none)
+    returns: Promise<ApiResponse<void>>
+    implementation: POST request to "/github/disconnect". No request body. Returns void on success.
+
+  getRepositories:
+    description: Fetch list of GitHub repositories accessible to the connected account.
+    params: (none)
+    returns: Promise<ApiResponse<GitHubRepository[]>>
+    implementation: GET request to "/github/repositories". Returns parsed array of GitHubRepository.
+
+  selectRepository:
+    description: Select a repository to associate with the current project.
+    params:
+      fullName: string
+    returns: Promise<ApiResponse<{ selected_repository: string }>>
+    implementation: PUT request to "/github/repository" with JSON body containing full_name. Returns the selected repository name.
+
+  getSpecsPipelineData:
+    description: Fetch pipeline summary data for all specs in bulk.
+    params: (none)
+    returns: Promise<ApiResponse<Record<string, PipelineListData>>>
+    implementation: GET request to "/github/pipeline/specs". Returns a map keyed by spec ID with PipelineListData values.
+
+  getSpecPipeline:
+    description: Fetch detailed pipeline data for a single spec.
+    params:
+      specId: string
+    returns: Promise<ApiResponse<SpecPipelineDetail>>
+    implementation: GET request to "/github/pipeline/specs/{specId}". Returns parsed SpecPipelineDetail including pipeline state, step results, and execution report.
+
+notes:
+  - Uses project-level fetch wrapper (get, post, put from ../fetch).
+  - All request/response payloads use snake_case field names matching the API wire format.
+  - The fetch wrapper handles Authorization header attachment and error normalization.

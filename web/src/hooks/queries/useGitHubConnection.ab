@@ -1,0 +1,26 @@
+# File: web/src/hooks/queries/useGitHubConnection.ab
+# Purpose: TanStack Query hook for fetching GitHub connection status
+# Dependencies: [web/src/api/github/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch the current GitHub connection status.
+Provides information about whether GitHub is connected, the username, and selected repository.
+
+## Interface
+
+### Hook: useGitHubConnection()
+Returns: UseQueryResult with GitHubConnectionStatus data
+
+## Dependencies
+- web/src/api/github/index.ab — getGitHubStatus API function, GitHubConnectionStatus type
+
+## Implementation Notes
+- Uses useQuery with queryKey ['github', 'connection']
+- queryFn calls getGitHubStatus()
+- staleTime set to 5 minutes (300000 ms) — connection status rarely changes during a session
+- Returns the standard useQuery result object
+
+## Examples
+# const { data, isLoading, error } = useGitHubConnection()
+# data is GitHubConnectionStatus | undefined
+# data.connected indicates whether GitHub is linked

@@ -1,0 +1,27 @@
+# File: web/src/hooks/queries/useSpecsPipelineData.ab
+# Purpose: TanStack Query hook for fetching bulk specs pipeline data
+# Dependencies: [web/src/api/github/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch pipeline summary data for all specs.
+Returns a map keyed by spec ID with pipeline step, status, and iteration info.
+
+## Interface
+
+### Hook: useSpecsPipelineData(enabled: boolean)
+Returns: UseQueryResult with Record<string, PipelineListData> data
+
+## Dependencies
+- web/src/api/github/index.ab — getSpecsPipelineData API function, PipelineListData type
+
+## Implementation Notes
+- Uses useQuery with queryKey ['github', 'pipeline', 'specs']
+- queryFn calls getSpecsPipelineData()
+- enabled: controlled by the enabled boolean prop — only fetches when enabled is true
+- staleTime set to 30 seconds (30000 ms) — pipeline data changes frequently during active runs
+- Returns the standard useQuery result object
+
+## Examples
+# const { data, isLoading } = useSpecsPipelineData(isGitHubConnected)
+# data is Record<string, PipelineListData> | undefined
+# data['sp-01'] gives { step: 'plan', status: 'in_progress', iteration: 2 }

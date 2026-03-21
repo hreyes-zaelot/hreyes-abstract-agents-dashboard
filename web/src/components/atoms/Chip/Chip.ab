@@ -11,7 +11,7 @@ A reusable chip/badge component for displaying status information. Each chip has
 
 ```
 interface ChipProps {
-  status: 'backlog' | 'in-progress' | 'ready-for-review' | 'need-attention' | 'done'
+  status: 'backlog' | 'in-progress' | 'ready-for-review' | 'need-attention' | 'done' | 'success' | 'needs_work' | 'failure' | 'partial' | 'skip' | 'in_progress' | 'pending'
   selected?: boolean
   disabled?: boolean
   onRemove?: () => void
@@ -76,6 +76,39 @@ interface ChipProps {
 - Dot: Tailwind `green-500` (#22C55E)
 - Text: Tailwind `green-700` (#15803D)
 
+### Step-Level Status Variants
+
+The following step-level variants use pill shape (`--radius-full`), `--spacing-1` vertical padding, `--spacing-3` horizontal padding, caption font size, `--font-weight-semibold`. The dot is NOT shown for these step-level variants (only text). No border.
+
+**Success:**
+- Background: success color at 15% opacity
+- Text: success color
+
+**Needs Work:**
+- Background: warning color at 15% opacity
+- Text: warning color
+
+**Failure:**
+- Background: error color at 15% opacity
+- Text: error color
+
+**Partial:**
+- Background: warning color at 15% opacity
+- Text: warning color
+
+**Skip:**
+- Background: `--color-neutral-700`
+- Text: `--color-neutral-400`
+- Border: none (or `--color-neutral-700`)
+
+**In Progress (step-level `in_progress`):**
+- Background: `--color-primary-400` at 15% opacity
+- Text: `--color-primary-400`
+
+**Pending:**
+- Background: `--color-neutral-700`
+- Text: `--color-neutral-500`
+
 ### States
 
 **Disabled:**
@@ -104,4 +137,11 @@ interface ChipProps {
 <Chip status="done" disabled>Done</Chip>
 <Chip status="in-progress" selected>In Progress</Chip>
 <Chip status="done" onRemove={() => handleRemove()}>Done</Chip>
+<Chip status="success">Success</Chip>
+<Chip status="needs_work">Needs Work</Chip>
+<Chip status="failure">Failure</Chip>
+<Chip status="partial">Partial</Chip>
+<Chip status="skip">Skip</Chip>
+<Chip status="in_progress">In Progress</Chip>
+<Chip status="pending">Pending</Chip>
 ```

@@ -1,0 +1,54 @@
+meta:
+  type: test
+  name: PipelineBreakdown tests
+  subject: web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab
+  framework: vitest + react-testing-library
+  mocks:
+    - web/src/hooks/queries/useSpecPipeline: mock pipeline data, isLoading, isError, refetch
+    - web/src/components/molecules/PipelineSummaryRow/index: mock PipelineSummaryRow component
+    - web/src/components/molecules/PipelineStepsTable/index: mock PipelineStepsTable component
+    - web/src/components/molecules/ExecutionReport/index: mock ExecutionReport component
+
+tests:
+  - name: renders loading skeletons when isLoading
+    arrange: mock useSpecPipeline to return isLoading=true; render PipelineBreakdown with specId="sp-01", repositoryFullName="acme/dashboard"
+    assert:
+      - skeleton placeholders are visible (4 summary blocks and 14 table row skeletons)
+      - PipelineSummaryRow is not rendered
+      - PipelineStepsTable is not rendered
+
+  - name: renders error card when isError with retry button
+    arrange: mock useSpecPipeline to return isError=true, isLoading=false; render PipelineBreakdown
+    assert:
+      - text "Could not load pipeline data from GitHub" exists
+      - text "Check your connection in Settings or try again later." exists
+      - Button with text "Retry" exists
+
+  - name: clicking retry calls refetch
+    arrange: mock useSpecPipeline to return isError=true, refetch=mock; render PipelineBreakdown
+    act: click "Retry" button
+    assert: refetch was called once
+
+  - name: renders PipelineSummaryRow and PipelineStepsTable on success
+    arrange: mock useSpecPipeline to return valid pipeline data with steps; render PipelineBreakdown
+    assert:
+      - PipelineSummaryRow is rendered
+      - PipelineStepsTable is rendered
+
+  - name: renders ExecutionReport when report data exists
+    arrange: mock useSpecPipeline to return pipeline data with report object; render PipelineBreakdown
+    assert: ExecutionReport is rendered with report props
+
+  - name: does not render ExecutionReport when report is null
+    arrange: mock useSpecPipeline to return pipeline data with report=null; render PipelineBreakdown
+    assert: ExecutionReport is not rendered
+
+  - name: passes correct props to sub-components
+    arrange: mock useSpecPipeline to return full pipeline data; render PipelineBreakdown with specId="sp-01", repositoryFullName="acme/dashboard"
+    assert:
+      - PipelineSummaryRow receives pipelineState and repositoryFullName="acme/dashboard"
+      - PipelineStepsTable receives steps array and pipelineStatus
+
+  - name: has correct data-testid
+    arrange: render PipelineBreakdown
+    assert: element with data-testid "pipeline-breakdown" exists

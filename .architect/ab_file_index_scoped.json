@@ -1,0 +1,458 @@
+{
+  "total_files": 44,
+  "files": [
+    {
+      "file_path": "web/src/app/(app)/specs/page.test.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for the Specs Dashboard page",
+      "implementation_file": "web/src/app/(app)/specs/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useSpec.ab",
+      "dependencies": [
+        "web/src/api/specs/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching a single spec by ID",
+      "implementation_file": "web/src/hooks/queries/useSpec.ts"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecsList/__tests__/SpecsList.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpecsList/SpecsList.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for SpecsList component",
+      "implementation_file": "web/src/components/organisms/SpecsList/__tests__/SpecsList.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Chip/Chip.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Label.ab"
+      ],
+      "action": "update",
+      "purpose": "Reusable Chip atom component for status indicators",
+      "implementation_file": "web/src/components/atoms/Chip/Chip.tsx"
+    },
+    {
+      "file_path": "api/src/models/spec.ab",
+      "dependencies": [
+        "core/database.ab",
+        "api/src/models/user.ab"
+      ],
+      "action": "update",
+      "purpose": "SQLAlchemy ORM model for the specs table",
+      "implementation_file": "api/src/models/spec.py"
+    },
+    {
+      "file_path": "api/migrations/versions/39f0a9b23df5_initial_users_table.ab",
+      "dependencies": [
+        "api/src/models/user.ab",
+        "api/src/core/database.ab"
+      ],
+      "action": "update",
+      "implementation_file": "api/migrations/versions/39f0a9b23df5_initial_users_table"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for SpecDetailPanel component",
+      "implementation_file": "web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.tsx"
+    },
+    {
+      "file_path": "api/src/models/user.ab",
+      "dependencies": [
+        "core/database.ab"
+      ],
+      "action": "update",
+      "purpose": "SQLAlchemy ORM model for the users table",
+      "implementation_file": "api/src/models/user.py"
+    },
+    {
+      "file_path": "api/tests/test_specs.ab",
+      "dependencies": [
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab",
+        "api/src/schemas/spec.ab",
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for spec endpoints",
+      "implementation_file": "api/tests/test_specs.py"
+    },
+    {
+      "file_path": "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab"
+      ],
+      "action": "update",
+      "purpose": "Authenticated user creates a new spec via the Create Spec panel",
+      "implementation_file": "web/tests/e2e/user-creates-new-spec.spec.sh"
+    },
+    {
+      "file_path": "web/src/components/molecules/SpecCard/SpecCard.ab",
+      "dependencies": [
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/api/specs/types.ab",
+        "web/src/app/globals.css"
+      ],
+      "action": "update",
+      "purpose": "Spec card row component displaying spec summary columns",
+      "implementation_file": "web/src/components/molecules/SpecCard/SpecCard.tsx"
+    },
+    {
+      "file_path": "web/src/app/globals.css",
+      "dependencies": [],
+      "action": "update"
+    },
+    {
+      "file_path": "web/src/app/globals.css.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Tailwind CSS v4 global stylesheet and design token entry point",
+      "implementation_file": "web/src/app/globals.css"
+    },
+    {
+      "file_path": "api/src/api/spec_routes.ab",
+      "dependencies": [
+        "api/src/services/spec_service.ab",
+        "api/src/schemas/spec.ab"
+      ],
+      "action": "update",
+      "purpose": "Flask Blueprint for spec endpoints (list, detail, create)",
+      "implementation_file": "api/src/api/spec_routes.py"
+    },
+    {
+      "file_path": "web/src/components/molecules/NavButton/NavButton.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Body.ab"
+      ],
+      "action": "update",
+      "purpose": "Reusable navigation button molecule for sidebar navigation items",
+      "implementation_file": "web/src/components/molecules/NavButton/NavButton.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+      "dependencies": [
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/molecules/InputField/InputField.ab",
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/hooks/mutations/useCreateSpec.ab",
+        "web/src/components/atoms/Typography/Body.ab"
+      ],
+      "action": "update",
+      "purpose": "Create spec form panel with title, space context, and markdown editor",
+      "implementation_file": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx"
+    },
+    {
+      "file_path": "web/src/app/(app)/specs/page.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpecsList/SpecsList.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/hooks/queries/useMergedSpecs.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Typography/H1.ab"
+      ],
+      "action": "update",
+      "purpose": "Specs Dashboard page at /specs route under the (app) group",
+      "implementation_file": "web/src/app/(app)/specs/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/Sidebar/index.ab",
+      "dependencies": [
+        "web/src/components/organisms/Sidebar/Sidebar.ab"
+      ],
+      "action": "update",
+      "purpose": "Barrel export for Sidebar organism",
+      "implementation_file": "web/src/components/organisms/Sidebar/index.ts"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/H2.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for section headings",
+      "implementation_file": "web/src/components/atoms/Typography/H2.tsx"
+    },
+    {
+      "file_path": "api/src/services/spec_service.ab",
+      "dependencies": [
+        "api/src/repositories/spec_repository.ab",
+        "api/src/schemas/spec.ab",
+        "api/src/core/errors.ab",
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Business logic for spec operations including file creation",
+      "implementation_file": "api/src/services/spec_service.py"
+    },
+    {
+      "file_path": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/page.ab",
+        "web/src/app/design-system/page.ab",
+        "web/src/app/layout.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Display.ab",
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab"
+      ],
+      "action": "update",
+      "purpose": "A user navigates from the home page to the Design System page and verifies all sections are rendered",
+      "implementation_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useMergedSpecs.ab",
+      "dependencies": [
+        "web/src/hooks/queries/useSpecs.ab",
+        "web/src/hooks/queries/useSpecsFolder.ab",
+        "web/src/hooks/queries/useCompletedSpecs.ab",
+        "web/src/api/specs/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Orchestration hook that merges DB specs, folder specs, and completed index into a unified list",
+      "implementation_file": "web/src/hooks/queries/useMergedSpecs.ts"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/Body.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Typography atom for default body text",
+      "implementation_file": "web/src/components/atoms/Typography/Body.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/Label.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for labels, captions, and metadata",
+      "implementation_file": "web/src/components/atoms/Typography/Label.tsx"
+    },
+    {
+      "file_path": "api/src/core/config.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Application configuration dataclass with environment variable loading",
+      "implementation_file": "api/src/core/config.py"
+    },
+    {
+      "file_path": "api/auth_routes.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "web/src/components/molecules/SpecCard/__tests__/SpecCard.test.ab",
+      "dependencies": [
+        "web/src/components/molecules/SpecCard/SpecCard.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for SpecCard component",
+      "implementation_file": "web/src/components/molecules/SpecCard/__tests__/SpecCard.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+      "dependencies": [
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/store/auth.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "User avatar circle with popup menu for profile, space, and logout actions",
+      "implementation_file": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx"
+    },
+    {
+      "file_path": "web/src/app/design-system/page.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Display.ab",
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab"
+      ],
+      "action": "update",
+      "purpose": "Design System showcase page at /design-system",
+      "implementation_file": "web/src/app/design-system/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+      "dependencies": [
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/hooks/queries/useSpec.ab",
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/api/specs/types.ab"
+      ],
+      "action": "update",
+      "purpose": "Spec detail slide-in panel showing full spec information",
+      "implementation_file": "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx"
+    },
+    {
+      "file_path": "api/src/api/routes.ab",
+      "dependencies": [
+        "api/auth_routes.ab",
+        "api/src/api/spec_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "Main API blueprint that registers all sub-blueprints and the health endpoint",
+      "implementation_file": "api/src/api/routes.py"
+    },
+    {
+      "file_path": "web/src/components/atoms/Chip/index.ab",
+      "dependencies": [
+        "web/src/components/atoms/Chip/Chip.ab"
+      ],
+      "action": "update",
+      "purpose": "Barrel export for the Chip atom",
+      "implementation_file": "web/src/components/atoms/Chip/index.ts"
+    },
+    {
+      "file_path": "web/src/components/organisms/Sidebar/Sidebar.ab",
+      "dependencies": [
+        "web/src/components/molecules/NavButton/NavButton.ab",
+        "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Persistent navigation sidebar organism with logo, nav buttons, and user section",
+      "implementation_file": "web/src/components/organisms/Sidebar/Sidebar.tsx"
+    },
+    {
+      "file_path": "web/src/components/molecules/SidePanel/SidePanel.ab",
+      "dependencies": [
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/app/globals.css"
+      ],
+      "action": "update",
+      "purpose": "Reusable slide-in panel component from the right side of the screen",
+      "implementation_file": "web/src/components/molecules/SidePanel/SidePanel.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/Sidebar/__tests__/Sidebar.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/Sidebar/Sidebar.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for Sidebar organism",
+      "implementation_file": "web/src/components/organisms/Sidebar/__tests__/Sidebar.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Chip/__tests__/Chip.test.ab",
+      "dependencies": [
+        "web/src/components/atoms/Chip/Chip.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for the Chip component",
+      "implementation_file": "web/src/components/atoms/Chip/__tests__/Chip.test.tsx"
+    },
+    {
+      "file_path": "web/tests/e2e/user-navigates-via-sidebar.spec.sh.ab",
+      "dependencies": [
+        "web/src/components/organisms/Sidebar/Sidebar.ab",
+        "web/src/components/molecules/NavButton/NavButton.ab",
+        "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+        "web/src/app/(app)/layout.ab"
+      ],
+      "action": "update",
+      "purpose": "Authenticated user navigates between screens via the sidebar and observes active state",
+      "implementation_file": "web/tests/e2e/user-navigates-via-sidebar.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/SpecsList/SpecsList.ab",
+        "web/src/components/molecules/SpecCard/SpecCard.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab"
+      ],
+      "action": "update",
+      "purpose": "Authenticated user views the specs list and opens a spec detail panel",
+      "implementation_file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh"
+    },
+    {
+      "file_path": "web/src/api/specs/types.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/specs/types.ts"
+    },
+    {
+      "file_path": "web/src/components/atoms/Button/Button.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Body.ab"
+      ],
+      "action": "update",
+      "purpose": "Reusable Button atom component",
+      "implementation_file": "web/src/components/atoms/Button/Button.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecsList/SpecsList.ab",
+      "dependencies": [
+        "web/src/components/molecules/SpecCard/SpecCard.ab",
+        "web/src/api/specs/types.ab"
+      ],
+      "action": "update",
+      "purpose": "Specs list container with infinite scroll and folder-only specs section",
+      "implementation_file": "web/src/components/organisms/SpecsList/SpecsList.tsx"
+    },
+    {
+      "file_path": "api/src/models/__init__.ab",
+      "dependencies": [
+        "api/src/models/user.ab",
+        "api/src/models/spec.ab"
+      ],
+      "action": "update",
+      "purpose": "Package initialiser that registers all ORM models with SQLAlchemy metadata",
+      "implementation_file": "api/src/models/__init__"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/H1.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for page titles",
+      "implementation_file": "web/src/components/atoms/Typography/H1.tsx"
+    },
+    {
+      "file_path": "core/database.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    }
+  ]
+}

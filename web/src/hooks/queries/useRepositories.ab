@@ -1,0 +1,26 @@
+# File: web/src/hooks/queries/useRepositories.ab
+# Purpose: TanStack Query hook for fetching GitHub repository list
+# Dependencies: [web/src/api/github/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch the list of GitHub repositories
+accessible to the connected account. Only enabled when GitHub is connected.
+
+## Interface
+
+### Hook: useRepositories(enabled: boolean)
+Returns: UseQueryResult with GitHubRepository[] data
+
+## Dependencies
+- web/src/api/github/index.ab — getRepositories API function, GitHubRepository type
+
+## Implementation Notes
+- Uses useQuery with queryKey ['github', 'repositories']
+- queryFn calls getRepositories()
+- enabled: controlled by the enabled boolean prop — caller should pass true only when GitHub is connected
+- Returns the standard useQuery result object
+
+## Examples
+# const { data: connection } = useGitHubConnection()
+# const { data: repos, isLoading } = useRepositories(connection?.connected ?? false)
+# data is GitHubRepository[] | undefined

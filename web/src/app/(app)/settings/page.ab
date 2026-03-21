@@ -1,0 +1,53 @@
+# File: web/src/app/(app)/settings/page.tsx
+# Purpose: Settings page at /settings route under the (app) group
+# Dependencies: [web/src/components/organisms/GitHubIntegration/index.ab, web/src/components/atoms/Typography/H1.ab]
+
+## Overview
+The Settings page. Displays a two-column layout with a vertical section navigation on the left and the active settings section content on the right. Currently supports a single section: GitHub Integration. Client component under the (app) route group.
+
+## Interface
+
+### Page Route
+  - Path: /settings (under (app) route group)
+  - Metadata: title "Settings | SpecRun"
+
+### Named Export
+  - Default export: SettingsPage component
+
+## Dependencies
+- web/src/components/organisms/GitHubIntegration/index.ab — GitHubIntegration organism for the GitHub settings section
+- web/src/components/atoms/Typography/H1.ab — use H1 atom for page title, same typography as other page headings
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- `data-testid="settings-page"`
+
+### State Management
+- activeSection: string — tracks which settings section is displayed, defaults to `'github'`
+
+### Layout
+- Main container: flex column, full height
+- Page heading: use H1 atom with text "Settings" at the top
+- Below heading: two-column flex layout
+
+#### Left Column (Section Nav)
+- Fixed width: 200px
+- Vertical list of section nav items
+- Active item styling: `--color-neutral-800` background, 3px left border accent in `--color-primary-400`, white text with `--font-weight-semibold`
+- Inactive item styling: `--color-neutral-400` text color, on hover `--color-neutral-800` background at 50% opacity
+- Currently one nav item: label "GitHub Integration", maps to activeSection value `'github'`
+- Clicking a nav item sets activeSection to its corresponding value
+
+#### Right Column (Content Area)
+- flex-grow to fill remaining width
+- `--spacing-6` padding on all sides
+- 1px left border in `--color-neutral-700`
+- Renders the active section organism based on activeSection state
+
+### Section Rendering
+- When activeSection is `'github'`: render GitHubIntegration organism
+
+## Examples
+```
+<SettingsPage />
+```

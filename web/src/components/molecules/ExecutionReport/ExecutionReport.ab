@@ -1,0 +1,90 @@
+# File: web/src/components/molecules/ExecutionReport/ExecutionReport.tsx
+# Purpose: Execution report molecule displaying pipeline run summary and token usage by skill
+# Dependencies: [web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/H2.ab]
+
+## Overview
+An execution report molecule that displays a grid of key-value metrics from a pipeline run and an optional bar chart of token usage broken down by skill. Contains two sections: a report summary grid and a tokens-by-skill visualization. Client component.
+
+## Interface
+- Named export: `ExecutionReport`
+- Named export: `ExecutionReportProps` (TypeScript interface)
+
+```
+interface ExecutionReportProps {
+  report: {
+    started_at: string          // ISO datetime string
+    completed_at: string | null // ISO datetime string or null
+    duration_seconds: number
+    status: string
+    files_created: number
+    files_updated: number
+    tokens_by_skill: Record<string, number>  // skill name -> token count
+  }
+}
+```
+
+## Dependencies
+- web/src/components/atoms/Chip/Chip.ab — use Chip atom for status badge
+- web/src/components/atoms/Typography/Label.ab — use Label atom for cell caption labels
+- web/src/components/atoms/Typography/Body.ab — use Body atom for cell values
+- web/src/components/atoms/Typography/H2.ab — use H2 atom for section heading (styled at body size)
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- `data-testid="execution-report"`
+
+### Section Heading
+- Text: "Execution Report"
+- Uses H2 atom styled at body size, `--font-weight-semibold`, white text
+- `--spacing-3` gap below heading to content
+
+### Section 1: Report Grid
+- 2-column grid layout
+- Each cell: `--spacing-3` padding, 1px `--color-neutral-800` borders between cells
+- Each cell contains: label above value with `--spacing-1` vertical gap
+  - Label: use Label atom, `--color-neutral-400` text, caption size
+  - Value: white text, `--font-weight-semibold`
+
+#### Grid Cells
+1. **Started** — Label: "Started", Value: formatted as YYYY-MM-DD HH:MM:SS from started_at
+2. **Completed** — Label: "Completed", Value: formatted as YYYY-MM-DD HH:MM:SS from completed_at, or em-dash ("—") if null
+3. **Duration** — Label: "Duration", Value: human-readable format omitting zero segments (e.g., "1h 5m 12s", "3m 42s", "45s")
+4. **Overall Status** — Label: "Overall Status", Value: use Chip atom to display the status as a badge
+5. **Files Created** — Label: "Files Created", Value: count number
+6. **Files Updated** — Label: "Files Updated", Value: count number
+
+### Section 2: Tokens by Skill
+- Only rendered when tokens_by_skill has one or more entries
+- Subsection heading: "Tokens by Skill" (body size, `--font-weight-semibold`, white)
+- List of rows sorted by token count in descending order
+- Each row is a horizontal flex layout with `--spacing-2` vertical gap between rows:
+  - Skill name: 180px fixed width, monospace font (`--font-family-code`), `--color-neutral-200` text
+  - Token count: 80px fixed width, right-aligned, comma-formatted number, `--color-neutral-200` text
+  - Bar: flex-grow, 8px height, `--radius-full` border radius
+    - Track (background): `--color-neutral-800`
+    - Fill: `--color-primary-400`, width proportional to the maximum token count in the list (the highest value fills 100%)
+
+### Duration Formatting Logic
+- Convert duration_seconds into hours, minutes, seconds
+- Omit zero-value segments: if hours is 0, do not show "0h"; if minutes is 0 and hours is also 0, do not show "0m"
+- Always show at least seconds (e.g., "0s" if duration_seconds is 0)
+- Examples: 3722 -> "1h 2m 2s", 222 -> "3m 42s", 45 -> "45s", 0 -> "0s"
+
+## Examples
+```
+<ExecutionReport
+  report={{
+    started_at: "2026-03-20T10:00:00Z",
+    completed_at: "2026-03-20T11:02:02Z",
+    duration_seconds: 3722,
+    status: "completed",
+    files_created: 52,
+    files_updated: 3,
+    tokens_by_skill: {
+      "code_generation": 45000,
+      "planning": 12000,
+      "review": 8500
+    }
+  }}
+/>
+```

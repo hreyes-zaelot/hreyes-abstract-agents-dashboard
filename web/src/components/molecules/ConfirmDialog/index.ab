@@ -1,0 +1,9 @@
+meta:
+  type: barrel
+  name: ConfirmDialog barrel export
+  description: Re-exports ConfirmDialog component.
+
+exports:
+  - source: ./ConfirmDialog
+    named: [ConfirmDialog]
+    default: ConfirmDialog

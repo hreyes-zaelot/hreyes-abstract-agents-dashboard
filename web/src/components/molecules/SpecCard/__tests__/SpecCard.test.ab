@@ -67,6 +67,41 @@ Unit tests for the SpecCard molecule component, covering both DB-sourced and fol
   - When: The card element is inspected
   - Then: The card has data-source="folder-only" attribute
 
+- Test: Renders 3 pipeline columns when showPipelineColumns=true and pipelineData is provided
+  - Given: A SpecCard with showPipelineColumns=true and pipelineData={step: 'load_state', status: 'success', iteration: 2}
+  - When: The DOM is inspected
+  - Then: data-testid="spec-card-pipeline-step", "spec-card-step-status", and "spec-card-pipeline-iteration" are all present
+
+- Test: Pipeline step shows monospace text with truncation
+  - Given: A SpecCard with showPipelineColumns=true and pipelineData with a long step name
+  - When: The pipeline step column is inspected
+  - Then: The text uses monospace font (`--font-family-code`) and has text-overflow ellipsis styling
+
+- Test: Step status renders as Chip with correct variant
+  - Given: A SpecCard with showPipelineColumns=true and pipelineData with status='success'
+  - When: The step status column is inspected
+  - Then: A Chip is rendered with status="success"
+
+- Test: Iteration shows plain number
+  - Given: A SpecCard with showPipelineColumns=true and pipelineData with iteration=3
+  - When: The pipeline iteration column is inspected
+  - Then: The number "3" is displayed
+
+- Test: Shows dashes when pipelineData is null (no branch)
+  - Given: A SpecCard with showPipelineColumns=true and pipelineData=undefined
+  - When: The pipeline columns are inspected
+  - Then: Pipeline step and iteration columns show dash characters, step status shows 'backlog' Chip
+
+- Test: Does not render pipeline columns when showPipelineColumns=false
+  - Given: A SpecCard with showPipelineColumns=false (or omitted)
+  - When: The DOM is inspected
+  - Then: No elements with data-testid="spec-card-pipeline-step", "spec-card-step-status", or "spec-card-pipeline-iteration" are present
+
+- Test: Tooltip appears on hover for truncated step name
+  - Given: A SpecCard with showPipelineColumns=true and pipelineData with step name
+  - When: The pipeline step text is hovered
+  - Then: A tooltip showing the full step name is visible
+
 ## Test Framework
 Vitest + React Testing Library
 

@@ -1,0 +1,69 @@
+# File: web/src/components/organisms/GitHubIntegration/GitHubIntegration.tsx
+# Purpose: GitHub Integration settings section organism with connect/disconnect and repository selection
+# Dependencies: [web/src/hooks/queries/useGitHubConnection.ab, web/src/hooks/queries/useRepositories.ab, web/src/hooks/mutations/useGitHubActions.ab, web/src/components/molecules/ConfirmDialog/index.ab, web/src/components/atoms/Button/Button.ab]
+
+## Overview
+A full GitHub Integration settings section organism. Manages three visual states based on the GitHub connection status: not connected, connected (with repository selection), and loading. Uses useGitHubConnection hook to determine the current state and provides controls for connecting, disconnecting, and selecting a repository. Client component.
+
+## Interface
+- Named export: `GitHubIntegration`
+
+## Dependencies
+- web/src/hooks/queries/useGitHubConnection.ab — useGitHubConnection hook providing isConnected, username, isLoading state
+- web/src/hooks/queries/useRepositories.ab — useRepositories hook providing list of available repositories
+- web/src/hooks/mutations/useGitHubActions.ab — useGitHubActions hook providing connectGitHub, disconnectGitHub, useSelectRepository mutation
+- web/src/components/molecules/ConfirmDialog/index.ab — ConfirmDialog molecule for disconnect confirmation
+- web/src/components/atoms/Button/Button.ab — use Button atom for connect/disconnect actions
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- `data-testid="github-integration"`
+
+### State Management
+- isDisconnectDialogOpen: boolean — controls visibility of disconnect confirmation dialog
+- selectedRepo: string | null — tracks the currently selected repository
+
+### Visual States
+
+#### 1. Loading State
+- Render skeleton placeholders matching the layout of the connection card
+- Skeleton blocks for the icon area, text area, and button area
+
+#### 2. Not Connected State
+- Section heading text: "GitHub Integration"
+- Description paragraph below heading: explains the purpose of the integration, styled in `--color-neutral-400` text color
+- Gap between heading and paragraph: `--spacing-4`
+- Gap between paragraph and connection card: `--spacing-6`
+- Connection card container: `--color-neutral-800` background, `--color-neutral-700` 1px border, `--radius-lg` border radius, `--spacing-5` padding, horizontal flex layout
+- Card contents left to right:
+  - GitHub icon: 32px size, `--color-neutral-200` color
+  - Gap between icon and text block: `--spacing-3`
+  - Text block: "Connect to GitHub" in white with `--font-weight-semibold`, below it "Authorize read access to your repository contents" as caption in `--color-neutral-400`
+  - Use Button atom (variant primary), positioned with margin-left auto to push it to the right edge
+  - Button label: "Connect"
+
+#### 3. Connected State
+- Section heading text: "GitHub Integration"
+- Connection status card (same card styling as not-connected state):
+  - GitHub icon: 32px size, `--color-neutral-200` color
+  - Gap between icon and text block: `--spacing-3`
+  - Text block: "Connected as {username}" in white with `--font-weight-semibold`, below it "Repository access authorized" as caption in `--color-neutral-400`
+  - Use Button atom (variant secondary), margin-left auto, label "Disconnect"
+  - Clicking Disconnect opens the ConfirmDialog
+- Below card with `--spacing-6` gap: Repository Selection subsection
+  - Use Label atom with text "Repository"
+  - Dropdown/select element showing repositories fetched from useRepositories hook
+  - Placeholder text: "Select a repository"
+  - When a repository is selected: display a success indicator text "Repository selected" in success color below the dropdown
+  - Selected repo is stored via useSelectRepository mutation
+
+### Disconnect Flow
+- Clicking Disconnect button sets isDisconnectDialogOpen to true
+- ConfirmDialog renders with variant "destructive", title "Disconnect GitHub", message explaining the consequences
+- Confirming calls disconnectGitHub mutation and closes dialog
+- Canceling closes dialog without action
+
+## Examples
+```
+<GitHubIntegration />
+```

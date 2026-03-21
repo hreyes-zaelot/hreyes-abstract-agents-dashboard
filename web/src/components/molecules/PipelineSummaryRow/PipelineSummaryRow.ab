@@ -1,0 +1,69 @@
+# File: web/src/components/molecules/PipelineSummaryRow/PipelineSummaryRow.tsx
+# Purpose: Pipeline summary row molecule displaying current step, status, iteration, and branch
+# Dependencies: [web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Typography/Body.ab]
+
+## Overview
+A horizontal summary card molecule that displays four key pipeline state metrics: current step, status, iteration, and branch name. Used within the PipelineBreakdown organism. The branch name links to the corresponding GitHub branch. Client component.
+
+## Interface
+- Named export: `PipelineSummaryRow`
+- Named export: `PipelineSummaryRowProps` (TypeScript interface)
+
+```
+interface PipelineSummaryRowProps {
+  pipelineState: {
+    step: string
+    status: string
+    iteration: number
+    branch_name: string
+  }
+  repositoryFullName: string
+}
+```
+
+## Dependencies
+- web/src/components/atoms/Chip/Chip.ab — use Chip atom for status badge display
+- web/src/components/atoms/Typography/Label.ab — use Label atom for caption labels above values
+- web/src/components/atoms/Typography/Body.ab — use Body atom for value text
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- `data-testid="pipeline-summary-row"`
+
+### Layout
+- Horizontal card container: `--color-neutral-800` background, `--color-neutral-700` 1px border, `--radius-lg` border radius, `--spacing-4` padding, flex layout with justify-between alignment
+- Four summary items arranged horizontally, each as a vertical stack
+
+### Summary Items
+Each item consists of a caption label above a value with `--spacing-1` vertical gap between them.
+
+- Caption labels: use Label atom, `--color-neutral-400` text, caption size, `--font-weight-normal`
+- Values: white text, body size, `--font-weight-semibold`
+
+#### 1. Current Step
+- Label: "Current Step"
+- Value: step name displayed in monospace font (`--font-family-code`)
+
+#### 2. Status
+- Label: "Status"
+- Value: use Chip atom to display the status as a colored badge
+
+#### 3. Iteration
+- Label: "Iteration"
+- Value: iteration number
+
+#### 4. Branch
+- Label: "Branch"
+- Value: branch_name truncated to approximately 20 characters with ellipsis for overflow
+- Styled as a link in `--color-primary-400` color
+- External link icon (arrow up-right, 12px) displayed inline after the branch name
+- Link URL: https://github.com/{repositoryFullName}/tree/{branch_name}
+- Opens in a new tab (target="_blank", rel="noopener noreferrer")
+
+## Examples
+```
+<PipelineSummaryRow
+  pipelineState={{ step: "plan", status: "in_progress", iteration: 3, branch_name: "spec/sp-01-feature-branch" }}
+  repositoryFullName="acme/dashboard"
+/>
+```

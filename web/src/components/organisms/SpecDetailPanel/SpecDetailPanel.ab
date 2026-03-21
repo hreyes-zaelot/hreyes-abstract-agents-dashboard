@@ -1,6 +1,6 @@
 # File: web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab
 # Purpose: Spec detail slide-in panel showing full spec information
-# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/hooks/queries/useSpec.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/api/specs/types.ab]
+# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/hooks/queries/useSpec.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/api/specs/types.ab, web/src/components/organisms/PipelineBreakdown/index.ab]
 
 ## Overview
 An organism that displays the full details of a spec in a slide-in panel. Fetches spec
@@ -12,6 +12,8 @@ and inner steps breakdown. Client component.
 ### Props
   - specId: string | null — the ID of the spec to display; null means panel is closed
   - onClose: () => void — called when the panel should close
+  - isGitHubConnected?: boolean — whether GitHub integration is active (default false)
+  - repositoryFullName?: string | undefined — the full name of the selected GitHub repository (e.g., "org/repo")
 
 ### Named Exports
   - SpecDetailPanel
@@ -25,6 +27,7 @@ and inner steps breakdown. Client component.
 - web/src/components/atoms/Typography/Body.ab — content text
 - web/src/components/atoms/Typography/Label.ab — metadata values
 - web/src/api/specs/types.ab — Spec, FigmaRef, PipelineStatus types
+- web/src/components/organisms/PipelineBreakdown/index.ab — PipelineBreakdown organism for GitHub pipeline view
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
@@ -54,7 +57,16 @@ and inner steps breakdown. Client component.
 - Body atom rendering the spec.content text
 - Padding-top: `--spacing-4` (16px)
 
-### Pipeline Execution Section
+### Pipeline Section (conditional on isGitHubConnected)
+
+**When isGitHubConnected is true:**
+- Replace the Pipeline Execution Section and Inner Steps Section with a single PipelineBreakdown organism
+- Pass specId and repositoryFullName props to PipelineBreakdown
+- Padding-top: `--spacing-4` (16px)
+
+**When isGitHubConnected is false (default):**
+
+#### Pipeline Execution Section
 - data-testid="spec-detail-pipeline"
 - Section heading: "Pipeline Execution" via H2
 - Iteration count: Label with value
@@ -62,7 +74,7 @@ and inner steps breakdown. Client component.
 - Layout: vertical stack, gap `--spacing-2` (8px)
 - Padding-top: `--spacing-4` (16px)
 
-### Inner Steps Section
+#### Inner Steps Section
 - data-testid="spec-detail-steps"
 - Section heading: "Inner Steps" via H2
 - List/table of inner steps, each showing: step name, step status (Chip), step cost (Label)

@@ -71,6 +71,46 @@ Unit tests for the Chip component covering all status variants, interaction stat
   - When: The DOM is queried for a button with aria-label "Remove"
   - Then: No remove button is present
 
+- Test: Renders success status with correct styling
+  - Given: Chip is rendered with status="success" and children "Success"
+  - When: The chip element is queried
+  - Then: The chip has success background at 15% opacity and success text color
+
+- Test: Renders needs_work status with correct styling
+  - Given: Chip is rendered with status="needs_work" and children "Needs Work"
+  - When: The chip element is queried
+  - Then: The chip has warning background at 15% opacity and warning text color
+
+- Test: Renders failure status with correct styling
+  - Given: Chip is rendered with status="failure" and children "Failure"
+  - When: The chip element is queried
+  - Then: The chip has error background at 15% opacity and error text color
+
+- Test: Renders partial status with correct styling
+  - Given: Chip is rendered with status="partial" and children "Partial"
+  - When: The chip element is queried
+  - Then: The chip has warning background at 15% opacity and warning text color
+
+- Test: Renders skip status with correct styling
+  - Given: Chip is rendered with status="skip" and children "Skip"
+  - When: The chip element is queried
+  - Then: The chip has `--color-neutral-700` background and `--color-neutral-400` text color
+
+- Test: Renders in_progress step-level status with correct styling
+  - Given: Chip is rendered with status="in_progress" and children "In Progress"
+  - When: The chip element is queried
+  - Then: The chip has `--color-primary-400` at 15% opacity background and `--color-primary-400` text color
+
+- Test: Renders pending status with correct styling
+  - Given: Chip is rendered with status="pending" and children "Pending"
+  - When: The chip element is queried
+  - Then: The chip has `--color-neutral-700` background and `--color-neutral-500` text color
+
+- Test: Step-level variants use pill shape with correct padding and no dot
+  - Given: Chip is rendered with status="success"
+  - When: The chip element's structure is inspected
+  - Then: The chip uses `--radius-full`, `--spacing-1` vertical padding, `--spacing-3` horizontal padding, caption font size, `--font-weight-semibold`, and does not render a colored dot
+
 - Test: Selected state applies emphasis styling
   - Given: Chip is rendered with selected=true
   - When: The chip element's classes are inspected

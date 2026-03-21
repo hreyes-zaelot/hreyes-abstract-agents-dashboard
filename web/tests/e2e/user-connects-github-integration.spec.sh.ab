@@ -1,0 +1,64 @@
+# File: web/tests/e2e/user-connects-github-integration.spec.sh.ab
+# Purpose: A user navigates to Settings, connects GitHub, selects a repository, and disconnects
+# Dependencies: [web/src/app/(app)/settings/page.ab, web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab, web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab, web/src/components/organisms/Sidebar/Sidebar.ab, api/src/api/github_routes.ab]
+
+## Overview
+Business scenario: a user manages their GitHub integration through the Settings page — connecting their account, selecting a repository, and disconnecting when needed.
+
+## Covers
+web/src/app/(app)/settings/page.tsx, web/src/components/organisms/GitHubIntegration/GitHubIntegration.tsx, web/src/components/molecules/ConfirmDialog/ConfirmDialog.tsx, api/src/api/github_routes.py
+
+## Business Actor
+Authenticated user (logged in, no prior GitHub connection)
+
+## Business Goal
+Connect a GitHub account, select a repository for pipeline data, and be able to disconnect cleanly
+
+## Business Scenarios
+- Scenario A (happy path): User connects GitHub, selects a repo, sees success confirmation
+- Scenario B (disconnect): Connected user disconnects, returns to not-connected state
+
+## Actor Variants
+- New user: no GitHub connection → sees connect button
+- Connected user: has GitHub token → sees connected state with username and repo dropdown
+
+## Outcome Branches
+- Branch A → Connection succeeds: user sees connected state with username displayed
+- Branch B → Repository selected: success indicator appears, repo is stored
+- Branch C → Disconnect confirmed: all GitHub data cleared, returns to connect state
+
+## Business Boundaries
+- No repositories available: dropdown shows empty list
+- Repository already selected: changing selection replaces the previous one
+
+## Acceptance Criteria
+- AC1: Settings page is accessible via sidebar navigation
+- AC2: Not-connected state shows 'Connect GitHub' button
+- AC3: Connected state displays GitHub username
+- AC4: Repository dropdown lists available repositories
+- AC5: Selecting a repository shows success indicator
+- AC6: Disconnect button opens confirmation dialog
+- AC7: Confirming disconnect returns to not-connected state
+
+## Steps
+1. Open $E2E_BASE_URL/specs (start from main page)
+2. Take initial snapshot → $E2E_ARTIFACTS_DIR/github-integration/initial.png
+3. Click Settings in sidebar navigation
+4. Assert AC1: Settings page loaded: pwcli eval "document.querySelector('h1').textContent"
+5. Assert AC2: Connect button present: pwcli eval "!!document.querySelector('[data-testid=github-integration] button')"
+6. Take not-connected snapshot → $E2E_ARTIFACTS_DIR/github-integration/not-connected.png
+7. Click 'Connect GitHub' button (mock OAuth flow — seed the user with a GitHub token)
+8. Assert AC3: Connected state shows username: pwcli eval "document.querySelector('[data-testid=github-integration]').textContent.includes('Connected as')"
+9. Assert AC4: Repository dropdown is present: pwcli eval "!!document.querySelector('select, [role=listbox], [data-testid=repo-select]')"
+10. Select a repository from the dropdown
+11. Assert AC5: Success indicator present: pwcli eval "document.querySelector('[data-testid=github-integration]').textContent.includes('Repository selected')"
+12. Take connected snapshot → $E2E_ARTIFACTS_DIR/github-integration/connected.png
+13. Click Disconnect button
+14. Assert AC6: Confirmation dialog appears: pwcli eval "!!document.querySelector('[data-testid=confirm-dialog]')"
+15. Click Confirm in the dialog
+16. Assert AC7: Returns to not-connected state: pwcli eval "!!document.querySelector('[data-testid=github-integration] button')"
+17. Take final snapshot → $E2E_ARTIFACTS_DIR/github-integration/disconnected.png
+18. Close the browser
+
+## Artifacts
+All written to $E2E_ARTIFACTS_DIR/github-integration/ with explicit filenames.

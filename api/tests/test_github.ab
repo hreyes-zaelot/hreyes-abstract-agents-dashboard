@@ -1,0 +1,124 @@
+# File: api/tests/test_github.ab
+# Purpose: Integration tests for GitHub routes covering OAuth flow, repository operations, and pipeline status
+# Dependencies: [api/src/api/github_routes.ab, api/src/services/github_service.ab, api/src/schemas/github.ab, api/src/core/config.ab]
+
+## Overview
+Provides comprehensive integration tests for all GitHub blueprint endpoints. Tests cover
+the OAuth connection flow, repository listing and selection, pipeline status retrieval,
+error handling, and JWT authentication enforcement. GitHub API calls are mocked to avoid
+external dependencies.
+
+## Interface
+
+### Test: test_get_status_not_connected
+  - Authenticated user with no github_access_token set
+  - GET /api/github/status
+  - Asserts HTTP 200
+  - Asserts response body: { connected: false, username: null, selected_repository: null }
+
+### Test: test_get_status_connected
+  - Authenticated user with github_access_token, github_username, and selected_repository set
+  - GET /api/github/status
+  - Asserts HTTP 200
+  - Asserts response body: { connected: true, username: "octocat", selected_repository: "octocat/my-project" }
+
+### Test: test_get_connect_returns_oauth_url
+  - Authenticated user
+  - GET /api/github/connect
+  - Asserts HTTP 200
+  - Asserts response body contains "url" field
+  - Asserts the URL contains github.com/login/oauth/authorize, the configured client_id, scope=repo+read:user, and a state parameter
+
+### Test: test_callback_exchanges_code_and_stores_token
+  - Mocks github_service.exchange_code_for_token to return "gho_test_token"
+  - Mocks github_service.get_user_info to return "testuser"
+  - GET /api/github/callback?code=test_code&state=valid_state (with valid CSRF state)
+  - Asserts HTTP 302 redirect to /settings
+  - Asserts user model now has github_access_token="gho_test_token" and github_username="testuser"
+
+### Test: test_callback_rejects_invalid_state
+  - GET /api/github/callback?code=test_code&state=invalid_state
+  - Asserts HTTP 400
+
+### Test: test_disconnect_clears_github_fields
+  - Authenticated user with GitHub fields populated
+  - POST /api/github/disconnect
+  - Asserts HTTP 200
+  - Asserts user model has github_access_token=None, github_username=None, selected_repository=None
+
+### Test: test_get_repositories_returns_list
+  - Authenticated user with github_access_token set
+  - Mocks github_service.list_repositories to return a list of repository dicts
+  - GET /api/github/repositories
+  - Asserts HTTP 200
+  - Asserts response body is a list containing the expected repository data
+
+### Test: test_get_repositories_requires_connection
+  - Authenticated user with no github_access_token
+  - GET /api/github/repositories
+  - Asserts HTTP 400
+
+### Test: test_put_repository_stores_selection
+  - Authenticated user with github_access_token set
+  - PUT /api/github/repository with body { "repository": "octocat/hello-world" }
+  - Asserts HTTP 200
+  - Asserts response body: { selected_repository: "octocat/hello-world" }
+  - Asserts user model has selected_repository="octocat/hello-world"
+
+### Test: test_put_repository_rejects_empty_string
+  - Authenticated user
+  - PUT /api/github/repository with body { "repository": "" }
+  - Asserts HTTP 422
+
+### Test: test_get_pipeline_specs_returns_summary
+  - Authenticated user with github_access_token and selected_repository set
+  - Mocks github_service.get_specs_pipeline_summary to return a dict of spec_id to PipelineListData
+  - GET /api/github/pipeline/specs
+  - Asserts HTTP 200
+  - Asserts response body contains expected spec_id keys with step, status, iteration
+
+### Test: test_get_pipeline_spec_detail_returns_full_data
+  - Authenticated user with github_access_token and selected_repository set
+  - Mocks github_service.get_spec_pipeline_detail to return a full SpecPipelineDetail
+  - GET /api/github/pipeline/specs/SP-01
+  - Asserts HTTP 200
+  - Asserts response body contains pipeline_state, step_results, and report fields
+
+### Test: test_get_pipeline_spec_detail_not_found
+  - Mocks github_service.get_spec_pipeline_detail to return None
+  - GET /api/github/pipeline/specs/SP-99
+  - Asserts HTTP 404
+
+### Test: test_all_endpoints_require_jwt
+  - For each endpoint (GET /status, GET /connect, GET /callback, POST /disconnect, GET /repositories, PUT /repository, GET /pipeline/specs, GET /pipeline/specs/SP-01):
+    - Makes the request without an Authorization header
+    - Asserts HTTP 401
+
+## Dependencies
+- api/src/api/github_routes.ab — the blueprint under test
+- api/src/services/github_service.ab — mocked for isolation from GitHub API
+- api/src/schemas/github.ab — schemas used for response validation
+- api/src/core/config.ab — AppConfig with GitHub OAuth settings
+- conftest.ab — test client, authenticated user fixture, database session
+
+## Implementation Notes
+- Uses pytest fixtures from conftest.ab for test client, database session, and authenticated user
+- All github_service functions are mocked using unittest.mock.patch or pytest-mock
+- The CSRF state validation in callback tests requires generating a valid state token matching the test user's JWT identity
+- Database assertions verify that User model fields are actually persisted, not just returned in the response
+- Each test is independent and does not rely on state from other tests
+- The test for JWT enforcement iterates over all endpoints to ensure none are accidentally left unprotected
+
+## Examples
+# pytest api/tests/test_github.py -v
+# test_get_status_not_connected PASSED
+# test_get_status_connected PASSED
+# test_get_connect_returns_oauth_url PASSED
+# test_callback_exchanges_code_and_stores_token PASSED
+# test_disconnect_clears_github_fields PASSED
+# test_get_repositories_returns_list PASSED
+# test_put_repository_stores_selection PASSED
+# test_put_repository_rejects_empty_string PASSED
+# test_get_pipeline_specs_returns_summary PASSED
+# test_get_pipeline_spec_detail_returns_full_data PASSED
+# test_all_endpoints_require_jwt PASSED

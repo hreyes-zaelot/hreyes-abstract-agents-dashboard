@@ -1,0 +1,9 @@
+meta:
+  type: barrel
+  name: PipelineStepsTable barrel export
+  description: Re-exports PipelineStepsTable component.
+
+exports:
+  - source: ./PipelineStepsTable
+    named: [PipelineStepsTable]
+    default: PipelineStepsTable

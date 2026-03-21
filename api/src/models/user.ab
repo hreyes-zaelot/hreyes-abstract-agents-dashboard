@@ -16,6 +16,9 @@ Columns (in addition to inherited Base columns):
   - email: string(120), unique, not null, indexed
   - name: string(100), not null
   - password_hash: string(128), not null
+  - github_access_token: text, nullable, default None — OAuth access token for GitHub API calls
+  - github_username: string(255), nullable, default None — GitHub login username
+  - selected_repository: string(255), nullable, default None — selected repository in "owner/repo" format
 
 ## Dependencies
 - core/database.ab — provides Base declarative model class
@@ -31,4 +34,7 @@ Columns (in addition to inherited Base columns):
 # user.email -> "john@example.com"
 # user.name -> "John Doe"
 # user.password_hash -> "$2b$12$..."
+# user.github_access_token -> "gho_xxxxxxxxxxxx" or None
+# user.github_username -> "octocat" or None
+# user.selected_repository -> "octocat/my-project" or None
 # user.id -> "550e8400-e29b-41d4-a716-446655440000" (inherited from Base)

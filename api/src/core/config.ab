@@ -27,6 +27,9 @@ Fields:
   - specs_dir: string, default "../specs" (env: SPECS_DIR) — path to the directory where .spec files are written on spec creation; resolved to absolute path at write time via os.path.abspath()
   - specs_folder_dir: string, default "./specs" (env: SPECS_FOLDER_DIR) — path to the directory containing .spec files read by list_folder_specs
   - completed_specs_path: string, default "./.architect/completed_specs.json" (env: COMPLETED_SPECS_PATH) — path to the completed specs index file
+  - github_client_id: string, required (env: GITHUB_CLIENT_ID) — GitHub OAuth App client ID
+  - github_client_secret: string, required (env: GITHUB_CLIENT_SECRET) — GitHub OAuth App client secret
+  - github_redirect_uri: string, default "http://localhost:3000/api/github/callback" (env: GITHUB_REDIRECT_URI) — OAuth callback URL
 
 ### Function: load_config() -> AppConfig
   - Reads each field from a corresponding environment variable (uppercased field name)
@@ -36,6 +39,9 @@ Fields:
   - specs_dir read from SPECS_DIR env var, defaults to "../specs"
   - specs_folder_dir read from SPECS_FOLDER_DIR env var, defaults to "./specs"
   - completed_specs_path read from COMPLETED_SPECS_PATH env var, defaults to "./.architect/completed_specs.json"
+  - github_client_id read from GITHUB_CLIENT_ID env var, required
+  - github_client_secret read from GITHUB_CLIENT_SECRET env var, required
+  - github_redirect_uri read from GITHUB_REDIRECT_URI env var, defaults to "http://localhost:3000/api/github/callback"
 
 ## Dependencies
 None — this is a leaf module with no internal imports.
@@ -51,3 +57,5 @@ config = load_config()
 # config.jwt_access_token_expires_minutes -> 15
 # config.specs_output_dir -> "./specs_output"
 # config.specs_dir -> "../specs"
+# config.github_client_id -> "Iv1.abc123def456"
+# config.github_redirect_uri -> "http://localhost:3000/api/github/callback"

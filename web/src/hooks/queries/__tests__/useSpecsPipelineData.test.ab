@@ -1,0 +1,37 @@
+# File: web/src/hooks/queries/__tests__/useSpecsPipelineData.test.ab
+# Purpose: Unit tests for useSpecsPipelineData hook
+# Dependencies: [web/src/hooks/queries/useSpecsPipelineData.ab]
+
+## Overview
+Unit tests for the useSpecsPipelineData hook. Validates query behavior, enable/disable logic,
+and correct shape of the returned pipeline data map.
+
+## Test Cases
+
+- Test: Returns loading state initially
+  - Given: enabled is true and the query has not resolved yet
+  - When: The hook is rendered
+  - Then: isLoading is true, data is undefined
+
+- Test: Returns pipeline data map on success
+  - Given: enabled is true and the API returns a map with entries for 'sp-01' and 'sp-02'
+  - When: The query resolves
+  - Then: data is a Record with keys 'sp-01' and 'sp-02', each containing PipelineListData with step, status, and iteration fields
+
+- Test: Disabled when enabled is false
+  - Given: enabled is false
+  - When: The hook is rendered
+  - Then: The query does not execute, isLoading is false (or isFetching is false), data is undefined
+
+- Test: Data is keyed by spec_id
+  - Given: The API returns entries for spec IDs 'sp-01', 'sp-03', 'sp-07'
+  - When: The query resolves
+  - Then: Object.keys(data) contains exactly ['sp-01', 'sp-03', 'sp-07'] and each value has the expected PipelineListData shape
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use renderHook from @testing-library/react with a QueryClientProvider wrapper
+- Mock the getSpecsPipelineData API function to control responses
+- Each test provides controlled mock return data for the pipeline summary endpoint

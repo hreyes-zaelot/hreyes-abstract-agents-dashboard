@@ -1,0 +1,51 @@
+meta:
+  type: test
+  name: ConfirmDialog tests
+  subject: web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab
+  framework: vitest + react-testing-library
+
+tests:
+  - name: renders with title and message when isOpen is true
+    arrange: render ConfirmDialog with isOpen=true, title="Confirm Action", message="Are you sure?"
+    assert:
+      - text "Confirm Action" exists
+      - text "Are you sure?" exists
+
+  - name: does not render when isOpen is false
+    arrange: render ConfirmDialog with isOpen=false, title="Confirm Action", message="Are you sure?"
+    assert:
+      - text "Confirm Action" does not exist
+      - no dialog element in the DOM
+
+  - name: clicking Confirm calls onConfirm
+    arrange: render ConfirmDialog with isOpen=true, onConfirm=mock
+    act: click "Confirm" button
+    assert: onConfirm was called once
+
+  - name: clicking Cancel calls onCancel
+    arrange: render ConfirmDialog with isOpen=true, onCancel=mock
+    act: click "Cancel" button
+    assert: onCancel was called once
+
+  - name: pressing Escape calls onCancel
+    arrange: render ConfirmDialog with isOpen=true, onCancel=mock
+    act: press Escape key
+    assert: onCancel was called once
+
+  - name: destructive variant renders red confirm button
+    arrange: render ConfirmDialog with isOpen=true, variant="destructive"
+    assert: confirm button has destructive styling
+
+  - name: default variant renders primary confirm button
+    arrange: render ConfirmDialog with isOpen=true, variant="default"
+    assert: confirm button has primary variant styling
+
+  - name: custom button labels are displayed
+    arrange: render ConfirmDialog with isOpen=true, confirmLabel="Delete", cancelLabel="Keep"
+    assert:
+      - button with text "Delete" exists
+      - button with text "Keep" exists
+
+  - name: has correct data-testid
+    arrange: render ConfirmDialog with isOpen=true
+    assert: element with data-testid "confirm-dialog" exists

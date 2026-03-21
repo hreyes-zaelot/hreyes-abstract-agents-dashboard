@@ -1,0 +1,42 @@
+meta:
+  type: test
+  name: PipelineSummaryRow tests
+  subject: web/src/components/molecules/PipelineSummaryRow/PipelineSummaryRow.ab
+  framework: vitest + react-testing-library
+
+tests:
+  - name: renders all 4 summary items with correct labels
+    arrange: render PipelineSummaryRow with valid pipelineState and repositoryFullName
+    assert:
+      - text "Current Step" exists
+      - text "Status" exists
+      - text "Iteration" exists
+      - text "Branch" exists
+
+  - name: displays step name in monospace font
+    arrange: render PipelineSummaryRow with pipelineState.step="plan"
+    assert: step value "plan" is rendered with monospace font family (--font-family-code)
+
+  - name: renders status as Chip with correct variant
+    arrange: render PipelineSummaryRow with pipelineState.status="in_progress"
+    assert: Chip component is rendered displaying "in_progress" status
+
+  - name: displays iteration number
+    arrange: render PipelineSummaryRow with pipelineState.iteration=3
+    assert: text "3" exists as the iteration value
+
+  - name: renders branch link with correct GitHub URL
+    arrange: render PipelineSummaryRow with pipelineState.branch_name="spec/sp-01-feature", repositoryFullName="acme/dashboard"
+    assert: link element has href "https://github.com/acme/dashboard/tree/spec/sp-01-feature"
+
+  - name: branch name is truncated with ellipsis
+    arrange: render PipelineSummaryRow with pipelineState.branch_name="spec/sp-01-very-long-feature-branch-name"
+    assert: displayed branch text is truncated with ellipsis (approximately 20 characters visible)
+
+  - name: link opens in new tab
+    arrange: render PipelineSummaryRow with valid pipelineState
+    assert: branch link has target="_blank" and rel="noopener noreferrer"
+
+  - name: has correct data-testid
+    arrange: render PipelineSummaryRow
+    assert: element with data-testid "pipeline-summary-row" exists

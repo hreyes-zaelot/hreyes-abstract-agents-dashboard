@@ -1,0 +1,10 @@
+meta:
+  type: barrel
+  name: GitHub API barrel export
+  description: Re-exports all GitHub API functions and types.
+
+exports:
+  - source: ./github.api
+    named: [getGitHubStatus, getConnectUrl, disconnectGitHub, getRepositories, selectRepository, getSpecsPipelineData, getSpecPipeline]
+  - source: ./types
+    named: [GitHubConnectionStatus, GitHubRepository, PipelineState, StepResultStatus, StepResult, PipelineListData, ExecutionReport, StepRowData, SpecPipelineDetail]

@@ -1,0 +1,76 @@
+meta:
+  type: test
+  name: ExecutionReport tests
+  subject: web/src/components/molecules/ExecutionReport/ExecutionReport.ab
+  framework: vitest + react-testing-library
+
+tests:
+  - name: renders all 6 report grid cells with correct labels
+    arrange: render ExecutionReport with full report data
+    assert:
+      - label "Started" exists
+      - label "Completed" exists
+      - label "Duration" exists
+      - label "Overall Status" exists
+      - label "Files Created" exists
+      - label "Files Updated" exists
+
+  - name: formats dates as YYYY-MM-DD HH:MM:SS
+    arrange: render ExecutionReport with started_at="2026-03-20T10:00:00Z", completed_at="2026-03-20T11:02:02Z"
+    assert:
+      - started value displays "2026-03-20 10:00:00"
+      - completed value displays "2026-03-20 11:02:02"
+
+  - name: shows em-dash for null completed_at
+    arrange: render ExecutionReport with completed_at=null
+    assert: completed value displays "—"
+
+  - name: formats duration correctly for various values
+    arrange: render ExecutionReport with duration_seconds=3722
+    assert: duration displays "1h 2m 2s"
+
+  - name: formats short duration without zero segments
+    arrange: render ExecutionReport with duration_seconds=222
+    assert: duration displays "3m 42s"
+
+  - name: formats seconds-only duration
+    arrange: render ExecutionReport with duration_seconds=45
+    assert: duration displays "45s"
+
+  - name: renders status as Chip badge
+    arrange: render ExecutionReport with status="completed"
+    assert: Chip component displays "completed" status
+
+  - name: displays file counts
+    arrange: render ExecutionReport with files_created=52, files_updated=3
+    assert:
+      - files created value displays "52"
+      - files updated value displays "3"
+
+  - name: renders tokens by skill section when data exists
+    arrange: render ExecutionReport with tokens_by_skill={"code_generation": 45000, "planning": 12000}
+    assert:
+      - text "Tokens by Skill" exists
+      - skill name "code_generation" is displayed
+      - skill name "planning" is displayed
+      - token count "45,000" is displayed
+      - token count "12,000" is displayed
+      - bar elements are visible
+
+  - name: hides tokens by skill section when empty
+    arrange: render ExecutionReport with tokens_by_skill={}
+    assert: text "Tokens by Skill" does not exist
+
+  - name: skills sorted by token count descending
+    arrange: render ExecutionReport with tokens_by_skill={"low": 100, "high": 50000, "mid": 5000}
+    assert: skills are rendered in order "high", "mid", "low" (top to bottom)
+
+  - name: bar widths are proportional to max token count
+    arrange: render ExecutionReport with tokens_by_skill={"full": 10000, "half": 5000}
+    assert:
+      - "full" skill bar fill is at 100% width
+      - "half" skill bar fill is at 50% width
+
+  - name: has correct data-testid
+    arrange: render ExecutionReport
+    assert: element with data-testid "execution-report" exists
