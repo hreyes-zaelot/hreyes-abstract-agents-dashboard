@@ -1,0 +1,161 @@
+================================================================================
+ARCHITECT EXECUTION REPORT
+Spec: sp-13-github-pipeline-status.spec
+Date: 2026-03-20T00:00:00Z
+Status: SUCCESS
+================================================================================
+
+SUMMARY
+-------
+Successfully implemented the full GitHub Pipeline Status feature (SP-13).
+The spec introduces a GitHub OAuth integration and pipeline status visibility
+across the Specs List and Spec Detail Panel, backed by a new Flask API and
+React component tree.
+
+All 168 unit tests pass. Review and E2E stages were skipped (review disabled,
+no e2e_command configured).
+
+--------------------------------------------------------------------------------
+STAGES
+--------------------------------------------------------------------------------
+
+PLAN          ✓ success
+  - Designed full-stack architecture: Flask blueprint + GitHub service on
+    backend; TanStack Query hooks + Atomic Design components on frontend.
+  - 37 new files to create, 15 files to modify, 0 to delete.
+  - Rationale: pipeline data kept separate from useMergedSpecs to avoid
+    hard dependency on GitHub connectivity for the entire specs list.
+
+GENERATE      ✓ success
+  - 37 new .ab files created, 15 existing .ab files modified (52 total).
+  - Backend: 8 GitHub API endpoints, GitHub service with TTL cache, Pydantic
+    schemas, Alembic migration (3 nullable columns on users table), integration
+    tests.
+  - Frontend: TypeScript API client, 5 TanStack Query hooks, 1 mutation hook,
+    Settings page, GitHubIntegration organism, ConfirmDialog molecule,
+    PipelineBreakdown organism with PipelineSummaryRow / PipelineStepsTable /
+    ExecutionReport sub-components, extended Chip atom with 7 step-status
+    variants, extended SpecCard / SpecsList / SpecDetailPanel, updated Sidebar,
+    2 E2E shell scripts.
+
+TRANSLATE     ✓ success
+  - All 52 .ab files translated to implementation files with 0 errors.
+  - 34 source files + 17 test files + 2 E2E scripts generated.
+
+REVIEW        — skipped (review disabled in configuration)
+
+LINT          — skipped (no generated files detected in active_projects)
+
+TEST & FIX    ✓ success
+  - 168 / 168 tests passing after 4 targeted fixes:
+    1. web/src/components/atoms/Chip/Chip.tsx — added 'completed' status variant
+       (mapped to green like 'success'); ExecutionReport was passing
+       status='completed' which caused a runtime crash.
+    2. web/src/components/molecules/PipelineStepsTable/__tests__/PipelineStepsTable.test.tsx
+       — changed getByText to getAllByText for numeric values that appear in
+       both table body rows and the footer totals row.
+    3. web/src/components/organisms/GitHubIntegration/__tests__/GitHubIntegration.test.tsx
+       — fixed disconnect test to use getAllByRole and click the last button,
+       because both the card and the open ConfirmDialog render 'Disconnect'.
+    4. web/src/app/(app)/settings/page.test.tsx — changed getByText to
+       getByTestId for the nav item; both nav button and mocked component
+       rendered 'GitHub Integration'.
+
+E2E           — skipped (no e2e_command configured)
+
+--------------------------------------------------------------------------------
+FILES CHANGED
+--------------------------------------------------------------------------------
+
+New files (37):
+  web/src/app/(app)/settings/page.tsx
+  web/src/app/(app)/settings/page.test.tsx
+  web/src/components/organisms/GitHubIntegration/GitHubIntegration.tsx
+  web/src/components/organisms/GitHubIntegration/index.ts
+  web/src/components/organisms/GitHubIntegration/__tests__/GitHubIntegration.test.tsx
+  web/src/components/molecules/ConfirmDialog/ConfirmDialog.tsx
+  web/src/components/molecules/ConfirmDialog/index.ts
+  web/src/components/molecules/ConfirmDialog/__tests__/ConfirmDialog.test.tsx
+  web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.tsx
+  web/src/components/organisms/PipelineBreakdown/index.ts
+  web/src/components/organisms/PipelineBreakdown/__tests__/PipelineBreakdown.test.tsx
+  web/src/components/molecules/PipelineSummaryRow/PipelineSummaryRow.tsx
+  web/src/components/molecules/PipelineSummaryRow/index.ts
+  web/src/components/molecules/PipelineSummaryRow/__tests__/PipelineSummaryRow.test.tsx
+  web/src/components/molecules/PipelineStepsTable/PipelineStepsTable.tsx
+  web/src/components/molecules/PipelineStepsTable/index.ts
+  web/src/components/molecules/PipelineStepsTable/__tests__/PipelineStepsTable.test.tsx
+  web/src/components/molecules/ExecutionReport/ExecutionReport.tsx
+  web/src/components/molecules/ExecutionReport/index.ts
+  web/src/components/molecules/ExecutionReport/__tests__/ExecutionReport.test.tsx
+  web/src/api/github/types.ts
+  web/src/api/github/github.api.ts
+  web/src/api/github/index.ts
+  web/src/hooks/queries/useGitHubConnection.ts
+  web/src/hooks/queries/useRepositories.ts
+  web/src/hooks/queries/useSpecPipeline.ts
+  web/src/hooks/queries/useSpecsPipelineData.ts
+  web/src/hooks/mutations/useGitHubActions.ts
+  web/src/hooks/queries/__tests__/useSpecPipeline.test.ts
+  web/src/hooks/queries/__tests__/useSpecsPipelineData.test.ts
+  api/src/api/github_routes.py
+  api/src/services/github_service.py
+  api/src/schemas/github.py
+  api/migrations/versions/b2c3d4e5f6g7_add_github_fields_to_users.py
+  api/tests/test_github.py
+  web/tests/e2e/user-connects-github-integration.spec.sh
+  web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh
+
+Modified files (15):
+  web/src/components/organisms/Sidebar/Sidebar.tsx
+  web/src/components/organisms/Sidebar/__tests__/Sidebar.test.tsx
+  web/src/components/atoms/Chip/Chip.tsx
+  web/src/components/atoms/Chip/__tests__/Chip.test.tsx
+  web/src/components/molecules/SpecCard/SpecCard.tsx
+  web/src/components/molecules/SpecCard/__tests__/SpecCard.test.tsx
+  web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx
+  web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.tsx
+  web/src/components/organisms/SpecsList/SpecsList.tsx
+  web/src/components/organisms/SpecsList/__tests__/SpecsList.test.tsx
+  web/src/app/(app)/specs/page.tsx
+  web/src/app/(app)/specs/page.test.tsx
+  api/src/api/routes.py
+  api/src/models/user.py
+  api/src/core/config.py
+
+--------------------------------------------------------------------------------
+METRICS
+--------------------------------------------------------------------------------
+
+Token Usage:
+  plan                    392,450
+  generate_ab_files       876,479
+  translate_ab_to_code    191,730
+  lint_code                67,755
+  fix_compilation_errors 1,243,214
+  test_and_fix           1,026,991
+  e2e_test_and_fix          53,778
+  ─────────────────────────────────
+  TOTAL INPUT            3,706,167
+  TOTAL OUTPUT              78,475
+  TOTAL                  3,852,397
+
+Estimated cost:          $13.20 USD
+
+--------------------------------------------------------------------------------
+ISSUES
+--------------------------------------------------------------------------------
+
+None — all issues were auto-resolved during test_and_fix.
+
+--------------------------------------------------------------------------------
+RECOMMENDATIONS
+--------------------------------------------------------------------------------
+
+1. Configure e2e_command in ab.config to enable E2E scenario validation.
+   Two E2E scripts were generated (GitHub integration connect/disconnect flow,
+   spec pipeline breakdown view) but could not be executed.
+2. Consider enabling the review stage for complex full-stack features like
+   this one to catch cross-layer contract mismatches early.
+
+================================================================================
