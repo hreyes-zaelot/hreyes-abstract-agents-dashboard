@@ -3,6 +3,6 @@
   "errors_analyzed": 0,
   "ab_files_fixed": [],
   "fixes_applied": [],
-  "notes": "Both builds succeeded with no compilation errors. API build (python compileall + import main) exited 0. Web build (pnpm build with Node v22.12.0) compiled successfully and generated all 11 static/dynamic pages.",
+  "notes": "Build succeeded for both web/ (Next.js) and api/ (Python). No compilation errors.",
   "next_step": "review_code"
 }

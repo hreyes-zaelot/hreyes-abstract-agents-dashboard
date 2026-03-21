@@ -1,5 +1,5 @@
 {
-  "step": "lint_code",
+  "step": "fix_compilation_errors",
   "spec_id": "std-02-oauth-standards-alignment",
   "spec_name": "std-02-oauth-standards-alignment.spec",
   "iteration": 2,
