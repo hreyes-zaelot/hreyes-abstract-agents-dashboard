@@ -1,5 +1,5 @@
 {
-  "total_files": 216,
+  "total_files": 218,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -1714,7 +1714,8 @@
         "web/src/components/atoms/Typography/index.ab"
       ],
       "action": "update",
-      "purpose": "Level-aggregation barrel for all atom components"
+      "purpose": "Level-aggregation barrel for all atom components",
+      "implementation_file": "web/src/components/atoms/index.ts"
     },
     {
       "file_path": "web/src/components/molecules/index.ab",
@@ -1731,7 +1732,8 @@
         "web/src/components/molecules/MarkdownEditor/index.ab"
       ],
       "action": "update",
-      "purpose": "Level-aggregation barrel for all molecule components"
+      "purpose": "Level-aggregation barrel for all molecule components",
+      "implementation_file": "web/src/components/molecules/index.ts"
     },
     {
       "file_path": "web/src/components/organisms/index.ab",
@@ -1747,7 +1749,8 @@
         "web/src/components/organisms/PipelineBreakdown/index.ab"
       ],
       "action": "update",
-      "purpose": "Level-aggregation barrel for all organism components"
+      "purpose": "Level-aggregation barrel for all organism components",
+      "implementation_file": "web/src/components/organisms/index.ts"
     },
     {
       "file_path": "web/src/components/index.ab",
@@ -1756,8 +1759,9 @@
         "web/src/components/molecules/index.ab",
         "web/src/components/organisms/index.ab"
       ],
-      "action": "create",
-      "purpose": "Top-level component barrel re-exporting all atomic design levels"
+      "action": "update",
+      "purpose": "Top-level component barrel re-exporting all atomic design levels",
+      "implementation_file": "web/src/components/index.ts"
     },
     {
       "file_path": "web/src/api/index.ab",
@@ -1767,8 +1771,23 @@
         "web/src/api/specs/index.ab",
         "web/src/api/github/index.ab"
       ],
-      "action": "create",
-      "purpose": "Top-level API barrel re-exporting all feature modules"
+      "action": "update",
+      "purpose": "Top-level API barrel re-exporting all feature modules",
+      "implementation_file": "web/src/api/index.ts"
+    },
+    {
+      "file_path": "api/migrations/versions/fe8fcb9085d5_add_github_fields_to_users.ab",
+      "dependencies": [
+        "api/migrations/versions/39f0a9b23df5_initial_users_table.ab"
+      ],
+      "action": "update",
+      "implementation_file": "api/migrations/versions/fe8fcb9085d5_add_github_fields_to_users"
+    },
+    {
+      "file_path": "reports/report-20260320-234349.json.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "reports/report-20260320-234349.json"
     }
   ]
 }

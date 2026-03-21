@@ -1,0 +1,36 @@
+# File: api/migrations/versions/fe8fcb9085d5_add_github_fields_to_users.ab
+# Purpose: Alembic migration adding GitHub OAuth and repository selection fields to the users table
+# Dependencies: [api/migrations/versions/39f0a9b23df5_initial_users_table.ab]
+
+## Overview
+Adds three nullable columns to the `users` table to support GitHub integration: an access token for API calls, the GitHub username for display, and the selected repository for pipeline status lookups. This is a non-destructive, additive migration with no data migration required.
+
+## Interface
+- `upgrade()` — Adds `github_access_token`, `github_username`, and `selected_repository` columns to the `users` table
+- `downgrade()` — Drops those three columns in reverse order of addition
+
+## Migration Metadata
+- Revision ID: `fe8fcb9085d5`
+- Down revision: `39f0a9b23df5`
+- Branch labels: `None`
+- Depends on: `None`
+
+## Schema Changes
+
+### Columns Added to `users`
+| Column                 | Type        | Nullable | Notes                                          |
+|------------------------|-------------|----------|------------------------------------------------|
+| `github_access_token`  | Text        | Yes      | OAuth access token for GitHub API calls        |
+| `github_username`      | String(255) | Yes      | GitHub username for display purposes           |
+| `selected_repository`  | String(255) | Yes      | Owner/repo string, e.g. "octocat/hello-world"  |
+
+## Dependencies
+- `api/migrations/versions/39f0a9b23df5_initial_users_table.ab` — the parent migration that created the `users` table
+
+## Implementation Notes
+- `github_access_token` uses `Text` type (unbounded) because OAuth tokens can exceed fixed-length bounds and may change format over time
+- `github_username` uses `String(255)`, well above GitHub's 39-character limit
+- `selected_repository` stores the full `owner/repo` slug; `String(255)` is sufficient
+- All three columns are nullable so existing users without GitHub connections are unaffected
+- Downgrade drops columns in reverse order of addition (`selected_repository` → `github_username` → `github_access_token`)
+- No data migration needed; all new columns default to `None`

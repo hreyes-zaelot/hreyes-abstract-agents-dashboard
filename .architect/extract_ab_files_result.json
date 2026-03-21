@@ -1,0 +1,9 @@
+{
+  "files_created": [
+    "api/migrations/versions/fe8fcb9085d5_add_github_fields_to_users.ab",
+    "reports/report-20260320-234349.json.ab"
+  ],
+  "files_modified": [],
+  "files_skipped": [],
+  "notes": "Created two .ab files: one for the Alembic migration (fe8fcb9085d5) which adds github_access_token, github_username, and selected_repository columns to the users table (revision matches existing b2c3d4e5f6g7 planned file but with the correct implemented revision ID); one for the pipeline execution report artifact describing its top-level schema, stage list, and token usage."
+}

@@ -1,0 +1,62 @@
+# File: reports/report-20260320-234349.json.ab
+# Purpose: Pipeline execution report artifact for the run completed on 2026-03-20 at 23:43:49
+# Dependencies: []
+
+## Overview
+A JSON artifact produced by the abstract-agents pipeline after processing the `std-01-standards-alignment` specification against the `./dashboard` solution directory. Records timing, token usage, stage-by-stage status, and file change counts for a run that completed successfully.
+
+## Interface
+This is a read-only data file with no exports. It is consumed by reporting tooling or reviewed manually.
+
+## Top-Level Fields
+| Field               | Type    | Description                                                      |
+|---------------------|---------|------------------------------------------------------------------|
+| `started_at`        | string  | ISO 8601 timestamp when the pipeline started                     |
+| `completed_at`      | string  | ISO 8601 timestamp when the pipeline finished                    |
+| `duration_seconds`  | number  | Total wall-clock duration (3836.1 seconds ≈ 63.9 minutes)        |
+| `status`            | string  | Overall result: `"success"`                                      |
+| `solution_dir`      | string  | Relative path to the solution: `"./dashboard"`                   |
+| `specs_processed`   | array   | List of spec names processed (empty — specs were already loaded) |
+| `stages`            | array   | Ordered list of stage result objects (see below)                 |
+| `files_created`     | array   | Files created during the run (empty)                             |
+| `files_updated`     | array   | Files updated during the run (empty)                             |
+| `git_branch`        | string  | Git branch used, or `null`                                       |
+| `token_usage`       | object  | Aggregate token counts: `input`, `output`, `total`              |
+| `tokens_by_skill`   | object  | Per-skill token breakdown (see below)                            |
+| `summary`           | string  | Human-readable summary string                                    |
+
+## Stage Schema
+Each object in `stages` contains:
+- `stage_name` — display name of the pipeline stage
+- `status` — `"success"` or `"failure"`
+- `started_at` / `completed_at` — ISO 8601 timestamps
+- `duration_seconds` — wall-clock seconds for that stage
+- `details` — stage-specific metadata (e.g. `ab_files`, `specs_count`, `issues`)
+- `errors` — list of error strings (empty on success)
+- `tokens` — tokens consumed by that stage
+
+## Stages Recorded
+1. Initialization (< 1 ms)
+2. Load Specifications — 15 specs loaded
+3. Load Current State — 211 AB files, 48 seconds
+4. Load External Context — 0 Figma sources
+5. Planning – std-01-standards-alignment.spec — 203 files planned, 663 seconds, 991 040 tokens
+6. Generate .ab Files — 75 AB files generated, 1 623 seconds, 259 548 tokens
+7. Translate to Code (Iteration 1) — 1 251 seconds, 234 826 tokens
+8. Validate Mapping (Iteration 1) — < 1 ms
+9. Lint Code (Iteration 1) — 0 issues, 66 957 tokens
+10. Build & Fix Compilation (Iteration 1) — 73 seconds, 315 526 tokens
+11. Test & Fix (Iteration 1) — 76 seconds, 280 090 tokens
+12. E2E Test & Fix (Iteration 1) — 13 seconds, 53 729 tokens
+13. Generate Final Report — 77 seconds, 241 604 tokens
+
+## Token Usage Summary
+- Input: 2 317 704
+- Output: 58 659
+- Total: 2 443 320
+
+## Implementation Notes
+- Filename encodes the completion timestamp: `report-YYYYMMDD-HHMMSS.json`
+- Files in this directory are write-once artifacts; they are never modified after creation
+- `specs_processed` is empty because all spec processing happened within a single pipeline invocation without re-entry
+- `files_created` and `files_updated` are empty, indicating the pipeline produced no net file changes on this run (all output was already in place or changes were handled inside stages without being surfaced at the top level)
