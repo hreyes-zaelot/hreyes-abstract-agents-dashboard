@@ -73,6 +73,17 @@ def create_app(config: AppConfig | None = None) -> Flask:
 
     app.register_blueprint(api_bp, url_prefix="/api")
 
+    # Root-level health and home endpoints
+    @app.get("/health")
+    def health() -> tuple[Any, int]:
+        """Root-level health check."""
+        return jsonify({"status": "ok"}), 200
+
+    @app.get("/")
+    def home() -> tuple[Any, int]:
+        """Root home endpoint."""
+        return jsonify({"message": "python-flask-template"}), 200
+
     # Error handlers
     _register_error_handlers(app)
 

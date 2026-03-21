@@ -3,6 +3,7 @@ src/__init__.py
 src/app.py
 src/api/__init__.py
 src/api/auth_routes.py
+src/api/github_routes.py
 src/api/routes.py
 src/api/spec_routes.py
 src/core/__init__.py
@@ -23,10 +24,13 @@ src/repositories/spec_repository.py
 src/repositories/user_repository.py
 src/schemas/__init__.py
 src/schemas/auth.py
+src/schemas/github.py
 src/schemas/spec.py
 src/services/__init__.py
 src/services/auth_service.py
+src/services/github_service.py
 src/services/spec_service.py
 tests/test_auth.py
+tests/test_github.py
 tests/test_health.py
 tests/test_specs.py

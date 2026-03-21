@@ -21,6 +21,7 @@ dependencies = [
   "PyYAML>=6.0",
   "pydantic[email]>=2.9.0",
   "flask-cors>=4.0.0",
+  "requests>=2.31.0",
 ]
 
 [tool.pytest.ini_options]

@@ -28,6 +28,31 @@ class AppConfig:
     db_pool_size: int = 5
     db_max_overflow: int = 10
     db_pool_timeout: int = 30
+    specs_output_dir: str = field(
+        default_factory=lambda: os.environ.get("SPECS_OUTPUT_DIR", "./specs_output")
+    )
+    specs_dir: str = field(
+        default_factory=lambda: os.environ.get("SPECS_DIR", "../specs")
+    )
+    specs_folder_dir: str = field(
+        default_factory=lambda: os.environ.get("SPECS_FOLDER_DIR", "./specs")
+    )
+    completed_specs_path: str = field(
+        default_factory=lambda: os.environ.get(
+            "COMPLETED_SPECS_PATH", "./.architect/completed_specs.json"
+        )
+    )
+    github_client_id: str = field(
+        default_factory=lambda: os.environ.get("GITHUB_CLIENT_ID", "")
+    )
+    github_client_secret: str = field(
+        default_factory=lambda: os.environ.get("GITHUB_CLIENT_SECRET", "")
+    )
+    github_redirect_uri: str = field(
+        default_factory=lambda: os.environ.get(
+            "GITHUB_REDIRECT_URI", "http://localhost:3000/api/github/callback"
+        )
+    )
 
 
 def load_config() -> AppConfig:
@@ -51,4 +76,15 @@ def load_config() -> AppConfig:
         db_pool_size=int(os.environ.get("DB_POOL_SIZE", "5")),
         db_max_overflow=int(os.environ.get("DB_MAX_OVERFLOW", "10")),
         db_pool_timeout=int(os.environ.get("DB_POOL_TIMEOUT", "30")),
+        specs_output_dir=os.environ.get("SPECS_OUTPUT_DIR", "./specs_output"),
+        specs_dir=os.environ.get("SPECS_DIR", "../specs"),
+        specs_folder_dir=os.environ.get("SPECS_FOLDER_DIR", "./specs"),
+        completed_specs_path=os.environ.get(
+            "COMPLETED_SPECS_PATH", "./.architect/completed_specs.json"
+        ),
+        github_client_id=os.environ.get("GITHUB_CLIENT_ID", ""),
+        github_client_secret=os.environ.get("GITHUB_CLIENT_SECRET", ""),
+        github_redirect_uri=os.environ.get(
+            "GITHUB_REDIRECT_URI", "http://localhost:3000/api/github/callback"
+        ),
     )
