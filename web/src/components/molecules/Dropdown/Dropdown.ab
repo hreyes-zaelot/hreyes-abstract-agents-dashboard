@@ -65,6 +65,7 @@ stacking. Generic over option value type. Client component.
 - Filters options by label (case-insensitive includes match)
 - Auto-focused when menu opens
 - data-testid="dropdown-search"
+- IMPORTANT: The search input must have `onKeyDown={handleKeyDown}` so that keyboard events (including Escape) are handled when focus is inside the input. Without this, Escape pressed while the search input is focused will not close the menu.
 
 ### Option Items
 - Padding: `--spacing-2` vertical, `--spacing-3` horizontal

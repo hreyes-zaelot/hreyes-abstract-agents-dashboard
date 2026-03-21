@@ -157,6 +157,7 @@ export const Dropdown = <T extends string | number>({
                   setSearchQuery(e.target.value);
                   setHighlightedIndex(0);
                 }}
+                onKeyDown={handleKeyDown}
                 className="w-full text-sm outline-none"
                 style={{ color: 'var(--color-neutral-700)' }}
               />

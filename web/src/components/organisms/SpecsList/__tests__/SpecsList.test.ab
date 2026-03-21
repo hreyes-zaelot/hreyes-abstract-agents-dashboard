@@ -6,6 +6,9 @@
 Unit tests for the SpecsList organism component, covering CSS Grid header, new column layout,
 dual-source rendering, and light theme.
 
+## Implementation Notes
+- SpecCard (rendered inside SpecsList) uses inline styles for selected state, not Tailwind classes. Tests checking selected card styling must use `getAttribute('style')` with `--color-primary-50`, not `className` with `bg-primary-50`.
+
 ## Test Cases
 
 - Test: Renders CSS Grid header with correct columns

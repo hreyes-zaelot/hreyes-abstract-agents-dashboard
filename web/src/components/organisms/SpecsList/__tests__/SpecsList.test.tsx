@@ -100,8 +100,8 @@ describe('SpecsList', () => {
       />
     );
     const cards = screen.getAllByTestId('spec-card');
-    expect(cards[0].className).toContain('bg-primary-50');
-    expect(cards[1].className).not.toContain('bg-primary-50');
+    expect(cards[0].getAttribute('style')).toContain('--color-primary-50');
+    expect(cards[1].getAttribute('style')).not.toContain('--color-primary-50');
   });
 
   it('calls onIdClick when a spec ID is clicked', async () => {

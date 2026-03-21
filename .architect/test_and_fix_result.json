@@ -1,0 +1,37 @@
+{
+  "success": true,
+  "total_tests": 213,
+  "passed": 213,
+  "failed": 0,
+  "failed_tests": [],
+  "ab_files_fixed": [],
+  "fixes_applied": [
+    {
+      "file": "web/src/components/atoms/SegmentedControl/__tests__/SegmentedControl.test.tsx",
+      "type": "direct_fix",
+      "description": "Fixed style assertions to check for '#ffffff' instead of 'rgb(255, 255, 255)' \u2014 the component uses hex color literals in inline styles"
+    },
+    {
+      "file": "web/src/components/molecules/SpecCard/__tests__/SpecCard.test.tsx",
+      "type": "direct_fix",
+      "description": "Fixed selected state assertions to use getAttribute('style') checking for '--color-primary-50' / '--color-primary-400' instead of className checks \u2014 SpecCard uses inline styles, not Tailwind classes, for selected state"
+    },
+    {
+      "file": "web/src/components/organisms/SpecsList/__tests__/SpecsList.test.tsx",
+      "type": "direct_fix",
+      "description": "Same fix as SpecCard test \u2014 selected card styling is via inline styles not Tailwind classes"
+    },
+    {
+      "file": "web/src/components/molecules/Dropdown/Dropdown.tsx",
+      "type": "direct_fix",
+      "description": "Added onKeyDown={handleKeyDown} to the search input element so Escape key closes the dropdown even when focus is in the search input (which is auto-focused on open)"
+    },
+    {
+      "file": "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.tsx",
+      "type": "direct_fix",
+      "description": "Fixed testid lookup for new-branch input from 'create-spec-branch-input' to 'input-field-branch_name' \u2014 InputField generates its own testid from the name prop and does not forward custom data-testid props"
+    }
+  ],
+  "summary": "All 213 unit tests passing. API: 62/62. Web: 151/151. Fixed 5 issues: 2 test assertion mismatches (hex vs rgb, inline-style vs className), 1 Dropdown Escape key bug (onKeyDown missing from search input), 1 test wrong testid (InputField wraps with its own testid). All direct fixes; .ab files updated with implementation notes to prevent recurrence.",
+  "next_step": "install_and_start"
+}

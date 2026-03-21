@@ -23,7 +23,7 @@ describe('SegmentedControl', () => {
     );
     const optionABtn = screen.getByRole('button', { name: 'Option A' });
     const optionBBtn = screen.getByRole('button', { name: 'Option B' });
-    expect(optionABtn.getAttribute('style')).toContain('rgb(255, 255, 255)');
+    expect(optionABtn.getAttribute('style')).toContain('#ffffff');
     expect(optionBBtn.getAttribute('style')).toContain('transparent');
   });
 
@@ -61,7 +61,7 @@ describe('SegmentedControl', () => {
     );
     const optionABtn = screen.getByRole('button', { name: 'Option A' });
     const optionBBtn = screen.getByRole('button', { name: 'Option B' });
-    expect(optionBBtn.getAttribute('style')).toContain('rgb(255, 255, 255)');
+    expect(optionBBtn.getAttribute('style')).toContain('#ffffff');
     expect(optionABtn.getAttribute('style')).toContain('transparent');
   });
 

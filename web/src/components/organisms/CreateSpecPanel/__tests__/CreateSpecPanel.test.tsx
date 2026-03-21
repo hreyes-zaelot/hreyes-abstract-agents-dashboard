@@ -165,7 +165,7 @@ describe('CreateSpecPanel', () => {
     );
     expect(newBranchButton).toBeDefined();
     if (newBranchButton) await user.click(newBranchButton);
-    expect(screen.getByTestId('create-spec-branch-input')).toBeInTheDocument();
+    expect(screen.getByTestId('input-field-branch_name')).toBeInTheDocument();
   });
 
   it('renders depends-on dropdown with all specs', async () => {

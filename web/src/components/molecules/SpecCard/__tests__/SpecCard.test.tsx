@@ -160,8 +160,8 @@ describe('SpecCard', () => {
       />
     );
     const card = screen.getByTestId('spec-card');
-    expect(card.className).toContain('bg-primary-50');
-    expect(card.className).toContain('border-l-primary-400');
+    expect(card.getAttribute('style')).toContain('--color-primary-50');
+    expect(card.getAttribute('style')).toContain('--color-primary-400');
   });
 
   it('formats cost as currency', () => {

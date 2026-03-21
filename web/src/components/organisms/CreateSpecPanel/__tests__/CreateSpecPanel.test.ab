@@ -28,6 +28,9 @@ Unit tests for the CreateSpecPanel organism component. Updated to cover branch f
   - When: The DOM is inspected
   - Then: Branch section (data-testid="create-spec-branch-section") is visible with SegmentedControl
 
+## Implementation Notes
+- InputField does not accept a custom `data-testid` prop — it generates its own testid as `input-field-${name}` on the wrapper div. When testing for the "new branch" input field (name="branch_name"), use `getByTestId('input-field-branch_name')`, not `getByTestId('create-spec-branch-input')`.
+
 - Test: Branch section not visible when GitHub is not connected
   - Given: CreateSpecPanel with isOpen={true}, useGitHubConnection returns isConnected=false
   - When: The DOM is inspected

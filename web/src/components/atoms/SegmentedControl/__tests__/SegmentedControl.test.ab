@@ -38,3 +38,4 @@ Vitest + React Testing Library
 ## Notes
 - Use userEvent for click interactions
 - Query by text content for segment selection
+- The selected segment's background is set via inline style as `#ffffff` (hex), not as `rgb(255, 255, 255)`. Assertions checking for selected styling must use `getAttribute('style')` and check for `#ffffff`, not the RGB equivalent.

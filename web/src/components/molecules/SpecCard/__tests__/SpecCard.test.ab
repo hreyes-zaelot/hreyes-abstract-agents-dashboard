@@ -6,6 +6,9 @@
 Unit tests for the SpecCard molecule component, covering both DB-sourced and folder-only spec behavior,
 CSS Grid layout, new Tokens/Cost columns, Pending and em-dash states, and light theme.
 
+## Implementation Notes
+- SpecCard applies selected state via inline styles (`backgroundColor: 'var(--color-primary-50)'`, `borderLeft: '3px solid var(--color-primary-400)'`), not via Tailwind CSS classes. Tests must check `getAttribute('style')` for `--color-primary-50` and `--color-primary-400`, not `className` for `bg-primary-50` / `border-l-primary-400`.
+
 ## Test Cases
 
 - Test: DB spec renders all six columns with values
