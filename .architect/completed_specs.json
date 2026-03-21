@@ -11,5 +11,6 @@
   "sp-03-spec-detail-panel",
   "sp-09-create-spec-panel",
   "sp-10-specs-list",
-  "sp-11-create-spec-with-file-and-figma"
+  "sp-11-create-spec-with-file-and-figma",
+  "sp-13-github-pipeline-status"
 ]
