@@ -44,6 +44,7 @@ def create_app(config: AppConfig | None = None) -> Flask:
     app.config["JWT_SECRET_KEY"] = config.jwt_secret_key
     app.config["TESTING"] = config.testing
     app.config["DEBUG"] = config.debug
+    app.config["APP_CONFIG"] = config
 
     # Initialize database
     db.init_app(app)

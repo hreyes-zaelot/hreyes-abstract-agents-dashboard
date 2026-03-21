@@ -1,4 +1,7 @@
-"""Service encapsulating all GitHub API interaction for OAuth, repository listing, and pipeline status."""
+"""Service encapsulating all GitHub API interaction.
+
+Covers OAuth, repository listing, and pipeline status retrieval.
+"""
 
 from __future__ import annotations
 
@@ -8,7 +11,6 @@ import json
 import logging
 import time
 from typing import Any
-from urllib.parse import urlencode
 
 import requests
 
@@ -43,7 +45,8 @@ def _make_cache_key(*parts: str) -> str:
 # GitHub API helpers
 # ---------------------------------------------------------------------------
 
-_GITHUB_ACCEPT = "application/vnd.github.v3+json"
+_GITHUB_ACCEPT = "application/vnd.github+json"
+_GITHUB_API_VERSION = "2022-11-28"
 _GITHUB_USER_AGENT = "SpecRun-Dashboard/1.0"
 
 
@@ -51,6 +54,7 @@ def _github_headers(access_token: str) -> dict[str, str]:
     return {
         "Authorization": f"Bearer {access_token}",
         "Accept": _GITHUB_ACCEPT,
+        "X-GitHub-Api-Version": _GITHUB_API_VERSION,
         "User-Agent": _GITHUB_USER_AGENT,
     }
 
@@ -60,28 +64,23 @@ def _github_headers(access_token: str) -> dict[str, str]:
 # ---------------------------------------------------------------------------
 
 
-def exchange_code_for_token(code: str, client_id: str = "", client_secret: str = "") -> str:
+def exchange_code_for_token(code: str, client_id: str, client_secret: str) -> str:
     """Exchange a GitHub OAuth code for an access token.
 
     Returns the access_token string.
     Raises ValueError if the response contains an error.
     """
-    from src.core.config import load_config
-
-    config = load_config()
-    cid = client_id or config.github_client_id
-    csecret = client_secret or config.github_client_secret
-
     resp = requests.post(
         "https://github.com/login/oauth/access_token",
-        json={"client_id": cid, "client_secret": csecret, "code": code},
+        json={"client_id": client_id, "client_secret": client_secret, "code": code},
         headers={"Accept": "application/json", "User-Agent": _GITHUB_USER_AGENT},
         timeout=15,
     )
     resp.raise_for_status()
     data = resp.json()
     if "error" in data:
-        raise ValueError(f"GitHub token exchange error: {data.get('error_description', data['error'])}")
+        msg = data.get("error_description", data["error"])
+        raise ValueError(f"GitHub token exchange error: {msg}")
     return data["access_token"]
 
 
