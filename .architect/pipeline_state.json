@@ -1,5 +1,5 @@
 {
-  "step": "load_state",
+  "step": "load_external_context",
   "spec_id": "run-01-space-and-settings",
   "spec_name": "run-01-space-and-settings.spec",
   "iteration": 1,
