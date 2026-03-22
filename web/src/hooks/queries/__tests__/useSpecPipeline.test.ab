@@ -1,0 +1,51 @@
+# File: web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx
+# Purpose: Unit tests for useSpecPipeline hook
+# Dependencies: [web/src/hooks/queries/useSpecPipeline.ab, web/src/api/github/index.ab]
+
+## Overview
+Unit tests for the useSpecPipeline hook. Validates query behavior, enable/disable logic,
+derived steps array shape, step status derivation, and isCurrentStep identification.
+
+## Test Cases
+
+- Test: returns loading state initially
+  - Given: specId is 'sp-01' and query has not resolved
+  - When: hook is rendered
+  - Then: isLoading is true, data is undefined
+
+- Test: returns pipeline detail on success
+  - Given: specId is 'sp-01' and API resolves with pipeline_state and step_results
+  - When: query resolves
+  - Then: data.pipeline_state equals the mock state, data.step_results is defined
+
+- Test: derived steps array has 14 entries in canonical order
+  - Given: API resolves with empty step_results
+  - When: query resolves
+  - Then: steps.length === 14, steps[0].name === 'initialize', steps[13].name === 'e2e_test_and_fix'
+
+- Test: completed steps have status, tokens, and cost from step_results
+  - Given: step_results has an 'initialize' entry with input_tokens=100, output_tokens=200, total_cost_usd=0.05, status='success'
+  - When: query resolves
+  - Then: steps[0].status === 'success', steps[0].inputTokens === 100, steps[0].outputTokens === 200, steps[0].cost === 0.05
+
+- Test: pending steps have null values
+  - Given: pipeline_state.step === 'plan', step_results is empty
+  - When: query resolves
+  - Then: steps[13] (e2e_test_and_fix) has status='pending', inputTokens=null, outputTokens=null, cost=null, isCurrentStep=false
+
+- Test: currently executing step is correctly identified when pipeline status is in_progress
+  - Given: pipeline_state = { step: 'plan', status: 'in_progress' }, step_results is empty
+  - When: query resolves
+  - Then: the 'plan' step has status='in_progress', isCurrentStep=true; all other steps have isCurrentStep=false
+
+- Test: disabled when specId is null
+  - Given: specId is null
+  - When: hook is rendered
+  - Then: isLoading === false, isFetching === false, data is undefined
+
+## Test Framework
+Vitest + React Testing Library renderHook with QueryClientProvider wrapper
+
+## Notes
+- Mock @/api/github module with { getSpecPipeline: vi.fn() }
+- Each test creates its own QueryClient with retry: false

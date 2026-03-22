@@ -6,6 +6,7 @@ export {
   getRepositories,
   getSpecBranchCommits,
   getSpecFileFromBranch,
+  getSpecPipeline,
   getSpecsPipelineData,
   selectRepository,
 } from './github.api';
@@ -17,6 +18,9 @@ export type {
   CommitsSummary,
   GitHubConnectionStatus,
   GitHubRepository,
+  PipelineDetail,
   PipelineListData,
+  PipelineState,
+  PipelineStepResult,
   SpecFileFromBranch,
 } from './types';

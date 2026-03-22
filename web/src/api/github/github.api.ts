@@ -4,6 +4,7 @@ import type {
   BranchCommitsResponse,
   GitHubConnectionStatus,
   GitHubRepository,
+  PipelineDetail,
   PipelineListData,
   SpecFileFromBranch,
 } from './types';
@@ -53,3 +54,8 @@ export const getSpecFileFromBranch = (
   get<SpecFileFromBranch>(
     `/api/github/branches/${encodeURIComponent(branchName)}/spec-file`
   );
+
+export const getSpecPipeline = (
+  specId: string
+): Promise<ApiResponse<PipelineDetail>> =>
+  get<PipelineDetail>(`/api/github/specs/${specId}/pipeline`);

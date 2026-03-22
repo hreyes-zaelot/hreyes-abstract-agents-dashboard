@@ -1,0 +1,47 @@
+# File: web/src/hooks/queries/useSpecPipeline.ts
+# Purpose: TanStack Query hook for fetching a single spec's pipeline detail
+# Dependencies: [web/src/api/github/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch the full pipeline detail
+for a specific spec, including pipeline state, per-step results, and a derived
+canonical step list for rendering a pipeline progress view.
+
+## Interface
+
+### Hook: useSpecPipeline(specId: string | null)
+Returns: UseQueryResult extended with `steps: PipelineStep[]`
+
+### PipelineStep interface
+- name: string — canonical step name
+- status: string — 'success' | 'failed' | 'skipped' | 'in_progress' | 'pending'
+- inputTokens: number | null
+- outputTokens: number | null
+- cost: number | null
+- isCurrentStep: boolean
+
+## Dependencies
+- web/src/api/github/index.ab — getSpecPipeline API function, PipelineDetail type
+
+## Implementation Notes
+- Uses useQuery with queryKey ['github', 'pipeline', 'spec', specId]
+- queryFn calls getSpecPipeline(specId).then(res => res.data)
+- enabled: false when specId is null
+- staleTime: 10000 ms
+- CANONICAL_STEPS array has exactly 14 entries in order:
+  initialize, load_specs, load_state, load_external_context, plan,
+  generate_ab_files, translate_ab_to_code, validate_mapping, lint_code,
+  fix_compilation_errors, review_code, test_and_fix, install_and_start, e2e_test_and_fix
+- steps derivation for each canonical step:
+  1. If step_results[name] exists: use its status, input_tokens, output_tokens,
+     total_cost_usd; isCurrentStep = false
+  2. Else if pipeline_state.step === name AND pipeline_state.status === 'in_progress':
+     status = 'in_progress', isCurrentStep = true, tokens/cost = null
+  3. Otherwise: status = 'pending', isCurrentStep = false, tokens/cost = null
+- Spread all useQuery result properties into return object alongside steps
+
+## Examples
+# const { data, isLoading, steps } = useSpecPipeline('sp-01')
+# steps[0].name === 'initialize'
+# steps[13].name === 'e2e_test_and_fix'
+# steps[4].status === 'in_progress' when pipeline_state.step === 'plan'

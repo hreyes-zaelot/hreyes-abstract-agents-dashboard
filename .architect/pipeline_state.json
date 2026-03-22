@@ -1,5 +1,5 @@
 {
-  "step": "review_code",
+  "step": "test_and_fix",
   "spec_id": "run-02-spec-dashboard-updates",
   "spec_name": "run-02-spec-dashboard-updates.spec",
   "iteration": 1,

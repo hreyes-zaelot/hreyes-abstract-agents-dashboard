@@ -61,3 +61,29 @@ export interface SpecFileFromBranch {
   content: string | null;
   figmas: Array<{ name: string; url: string }> | null;
 }
+
+export interface PipelineState {
+  step: string;
+  spec_id: string;
+  spec_name: string;
+  iteration: number;
+  status: 'in_progress' | 'completed' | 'failed';
+  branch_name: string;
+}
+
+export interface PipelineStepResult {
+  status: 'success' | 'failed' | 'skipped';
+  next_step: string | null;
+  data: Record<string, unknown>;
+  error: string | null;
+  actual_tokens: number;
+  input_tokens: number;
+  output_tokens: number;
+  total_cost_usd: number;
+}
+
+export interface PipelineDetail {
+  pipeline_state: PipelineState;
+  step_results: Record<string, PipelineStepResult>;
+  report: unknown;
+}

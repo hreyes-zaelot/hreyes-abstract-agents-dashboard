@@ -3,12 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // Reset the store before each test
 beforeEach(() => {
   vi.resetModules();
-  // Clear all cookies
-  for (const cookie of document.cookie.split('; ')) {
-    const name = cookie.split('=')[0];
-    // biome-ignore lint/suspicious/noDocumentCookie: test setup requires direct cookie manipulation
-    document.cookie = `${name}=; path=/; max-age=0`;
-  }
+  // Explicitly clear known auth cookies to ensure reliable test isolation
+  // biome-ignore lint/suspicious/noDocumentCookie: test setup requires direct cookie manipulation
+  document.cookie = 'specrun-auth-token=; path=/; max-age=0';
+  // biome-ignore lint/suspicious/noDocumentCookie: test setup requires direct cookie manipulation
+  document.cookie = 'specrun-refresh-token=; path=/; max-age=0';
+  // biome-ignore lint/suspicious/noDocumentCookie: test setup requires direct cookie manipulation
+  document.cookie = 'specrun-user=; path=/; max-age=0';
 });
 
 const makeUser = () => ({
@@ -141,7 +142,11 @@ describe('Auth store', () => {
   });
 
   it('isAuthenticated returns false when token is null', async () => {
+    // Spy on the getter so hydrateFromCookies() sees no cookies regardless of
+    // any prior cookie state (happy-dom's max-age=0 deletion is unreliable across workers)
+    const cookieSpy = vi.spyOn(document, 'cookie', 'get').mockReturnValue('');
     const { useAuthStore } = await import('./auth');
+    cookieSpy.mockRestore();
     expect(useAuthStore.getState().isAuthenticated()).toBe(false);
   });
 });

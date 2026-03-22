@@ -1,11 +1,42 @@
 {
   "success": true,
-  "total_tests": 172,
-  "passed": 172,
+  "total_tests": 438,
+  "passed": 438,
   "failed": 0,
   "failed_tests": [],
   "ab_files_fixed": [],
-  "fixes_applied": [],
-  "summary": "All unit tests passing! 97 web (vitest) + 75 api (pytest) tests passed.",
+  "fixes_applied": [
+    {
+      "type": "direct",
+      "file": "web/src/store/auth.test.ts",
+      "ab_file": "web/src/store/auth.test.ab",
+      "description": "Fixed 'isAuthenticated returns false when token is null' test. Replaced generic cookie-clearing loop in beforeEach with explicit deletion of the 3 known auth cookies. Also added a vi.spyOn on document.cookie getter in the specific test to ensure hydrateFromCookies() sees no cookies during fresh module import \u2014 happy-dom's max-age=0 deletion is unreliable across worker file batches."
+    },
+    {
+      "type": "direct",
+      "file": "web/src/hooks/queries/useSpecPipeline.ts",
+      "ab_file": "web/src/hooks/queries/useSpecPipeline.ab",
+      "description": "Created missing useSpecPipeline hook. The test file existed but the implementation did not. Added hook that wraps useQuery for /api/github/specs/:specId/pipeline, derives a 14-entry canonical steps array (initialize \u2192 e2e_test_and_fix) with status, token/cost metrics, and isCurrentStep flag per step."
+    },
+    {
+      "type": "direct",
+      "file": "web/src/api/github/types.ts",
+      "ab_file": null,
+      "description": "Added PipelineState, PipelineStepResult, and PipelineDetail types required by useSpecPipeline."
+    },
+    {
+      "type": "direct",
+      "file": "web/src/api/github/github.api.ts",
+      "ab_file": null,
+      "description": "Added getSpecPipeline(specId: string) API function calling GET /api/github/specs/:specId/pipeline."
+    },
+    {
+      "type": "direct",
+      "file": "web/src/api/github/index.ts",
+      "ab_file": null,
+      "description": "Exported getSpecPipeline function and PipelineDetail, PipelineState, PipelineStepResult types."
+    }
+  ],
+  "summary": "All 438 web unit tests pass. API tests (77) pass. Fixed 2 issues: (1) auth store test isolation via cookie spy, (2) created missing useSpecPipeline hook with types and API function.",
   "next_step": "install_and_start"
 }
