@@ -1,0 +1,65 @@
+# File: api/src/services/run_executor_service.ab
+# Purpose: Handles run execution lifecycle — file writing, pipeline invocation, progress tracking
+# Dependencies: [api/src/repositories/run_repository.ab, api/src/repositories/spec_repository.ab, api/src/models/space.ab, api/src/services/github_service.ab, api/src/core/config.ab, api/src/core/errors.ab]
+
+## Overview
+Handles the execution flow for Runs: writing .spec files to disk, constructing and
+spawning the pipeline shell command, and managing the status lifecycle. Also provides
+progress tracking by inspecting GitHub branches and pipeline result files, and log
+retrieval by reading the debug.log file.
+
+## Interface
+
+### Function: execute_run(run_id: str) -> None
+  - Validates run exists and status is 'draft' or 'failed'
+  - Transitions run status to 'queued' via run_repository.update_run
+  - Fetches the Space configuration (solution_dir, pipeline_entry_point, env_activation_command, selected_repository)
+  - Validates space has solution_dir, pipeline_entry_point, and selected_repository configured
+  - Writes .spec files to {solution_dir}/specs/ for each spec in order:
+    - YAML frontmatter with id, title, depends_on (computed from position), figma (if present)
+    - Followed by spec content
+    - Overwrites existing file with same ID
+  - Constructs pipeline shell command:
+    - cd {pipeline_entry_point_dir} && {env_activation_command} && python architect/.main.py {solution_dir} --auto --spec-id={id1},{id2},{id3} 2>&1 | tee {solution_dir}/.architect/debug.log
+  - Spawns subprocess (non-blocking via subprocess.Popen)
+  - Transitions run status to 'running', records started_at timestamp
+  - Emits audit log
+
+### Function: get_run_progress(run_id: str) -> RunProgressResponse
+  - Validates run exists
+  - If run status is not 'running', returns current status with static per-spec statuses
+  - For running runs:
+    - Fetches Space configuration (selected_repository, solution_dir)
+    - Checks GitHub branches in reverse position order to find the active spec
+    - Branch naming convention: spec/{spec_id}-{safe_name}[-from-{depends_on_spec_id}]
+    - For the active spec's branch, reads {solution_dir}/.architect/pipeline_state.json
+    - If pipeline_state.json has status: "failed" → transition run to failed, stop polling
+    - If active spec is last spec, check for {solution_dir}/.architect/final_report_result.json
+    - If final_report_result.json exists → transition run to completed, record completed_at
+    - Computes per-spec status: specs before active = completed, active = active, after = pending
+  - Returns RunProgressResponse with run_status and per-spec statuses
+
+### Function: get_run_log(run_id: str) -> RunLogResponse
+  - Validates run exists
+  - Reads {solution_dir}/.architect/debug.log content from the active spec's branch
+  - If debug.log does not exist, returns empty content
+  - is_complete is true when run status is 'completed' or 'failed'
+  - Returns RunLogResponse with content string and is_complete flag
+
+## Dependencies
+- api/src/repositories/run_repository.ab — run status updates and spec fetching
+- api/src/repositories/spec_repository.ab — spec content retrieval for file writing
+- api/src/models/space.ab — Space model for configuration fields
+- api/src/services/github_service.ab — branch checking and file reading on branches
+- api/src/core/config.ab — configuration access
+- api/src/core/errors.ab — ResourceNotFoundError, ValidationDomainError
+
+## Implementation Notes
+- Uses subprocess.Popen for non-blocking process execution
+- The pipeline_entry_point_dir is the parent directory of the pipeline_entry_point path
+- spec file YAML frontmatter includes: id, title, depends_on (spec_id of previous position or null), figma entries
+- Branch checking uses github_service to list/check branches on the connected repository
+- pipeline_state.json fields: status ("in_progress" or "failed"), step, spec_id, spec_name
+- Debug.log is read from the active spec's branch via github_service file reading
+- Duration is computed from debug.log file created datetime and last modified datetime
+- Audit logging at service layer per Flask conventions

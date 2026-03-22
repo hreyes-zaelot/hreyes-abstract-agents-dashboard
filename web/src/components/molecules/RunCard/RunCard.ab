@@ -1,0 +1,75 @@
+# File: web/src/components/molecules/RunCard/RunCard.ab
+# Purpose: Run card molecule for the runs list
+# Dependencies: [web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Button/Button.ab, web/src/api/runs/types.ab]
+
+## Overview
+A molecule component that displays a single run as a card in the runs list. Shows
+run name, status indicator (Chip), spec count, created date, and duration. Includes
+a play button for draft/failed runs and an active indicator for running runs.
+
+## Interface
+
+### Props
+  - run: RunListItem — the run data to display
+  - onCardClick: (runId: string) => void — called when the card body is clicked
+  - onPlay: (runId: string) => void — called when the play button is clicked
+  - isPlayDisabled: boolean — whether the play button is disabled
+  - disabledTooltip?: string — tooltip text explaining why play is disabled
+
+### Named Exports
+  - RunCard
+  - RunCardProps (TypeScript interface)
+
+## Dependencies
+- web/src/components/atoms/Chip/Chip.ab — use Chip for status indicator
+- web/src/components/atoms/Typography/Body.ab — for run name
+- web/src/components/atoms/Typography/Label.ab — for spec count, date, duration
+- web/src/components/atoms/Button/Button.ab — for play button
+- web/src/api/runs/types.ab — RunListItem, RunStatus types
+
+## Implementation Notes
+- Client component — `'use client'` directive
+- Named arrow function export
+- `data-testid="run-card"`
+- Card is a clickable container — onClick calls onCardClick(run.id)
+
+### Status-to-Chip Variant Mapping
+  - draft → status="backlog" (neutral appearance)
+  - queued → status="pending" (neutral with waiting connotation)
+  - running → status="in_progress" (active/animated)
+  - completed → status="done" (success)
+  - failed → status="failure" (error)
+
+### Layout
+- Horizontal flex container
+- Left section: run name (Body), status Chip, spec count (Label: "{n} specs"), created date (Label), duration (Label)
+- Right section: play button or active indicator
+- Padding: `--spacing-4` all sides
+- Gap between left elements: `--spacing-3`
+- Border: 1px solid `--color-neutral-200`
+- Border radius: `--radius-lg`
+- Hover: border color transitions to `--color-neutral-300`
+- Background: white
+
+### Play Button
+- Visible when run status is 'draft' or 'failed'
+- Uses a play icon (triangle)
+- onClick calls onPlay(run.id) with event.stopPropagation() to prevent card click
+- Disabled when isPlayDisabled is true
+- When disabled, shows tooltip on hover with disabledTooltip text
+
+### Active Indicator
+- Visible when run status is 'running'
+- Replaces the play button position
+- Visual indicator suggesting ongoing work (animated dot or spinner)
+
+### Duration Display
+- Not shown if run has never been executed (no started_at)
+- For running runs: live counter from started_at to now
+- For completed/failed runs: static duration from started_at to completed_at
+- Formatted as human-readable (e.g., "3m 42s")
+
+## Examples
+- RunCard with draft run showing play button
+- RunCard with running run showing active indicator
+- RunCard with completed run showing final duration

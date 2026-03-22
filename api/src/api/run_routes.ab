@@ -1,0 +1,77 @@
+# File: api/src/api/run_routes.ab
+# Purpose: Flask Blueprint for run endpoints
+# Dependencies: [api/src/services/run_service.ab, api/src/services/run_executor_service.ab, api/src/schemas/run.ab]
+
+## Overview
+Defines the run Blueprint with protected endpoints for creating, listing, viewing,
+updating, deleting, and executing runs. All endpoints require JWT authentication.
+Handlers are thin — parse, validate, delegate, return.
+
+## Interface
+
+### Blueprint: run_bp
+URL prefix: applied when registered (see routes.ab)
+
+### Endpoint: POST ''
+  - Protected by @jwt_required()
+  - Parses request JSON body as CreateRunRequest schema
+  - Gets owner_id from get_jwt_identity()
+  - Reads space_id from the X-Space-Id request header
+  - Calls run_service.create_run(owner_id, data, space_id)
+  - Returns serialized RunDetailResponse with HTTP 201
+
+### Endpoint: GET ''
+  - Protected by @jwt_required()
+  - Reads space_id from the X-Space-Id request header
+  - Reads optional cursor (string) and limit (int, default 20) from query params
+  - Calls run_service.list_runs(space_id, cursor, limit)
+  - Returns serialized list of RunListItemResponse with HTTP 200
+
+### Endpoint: GET '/available-specs'
+  - Protected by @jwt_required()
+  - Reads space_id from the X-Space-Id request header
+  - Calls run_service.list_available_specs(space_id)
+  - Returns JSON array of available spec objects with HTTP 200
+
+### Endpoint: GET '/<run_id>'
+  - Protected by @jwt_required()
+  - Calls run_service.get_run(run_id)
+  - Returns serialized RunDetailResponse with HTTP 200
+
+### Endpoint: PUT '/<run_id>'
+  - Protected by @jwt_required()
+  - Parses request JSON body as UpdateRunRequest schema
+  - Calls run_service.update_run(run_id, data)
+  - Returns serialized RunDetailResponse with HTTP 200
+
+### Endpoint: DELETE '/<run_id>'
+  - Protected by @jwt_required()
+  - Calls run_service.delete_run(run_id)
+  - Returns HTTP 204
+
+### Endpoint: POST '/<run_id>/execute'
+  - Protected by @jwt_required()
+  - Calls run_executor_service.execute_run(run_id)
+  - Returns HTTP 202 (Accepted)
+
+### Endpoint: GET '/<run_id>/progress'
+  - Protected by @jwt_required()
+  - Calls run_executor_service.get_run_progress(run_id)
+  - Returns serialized RunProgressResponse with HTTP 200
+
+### Endpoint: GET '/<run_id>/log'
+  - Protected by @jwt_required()
+  - Calls run_executor_service.get_run_log(run_id)
+  - Returns serialized RunLogResponse with HTTP 200
+
+## Dependencies
+- api/src/services/run_service.ab — CRUD business logic
+- api/src/services/run_executor_service.ab — execution and progress tracking
+- api/src/schemas/run.ab — request/response schemas
+
+## Implementation Notes
+- '/available-specs' route MUST be registered BEFORE '/<run_id>' to avoid route conflicts
+- space_id is read from request.headers.get('X-Space-Id')
+- Follow the same thin-handler pattern as spec_routes.ab
+- POST execute returns 202 (Accepted) since execution is asynchronous
+- All endpoints are protected with @jwt_required()

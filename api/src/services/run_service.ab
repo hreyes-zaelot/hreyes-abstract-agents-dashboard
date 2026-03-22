@@ -1,0 +1,58 @@
+# File: api/src/services/run_service.ab
+# Purpose: Business logic for run CRUD operations
+# Dependencies: [api/src/repositories/run_repository.ab, api/src/repositories/spec_repository.ab, api/src/schemas/run.ab, api/src/core/errors.ab]
+
+## Overview
+Contains business logic for run CRUD operations. Delegates data access to the run
+repository, validates business rules (status-based editability, spec assignment
+exclusivity), constructs response schemas, and emits audit logs for write operations.
+
+## Interface
+
+### Function: create_run(owner_id: str, data: CreateRunRequest, space_id: str) -> RunDetailResponse
+  - Validates name is not empty
+  - Validates all spec_ids exist (via spec_repository.find_by_id)
+  - Validates none of the spec_ids are assigned to other runs (via run_repository.find_spec_run_assignment)
+  - Creates Run via run_repository.create_run
+  - Sets run specs via run_repository.set_run_specs
+  - Emits audit log at info level
+  - Returns RunDetailResponse with ordered specs and dependency labels
+
+### Function: list_runs(space_id: str, cursor: str | None, limit: int) -> list[RunListItemResponse]
+  - Delegates to run_repository.list_by_space
+  - Maps each Run model to RunListItemResponse with spec_count from len(run.specs)
+
+### Function: get_run(run_id: str) -> RunDetailResponse
+  - Fetches run by ID via run_repository.find_by_id
+  - Raises ResourceNotFoundError if not found
+  - Returns RunDetailResponse with ordered specs, titles, and dependency labels
+
+### Function: update_run(run_id: str, data: UpdateRunRequest) -> RunDetailResponse
+  - Fetches run, validates status is 'draft' or 'failed' (raises error otherwise)
+  - If data.name provided, updates run name
+  - If data.spec_ids provided, validates spec exclusivity for new specs, then sets run specs
+  - Emits audit log at info level
+  - Returns updated RunDetailResponse
+
+### Function: delete_run(run_id: str) -> None
+  - Fetches run, validates status is 'draft' or 'failed' (raises error otherwise)
+  - Soft-deletes run via run_repository.soft_delete_run
+  - Emits audit log at info level
+
+### Function: list_available_specs(space_id: str) -> list[dict]
+  - Gets all specs in the space (via spec_repository.list_by_owner with space_id)
+  - Filters out specs that are assigned to any non-deleted run
+  - Returns list of dicts with id and title for each available spec
+
+## Dependencies
+- api/src/repositories/run_repository.ab — run CRUD and spec assignment functions
+- api/src/repositories/spec_repository.ab — spec existence validation
+- api/src/schemas/run.ab — request/response schemas
+- api/src/core/errors.ab — ResourceNotFoundError, ValidationDomainError
+
+## Implementation Notes
+- Audit logging at service layer per Flask conventions
+- Status validation: only draft/failed runs can be edited or deleted
+- Spec exclusivity: a spec assigned to run A cannot be added to run B
+- When building RunDetailResponse, compute depends_on_spec_id and depends_on_spec_title from position order
+- list_available_specs returns specs not assigned to any active run in the space

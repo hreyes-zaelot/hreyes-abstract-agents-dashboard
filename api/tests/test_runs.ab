@@ -1,0 +1,110 @@
+# File: api/tests/test_runs.ab
+# Purpose: Integration tests for run endpoints
+# Dependencies: [api/src/api/run_routes.ab, api/src/models/run.ab, api/src/models/run_spec.ab]
+
+## Overview
+Integration tests for run endpoints using Flask test client + pytest. Covers CRUD
+operations, execution trigger, available specs endpoint, and business rule validation.
+
+## Test Cases
+
+### Create Run
+- Test: Create run with valid name and spec IDs
+  - Given: Authenticated user with a space containing specs
+  - When: POST /api/runs with name and spec_ids, X-Space-Id header
+  - Then: Returns 201 with RunDetailResponse, status is 'draft', specs in order
+
+- Test: Create run with missing name returns 422
+  - Given: Authenticated user
+  - When: POST /api/runs with empty name
+  - Then: Returns 422 validation error
+
+- Test: Create run with invalid spec IDs returns 400
+  - Given: Authenticated user
+  - When: POST /api/runs with non-existent spec IDs
+  - Then: Returns 400 with error message
+
+- Test: Create run with spec already in another run returns 400
+  - Given: Spec already assigned to an existing run
+  - When: POST /api/runs with that spec_id
+  - Then: Returns 400 with spec exclusivity error
+
+### List Runs
+- Test: List runs returns empty array when no runs exist
+  - Given: Authenticated user with space
+  - When: GET /api/runs with X-Space-Id header
+  - Then: Returns 200 with empty array
+
+- Test: List runs returns runs scoped to space
+  - Given: Runs exist in two different spaces
+  - When: GET /api/runs with specific space ID
+  - Then: Returns only runs belonging to that space
+
+- Test: List runs ordered by created_at DESC
+  - Given: Multiple runs in the space
+  - When: GET /api/runs
+  - Then: Runs ordered most recent first
+
+### Get Run Detail
+- Test: Get run by ID returns full detail with ordered specs
+  - Given: Run with specs
+  - When: GET /api/runs/<run_id>
+  - Then: Returns 200 with RunDetailResponse including specs with dependency labels
+
+### Update Run
+- Test: Update run name for draft run
+  - Given: Draft run
+  - When: PUT /api/runs/<run_id> with new name
+  - Then: Returns 200 with updated name
+
+- Test: Update run specs reorders correctly
+  - Given: Draft run with specs
+  - When: PUT /api/runs/<run_id> with reordered spec_ids
+  - Then: Specs have updated positions and dependency labels
+
+- Test: Update running run returns 400
+  - Given: Run with status 'running'
+  - When: PUT /api/runs/<run_id>
+  - Then: Returns 400 error
+
+### Delete Run
+- Test: Delete draft run succeeds
+  - Given: Draft run
+  - When: DELETE /api/runs/<run_id>
+  - Then: Returns 204, run is soft-deleted, specs become available
+
+- Test: Delete failed run succeeds
+  - Given: Failed run
+  - When: DELETE /api/runs/<run_id>
+  - Then: Returns 204
+
+- Test: Delete running run returns 400
+  - Given: Running run
+  - When: DELETE /api/runs/<run_id>
+  - Then: Returns 400 error
+
+### Execute Run
+- Test: Execute draft run transitions to queued
+  - Given: Draft run with specs, space with solution_dir and pipeline_entry_point
+  - When: POST /api/runs/<run_id>/execute
+  - Then: Returns 202, run status becomes 'queued'
+
+- Test: Execute run without solution_dir returns 400
+  - Given: Draft run, space without solution_dir
+  - When: POST /api/runs/<run_id>/execute
+  - Then: Returns 400 with missing config error
+
+### Available Specs
+- Test: Available specs excludes specs assigned to runs
+  - Given: Space with specs, some assigned to runs
+  - When: GET /api/runs/available-specs with X-Space-Id header
+  - Then: Returns only unassigned specs
+
+## Test Framework
+pytest + Flask test client
+
+## Notes
+- Follow test_specs.ab patterns with conftest fixtures
+- Use authenticated test client with JWT token
+- Set X-Space-Id header on all requests
+- Create test specs and spaces in fixtures

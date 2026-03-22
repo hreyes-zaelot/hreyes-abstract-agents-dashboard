@@ -1,0 +1,17 @@
+# File: web/src/components/molecules/RunCard/index.ab
+# Purpose: Barrel export for RunCard molecule
+# Dependencies: [web/src/components/molecules/RunCard/RunCard.ab]
+
+## Overview
+Re-exports the RunCard component and its props type.
+
+## Interface
+### Named Exports (re-exported)
+- RunCard
+- RunCardProps
+
+## Dependencies
+- web/src/components/molecules/RunCard/RunCard.ab
+
+## Implementation Notes
+- Pure re-export file

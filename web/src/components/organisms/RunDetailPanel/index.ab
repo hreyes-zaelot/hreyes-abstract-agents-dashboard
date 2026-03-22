@@ -1,0 +1,17 @@
+# File: web/src/components/organisms/RunDetailPanel/index.ab
+# Purpose: Barrel export for RunDetailPanel organism
+# Dependencies: [web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab]
+
+## Overview
+Re-exports the RunDetailPanel component and its props type.
+
+## Interface
+### Named Exports (re-exported)
+- RunDetailPanel
+- RunDetailPanelProps
+
+## Dependencies
+- web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab
+
+## Implementation Notes
+- Pure re-export file

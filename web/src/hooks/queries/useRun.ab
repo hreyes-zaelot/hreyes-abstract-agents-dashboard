@@ -1,0 +1,24 @@
+# File: web/src/hooks/queries/useRun.ab
+# Purpose: TanStack Query hook for fetching a single run by ID
+# Dependencies: [web/src/api/runs/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch a single run by ID,
+including its ordered specs with dependency labels.
+
+## Interface
+
+### Hook: useRun(runId: string | null)
+Returns: UseQueryResult with RunDetail
+
+## Dependencies
+- web/src/api/runs/index.ab — getRun API function, RunDetail type
+
+## Implementation Notes
+- Uses useQuery with queryKey ['runs', runId]
+- queryFn calls getRun(runId!)
+- enabled: only when runId is truthy
+- Returns RunDetail with ordered specs
+
+## Examples
+# const { data: run } = useRun(selectedRunId)

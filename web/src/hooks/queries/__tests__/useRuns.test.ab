@@ -1,0 +1,29 @@
+# File: web/src/hooks/queries/__tests__/useRuns.test.ab
+# Purpose: Unit tests for useRuns hook
+# Dependencies: [web/src/hooks/queries/useRuns.ab]
+
+## Overview
+Unit tests for the useRuns hook.
+
+## Test Cases
+- Test: Fetches runs on mount
+  - Given: Hook is rendered with a query client wrapper
+  - When: The hook initializes
+  - Then: getRuns API function is called
+
+- Test: Includes space ID in query key
+  - Given: Active space is set
+  - When: Space changes
+  - Then: Query refetches with new space context
+
+- Test: Returns empty array when no runs
+  - Given: API returns empty array
+  - When: Data resolves
+  - Then: data is an empty array
+
+## Test Framework
+Vitest + React Testing Library (renderHook)
+
+## Notes
+- Mock getRuns API function with vi.mock
+- Follow useSpaces.test.ab pattern

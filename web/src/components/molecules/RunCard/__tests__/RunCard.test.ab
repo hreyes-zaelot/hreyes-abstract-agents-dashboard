@@ -1,0 +1,59 @@
+# File: web/src/components/molecules/RunCard/__tests__/RunCard.test.ab
+# Purpose: Unit tests for RunCard molecule
+# Dependencies: [web/src/components/molecules/RunCard/RunCard.ab]
+
+## Overview
+Unit tests for the RunCard component.
+
+## Test Cases
+- Test: Renders run name, status chip, spec count, and created date
+  - Given: RunCard is mounted with a draft run
+  - When: The DOM is inspected
+  - Then: Name, status, spec count label, and date are visible
+
+- Test: Play button visible for draft status
+  - Given: RunCard with status 'draft'
+  - When: The DOM is inspected
+  - Then: Play button is present
+
+- Test: Play button visible for failed status
+  - Given: RunCard with status 'failed'
+  - When: The DOM is inspected
+  - Then: Play button is present
+
+- Test: Play button hidden for running status
+  - Given: RunCard with status 'running'
+  - When: The DOM is inspected
+  - Then: Play button is not present, active indicator is shown
+
+- Test: Play button hidden for completed status
+  - Given: RunCard with status 'completed'
+  - When: The DOM is inspected
+  - Then: Play button is not present
+
+- Test: Play button hidden for queued status
+  - Given: RunCard with status 'queued'
+  - When: The DOM is inspected
+  - Then: Play button is not present
+
+- Test: Card click fires onCardClick
+  - Given: RunCard is mounted
+  - When: User clicks the card body
+  - Then: onCardClick is called with run.id
+
+- Test: Play click fires onPlay without bubbling
+  - Given: RunCard is mounted with draft run
+  - When: User clicks the play button
+  - Then: onPlay is called with run.id, onCardClick is NOT called
+
+- Test: Duration displays when run has started_at
+  - Given: RunCard with started_at and completed_at
+  - When: The DOM is inspected
+  - Then: Duration label is visible with formatted time
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use userEvent for click interactions
+- Mock props with vi.fn()

@@ -1,0 +1,27 @@
+# File: web/src/hooks/queries/useRunLog.ab
+# Purpose: TanStack Query hook for fetching run log content
+# Dependencies: [web/src/api/runs/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch pipeline debug.log content
+for a run. Polls every 5 seconds when the run is actively running and the log modal
+is open.
+
+## Interface
+
+### Hook: useRunLog(runId: string | null, isRunning: boolean, isModalOpen: boolean)
+Returns: UseQueryResult with RunLogResponse
+
+## Dependencies
+- web/src/api/runs/index.ab — getRunLog API function, RunLogResponse type
+
+## Implementation Notes
+- Uses useQuery with queryKey ['run-log', runId]
+- queryFn calls getRunLog(runId!)
+- enabled: only when runId is truthy and isModalOpen is true
+- refetchInterval: 5000 (5 seconds) when isRunning is true and isModalOpen is true, false otherwise
+- Returns log content string and is_complete flag
+- Connection resilience: if polling fails, retries on next interval — no log lines lost because backend reads full file
+
+## Examples
+# const { data: log } = useRunLog(runId, run?.status === 'running', isLogModalOpen)

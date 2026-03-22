@@ -1,0 +1,26 @@
+# File: web/src/hooks/queries/useRuns.ab
+# Purpose: TanStack Query hook for fetching runs list
+# Dependencies: [web/src/api/runs/index.ab, web/src/store/space.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch the list of runs in the
+active space.
+
+## Interface
+
+### Hook: useRuns
+Returns: UseQueryResult with RunListItem[]
+
+## Dependencies
+- web/src/api/runs/index.ab — getRuns API function, RunListItem type
+- web/src/store/space.ab — useSpaceStore for activeSpace.id
+
+## Implementation Notes
+- Uses useQuery with queryKey ['runs', activeSpace?.id]
+- queryFn calls getRuns()
+- Including activeSpace.id in query key ensures switching spaces triggers refetch
+- The fetch wrapper automatically includes X-Space-Id header
+- Follow useSpecs.ab pattern
+
+## Examples
+# const { data, isPending, isError } = useRuns()

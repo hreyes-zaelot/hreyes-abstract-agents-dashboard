@@ -1,0 +1,48 @@
+meta:
+  type: types
+  name: Runs API types
+  description: TypeScript type definitions for the Run domain. Wire format uses snake_case.
+
+types:
+  RunStatus:
+    union: "'draft' | 'queued' | 'running' | 'completed' | 'failed'"
+
+  SpecStatus:
+    union: "'completed' | 'active' | 'failed' | 'pending'"
+
+  RunSpecItem:
+    spec_id: string
+    spec_title: string
+    position: number
+    depends_on_spec_id: string | null
+    depends_on_spec_title: string | null
+    status: SpecStatus | null
+
+  RunListItem:
+    id: string
+    name: string
+    status: RunStatus
+    spec_count: number
+    created_at: string (ISO 8601 datetime)
+    started_at: string | null
+    completed_at: string | null
+
+  RunDetail:
+    extends: RunListItem
+    specs: RunSpecItem[]
+
+  CreateRunRequest:
+    name: string
+    spec_ids: string[]
+
+  UpdateRunRequest:
+    name?: string
+    spec_ids?: string[]
+
+  RunProgressResponse:
+    run_status: RunStatus
+    specs: Array<{ spec_id: string; status: SpecStatus | null }>
+
+  RunLogResponse:
+    content: string
+    is_complete: boolean

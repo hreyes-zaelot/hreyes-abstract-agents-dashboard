@@ -1,0 +1,34 @@
+# File: web/src/hooks/mutations/__tests__/useRunActions.test.ab
+# Purpose: Unit tests for run mutation hooks
+# Dependencies: [web/src/hooks/mutations/useRunActions.ab]
+
+## Overview
+Unit tests for useCreateRun, useUpdateRun, useDeleteRun, and useExecuteRun mutation hooks.
+
+## Test Cases
+- Test: useCreateRun invalidates queries on success
+  - Given: Create mutation succeeds
+  - When: onSuccess fires
+  - Then: ['runs'] and ['available-specs'] queries are invalidated
+
+- Test: useUpdateRun invalidates queries on success
+  - Given: Update mutation succeeds
+  - When: onSuccess fires
+  - Then: ['runs'], ['runs', id], and ['available-specs'] queries are invalidated
+
+- Test: useDeleteRun invalidates queries on success
+  - Given: Delete mutation succeeds
+  - When: onSuccess fires
+  - Then: ['runs'] and ['available-specs'] queries are invalidated
+
+- Test: useExecuteRun invalidates queries on success
+  - Given: Execute mutation succeeds
+  - When: onSuccess fires
+  - Then: ['runs'] and ['runs', id] queries are invalidated
+
+## Test Framework
+Vitest + React Testing Library (renderHook)
+
+## Notes
+- Follow useSpaceActions.test.ab pattern
+- Mock API functions with vi.mock

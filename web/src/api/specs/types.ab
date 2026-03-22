@@ -21,6 +21,7 @@ types:
     owner_id: string
     branch_name: string | null
     space_id: string | null
+    run_id: string | null
 
   FigmaRef:
     name: string

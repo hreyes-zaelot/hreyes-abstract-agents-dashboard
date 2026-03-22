@@ -1,0 +1,92 @@
+# File: web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab
+# Purpose: Run detail slide-in panel organism
+# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Button/Button.ab, web/src/hooks/queries/useRun.ab, web/src/hooks/queries/useRunProgress.ab, web/src/hooks/queries/useAvailableSpecs.ab, web/src/hooks/mutations/useRunActions.ab, web/src/api/runs/types.ab]
+
+## Overview
+An organism that displays run details in a slide-in panel. Adapts content based on run
+status. Supports edit mode for draft/failed runs where the user can rename, add/remove
+specs, and reorder specs. Uses SidePanel molecule for slide-in behavior.
+
+## Interface
+
+### Props
+  - runId: string | null — the run to display (null = panel closed)
+  - onClose: () => void — called when the panel should close
+  - onViewLog: () => void — called when user clicks "View Log"
+  - onPlay: (runId: string) => void — called when user clicks play button
+  - isPlayDisabled: boolean — whether the play button is disabled
+  - disabledTooltip?: string — tooltip for disabled play button
+
+### Named Exports
+  - RunDetailPanel
+  - RunDetailPanelProps (TypeScript interface)
+
+## Dependencies
+- web/src/components/molecules/SidePanel/SidePanel.ab — use SidePanel with variant='half'
+- web/src/components/atoms/Chip/Chip.ab — for status indicator
+- web/src/components/atoms/Typography/H2.ab — for run name in header
+- web/src/components/atoms/Typography/Body.ab — for spec titles and labels
+- web/src/components/atoms/Typography/Label.ab — for dependency labels, duration
+- web/src/components/atoms/Button/Button.ab — for Edit, Play, View Log, Save, Cancel buttons
+- web/src/hooks/queries/useRun.ab — useRun for fetching run detail
+- web/src/hooks/queries/useRunProgress.ab — useRunProgress for per-spec progress
+- web/src/hooks/queries/useAvailableSpecs.ab — useAvailableSpecs for edit mode
+- web/src/hooks/mutations/useRunActions.ab — useUpdateRun, useExecuteRun
+- web/src/api/runs/types.ab — RunDetail, RunSpecItem, RunStatus, SpecStatus types
+
+## Implementation Notes
+- Client component — `'use client'` directive
+- data-testid="run-detail-panel"
+- SidePanel isOpen = runId !== null, variant='half'
+
+### Hook Ordering
+- All hooks must be called before any conditional return
+
+### Header
+- Run name (H2)
+- Status Chip with variant mapped from RunStatus (same mapping as RunCard)
+- Duration label (if started): formatted from started_at/completed_at or live counter
+- Close button (X) on right side
+- Edit button: visible when status is 'draft' or 'failed' and NOT in edit mode
+- Play button: visible when status is 'draft' or 'failed', with isPlayDisabled/disabledTooltip
+
+### Specs Section
+- Section label "Specs" (Body weight="medium")
+- Ordered list of specs from useRun data
+- Each spec shows:
+  - Position number (1, 2, 3, ...)
+  - Spec title (Body)
+  - Dependency label (Label, muted): "depends on: [title]" or "no dependency"
+  - Per-spec status indicator: Chip with appropriate status variant
+    - completed → status="done"
+    - active → status="in_progress"
+    - failed → status="failure"
+    - pending → status="pending"
+
+### Status-Specific Content
+
+**Draft**: specs list + edit button + play button, no log viewer, no duration
+**Queued**: specs list + message "Waiting to start...", no log, no duration
+**Running**: specs list with live progress + View Log button + live duration
+**Completed**: specs list all completed + View Log button + final duration
+**Failed**: specs list with partial progress + View Log + edit + play
+
+### Edit Mode
+- State: isEditMode (boolean), editName (string), editSpecIds (string[])
+- Triggered by clicking Edit button
+- Run name becomes an editable text input (InputField)
+- Specs list shows:
+  - Drag handles for reordering
+  - Position numbers
+  - Spec titles
+  - Auto-computed dependency labels
+  - Remove buttons (x) per spec
+- "Add Specs" section below: shows available specs from useAvailableSpecs
+  - Each available spec has a selectable action (checkbox/add button)
+  - Selecting adds to end of edit list
+- Footer: Cancel (discards changes, returns to read-only) + Save (calls useUpdateRun)
+- Save is disabled while mutation isPending
+
+### View Log Button
+- Visible when status is 'running', 'completed', or 'failed'
+- onClick calls onViewLog prop

@@ -1,0 +1,54 @@
+# File: web/src/app/(app)/runs/page.test.ab
+# Purpose: Unit tests for the Runs Dashboard page
+# Dependencies: [web/src/app/(app)/runs/page.ab]
+
+## Overview
+Unit tests for the Runs Dashboard page component.
+
+## Test Cases
+- Test: Renders heading "Runs"
+  - Given: Page is mounted
+  - When: The DOM is inspected
+  - Then: An H1 with text "Runs" is present
+
+- Test: Shows create run button
+  - Given: Page is mounted
+  - When: The DOM is inspected
+  - Then: A button with text "Create Run" is present
+
+- Test: Renders run cards when runs exist
+  - Given: useRuns returns a list of runs
+  - When: Data resolves
+  - Then: RunCard components are rendered for each run
+
+- Test: Shows empty state when no runs
+  - Given: useRuns returns empty array
+  - When: Data resolves
+  - Then: Empty state message is visible with Create Run button
+
+- Test: Opens create panel on button click
+  - Given: Page is mounted
+  - When: User clicks "Create Run" button
+  - Then: CreateRunPanel is rendered with isOpen=true
+
+- Test: Opens detail panel on card click
+  - Given: Runs are rendered
+  - When: User clicks a run card
+  - Then: RunDetailPanel is rendered with the selected runId
+
+- Test: Play button triggers execution
+  - Given: Draft run card is rendered
+  - When: User clicks the play button
+  - Then: useExecuteRun mutation is called
+
+- Test: Play button disabled when missing config
+  - Given: Space lacks solution_dir
+  - When: Page renders
+  - Then: Play button is disabled with tooltip
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock useRuns, useRunProgress, useGitHubConnection hooks
+- Follow specs/page.test.ab pattern

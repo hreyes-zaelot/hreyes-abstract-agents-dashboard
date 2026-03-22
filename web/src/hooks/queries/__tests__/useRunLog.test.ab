@@ -1,0 +1,33 @@
+# File: web/src/hooks/queries/__tests__/useRunLog.test.ab
+# Purpose: Unit tests for useRunLog hook
+# Dependencies: [web/src/hooks/queries/useRunLog.ab]
+
+## Overview
+Unit tests for the useRunLog hook.
+
+## Test Cases
+- Test: Fetches log content when modal is open
+  - Given: Hook is rendered with isModalOpen true
+  - When: Data resolves
+  - Then: getRunLog API function is called
+
+- Test: Polls when running and modal open
+  - Given: isRunning true, isModalOpen true
+  - When: refetchInterval is evaluated
+  - Then: Polling interval is 5000ms
+
+- Test: Stops polling when not running
+  - Given: isRunning false
+  - When: refetchInterval is evaluated
+  - Then: Polling is disabled
+
+- Test: Disabled when modal is closed
+  - Given: isModalOpen false
+  - When: Hook initializes
+  - Then: No API call is made
+
+## Test Framework
+Vitest + React Testing Library (renderHook)
+
+## Notes
+- Mock getRunLog API function with vi.mock

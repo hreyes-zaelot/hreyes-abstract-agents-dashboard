@@ -1,0 +1,48 @@
+# File: web/src/hooks/mutations/useRunActions.ab
+# Purpose: TanStack Query mutation hooks for run operations
+# Dependencies: [web/src/api/runs/index.ab]
+
+## Overview
+Mutation hooks for run create, update, delete, and execute operations. Each hook
+invalidates the appropriate query keys on success.
+
+## Interface
+
+### Hook: useCreateRun()
+Returns: UseMutationResult for creating a run
+
+### Hook: useUpdateRun()
+Returns: UseMutationResult for updating a run
+
+### Hook: useDeleteRun()
+Returns: UseMutationResult for deleting a run
+
+### Hook: useExecuteRun()
+Returns: UseMutationResult for triggering run execution
+
+## Dependencies
+- web/src/api/runs/index.ab — createRun, updateRun, deleteRun, executeRun API functions
+- @tanstack/react-query — useMutation, useQueryClient
+
+## Implementation Notes
+
+### useCreateRun
+- Uses useMutation with mutationFn calling createRun(payload)
+- onSuccess: invalidates ['runs'] and ['available-specs'] query keys
+
+### useUpdateRun
+- Uses useMutation with mutationFn calling updateRun(id, payload)
+- The mutation variable is an object { id: string, body: UpdateRunRequest }
+- onSuccess: invalidates ['runs'], ['runs', id], and ['available-specs'] query keys
+
+### useDeleteRun
+- Uses useMutation with mutationFn calling deleteRun(id)
+- onSuccess: invalidates ['runs'] and ['available-specs'] query keys
+
+### useExecuteRun
+- Uses useMutation with mutationFn calling executeRun(id)
+- onSuccess: invalidates ['runs'] and ['runs', id] query keys
+
+## Examples
+# const { mutateAsync: create } = useCreateRun()
+# const { mutateAsync: execute } = useExecuteRun()

@@ -1,0 +1,45 @@
+# File: web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.ab
+# Purpose: Unit tests for LogViewerModal organism
+# Dependencies: [web/src/components/organisms/LogViewerModal/LogViewerModal.ab]
+
+## Overview
+Unit tests for the LogViewerModal component.
+
+## Test Cases
+- Test: Renders log content in monospace block
+  - Given: Modal is open with log data
+  - When: The DOM is inspected
+  - Then: Log text is visible in a pre/code block
+
+- Test: Auto-scrolls to bottom on new content
+  - Given: Modal is open, auto-scroll enabled
+  - When: Log content updates
+  - Then: Scroll position is at bottom
+
+- Test: Jump to latest button appears on manual scroll up
+  - Given: Modal is open with content
+  - When: User scrolls up
+  - Then: "Jump to latest" button becomes visible
+
+- Test: Jump to latest scrolls to bottom
+  - Given: "Jump to latest" button is visible
+  - When: User clicks it
+  - Then: Scroll position moves to bottom, button disappears
+
+- Test: Close button fires onClose
+  - Given: Modal is open
+  - When: User clicks close button
+  - Then: onClose callback is called
+
+- Test: Dialog opens/closes with showModal/close
+  - Given: isOpen transitions from false to true
+  - When: Effect runs
+  - Then: dialog.showModal() is called
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock useRunLog hook
+- Use dialog element testing patterns
+- Mock scrollTo and scroll properties for auto-scroll tests

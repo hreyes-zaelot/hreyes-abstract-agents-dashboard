@@ -1,0 +1,17 @@
+# File: web/src/components/organisms/LogViewerModal/index.ab
+# Purpose: Barrel export for LogViewerModal organism
+# Dependencies: [web/src/components/organisms/LogViewerModal/LogViewerModal.ab]
+
+## Overview
+Re-exports the LogViewerModal component and its props type.
+
+## Interface
+### Named Exports (re-exported)
+- LogViewerModal
+- LogViewerModalProps
+
+## Dependencies
+- web/src/components/organisms/LogViewerModal/LogViewerModal.ab
+
+## Implementation Notes
+- Pure re-export file

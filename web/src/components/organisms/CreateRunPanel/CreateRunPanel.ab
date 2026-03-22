@@ -1,0 +1,85 @@
+# File: web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab
+# Purpose: Create run slide-in panel organism
+# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/molecules/InputField/InputField.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/hooks/queries/useAvailableSpecs.ab, web/src/hooks/mutations/useRunActions.ab, web/src/api/runs/types.ab, web/src/api/specs/types.ab]
+
+## Overview
+An organism that provides a form for creating a new run. Renders inside a SidePanel
+with half-width variant. Contains a name input, available specs list with checkboxes,
+a selected specs ordered list with drag-reorder and dependency labels, and action buttons.
+
+## Interface
+
+### Props
+  - isOpen: boolean — controls panel visibility
+  - onClose: () => void — called when the panel should close
+
+### Named Exports
+  - CreateRunPanel
+  - CreateRunPanelProps (TypeScript interface)
+
+## Dependencies
+- web/src/components/molecules/SidePanel/SidePanel.ab — use SidePanel with variant='half'
+- web/src/components/molecules/InputField/InputField.ab — for name input
+- web/src/components/atoms/Button/Button.ab — for Cancel and Create actions
+- web/src/components/atoms/Typography/Body.ab — for spec titles and section labels
+- web/src/components/atoms/Typography/Label.ab — for dependency labels and spec IDs
+- web/src/hooks/queries/useAvailableSpecs.ab — for fetching available specs
+- web/src/hooks/mutations/useRunActions.ab — useCreateRun for the mutation
+- web/src/api/runs/types.ab — CreateRunRequest type
+- web/src/api/specs/types.ab — SpecListItem type
+
+## Implementation Notes
+- Client component — `'use client'` directive
+- data-testid="create-run-panel"
+
+### Hook Ordering
+- All hooks (useState for name, selectedSpecs, useAvailableSpecs, useCreateRun) must be called before any conditional return
+
+### Panel Control
+- SidePanel isOpen = isOpen prop
+- SidePanel onClose = onClose prop
+- SidePanel variant = 'half'
+- SidePanel title = "Create Run"
+
+### Name Field
+- InputField: name="run-name", label="Name", type="text"
+- data-testid="create-run-name"
+
+### Available Specs Section
+- Section label "Specs" (Body weight="medium")
+- List of available specs from useAvailableSpecs
+- Each shows: checkbox/add button, spec title (Body), spec ID (Label, muted)
+- Selecting a spec moves it from available to selected list
+- data-testid="create-run-available-specs"
+
+### Selected Specs Section
+- Section label "Selected Specs (Execution Order)" (Body weight="medium")
+- State: selectedSpecs is an array of { id: string, title: string } objects
+- Each selected spec shows:
+  - Drag handle for reordering
+  - Position number (1, 2, 3, ...)
+  - Spec title (Body)
+  - Auto-computed dependency label (Label, muted): "depends on: [title of previous]" or "no dependency"
+  - Remove button (x) — removes spec back to available list
+- data-testid="create-run-selected-specs"
+
+### Drag-and-Drop Reordering
+- Dragging a spec to a new position updates:
+  - Position numbers
+  - Dependency labels (auto-recomputed from new order)
+
+### Removing a Spec
+- Clicking remove moves spec back to available list
+- Remaining specs' positions and dependency labels are recomputed
+
+### Action Buttons
+- Layout: horizontal flex at bottom of panel
+- **Cancel**: Button variant="secondary", onClick calls onClose. data-testid="create-run-cancel"
+- **Create**: Button variant="primary". data-testid="create-run-submit"
+  - Disabled when: name is empty OR no specs selected OR useCreateRun isPending
+  - Shows loading state when isPending
+
+### Form Submission
+- On create: calls useCreateRun.mutateAsync with { name, spec_ids: selectedSpecs.map(s => s.id) }
+- On success: reset name, selectedSpecs state, call onClose
+- On error: display error message below form fields

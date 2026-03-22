@@ -1,0 +1,40 @@
+# File: api/src/models/run_spec.ab
+# Purpose: SQLAlchemy ORM model for the run_specs join table
+# Dependencies: [api/src/core/database.ab, api/src/models/run.ab, api/src/models/spec.ab]
+
+## Overview
+Defines the RunSpec model representing the "run_specs" join table linking Runs to Specs
+with ordering. Inherits from Base for standard audit columns. The position determines
+the dependency chain — position N depends on position N-1.
+
+## Interface
+
+### Class: RunSpec (extends Base)
+Table name: "run_specs"
+
+Columns (in addition to inherited Base columns):
+  - run_id: String(36), FK to runs.id, not null
+  - spec_id: String(36), FK to specs.id, not null
+  - position: Integer, not null — 1-based execution order
+
+Table constraints:
+  - UniqueConstraint on (run_id, spec_id)
+  - UniqueConstraint on (run_id, position)
+  - Index on run_id
+  - Index on spec_id
+
+Relationships:
+  - run: relationship to Run, back_populates='specs'
+  - spec: relationship to Spec
+
+## Dependencies
+- api/src/core/database.ab — provides Base declarative model class
+- api/src/models/run.ab — runs table referenced by run_id FK
+- api/src/models/spec.ab — specs table referenced by spec_id FK
+
+## Implementation Notes
+- Follow the exact column declaration pattern from spec.ab
+- Constraints and indexes defined via __table_args__
+- Position is 1-based (first spec in run has position=1)
+- The dependency chain is implicit: position N depends on position N-1
+- Soft deletes are handled by the inherited deleted_at column from Base

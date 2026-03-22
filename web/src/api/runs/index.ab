@@ -1,0 +1,19 @@
+# File: web/src/api/runs/index.ab
+# Purpose: Barrel re-export for runs API module
+# Dependencies: [web/src/api/runs/runs.api.ab, web/src/api/runs/types.ab]
+
+## Overview
+Barrel file that re-exports all runs API functions and types.
+
+## Interface
+
+### Named Exports (re-exported)
+- All exports from runs.api (getRuns, getRun, createRun, updateRun, deleteRun, executeRun, getRunProgress, getRunLog, getAvailableSpecs)
+- All type exports from types (RunStatus, SpecStatus, RunSpecItem, RunListItem, RunDetail, CreateRunRequest, UpdateRunRequest, RunProgressResponse, RunLogResponse)
+
+## Dependencies
+- web/src/api/runs/runs.api.ab
+- web/src/api/runs/types.ab
+
+## Implementation Notes
+- Pure re-export file following specs/index.ab pattern

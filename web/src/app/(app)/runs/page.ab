@@ -1,0 +1,72 @@
+# File: web/src/app/(app)/runs/page.ab
+# Purpose: Runs Dashboard page at /runs route under the (app) group
+# Dependencies: [web/src/hooks/queries/useRuns.ab, web/src/hooks/queries/useRunProgress.ab, web/src/components/molecules/RunCard/RunCard.ab, web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab, web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab, web/src/components/organisms/LogViewerModal/LogViewerModal.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/H1.ab, web/src/store/space.ab, web/src/hooks/queries/useGitHubConnection.ab]
+
+## Overview
+The Runs Dashboard page. Displays a list of run cards ordered by creation date (most
+recent first), a Create Run button, and manages state for the detail panel, create panel,
+and log viewer modal.
+
+## Interface
+
+### Page Route
+  - Path: /runs (under (app) route group)
+
+### Named Export
+  - Default export: RunsPage component
+
+## Dependencies
+- web/src/hooks/queries/useRuns.ab — useRuns hook for fetching runs list
+- web/src/hooks/queries/useRunProgress.ab — useRunProgress for active run tracking
+- web/src/components/molecules/RunCard/RunCard.ab — RunCard molecule for list items
+- web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab — detail panel organism
+- web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab — create panel organism
+- web/src/components/organisms/LogViewerModal/LogViewerModal.ab — log viewer modal
+- web/src/components/atoms/Button/Button.ab — Button for Create Run action
+- web/src/components/atoms/Typography/H1.ab — H1 for page heading
+- web/src/store/space.ab — useSpaceStore for activeSpace
+- web/src/hooks/queries/useGitHubConnection.ab — useGitHubConnection for play button disabled state
+
+## Implementation Notes
+- Client component — 'use client'
+- data-testid="runs-page"
+
+### State Management
+- selectedRunId (string | null) — tracks which run's detail panel is open
+- isCreatePanelOpen (boolean) — tracks whether the Create panel is open
+- isLogModalOpen (boolean) — tracks whether the log viewer modal is open
+
+### Data Fetching
+- Read activeSpace from useSpaceStore
+- useRuns() for run list data
+- useRunProgress(selectedRunId, selectedRun?.status) for active run tracking
+- useGitHubConnection() for determining play button disabled state
+
+### Layout
+- Top section: H1 "Runs" heading + "Create Run" Button (variant="primary")
+- Below heading: RunCard list, ordered by created_at DESC
+- Each card receives: run data, onCardClick handler, onPlay handler, isPlayDisabled flag, disabledTooltip
+- isPlayDisabled: true when activeSpace lacks solution_dir, pipeline_entry_point, or selected_repository
+- disabledTooltip: message explaining which configuration is missing
+
+### Empty State
+- When runs list is empty: show message "No runs yet. Create a run to group and execute your specs." and a prominent Create Run button
+- data-testid="runs-empty-state"
+
+### Loading/Error States
+- Show loading spinner when useRuns isPending
+- Show error state with retry when useRuns isError
+
+### Handler Mapping
+- onCreateClick: sets isCreatePanelOpen to true
+- onCreatePanelClose: sets isCreatePanelOpen to false
+- onCardClick(runId): sets selectedRunId to open the detail panel
+- onDetailClose: sets selectedRunId to null
+- onPlay(runId): calls useExecuteRun mutation
+- onViewLog: sets isLogModalOpen to true
+- onLogModalClose: sets isLogModalOpen to false
+
+### Panel/Modal Rendering
+- CreateRunPanel: isOpen={isCreatePanelOpen}, onClose={onCreatePanelClose}
+- RunDetailPanel: runId={selectedRunId}, onClose={onDetailClose}, onViewLog={onViewLog}
+- LogViewerModal: isOpen={isLogModalOpen}, onClose={onLogModalClose}, runId={selectedRunId}, runStatus={selectedRun?.status}

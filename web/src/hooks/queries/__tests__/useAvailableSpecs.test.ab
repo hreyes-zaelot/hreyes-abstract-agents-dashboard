@@ -1,0 +1,23 @@
+# File: web/src/hooks/queries/__tests__/useAvailableSpecs.test.ab
+# Purpose: Unit tests for useAvailableSpecs hook
+# Dependencies: [web/src/hooks/queries/useAvailableSpecs.ab]
+
+## Overview
+Unit tests for the useAvailableSpecs hook.
+
+## Test Cases
+- Test: Fetches available specs on mount
+  - Given: Hook is rendered
+  - When: Data resolves
+  - Then: getAvailableSpecs API function is called
+
+- Test: Excludes specs assigned to runs
+  - Given: API returns only unassigned specs
+  - When: Data resolves
+  - Then: Returned specs do not include any that are assigned to runs
+
+## Test Framework
+Vitest + React Testing Library (renderHook)
+
+## Notes
+- Mock getAvailableSpecs API function with vi.mock

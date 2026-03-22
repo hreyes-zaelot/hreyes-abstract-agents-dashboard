@@ -1,6 +1,6 @@
 # File: web/src/api/index.ab
 # Purpose: Top-level API barrel re-exporting all feature modules
-# Dependencies: [web/src/api/fetch/index.ab, web/src/api/auth/index.ab, web/src/api/specs/index.ab, web/src/api/github/index.ab, web/src/api/spaces/index.ab]
+# Dependencies: [web/src/api/fetch/index.ab, web/src/api/auth/index.ab, web/src/api/specs/index.ab, web/src/api/github/index.ab, web/src/api/spaces/index.ab, web/src/api/runs/index.ab]
 
 ## Overview
 Top-level barrel file that re-exports all API feature modules.
@@ -13,6 +13,7 @@ Top-level barrel file that re-exports all API feature modules.
 - All exports from specs/index
 - All exports from github/index
 - All exports from spaces/index (getSpaces, createSpace, updateSpace, Space, etc.)
+- All exports from runs/index (getRuns, createRun, RunListItem, RunDetail, etc.)
 
 ## Dependencies
 - web/src/api/fetch/index.ab
@@ -20,6 +21,7 @@ Top-level barrel file that re-exports all API feature modules.
 - web/src/api/specs/index.ab
 - web/src/api/github/index.ab
 - web/src/api/spaces/index.ab
+- web/src/api/runs/index.ab
 
 ## Implementation Notes
 - Pure re-export file

@@ -1,0 +1,28 @@
+# File: web/src/hooks/queries/__tests__/useRun.test.ab
+# Purpose: Unit tests for useRun hook
+# Dependencies: [web/src/hooks/queries/useRun.ab]
+
+## Overview
+Unit tests for the useRun hook.
+
+## Test Cases
+- Test: Fetches run detail when runId is provided
+  - Given: Hook is rendered with a valid runId
+  - When: Data resolves
+  - Then: getRun API function is called with the runId
+
+- Test: Disabled when no runId
+  - Given: Hook is rendered with null runId
+  - When: Hook initializes
+  - Then: No API call is made
+
+- Test: Returns specs in order
+  - Given: API returns RunDetail with specs
+  - When: Data resolves
+  - Then: specs array is ordered by position
+
+## Test Framework
+Vitest + React Testing Library (renderHook)
+
+## Notes
+- Mock getRun API function with vi.mock

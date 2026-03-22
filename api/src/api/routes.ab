@@ -1,6 +1,6 @@
 # File: api/src/api/routes.ab
 # Purpose: Main API blueprint that registers all sub-blueprints and the health endpoint
-# Dependencies: [api/src/api/auth_routes.ab, api/src/api/spec_routes.ab, api/src/api/github_routes.ab, api/src/api/space_routes.ab]
+# Dependencies: [api/src/api/auth_routes.ab, api/src/api/spec_routes.ab, api/src/api/github_routes.ab, api/src/api/space_routes.ab, api/src/api/run_routes.ab]
 
 ## Overview
 Acts as the top-level API blueprint aggregator. Registers all feature-specific
@@ -20,12 +20,14 @@ URL prefix: applied when registered in app.ab
   - spec_bp registered under /specs prefix
   - github_bp registered under /github prefix
   - space_bp registered under /spaces prefix
+  - run_bp registered under /runs prefix
 
 ## Dependencies
 - api/src/api/auth_routes.ab — auth_bp blueprint
 - api/src/api/spec_routes.ab — spec_bp blueprint
 - api/src/api/github_routes.ab — github_bp blueprint
 - api/src/api/space_routes.ab — space_bp blueprint
+- api/src/api/run_routes.ab — run_bp blueprint
 
 ## Implementation Notes
 - New feature blueprints are added here as the API grows
@@ -36,3 +38,5 @@ URL prefix: applied when registered in app.ab
 # GET /api/health -> 200 {"status": "healthy"}
 # POST /api/spaces -> delegated to space_routes
 # GET /api/spaces -> delegated to space_routes
+# POST /api/runs -> delegated to run_routes
+# GET /api/runs -> delegated to run_routes

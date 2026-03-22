@@ -1,0 +1,52 @@
+# File: api/migrations/versions/create_runs_and_run_specs_tables.ab
+# Purpose: Alembic migration creating the runs and run_specs tables
+# Dependencies: [api/migrations/versions/3a309b7061ff_move_selected_repo_to_spaces.ab]
+
+## Overview
+Creates the 'runs' and 'run_specs' tables for the Run management feature.
+
+## Migration Metadata
+- Revision ID: must be generated via uuid.uuid4().hex[:12] at translation time
+- Down revision: 3a309b7061ff (chains after move_selected_repo_to_spaces)
+- Branch labels: None
+- Depends on: None
+
+## Schema Changes
+
+### Table: runs
+Columns:
+  - id: String(36), primary key
+  - name: String(255), not null
+  - status: String(50), not null, server_default='draft'
+  - started_at: DateTime, nullable
+  - completed_at: DateTime, nullable
+  - space_id: String(36), FK to spaces.id, not null
+  - created_at: DateTime
+  - updated_at: DateTime
+  - deleted_at: DateTime, nullable
+
+Indexes:
+  - ix_runs_space_id on space_id
+
+### Table: run_specs
+Columns:
+  - id: String(36), primary key
+  - run_id: String(36), FK to runs.id, not null
+  - spec_id: String(36), FK to specs.id, not null
+  - position: Integer, not null
+  - created_at: DateTime
+  - updated_at: DateTime
+  - deleted_at: DateTime, nullable
+
+Constraints:
+  - UniqueConstraint on (run_id, spec_id), name='uq_run_specs_run_id_spec_id'
+  - UniqueConstraint on (run_id, position), name='uq_run_specs_run_id_position'
+
+Indexes:
+  - ix_run_specs_run_id on run_id
+  - ix_run_specs_spec_id on spec_id
+
+## Implementation Notes
+- Upgrade: create both tables with all columns, constraints, and indexes
+- Downgrade: drop run_specs first (FK dependency), then drop runs
+- Revision ID MUST be generated at translation time using uuid.uuid4().hex[:12]

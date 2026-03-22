@@ -1,0 +1,24 @@
+# File: web/src/hooks/queries/useAvailableSpecs.ab
+# Purpose: TanStack Query hook for fetching specs not assigned to any run
+# Dependencies: [web/src/api/runs/index.ab, web/src/store/space.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch specs that are available
+for assignment to a run (not currently assigned to any other run).
+
+## Interface
+
+### Hook: useAvailableSpecs
+Returns: UseQueryResult with Array<{ id: string; title: string }>
+
+## Dependencies
+- web/src/api/runs/index.ab — getAvailableSpecs API function
+- web/src/store/space.ab — useSpaceStore for activeSpace.id
+
+## Implementation Notes
+- Uses useQuery with queryKey ['available-specs', activeSpace?.id]
+- queryFn calls getAvailableSpecs()
+- Used by CreateRunPanel and RunDetailPanel edit mode
+
+## Examples
+# const { data: availableSpecs } = useAvailableSpecs()

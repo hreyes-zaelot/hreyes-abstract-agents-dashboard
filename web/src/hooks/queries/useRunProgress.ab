@@ -1,0 +1,27 @@
+# File: web/src/hooks/queries/useRunProgress.ab
+# Purpose: TanStack Query hook for polling run progress
+# Dependencies: [web/src/api/runs/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to poll per-spec progress for a
+running run. Polls every 60 seconds when the run is actively running and stops
+when completed or failed.
+
+## Interface
+
+### Hook: useRunProgress(runId: string | null, runStatus: string | null)
+Returns: UseQueryResult with RunProgressResponse
+
+## Dependencies
+- web/src/api/runs/index.ab — getRunProgress API function, RunProgressResponse type
+- @tanstack/react-query — useQuery, useQueryClient
+
+## Implementation Notes
+- Uses useQuery with queryKey ['run-progress', runId]
+- queryFn calls getRunProgress(runId!)
+- enabled: only when runId is truthy and runStatus is 'running'
+- refetchInterval: 60000 (1 minute) when runStatus is 'running', false otherwise
+- On detecting completed/failed in the response, invalidates ['runs'] and ['runs', runId] queries to refresh the list and detail views
+
+## Examples
+# const { data: progress } = useRunProgress(runId, run?.status)

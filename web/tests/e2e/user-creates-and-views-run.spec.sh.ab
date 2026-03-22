@@ -1,0 +1,65 @@
+# File: web/tests/e2e/user-creates-and-views-run.spec.sh.ab
+# Purpose: An authenticated user creates a run with specs and views the run detail
+# Dependencies: [web/src/app/(app)/runs/page.ab, web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab, web/src/components/molecules/RunCard/RunCard.ab, web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab]
+
+## Overview
+Business scenario: an authenticated user creates a Run grouping multiple specs,
+verifies the run appears in the dashboard, and views its detail panel to confirm
+the spec ordering and dependency chain.
+
+## Covers
+web/src/app/(app)/runs/page.tsx, web/src/components/organisms/CreateRunPanel/CreateRunPanel.tsx, web/src/components/molecules/RunCard/RunCard.tsx, web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx
+
+## Business Actor
+Authenticated user (logged in, member of an active space with specs)
+
+## Business Goal
+Create a run that groups specs in a chosen order, and verify the run and its spec dependencies are correctly displayed
+
+## Business Scenarios
+- Scenario A (happy path): User creates a run with multiple specs, sees it in the list, opens detail to verify ordering
+- Scenario B (empty state): User navigates to runs dashboard with no existing runs, sees empty state message
+
+## Actor Variants
+- User with specs available: can create a run and select from available specs
+- User with all specs assigned: available specs list is empty, cannot create a run with new specs
+
+## Outcome Branches
+- Branch A → Run created: run card appears in list with draft status, spec count matches selection
+- Branch B → Empty state: no runs message displayed with create button
+
+## Business Boundaries
+- 0 specs selected: Create button is disabled
+- 1 spec selected: minimum valid run, first spec shows "no dependency"
+- Multiple specs: each subsequent spec shows dependency on previous
+
+## Acceptance Criteria
+- AC1: Empty state message visible when no runs exist
+- AC2: Create Run panel opens with name input and available specs
+- AC3: Selected specs show position numbers and dependency labels
+- AC4: After creation, run card appears with draft status and correct spec count
+- AC5: Run detail panel shows ordered specs with dependency chain
+
+## Steps
+1. Login and navigate to $E2E_BASE_URL/runs via sidebar
+2. Take initial snapshot → $E2E_ARTIFACTS_DIR/user-creates-views-run/empty-state.yaml
+3. Assert AC1: empty state message visible: pwcli eval "document.querySelector('[data-testid=runs-empty-state]').textContent"
+4. Click "Create Run" button
+5. Take snapshot → $E2E_ARTIFACTS_DIR/user-creates-views-run/create-panel.yaml
+6. Assert AC2: create panel visible: pwcli eval "!!document.querySelector('[data-testid=create-run-panel]')"
+7. Fill run name: pwcli fill [name-input-ref] "My First Run"
+8. Select first available spec from the list
+9. Select second available spec from the list
+10. Assert AC3: first selected spec shows "no dependency": pwcli eval "document.querySelector('[data-testid=create-run-selected-specs] li:first-child').textContent"
+11. Assert AC3: second selected spec shows dependency label: pwcli eval "document.querySelector('[data-testid=create-run-selected-specs] li:nth-child(2)').textContent"
+12. Click Create button
+13. Take snapshot → $E2E_ARTIFACTS_DIR/user-creates-views-run/after-create.yaml
+14. Assert AC4: run card visible with draft status: pwcli eval "document.querySelector('[data-testid=run-card]').textContent"
+15. Click on the run card to open detail panel
+16. Take snapshot → $E2E_ARTIFACTS_DIR/user-creates-views-run/detail-panel.yaml
+17. Assert AC5: detail panel shows specs with dependency chain: pwcli eval "document.querySelector('[data-testid=run-detail-panel]').textContent"
+18. Take final screenshot → $E2E_ARTIFACTS_DIR/user-creates-views-run/detail-panel.png
+19. Close the browser
+
+## Artifacts
+All written to $E2E_ARTIFACTS_DIR/user-creates-views-run/ with explicit filenames.

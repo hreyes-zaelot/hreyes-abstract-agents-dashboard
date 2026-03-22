@@ -1,0 +1,76 @@
+meta:
+  type: api
+  name: Runs API functions
+  description: HTTP client functions for run endpoints. Uses the project fetch layer.
+  dependencies:
+    - web/src/api/runs/types.ab
+
+functions:
+  getRuns:
+    description: Fetch paginated list of runs in the current space.
+    params:
+      cursor?: string
+      limit?: number
+    returns: Promise<ApiResponse<RunListItem[]>>
+    implementation: GET request to "/runs" with optional cursor and limit query params.
+
+  getRun:
+    description: Fetch a single run by ID with full detail including specs.
+    params:
+      runId: string
+    returns: Promise<ApiResponse<RunDetail>>
+    implementation: GET request to "/runs/{runId}".
+
+  createRun:
+    description: Create a new run with name and ordered spec IDs.
+    params:
+      body: CreateRunRequest
+    returns: Promise<ApiResponse<RunDetail>>
+    implementation: POST request to "/runs" with JSON body. Returns 201.
+
+  updateRun:
+    description: Update a run's name and/or spec ordering.
+    params:
+      runId: string
+      body: UpdateRunRequest
+    returns: Promise<ApiResponse<RunDetail>>
+    implementation: PUT request to "/runs/{runId}" with JSON body.
+
+  deleteRun:
+    description: Soft-delete a run.
+    params:
+      runId: string
+    returns: Promise<ApiResponse<void>>
+    implementation: DELETE request to "/runs/{runId}". Returns 204.
+
+  executeRun:
+    description: Trigger execution of a run.
+    params:
+      runId: string
+    returns: Promise<ApiResponse<void>>
+    implementation: POST request to "/runs/{runId}/execute". Returns 202.
+
+  getRunProgress:
+    description: Get per-spec progress and run state for a running run.
+    params:
+      runId: string
+    returns: Promise<ApiResponse<RunProgressResponse>>
+    implementation: GET request to "/runs/{runId}/progress".
+
+  getRunLog:
+    description: Get pipeline debug log content for a run.
+    params:
+      runId: string
+    returns: Promise<ApiResponse<RunLogResponse>>
+    implementation: GET request to "/runs/{runId}/log".
+
+  getAvailableSpecs:
+    description: Fetch specs not assigned to any run in the current space.
+    params: (none)
+    returns: Promise<ApiResponse<Array<{ id: string; title: string }>>>
+    implementation: GET request to "/runs/available-specs".
+
+notes:
+  - Uses project-level fetch wrapper (get, post, put, del from ../fetch).
+  - All request/response payloads use snake_case field names matching the API wire format.
+  - The fetch wrapper handles Authorization header attachment and error normalization.

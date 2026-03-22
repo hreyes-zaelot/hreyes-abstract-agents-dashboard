@@ -1,0 +1,17 @@
+# File: web/src/components/organisms/CreateRunPanel/index.ab
+# Purpose: Barrel export for CreateRunPanel organism
+# Dependencies: [web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab]
+
+## Overview
+Re-exports the CreateRunPanel component and its props type.
+
+## Interface
+### Named Exports (re-exported)
+- CreateRunPanel
+- CreateRunPanelProps
+
+## Dependencies
+- web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab
+
+## Implementation Notes
+- Pure re-export file

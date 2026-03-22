@@ -1,0 +1,59 @@
+# File: web/src/components/organisms/CreateRunPanel/__tests__/CreateRunPanel.test.ab
+# Purpose: Unit tests for CreateRunPanel organism
+# Dependencies: [web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab]
+
+## Overview
+Unit tests for the CreateRunPanel component.
+
+## Test Cases
+- Test: Renders form with name input
+  - Given: Panel is opened
+  - When: The DOM is inspected
+  - Then: Name input field is present
+
+- Test: Lists available specs
+  - Given: useAvailableSpecs returns specs
+  - When: Panel renders
+  - Then: Available specs are listed with titles
+
+- Test: Selecting a spec moves it to selected list
+  - Given: Available specs are listed
+  - When: User clicks a spec's add action
+  - Then: Spec moves to selected list with position 1
+
+- Test: Deselecting a spec moves it back to available
+  - Given: Spec is in selected list
+  - When: User clicks the remove button
+  - Then: Spec returns to available list
+
+- Test: Reordering selected specs updates positions
+  - Given: Two specs are selected
+  - When: User drags spec from position 2 to position 1
+  - Then: Positions and dependency labels update
+
+- Test: Dependency labels update on reorder
+  - Given: Specs A (pos 1), B (pos 2), C (pos 3)
+  - When: B is moved to position 1
+  - Then: B shows "no dependency", A shows "depends on: B", C shows "depends on: A"
+
+- Test: Create button disabled when name is empty
+  - Given: Name field is empty, one spec selected
+  - When: The DOM is inspected
+  - Then: Create button is disabled
+
+- Test: Create button disabled when no specs selected
+  - Given: Name is filled, no specs selected
+  - When: The DOM is inspected
+  - Then: Create button is disabled
+
+- Test: Create submits correct payload
+  - Given: Name filled, 2 specs selected in order
+  - When: User clicks Create
+  - Then: useCreateRun is called with { name, spec_ids: [id1, id2] }
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock useAvailableSpecs, useCreateRun hooks
+- Follow CreateSpecPanel.test.ab pattern

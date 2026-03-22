@@ -1,0 +1,64 @@
+# File: web/src/components/organisms/RunDetailPanel/__tests__/RunDetailPanel.test.ab
+# Purpose: Unit tests for RunDetailPanel organism
+# Dependencies: [web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab]
+
+## Overview
+Unit tests for the RunDetailPanel component.
+
+## Test Cases
+- Test: Renders header with run name and status
+  - Given: Panel is opened with a draft run
+  - When: The DOM is inspected
+  - Then: Run name and status chip are visible
+
+- Test: Shows specs in order with dependency labels
+  - Given: Run has 3 specs
+  - When: Panel renders
+  - Then: Specs are listed with positions 1, 2, 3 and correct dependency labels
+
+- Test: First spec shows "no dependency"
+  - Given: Run has specs
+  - When: Panel renders
+  - Then: First spec dependency label says "no dependency"
+
+- Test: Edit button visible for draft run
+  - Given: Run with status 'draft'
+  - When: Panel renders
+  - Then: Edit button is present
+
+- Test: Edit button visible for failed run
+  - Given: Run with status 'failed'
+  - When: Panel renders
+  - Then: Edit button is present
+
+- Test: Edit button not visible for running run
+  - Given: Run with status 'running'
+  - When: Panel renders
+  - Then: Edit button is not present
+
+- Test: Edit mode toggles on edit button click
+  - Given: Draft run panel is open
+  - When: User clicks Edit
+  - Then: Name becomes editable input, spec list shows drag handles
+
+- Test: View log button for running state
+  - Given: Run with status 'running'
+  - When: Panel renders
+  - Then: "View Log" button is present
+
+- Test: View log button for completed state
+  - Given: Run with status 'completed'
+  - When: Panel renders
+  - Then: "View Log" button is present
+
+- Test: Per-spec status indicators shown during running
+  - Given: Run is running with progress data
+  - When: Panel renders
+  - Then: Specs show completed/active/pending indicators appropriately
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock useRun, useRunProgress, useAvailableSpecs, useUpdateRun hooks
+- Follow SpecDetailPanel.test.ab pattern
