@@ -14,6 +14,7 @@ from src.core.config import AppConfig, load_config
 from src.core.database import db
 from src.core.errors import (
     AuthenticationError,
+    BadRequestError,
     DomainError,
     DuplicateResourceError,
     ForbiddenError,
@@ -94,6 +95,13 @@ def create_app(config: AppConfig | None = None) -> Flask:
 
 def _register_error_handlers(app: Flask) -> None:
     """Register centralized exception-to-HTTP mapping."""
+
+    @app.errorhandler(BadRequestError)
+    def handle_bad_request(exc: BadRequestError) -> tuple[Any, int]:
+        return (
+            jsonify({"code": exc.code, "message": exc.message, "details": exc.details}),
+            400,
+        )
 
     @app.errorhandler(AuthenticationError)
     def handle_auth_error(exc: AuthenticationError) -> tuple[Any, int]:
