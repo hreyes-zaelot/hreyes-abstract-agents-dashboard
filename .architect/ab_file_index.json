@@ -1965,15 +1965,17 @@
         "web/src/api/github/index.ab"
       ],
       "action": "update",
-      "purpose": "TanStack Query hook for fetching branch names from the connected repository"
+      "purpose": "TanStack Query hook for fetching branch names from the connected repository",
+      "implementation_file": "web/src/hooks/queries/useBranches.ts"
     },
     {
       "file_path": "web/src/hooks/queries/__tests__/useBranches.test.ab",
       "dependencies": [
         "web/src/hooks/queries/useBranches.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for useBranches hook"
+      "action": "update",
+      "purpose": "Unit tests for useBranches hook",
+      "implementation_file": "web/src/hooks/queries/__tests__/useBranches.test.ts"
     },
     {
       "file_path": "web/src/components/molecules/Dropdown/Dropdown.ab",
@@ -1983,15 +1985,17 @@
         "web/src/components/atoms/Typography/Label.ab"
       ],
       "action": "update",
-      "purpose": "Custom searchable dropdown molecule replacing browser-native select elements"
+      "purpose": "Custom searchable dropdown molecule replacing browser-native select elements",
+      "implementation_file": "web/src/components/molecules/Dropdown/Dropdown.tsx"
     },
     {
       "file_path": "web/src/components/molecules/Dropdown/__tests__/Dropdown.test.ab",
       "dependencies": [
         "web/src/components/molecules/Dropdown/Dropdown.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for Dropdown molecule"
+      "action": "update",
+      "purpose": "Unit tests for Dropdown molecule",
+      "implementation_file": "web/src/components/molecules/Dropdown/__tests__/Dropdown.test.tsx"
     },
     {
       "file_path": "web/src/components/molecules/Dropdown/index.ab",
@@ -1999,7 +2003,8 @@
         "web/src/components/molecules/Dropdown/Dropdown.ab"
       ],
       "action": "update",
-      "purpose": "Barrel export for Dropdown molecule"
+      "purpose": "Barrel export for Dropdown molecule",
+      "implementation_file": "web/src/components/molecules/Dropdown/index.ts"
     },
     {
       "file_path": "web/src/components/atoms/SegmentedControl/SegmentedControl.ab",
@@ -2008,15 +2013,17 @@
         "web/src/components/atoms/Typography/Label.ab"
       ],
       "action": "update",
-      "purpose": "Two-option segmented toggle control atom"
+      "purpose": "Two-option segmented toggle control atom",
+      "implementation_file": "web/src/components/atoms/SegmentedControl/SegmentedControl.tsx"
     },
     {
       "file_path": "web/src/components/atoms/SegmentedControl/__tests__/SegmentedControl.test.ab",
       "dependencies": [
         "web/src/components/atoms/SegmentedControl/SegmentedControl.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for SegmentedControl atom"
+      "action": "update",
+      "purpose": "Unit tests for SegmentedControl atom",
+      "implementation_file": "web/src/components/atoms/SegmentedControl/__tests__/SegmentedControl.test.tsx"
     },
     {
       "file_path": "web/src/components/atoms/SegmentedControl/index.ab",
@@ -2024,7 +2031,8 @@
         "web/src/components/atoms/SegmentedControl/SegmentedControl.ab"
       ],
       "action": "update",
-      "purpose": "Barrel export for SegmentedControl atom"
+      "purpose": "Barrel export for SegmentedControl atom",
+      "implementation_file": "web/src/components/atoms/SegmentedControl/index.ts"
     },
     {
       "file_path": "web/tests/e2e/user-creates-spec-with-branch-selection.spec.sh.ab",
@@ -2037,8 +2045,9 @@
         "api/src/api/github_routes.ab",
         "api/src/api/spec_routes.ab"
       ],
-      "action": "create",
-      "purpose": "E2E scenario for creating a spec with branch selection and depends-on"
+      "action": "update",
+      "purpose": "E2E scenario for creating a spec with branch selection and depends-on",
+      "implementation_file": "web/tests/e2e/user-creates-spec-with-branch-selection.spec.sh"
     }
   ]
 }
