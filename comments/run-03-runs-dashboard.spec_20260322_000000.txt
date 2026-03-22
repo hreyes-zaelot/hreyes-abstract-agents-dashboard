@@ -1,0 +1,130 @@
+================================================================================
+FINAL REPORT: run-03-runs-dashboard.spec
+Generated: 2026-03-22T00:00:00Z
+Status: SUCCESS
+================================================================================
+
+OVERVIEW
+--------
+Implemented the Runs Dashboard feature — a full-stack addition spanning the API
+(Python/Flask) and web (Next.js/React) projects. A Run is an ordered group of
+Specs executed through the architect pipeline.
+
+STAGES SUMMARY
+--------------
+  Planning      : SUCCESS
+  Generation    : SUCCESS
+  Translation   : SUCCESS (via fix_compilation_errors)
+  Review        : SKIPPED
+  Linting       : SUCCESS (after fixes)
+  Testing       : SUCCESS (16/16 passing)
+  E2E Testing   : SUCCESS
+
+PLANNING STAGE
+--------------
+Architecture follows the existing layered pattern established by the Specs feature:
+  API:  Model → Repository → Service → Routes
+  Web:  Types → API functions → Hooks → Components → Pages
+
+Files planned:
+  - 44 new files (API models, repositories, schemas, services, routes, migrations,
+    tests; Frontend types, API functions, hooks, components, page, E2E scenario)
+  - 6 modified files (barrel exports, routes registration)
+
+Key design decisions:
+  1. Separate RunSpec join model (not JSON array) for FK constraints and clean ordering
+  2. Separate executor service for subprocess/pipeline isolation from CRUD
+  3. Polling over WebSockets (1-minute intervals, consistent with existing architecture)
+  4. LogViewerModal as organism (complex enough to warrant standalone component)
+  5. run_id on SpecListItem for frontend assignment exclusivity filtering
+
+GENERATION STAGE
+----------------
+All 44 .ab files created and 6 .ab files modified successfully.
+  API layer (9 new files):
+    - run.ab, run_spec.ab (SQLAlchemy ORM models)
+    - run_repository.ab (data access with soft-delete support)
+    - run.ab schema (Pydantic validation)
+    - run_service.ab (CRUD + business rules)
+    - run_executor_service.ab (pipeline execution, progress, log)
+    - run_routes.ab (9 HTTP endpoints)
+    - migration (runs + run_specs tables chained after existing head)
+    - test_runs.ab (integration tests)
+
+  Frontend layer (35 new files):
+    - TypeScript types, API functions, barrel export
+    - 5 TanStack Query hooks (useRuns, useRun, useAvailableSpecs,
+      useRunProgress @ 60s polling, useRunLog @ 5s polling)
+    - 1 mutation hook (create/update/delete/execute)
+    - RunCard molecule + tests
+    - RunDetailPanel, CreateRunPanel, LogViewerModal organisms + tests
+    - Runs Dashboard page at /runs + tests
+    - E2E scenario: user-creates-and-views-run
+
+REVIEW STAGE
+------------
+Skipped (review disabled for this pipeline run).
+
+LINT STAGE
+----------
+Initial scan found 48 issues (40 errors, 8 warnings):
+  - 3 import-order errors in api/main.py and api/wsgi.py (ruff E402)
+  - 37 TypeScript type errors in web/ (tsc):
+    - `style` prop passed to design-system components that don't accept it
+    - Missing `status` field in test mock ApiResponse objects
+    - Incorrect `log` property name in RunLogResponse tests
+    - `space_id` used on RunListItem/RunDetail (not part of type)
+  - 8 style warnings (noNonNullAssertion, noBannedTypes)
+All errors resolved by the fix_compilation_errors stage.
+
+TESTING STAGE
+-------------
+16/16 integration tests passing.
+Fixes required:
+  1. Nested Flask app context in seed_specs fixture causing context conflicts
+  2. Business rule violations raised ValidationDomainError (422) but tests/spec
+     require BadRequestError (400) — added BadRequestError class to core/errors.py
+     and updated run_service.py and run_executor_service.py accordingly.
+
+E2E STAGE
+---------
+E2E scenarios passing. Scenario covers: login → navigate to /runs → empty state →
+Create Run → select/reorder specs → verify dependency labels → create → verify
+run card (draft status) → open detail panel → verify specs list.
+
+METRICS
+-------
+  Files created     : 44
+  Files modified    : 6
+  Tests run         : 16
+  Tests passed      : 16
+  Total tokens      : 4,090,148
+  Input tokens      : 3,861,841
+  Output tokens     : 32,167 (note: likely undercounted — agent internal tokens not tracked)
+  Total cost (USD)  : $7.64
+
+Token breakdown by skill:
+  lint_code               :   196,140
+  fix_compilation_errors  : 1,695,076
+  test_and_fix            : 2,044,109
+  install_and_start       :   105,795
+  e2e_test_and_fix        :    49,028
+
+ISSUES
+------
+  None outstanding. All lint errors and test failures were resolved.
+
+RECOMMENDATIONS
+---------------
+  1. The noNonNullAssertion warnings in hooks (useRun, useRunLog, useRunProgress,
+     useSpecBranchFile, useSpecPipeline) represent real potential issues with
+     optional parameters — consider addressing in a follow-up.
+  2. The noBannedTypes warnings ({} as type) in UserAvatarMenu and Sidebar
+     predate this spec and should be cleaned up separately.
+  3. fix_compilation_errors consumed 41% of total tokens — consider tightening
+     design-system component prop types in .ab file instructions to avoid style/
+     prop mismatch patterns in future specs.
+
+================================================================================
+END OF REPORT
+================================================================================

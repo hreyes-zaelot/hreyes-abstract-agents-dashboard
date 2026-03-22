@@ -1,0 +1,41 @@
+{
+  "spec_name": "run-03-runs-dashboard.spec",
+  "timestamp": "2026-03-22T00:00:00Z",
+  "status": "SUCCESS",
+  "summary": "Successfully implemented the Runs Dashboard feature \u2014 full-stack addition with API (models, repository, service, executor, routes, migration, tests) and frontend (types, API functions, TanStack Query hooks, RunCard molecule, RunDetailPanel/CreateRunPanel/LogViewerModal organisms, Runs Dashboard page). All 16 integration tests passing and E2E scenarios verified.",
+  "metrics": {
+    "iterations": 2,
+    "ab_files_created": 44,
+    "code_files_generated": 44,
+    "tests_run": 16,
+    "tests_passed": 16,
+    "total_tokens": 4090148,
+    "input_tokens": 3861841,
+    "output_tokens": 32167,
+    "tokens_by_skill": {
+      "lint_code": 196140,
+      "fix_compilation_errors": 1695076,
+      "test_and_fix": 2044109,
+      "install_and_start": 105795,
+      "e2e_test_and_fix": 49028
+    },
+    "total_cost_usd": 7.633920399999999
+  },
+  "stages": {
+    "planning": "success",
+    "generation": "success",
+    "translation": "success",
+    "review": "skipped",
+    "linting": "success",
+    "testing": "success"
+  },
+  "issues": [],
+  "recommendations": [
+    "noNonNullAssertion warnings in hooks (useRun, useRunLog, useRunProgress) represent real potential issues with optional parameters \u2014 consider addressing in a follow-up",
+    "noBannedTypes warnings ({} as type) in UserAvatarMenu and Sidebar predate this spec and should be cleaned up separately",
+    "fix_compilation_errors consumed 41% of total tokens \u2014 tighten design-system component prop type instructions in .ab files to avoid style/prop mismatch patterns in future specs"
+  ],
+  "needs_human_review": false,
+  "report_file": "comments/run-03-runs-dashboard.spec_20260322_000000.txt",
+  "next_step": null
+}
