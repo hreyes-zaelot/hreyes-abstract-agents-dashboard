@@ -30,7 +30,7 @@ class GitHubRepositoryResponse(BaseModel):
 class SelectRepositoryRequest(BaseModel):
     """Request schema for selecting a repository."""
 
-    repository: str = Field(min_length=1)
+    full_name: str = Field(min_length=1)
 
 
 class SelectRepositoryResponse(BaseModel):

@@ -35,6 +35,7 @@ class SpecListItemResponse(BaseModel):
     cost: float = 0.0
     created_at: str
     owner_id: str
+    space_id: str | None = None
 
 
 class SpecDetailResponse(SpecListItemResponse):

@@ -27,13 +27,8 @@ class User(Base):
     github_username: Mapped[str | None] = mapped_column(
         String(255), nullable=True, default=None
     )
-    selected_repository: Mapped[str | None] = mapped_column(
-        String(255), nullable=True, default=None
-    )
 
-    __table_args__ = (
-        Index("ix_users_email_active", "email", "deleted_at"),
-    )
+    __table_args__ = (Index("ix_users_email_active", "email", "deleted_at"),)
 
     def __repr__(self) -> str:
         return f"<User id={self.id} email={self.email}>"

@@ -16,7 +16,9 @@ class AppConfig:
     debug: bool = False
     testing: bool = False
     jwt_secret_key: str = field(
-        default_factory=lambda: os.environ.get("JWT_SECRET_KEY", "dev-unsafe-secret-change-in-prod")
+        default_factory=lambda: os.environ.get(
+            "JWT_SECRET_KEY", "dev-unsafe-secret-change-in-prod"
+        )
     )
     jwt_access_token_expires_minutes: int = 15
     jwt_refresh_token_expires_days: int = 30
@@ -63,7 +65,9 @@ def load_config() -> AppConfig:
         port=int(os.environ.get("PORT", "5000")),
         debug=os.environ.get("DEBUG", "false").lower() in ("true", "1"),
         testing=os.environ.get("TESTING", "false").lower() in ("true", "1"),
-        jwt_secret_key=os.environ.get("JWT_SECRET_KEY", "dev-unsafe-secret-change-in-prod"),
+        jwt_secret_key=os.environ.get(
+            "JWT_SECRET_KEY", "dev-unsafe-secret-change-in-prod"
+        ),
         jwt_access_token_expires_minutes=int(
             os.environ.get("JWT_ACCESS_TOKEN_EXPIRES_MINUTES", "15")
         ),

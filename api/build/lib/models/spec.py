@@ -33,10 +33,17 @@ class Spec(Base):
         nullable=True,
         default=None,
     )
+    space_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("spaces.id"),
+        nullable=True,
+        default=None,
+    )
 
     __table_args__ = (
         Index("ix_specs_owner_id", "owner_id"),
         Index("ix_specs_depends_on", "depends_on"),
+        Index("ix_specs_space_id", "space_id"),
     )
 
     def __repr__(self) -> str:

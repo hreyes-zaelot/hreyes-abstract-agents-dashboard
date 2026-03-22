@@ -24,7 +24,11 @@ from src.schemas.spec import (
 logger = logging.getLogger(__name__)
 
 
-def create_spec(owner_id: str, data: CreateSpecRequest) -> SpecDetailResponse:
+def create_spec(
+    owner_id: str,
+    data: CreateSpecRequest,
+    space_id: str | None = None,
+) -> SpecDetailResponse:
     """Create a new spec and return its full detail response.
 
     Emits an audit log entry after successful creation.
@@ -41,6 +45,7 @@ def create_spec(owner_id: str, data: CreateSpecRequest) -> SpecDetailResponse:
         sort=data.sort,
         depends_on=data.depends_on,
         branch_name=data.branch_name,
+        space_id=space_id,
     )
 
     logger.info(
@@ -87,6 +92,7 @@ def create_spec(owner_id: str, data: CreateSpecRequest) -> SpecDetailResponse:
         cost=0.0,
         created_at=spec.created_at.isoformat(),
         owner_id=spec.owner_id,
+        space_id=spec.space_id,
         figma=spec.figma,
         sort=spec.sort,
         depends_on=spec.depends_on,
@@ -113,6 +119,7 @@ def get_spec(spec_id: str, owner_id: str) -> SpecDetailResponse:
         cost=0.0,
         created_at=spec.created_at.isoformat(),
         owner_id=spec.owner_id,
+        space_id=spec.space_id,
         figma=spec.figma,
         sort=spec.sort,
         depends_on=spec.depends_on,
@@ -123,13 +130,16 @@ def list_specs(
     owner_id: str,
     cursor: str | None,
     limit: int,
+    space_id: str | None = None,
 ) -> list[SpecListItemResponse]:
     """Return a paginated list of specs for the given owner.
 
     Delegates to repository with cursor-based pagination.
     Pipeline-derived fields default to 0/None until the pipeline spec is implemented.
     """
-    specs = spec_repository.list_by_owner(owner_id, cursor=cursor, limit=limit)
+    specs = spec_repository.list_by_owner(
+        owner_id, cursor=cursor, limit=limit, space_id=space_id
+    )
 
     return [
         SpecListItemResponse(
@@ -142,6 +152,7 @@ def list_specs(
             cost=0.0,
             created_at=spec.created_at.isoformat(),
             owner_id=spec.owner_id,
+            space_id=spec.space_id,
         )
         for spec in specs
     ]
@@ -179,7 +190,9 @@ def list_folder_specs() -> list[FolderSpecResponse]:
             sort_val = frontmatter.get("sort")
             sort_int: int | None = int(sort_val) if sort_val is not None else None
 
-            results.append(FolderSpecResponse(id=str(spec_id), title=str(title), sort=sort_int))
+            results.append(
+                FolderSpecResponse(id=str(spec_id), title=str(title), sort=sort_int)
+            )
         except Exception:
             continue
 
@@ -211,7 +224,7 @@ def _parse_frontmatter(content: str) -> tuple[dict, str]:
         return {}, content
 
     frontmatter_str = content[3:end_idx].strip()
-    body = content[end_idx + 3:].strip()
+    body = content[end_idx + 3 :].strip()
 
     frontmatter: dict = {}
     for line in frontmatter_str.splitlines():
@@ -228,8 +241,9 @@ def _parse_frontmatter(content: str) -> tuple[dict, str]:
                 frontmatter[key] = int(raw_value)
             else:
                 # Strip surrounding quotes
-                if (raw_value.startswith('"') and raw_value.endswith('"')) or \
-                   (raw_value.startswith("'") and raw_value.endswith("'")):
+                if (raw_value.startswith('"') and raw_value.endswith('"')) or (
+                    raw_value.startswith("'") and raw_value.endswith("'")
+                ):
                     raw_value = raw_value[1:-1]
                 frontmatter[key] = raw_value
 
