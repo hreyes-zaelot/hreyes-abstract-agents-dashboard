@@ -1,16 +1,16 @@
 {
   "success": false,
   "linters_run": [
-    "ruff (via make lint)",
+    "ruff",
     "biome",
     "tsc"
   ],
   "summary": {
-    "total_files": 175,
-    "total_issues": 28,
+    "total_files": 206,
+    "total_issues": 48,
     "by_severity": {
-      "error": 24,
-      "warning": 4,
+      "error": 40,
+      "warning": 8,
       "info": 0
     }
   },
@@ -39,7 +39,7 @@
     {
       "file": "web/src/app/(app)/layout.test.tsx",
       "line": 58,
-      "severity": "error",
+      "severity": "warning",
       "rule": "noNonNullAssertion",
       "message": "Forbidden non-null assertion"
     },
@@ -48,14 +48,35 @@
       "line": 9,
       "severity": "warning",
       "rule": "noBannedTypes",
-      "message": "Don't use '{}' as a type. Use 'object' or 'Record<keyof any, never>' instead"
+      "message": "Don't use '{}' as a type. Use 'object', 'unknown', or '{ [k: keyof any]: never }' instead"
     },
     {
       "file": "web/src/components/organisms/Sidebar/Sidebar.tsx",
       "line": 12,
       "severity": "warning",
       "rule": "noBannedTypes",
-      "message": "Don't use '{}' as a type. Use 'object' or 'Record<keyof any, never>' instead"
+      "message": "Don't use '{}' as a type. Use 'object', 'unknown', or '{ [k: keyof any]: never }' instead"
+    },
+    {
+      "file": "web/src/hooks/queries/useRun.ts",
+      "line": 9,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useRunLog.ts",
+      "line": 13,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useRunProgress.ts",
+      "line": 15,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
     },
     {
       "file": "web/src/hooks/queries/useSpecBranchFile.ts",
@@ -65,146 +86,253 @@
       "message": "Forbidden non-null assertion"
     },
     {
-      "file": "web/src/app/(app)/layout.test.tsx",
-      "line": 2,
+      "file": "web/src/hooks/queries/useSpecPipeline.ts",
+      "line": 33,
       "severity": "warning",
-      "rule": "noUnusedImports",
-      "message": "Several of these imports are unused"
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
     },
     {
-      "file": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx",
-      "line": 234,
+      "file": "web/src/components/molecules/RunCard/__tests__/RunCard.test.tsx",
+      "line": 15,
+      "severity": "error",
+      "rule": "TS2353",
+      "message": "Object literal may only specify known properties, and 'space_id' does not exist in type 'RunListItem'"
+    },
+    {
+      "file": "web/src/components/molecules/RunCard/RunCard.tsx",
+      "line": 123,
       "severity": "error",
       "rule": "TS2322",
-      "message": "Type mismatch: Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+      "message": "Type '{ children: string; weight: \"medium\"; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'. Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/components/organisms/CreateRunPanel/CreateRunPanel.tsx",
+      "line": 117,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type '{ children: string; weight: \"medium\"; style: { color: string; marginBottom: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'. Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/components/organisms/CreateRunPanel/CreateRunPanel.tsx",
+      "line": 148,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type '{ children: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'. Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/components/organisms/CreateRunPanel/CreateRunPanel.tsx",
+      "line": 178,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type '{ children: string; weight: \"medium\"; style: { color: string; marginBottom: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'. Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/components/organisms/CreateRunPanel/CreateRunPanel.tsx",
+      "line": 233,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type '{ children: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'. Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.tsx",
+      "line": 12,
+      "severity": "error",
+      "rule": "TS2304",
+      "message": "Cannot find name 'beforeEach'"
+    },
+    {
+      "file": "web/src/components/organisms/LogViewerModal/LogViewerModal.tsx",
+      "line": 98,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type '{ children: string; weight: \"medium\"; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'. Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx",
+      "line": 190,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type '{ children: string; weight: \"semibold\"; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & H2Props'. Property 'style' does not exist on type 'IntrinsicAttributes & H2Props'"
+    },
+    {
+      "file": "web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx",
+      "line": 241,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type '{ children: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'. Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx",
+      "line": 250,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type '{ children: string; weight: \"medium\"; style: { color: string; marginBottom: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'. Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx",
+      "line": 309,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type '{ children: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'. Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx",
+      "line": 337,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type '{ children: string; weight: \"medium\"; style: { color: string; marginBottom: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'. Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx",
+      "line": 363,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type '{ children: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'. Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx",
+      "line": 432,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type '{ children: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'. Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx",
+      "line": 459,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type '{ children: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'. Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/hooks/mutations/__tests__/useRunActions.test.ts",
+      "line": 42,
+      "severity": "error",
+      "rule": "TS2353",
+      "message": "Object literal may only specify known properties, and 'space_id' does not exist in type 'RunDetail'"
+    },
+    {
+      "file": "web/src/hooks/mutations/__tests__/useRunActions.test.ts",
+      "line": 88,
+      "severity": "error",
+      "rule": "TS2353",
+      "message": "Object literal may only specify known properties, and 'space_id' does not exist in type 'RunDetail'"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useBranches.test.ts",
       "line": 31,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Property 'status' is missing in type but required in 'ApiResponse<string[]>'"
+      "message": "Argument of type '{ ok: true; data: string[]; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<string[]>'. Property 'status' is missing"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useBranches.test.ts",
       "line": 57,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Property 'status' is missing in type but required in 'ApiResponse<string[]>'"
+      "message": "Argument of type '{ ok: true; data: string[]; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<string[]>'. Property 'status' is missing"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useBranches.test.ts",
       "line": 73,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Property 'status' is missing in type but required in 'ApiResponse<string[]>'"
+      "message": "Argument of type '{ ok: false; data: null; error: string; details: null; }' is not assignable to parameter of type 'ApiResponse<string[]>'. Property 'status' is missing"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useRunLog.test.ts",
+      "line": 40,
+      "severity": "error",
+      "rule": "TS2353",
+      "message": "Object literal may only specify known properties, and 'log' does not exist in type 'RunLogResponse'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useRunLog.test.ts",
+      "line": 50,
+      "severity": "error",
+      "rule": "TS2339",
+      "message": "Property 'log' does not exist on type 'RunLogResponse'"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
       "line": 90,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Property 'status' is missing in type but required in 'ApiResponse<BranchCommitsResponse>'"
+      "message": "Argument of type '{ ok: true; data: BranchCommitsResponse; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<BranchCommitsResponse>'. Property 'status' is missing"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
       "line": 134,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Property 'status' is missing in type but required in 'ApiResponse<BranchCommitsResponse>'"
+      "message": "Argument of type '{ ok: false; data: null; error: string; details: null; }' is not assignable to parameter of type 'ApiResponse<BranchCommitsResponse>'. Property 'status' is missing"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
       "line": 153,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Property 'status' is missing in type but required in 'ApiResponse<BranchCommitsResponse>'"
+      "message": "Argument of type '{ ok: true; data: BranchCommitsResponse; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<BranchCommitsResponse>'. Property 'status' is missing"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
       "line": 177,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Property 'status' is missing in type but required in 'ApiResponse<BranchCommitsResponse>'"
+      "message": "Argument of type '{ ok: true; data: BranchCommitsResponse; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<BranchCommitsResponse>'. Property 'status' is missing"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
       "line": 197,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Property 'status' is missing in type but required in 'ApiResponse<BranchCommitsResponse>'"
+      "message": "Argument of type '{ ok: true; data: BranchCommitsResponse; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<BranchCommitsResponse>'. Property 'status' is missing"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
       "line": 228,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Property 'status' is missing in type but required in 'ApiResponse<BranchCommitsResponse>'"
+      "message": "Argument of type '{ ok: true; data: BranchCommitsResponse; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<BranchCommitsResponse>'. Property 'status' is missing"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts",
       "line": 48,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Property 'status' is missing in type but required in 'ApiResponse<SpecFileFromBranch>'"
+      "message": "Argument of type '{ ok: true; data: SpecFileFromBranch; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<SpecFileFromBranch>'. Property 'status' is missing"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts",
       "line": 78,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Property 'status' is missing in type but required in 'ApiResponse<SpecFileFromBranch>'"
+      "message": "Argument of type '{ ok: true; data: SpecFileFromBranch; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<SpecFileFromBranch>'. Property 'status' is missing"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts",
       "line": 98,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Property 'status' is missing in type but required in 'ApiResponse<SpecFileFromBranch>'"
+      "message": "Argument of type '{ ok: false; data: null; error: string; details: null; }' is not assignable to parameter of type 'ApiResponse<SpecFileFromBranch>'. Property 'status' is missing"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts",
       "line": 133,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Property 'status' is missing in type but required in 'ApiResponse<SpecFileFromBranch>'"
-    },
-    {
-      "file": "web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx",
-      "line": 5,
-      "severity": "error",
-      "rule": "TS2307",
-      "message": "Cannot find module '../useSpecPipeline' or its corresponding type declarations"
-    },
-    {
-      "file": "web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx",
-      "line": 11,
-      "severity": "error",
-      "rule": "TS2724",
-      "message": "Module '@/api/github' has no exported member 'getSpecPipeline'"
-    },
-    {
-      "file": "web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx",
-      "line": 190,
-      "severity": "error",
-      "rule": "TS7006",
-      "message": "Parameter 's' implicitly has an 'any' type"
-    },
-    {
-      "file": "web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx",
-      "line": 194,
-      "severity": "error",
-      "rule": "TS7006",
-      "message": "Parameter 's' implicitly has an 'any' type"
+      "message": "Argument of type '{ ok: true; data: SpecFileFromBranch; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<SpecFileFromBranch>'. Property 'status' is missing"
     }
   ],
   "auto_fixes_applied": [],
   "recommendations": [
-    "api/main.py and api/wsgi.py: Move all imports to the top of the file, before any sys.path.insert() or load_dotenv() calls",
-    "web/src/components: Replace empty object types '{}' with proper types or 'Record<keyof any, never>'",
-    "web/src/hooks/queries/__tests__: Add missing 'status' property to test mock objects matching ApiResponse interface",
-    "web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx: Verify that the module exists and exports are correct; add proper type annotations to function parameters"
+    "API: Move imports to the top of main.py and wsgi.py before sys.path manipulation",
+    "Web: Fix TypeScript type mismatches in component props - several components are passing 'style' prop to design system components that don't accept it",
+    "Web: Add missing 'status' property to test mock ApiResponse objects",
+    "Web: Replace 'log' property name with correct property in RunLogResponse tests",
+    "Web: Remove or fix non-null assertions in hooks - these indicate potential issues with optional parameters",
+    "Web: Replace empty object types {} with more specific types"
   ],
-  "notes": "Lint issues found \u2014 pipeline will re-translate affected files.",
+  "notes": "Lint issues found \u2014 pipeline will re-translate affected files. Main issues: 3 import ordering errors in api/, 37 TypeScript type errors in web/, and 8 linting style warnings in web/.",
   "next_step": "fix_compilation_errors"
 }
