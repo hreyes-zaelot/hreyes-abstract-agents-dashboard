@@ -1,5 +1,5 @@
 {
-  "step": "fix_compilation_errors",
+  "step": "review_code",
   "spec_id": "run-03-runs-dashboard",
   "spec_name": "run-03-runs-dashboard.spec",
   "iteration": 1,
