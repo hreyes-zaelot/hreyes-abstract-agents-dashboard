@@ -37,8 +37,6 @@ describe('SpecCard', () => {
     render(
       <SpecCard
         spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
         onIdClick={vi.fn()}
         pipelineData={pipelineData}
       />
@@ -50,88 +48,40 @@ describe('SpecCard', () => {
     expect(screen.getByTestId('spec-card-date')).toBeInTheDocument();
   });
 
-  it('folder-only spec renders em-dash for cost and date', () => {
-    render(
-      <SpecCard
-        spec={mockFolderSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
-        onIdClick={vi.fn()}
-      />
-    );
-    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('—');
-    expect(screen.getByTestId('spec-card-cost').textContent).toBe('—');
-    expect(screen.getByTestId('spec-card-date').textContent).toBe('—');
+  it('folder-only spec renders em-dash for tokens, cost and date', () => {
+    render(<SpecCard spec={mockFolderSpec} onIdClick={vi.fn()} />);
+    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('\u2014');
+    expect(screen.getByTestId('spec-card-cost').textContent).toBe('\u2014');
+    expect(screen.getByTestId('spec-card-date').textContent).toBe('\u2014');
   });
 
   it('folder-only spec ID is not clickable', async () => {
     const user = userEvent.setup();
     const onIdClick = vi.fn();
-    render(
-      <SpecCard
-        spec={mockFolderSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
-        onIdClick={onIdClick}
-      />
-    );
+    render(<SpecCard spec={mockFolderSpec} onIdClick={onIdClick} />);
     await user.click(screen.getByTestId('spec-card-id'));
     expect(onIdClick).not.toHaveBeenCalled();
   });
 
-  it('folder-only spec card body is not clickable', async () => {
-    const user = userEvent.setup();
-    const onCardClick = vi.fn();
-    render(
-      <SpecCard
-        spec={mockFolderSpec}
-        isSelected={false}
-        onCardClick={onCardClick}
-        onIdClick={vi.fn()}
-      />
-    );
-    await user.click(screen.getByTestId('spec-card'));
-    expect(onCardClick).not.toHaveBeenCalled();
-  });
-
-  it('DB spec ID click calls onIdClick and not onCardClick', async () => {
+  it('DB spec ID click calls onIdClick', async () => {
     const user = userEvent.setup();
     const onIdClick = vi.fn();
-    const onCardClick = vi.fn();
-    render(
-      <SpecCard
-        spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={onCardClick}
-        onIdClick={onIdClick}
-      />
-    );
+    render(<SpecCard spec={mockDbSpec} onIdClick={onIdClick} />);
     await user.click(screen.getByTestId('spec-card-id'));
     expect(onIdClick).toHaveBeenCalledWith(mockDbSpec.id);
-    expect(onCardClick).not.toHaveBeenCalled();
   });
 
-  it('DB spec card click calls onCardClick', async () => {
-    const user = userEvent.setup();
-    const onCardClick = vi.fn();
-    render(
-      <SpecCard
-        spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={onCardClick}
-        onIdClick={vi.fn()}
-      />
-    );
-    await user.click(screen.getByTestId('spec-card'));
-    expect(onCardClick).toHaveBeenCalledWith(mockDbSpec.id);
+  it('card body has no role=button and is not interactive', () => {
+    render(<SpecCard spec={mockDbSpec} onIdClick={vi.fn()} />);
+    const card = screen.getByTestId('spec-card');
+    expect(card.getAttribute('role')).toBeNull();
+    expect(card.getAttribute('tabIndex')).toBeNull();
   });
 
   it('shows Done chip when pipeline_status is done', () => {
     render(
       <SpecCard
         spec={{ ...mockDbSpec, pipeline_status: 'done' }}
-        isSelected={false}
-        onCardClick={vi.fn()}
         onIdClick={vi.fn()}
       />
     );
@@ -139,29 +89,8 @@ describe('SpecCard', () => {
   });
 
   it('shows Backlog chip when pipeline_status is backlog', () => {
-    render(
-      <SpecCard
-        spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
-        onIdClick={vi.fn()}
-      />
-    );
+    render(<SpecCard spec={mockDbSpec} onIdClick={vi.fn()} />);
     expect(screen.getByText('Backlog')).toBeInTheDocument();
-  });
-
-  it('applies selected styling when isSelected is true for DB spec', () => {
-    render(
-      <SpecCard
-        spec={mockDbSpec}
-        isSelected={true}
-        onCardClick={vi.fn()}
-        onIdClick={vi.fn()}
-      />
-    );
-    const card = screen.getByTestId('spec-card');
-    expect(card.getAttribute('style')).toContain('--color-primary-50');
-    expect(card.getAttribute('style')).toContain('--color-primary-400');
   });
 
   it('formats cost as currency', () => {
@@ -175,8 +104,6 @@ describe('SpecCard', () => {
     render(
       <SpecCard
         spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
         onIdClick={vi.fn()}
         pipelineData={pipelineData}
       />
@@ -195,8 +122,6 @@ describe('SpecCard', () => {
     render(
       <SpecCard
         spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
         onIdClick={vi.fn()}
         pipelineData={pipelineData}
       />
@@ -215,8 +140,6 @@ describe('SpecCard', () => {
     render(
       <SpecCard
         spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
         onIdClick={vi.fn()}
         pipelineData={pipelineData}
       />
@@ -235,8 +158,6 @@ describe('SpecCard', () => {
     render(
       <SpecCard
         spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
         onIdClick={vi.fn()}
         pipelineData={pipelineData}
       />
@@ -251,52 +172,29 @@ describe('SpecCard', () => {
     render(
       <SpecCard
         spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
         onIdClick={vi.fn()}
         pipelineData={undefined}
       />
     );
-    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('—');
-    expect(screen.getByTestId('spec-card-cost').textContent).toBe('—');
+    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('\u2014');
+    expect(screen.getByTestId('spec-card-cost').textContent).toBe('\u2014');
   });
 
   it('title cell has text-overflow ellipsis styling', () => {
-    render(
-      <SpecCard
-        spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
-        onIdClick={vi.fn()}
-      />
-    );
+    render(<SpecCard spec={mockDbSpec} onIdClick={vi.fn()} />);
     const titleEl = screen.getByTestId('spec-card-title');
     expect(titleEl.getAttribute('style') ?? '').toContain('ellipsis');
   });
 
   it('formats creation date as readable string for DB spec', () => {
-    render(
-      <SpecCard
-        spec={mockDbSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
-        onIdClick={vi.fn()}
-      />
-    );
+    render(<SpecCard spec={mockDbSpec} onIdClick={vi.fn()} />);
     const dateText = screen.getByTestId('spec-card-date').textContent ?? '';
     expect(dateText).toMatch(/Mar/);
     expect(dateText).toMatch(/2026/);
   });
 
   it('folder-only spec card has data-source attribute', () => {
-    render(
-      <SpecCard
-        spec={mockFolderSpec}
-        isSelected={false}
-        onCardClick={vi.fn()}
-        onIdClick={vi.fn()}
-      />
-    );
+    render(<SpecCard spec={mockFolderSpec} onIdClick={vi.fn()} />);
     const card = screen.getByTestId('spec-card');
     expect(card.getAttribute('data-source')).toBe('folder-only');
   });

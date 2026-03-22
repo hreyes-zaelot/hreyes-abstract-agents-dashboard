@@ -47,8 +47,6 @@ const mockFolderSpec2: MergedSpecListItem = {
 
 const defaultProps = {
   folderOnlySpecs: [],
-  selectedSpecId: null,
-  onCardClick: vi.fn(),
   onIdClick: vi.fn(),
   hasNextPage: false,
   isFetchingNextPage: false,
@@ -91,19 +89,6 @@ describe('SpecsList', () => {
     expect(screen.getAllByTestId('spec-card')).toHaveLength(2);
   });
 
-  it('passes selectedSpecId to the correct card', () => {
-    render(
-      <SpecsList
-        {...defaultProps}
-        specs={[[mockDbSpec1, mockDbSpec2]]}
-        selectedSpecId={mockDbSpec1.id}
-      />
-    );
-    const cards = screen.getAllByTestId('spec-card');
-    expect(cards[0].getAttribute('style')).toContain('--color-primary-50');
-    expect(cards[1].getAttribute('style')).not.toContain('--color-primary-50');
-  });
-
   it('calls onIdClick when a spec ID is clicked', async () => {
     const user = userEvent.setup();
     const onIdClick = vi.fn();
@@ -116,20 +101,6 @@ describe('SpecsList', () => {
     );
     await user.click(screen.getByTestId('spec-card-id'));
     expect(onIdClick).toHaveBeenCalledWith(mockDbSpec1.id);
-  });
-
-  it('calls onCardClick when a card is clicked', async () => {
-    const user = userEvent.setup();
-    const onCardClick = vi.fn();
-    render(
-      <SpecsList
-        {...defaultProps}
-        specs={[[mockDbSpec1]]}
-        onCardClick={onCardClick}
-      />
-    );
-    await user.click(screen.getByTestId('spec-card'));
-    expect(onCardClick).toHaveBeenCalledWith(mockDbSpec1.id);
   });
 
   it('renders loading indicator when isFetchingNextPage is true', () => {
@@ -210,6 +181,6 @@ describe('SpecsList', () => {
       />
     );
     // tokens and cost show em-dash when no pipeline data
-    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('—');
+    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('\u2014');
   });
 });

@@ -8,8 +8,18 @@ vi.mock('@/hooks/queries/useSpec', () => ({
 }));
 
 vi.mock('@/components/organisms/BranchCommitsSection', () => ({
-  BranchCommitsSection: ({ specId }: { specId: string }) => (
-    <div data-testid="branch-commits-section" data-spec-id={specId} />
+  BranchCommitsSection: ({
+    specId,
+    parentBranch,
+  }: {
+    specId: string;
+    parentBranch?: string;
+  }) => (
+    <div
+      data-testid="branch-commits-section"
+      data-spec-id={specId}
+      data-parent-branch={parentBranch}
+    />
   ),
 }));
 
@@ -132,6 +142,18 @@ describe('SpecDetailPanel', () => {
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
 
     expect(screen.queryByText('Depends On')).not.toBeInTheDocument();
+  });
+
+  it('passes parentBranch=main to BranchCommitsSection when branch has no -from- suffix', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: { ...mockSpec, branch_name: 'spec/SP-15-auth-flow' },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    const section = screen.getByTestId('branch-commits-section');
+    expect(section).toHaveAttribute('data-parent-branch', 'main');
   });
 
   it('renders Figma references as external links', () => {

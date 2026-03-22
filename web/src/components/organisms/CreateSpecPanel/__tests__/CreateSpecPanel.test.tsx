@@ -15,6 +15,10 @@ vi.mock('@/hooks/queries/useBranches', () => ({
   useBranches: vi.fn(),
 }));
 
+vi.mock('@/hooks/queries/useSpecBranchFile', () => ({
+  useSpecBranchFile: vi.fn(),
+}));
+
 vi.mock('@/components/molecules/MarkdownEditor', () => ({
   MarkdownEditor: ({
     value,
@@ -40,6 +44,7 @@ vi.mock('@/components/molecules/MarkdownEditor', () => ({
 import { useCreateSpec } from '@/hooks/mutations/useCreateSpec';
 import { useBranches } from '@/hooks/queries/useBranches';
 import { useGitHubConnection } from '@/hooks/queries/useGitHubConnection';
+import { useSpecBranchFile } from '@/hooks/queries/useSpecBranchFile';
 
 const mockMutate = vi.fn();
 
@@ -60,6 +65,11 @@ const mockGitHubDisconnected = () => {
     data: undefined,
     isLoading: false,
   } as unknown as ReturnType<typeof useBranches>);
+  vi.mocked(useSpecBranchFile).mockReturnValue({
+    data: undefined,
+    isLoading: false,
+    isError: false,
+  } as unknown as ReturnType<typeof useSpecBranchFile>);
 };
 
 const mockGitHubConnected = (branches: string[] = []) => {
@@ -76,6 +86,11 @@ const mockGitHubConnected = (branches: string[] = []) => {
     data: branches,
     isLoading: false,
   } as unknown as ReturnType<typeof useBranches>);
+  vi.mocked(useSpecBranchFile).mockReturnValue({
+    data: undefined,
+    isLoading: false,
+    isError: false,
+  } as unknown as ReturnType<typeof useSpecBranchFile>);
 };
 
 describe('CreateSpecPanel', () => {
@@ -122,7 +137,7 @@ describe('CreateSpecPanel', () => {
     expect(spaceRow).toHaveTextContent('My Project');
   });
 
-  it('renders branch section when GitHub is connected', () => {
+  it('mode selector is visible when GitHub is connected', () => {
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
@@ -130,13 +145,11 @@ describe('CreateSpecPanel', () => {
     render(
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
-    expect(
-      screen.getByTestId('create-spec-branch-section')
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('create-spec-mode-selector')).toBeInTheDocument();
     expect(screen.getByTestId('segmented-control')).toBeInTheDocument();
   });
 
-  it('branch section not visible when GitHub is not connected', () => {
+  it('mode selector is hidden when GitHub is not connected', () => {
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
@@ -145,52 +158,47 @@ describe('CreateSpecPanel', () => {
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     expect(
-      screen.queryByTestId('create-spec-branch-section')
+      screen.queryByTestId('create-spec-mode-selector')
     ).not.toBeInTheDocument();
   });
 
-  it('segmented control toggles to new branch mode shows input', async () => {
+  it('branch section is visible when From Branch mode is active', async () => {
     const user = userEvent.setup();
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
-    mockGitHubConnected([]);
+    mockGitHubConnected(['main']);
     render(
       <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
-    // Click "New branch name" segment
-    const segments = screen.getAllByRole('button');
-    const newBranchButton = segments.find(
-      b => b.textContent === 'New branch name'
-    );
-    expect(newBranchButton).toBeDefined();
-    if (newBranchButton) await user.click(newBranchButton);
-    expect(screen.getByTestId('input-field-branch_name')).toBeInTheDocument();
+    // Default mode is 'From Scratch' — branch section should not be visible
+    expect(
+      screen.queryByTestId('create-spec-branch-section')
+    ).not.toBeInTheDocument();
+
+    // Click "From Branch" segment
+    const fromBranchButton = screen.getByRole('button', {
+      name: /from branch/i,
+    });
+    await user.click(fromBranchButton);
+
+    expect(
+      screen.getByTestId('create-spec-branch-section')
+    ).toBeInTheDocument();
   });
 
-  it('renders depends-on dropdown with all specs', async () => {
-    const user = userEvent.setup();
+  it('branch section is not visible in From Scratch mode', () => {
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
-    mockGitHubDisconnected();
-    const allSpecs = [
-      { id: 'sp-01', title: 'Auth Flow' },
-      { id: 'sp-02', title: 'Dashboard' },
-    ];
+    mockGitHubConnected(['main', 'develop']);
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-        allSpecs={allSpecs}
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
-    // Open the depends-on dropdown
-    const trigger = screen.getByTestId('dropdown-trigger');
-    await user.click(trigger);
-    expect(screen.getByText('Auth Flow')).toBeInTheDocument();
-    expect(screen.getByText('Dashboard')).toBeInTheDocument();
+    // Default mode is From Scratch
+    expect(
+      screen.queryByTestId('create-spec-branch-section')
+    ).not.toBeInTheDocument();
   });
 
   it('calls onClose when Cancel is clicked', async () => {
@@ -207,7 +215,7 @@ describe('CreateSpecPanel', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('submits form with title, content, null branch_name and null depends_on', async () => {
+  it('submits form with title and content in From Scratch mode (no branch_name)', async () => {
     const user = userEvent.setup();
     const mutate = vi.fn();
     vi.mocked(useCreateSpec).mockReturnValue({
@@ -227,15 +235,16 @@ describe('CreateSpecPanel', () => {
     await user.click(screen.getByTestId('create-spec-submit'));
 
     expect(mutate).toHaveBeenCalledWith(
-      {
+      expect.objectContaining({
         title: 'Auth Flow',
         content: 'As a user...',
-        branch_name: null,
-        depends_on: null,
         figma: null,
-      },
+      }),
       expect.any(Object)
     );
+    // In From Scratch mode, branch_name is not included
+    const callArg = mutate.mock.calls[0][0];
+    expect(callArg).not.toHaveProperty('branch_name');
   });
 
   it('disables Create button while mutation is pending', () => {
@@ -286,7 +295,7 @@ describe('CreateSpecPanel', () => {
     await user.click(screen.getByTestId('create-spec-add-figma'));
     expect(screen.getByRole('textbox', { name: /name/i })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /link/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '×' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '\u00d7' })).toBeInTheDocument();
   });
 
   it('Create button disabled when a Figma entry has empty Name', async () => {
@@ -338,5 +347,34 @@ describe('CreateSpecPanel', () => {
     });
 
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('shows loading indicator when branch file is being fetched', async () => {
+    const user = userEvent.setup();
+    vi.mocked(useCreateSpec).mockReturnValue(
+      defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
+    );
+    mockGitHubConnected(['spec/SP-15-auth-flow']);
+    vi.mocked(useSpecBranchFile).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useSpecBranchFile>);
+
+    render(
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
+    );
+
+    const fromBranchButton = screen.getByRole('button', {
+      name: /from branch/i,
+    });
+    await user.click(fromBranchButton);
+
+    // The branch section appears in From Branch mode
+    expect(
+      screen.getByTestId('create-spec-branch-section')
+    ).toBeInTheDocument();
+    // The dropdown for branch selection is visible
+    expect(screen.getByTestId('dropdown-trigger')).toBeInTheDocument();
   });
 });

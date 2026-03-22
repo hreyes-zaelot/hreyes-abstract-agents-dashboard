@@ -59,6 +59,5 @@ export interface CreateSpecRequest {
   content: string;
   figma?: FigmaRef[] | null;
   sort?: number | null;
-  depends_on?: string | null;
   branch_name?: string | null;
 }

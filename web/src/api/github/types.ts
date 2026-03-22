@@ -53,3 +53,11 @@ export interface BranchCommitsResponse {
   commits: BranchCommit[];
   summary: CommitsSummary;
 }
+
+export interface SpecFileFromBranch {
+  found: boolean;
+  file_path: string | null;
+  title: string | null;
+  content: string | null;
+  figmas: Array<{ name: string; url: string }> | null;
+}

@@ -12,7 +12,6 @@ import { useSpecsPipelineData } from '@/hooks/queries/useSpecsPipelineData';
 import { useSpaceStore } from '@/store/space';
 
 export default function SpecsPage() {
-  const [selectedSpecId, setSelectedSpecId] = useState<string | null>(null);
   const [detailSpecId, setDetailSpecId] = useState<string | null>(null);
   const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
 
@@ -37,11 +36,6 @@ export default function SpecsPage() {
   const { data: pipelineData } = useSpecsPipelineData(
     isConnected && hasSelectedRepo
   );
-
-  const allSpecs = [
-    ...dbSpecPages.flat().map(s => ({ id: s.id, title: s.title })),
-    ...folderOnlySpecs.map(s => ({ id: s.id, title: s.title })),
-  ];
 
   if (isLoading) {
     return (
@@ -104,8 +98,6 @@ export default function SpecsPage() {
       <SpecsList
         specs={dbSpecPages}
         folderOnlySpecs={folderOnlySpecs}
-        selectedSpecId={selectedSpecId}
-        onCardClick={specId => setSelectedSpecId(specId)}
         onIdClick={specId => setDetailSpecId(specId)}
         hasNextPage={hasNextPage}
         isFetchingNextPage={isFetchingNextPage}
@@ -124,7 +116,6 @@ export default function SpecsPage() {
         isOpen={isCreatePanelOpen}
         onClose={() => setIsCreatePanelOpen(false)}
         spaceName={activeSpace?.name ?? ''}
-        allSpecs={allSpecs}
       />
     </div>
   );

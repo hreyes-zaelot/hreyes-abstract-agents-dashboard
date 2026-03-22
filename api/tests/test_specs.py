@@ -4,11 +4,9 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
-from unittest.mock import patch
 
 import bcrypt
 import pytest
-import yaml
 from flask.testing import FlaskClient
 
 from src.app import create_app
@@ -406,151 +404,51 @@ def test_space_id_returned_in_spec_response(
 
 
 # ---------------------------------------------------------------------------
-# File creation tests (specs_dir)
+# File creation tests — spec creation does NOT write .spec files to disk
 # ---------------------------------------------------------------------------
 
 
-def test_create_spec_writes_spec_file_with_yaml_frontmatter(
+def test_create_spec_does_not_write_spec_file_to_disk(
     client: FlaskClient,
     space_headers: dict,
     seed_user,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """POST /api/specs creates a DB record but does NOT write any .spec file."""
     monkeypatch.setenv("SPECS_DIR", str(tmp_path))
     response = client.post(
         "/api/specs",
-        json={"title": "File Test", "content": "Spec content here"},
+        json={"title": "No File Test", "content": "Spec content here"},
         headers=space_headers,
     )
     assert response.status_code == 201
     spec_id = response.get_json()["id"]
     spec_file = tmp_path / f"{spec_id}.spec"
-    assert spec_file.exists()
-
-    content = spec_file.read_text()
-    parts = content.split("---")
-    assert len(parts) >= 3
-    frontmatter = yaml.safe_load(parts[1])
-    assert frontmatter["id"] == spec_id
-    assert frontmatter["title"] == "File Test"
+    # File must NOT have been created
+    assert not spec_file.exists()
 
 
-def test_create_spec_succeeds_when_file_write_fails(
+def test_create_spec_does_not_accept_depends_on(
     client: FlaskClient,
     space_headers: dict,
     seed_user,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("SPECS_DIR", str(tmp_path))
-    with patch("os.makedirs", side_effect=PermissionError("Permission denied")):
-        response = client.post(
-            "/api/specs",
-            json={"title": "Fail File", "content": "Some content"},
-            headers=space_headers,
-        )
-    assert response.status_code == 201
-    data = response.get_json()
-    assert data["id"]
-    assert data["title"] == "Fail File"
-
-
-def test_spec_file_path_is_flat(
-    client: FlaskClient,
-    space_headers: dict,
-    seed_user,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setenv("SPECS_DIR", str(tmp_path))
-    response = client.post(
-        "/api/specs",
-        json={"title": "Path Test", "content": "path content"},
-        headers=space_headers,
-    )
-    assert response.status_code == 201
-    spec_id = response.get_json()["id"]
-    expected_path = tmp_path / f"{spec_id}.spec"
-    assert expected_path.exists()
-
-
-def test_spec_file_frontmatter_includes_figma(
-    client: FlaskClient,
-    space_headers: dict,
-    seed_user,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setenv("SPECS_DIR", str(tmp_path))
+    """POST /api/specs ignores depends_on in the request body."""
     response = client.post(
         "/api/specs",
         json={
-            "title": "With Figma",
+            "title": "With Depends",
             "content": "Content",
-            "figma": [
-                {
-                    "name": "Design overview",
-                    "url": "https://figma.com/design/abc?node-id=1-1",
-                }
-            ],
+            "depends_on": "some-other-id",
         },
         headers=space_headers,
     )
+    # Request should still succeed — depends_on is silently ignored
     assert response.status_code == 201
-    spec_id = response.get_json()["id"]
-    spec_file = tmp_path / f"{spec_id}.spec"
-    content = spec_file.read_text()
-    parts = content.split("---")
-    frontmatter = yaml.safe_load(parts[1])
-    assert "figma" in frontmatter
-    assert frontmatter["figma"][0]["name"] == "Design overview"
-
-
-def test_spec_file_frontmatter_omits_figma_when_null(
-    client: FlaskClient,
-    space_headers: dict,
-    seed_user,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setenv("SPECS_DIR", str(tmp_path))
-    response = client.post(
-        "/api/specs",
-        json={"title": "No Figma", "content": "Content"},
-        headers=space_headers,
-    )
-    assert response.status_code == 201
-    spec_id = response.get_json()["id"]
-    spec_file = tmp_path / f"{spec_id}.spec"
-    content = spec_file.read_text()
-    parts = content.split("---")
-    frontmatter = yaml.safe_load(parts[1])
-    assert "figma" not in frontmatter
-
-
-def test_spec_file_content_matches(
-    client: FlaskClient,
-    space_headers: dict,
-    seed_user,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setenv("SPECS_DIR", str(tmp_path))
-    content_body = "# Heading\n\nBody text"
-    response = client.post(
-        "/api/specs",
-        json={"title": "Content Match", "content": content_body},
-        headers=space_headers,
-    )
-    assert response.status_code == 201
-    spec_id = response.get_json()["id"]
-    spec_file = tmp_path / f"{spec_id}.spec"
-    file_text = spec_file.read_text()
-    closing_delim = file_text.find("---\n\n")
-    assert closing_delim != -1
-    actual_content = file_text[closing_delim + len("---\n\n") :]
-    assert actual_content == content_body
+    data = response.get_json()
+    # depends_on in the response should be None (hardcoded)
+    assert data.get("depends_on") is None
 
 
 # ---------------------------------------------------------------------------

@@ -7,6 +7,7 @@ import { useSpecBranchCommits } from '@/hooks/queries/useSpecBranchCommits';
 
 export interface BranchCommitsSectionProps {
   specId: string;
+  parentBranch?: string | undefined;
 }
 
 const SkeletonRow = () => (
@@ -20,8 +21,14 @@ const SkeletonRow = () => (
   />
 );
 
-export const BranchCommitsSection = ({ specId }: BranchCommitsSectionProps) => {
-  const { data, isLoading, error, refetch } = useSpecBranchCommits(specId);
+export const BranchCommitsSection = ({
+  specId,
+  parentBranch,
+}: BranchCommitsSectionProps) => {
+  const { data, isLoading, error, refetch } = useSpecBranchCommits(
+    specId,
+    parentBranch
+  );
 
   return (
     <div

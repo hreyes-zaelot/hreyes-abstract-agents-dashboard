@@ -28,6 +28,10 @@ vi.mock('@/hooks/queries/useBranches', () => ({
   useBranches: vi.fn(),
 }));
 
+vi.mock('@/hooks/queries/useSpecBranchFile', () => ({
+  useSpecBranchFile: vi.fn(),
+}));
+
 vi.mock('@/store/space', () => ({
   useSpaceStore: vi.fn(),
 }));
@@ -37,6 +41,7 @@ import { useBranches } from '@/hooks/queries/useBranches';
 import { useGitHubConnection } from '@/hooks/queries/useGitHubConnection';
 import { useMergedSpecs } from '@/hooks/queries/useMergedSpecs';
 import { useSpec } from '@/hooks/queries/useSpec';
+import { useSpecBranchFile } from '@/hooks/queries/useSpecBranchFile';
 import { useSpecsPipelineData } from '@/hooks/queries/useSpecsPipelineData';
 import { useSpaceStore } from '@/store/space';
 
@@ -150,6 +155,11 @@ const setupDefaultMocks = () => {
     data: undefined,
     isLoading: false,
   } as unknown as ReturnType<typeof useBranches>);
+  vi.mocked(useSpecBranchFile).mockReturnValue({
+    data: undefined,
+    isLoading: false,
+    isError: false,
+  } as unknown as ReturnType<typeof useSpecBranchFile>);
   vi.mocked(useSpaceStore).mockReturnValue({
     activeSpace: mockActiveSpace,
     setActiveSpace: vi.fn(),

@@ -1,6 +1,5 @@
 'use client';
 
-import type { KeyboardEvent } from 'react';
 import type { PipelineListData } from '@/api/github';
 import type { DisplayPipelineStatus, MergedSpecListItem } from '@/api/specs';
 import type { ChipProps } from '@/components/atoms/Chip';
@@ -9,8 +8,6 @@ import { Body, Label } from '@/components/atoms/Typography';
 
 export interface SpecCardProps {
   spec: MergedSpecListItem;
-  isSelected: boolean;
-  onCardClick: (specId: string) => void;
   onIdClick: (specId: string) => void;
   pipelineData?: PipelineListData | undefined;
 }
@@ -40,42 +37,9 @@ const formatTokensCompact = (n: number): string => {
   return String(n);
 };
 
-export const SpecCard = ({
-  spec,
-  isSelected,
-  onCardClick,
-  onIdClick,
-  pipelineData,
-}: SpecCardProps) => {
+export const SpecCard = ({ spec, onIdClick, pipelineData }: SpecCardProps) => {
   const isDb = spec.source === 'db';
   const config = statusConfig[spec.pipeline_status];
-
-  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      onCardClick(spec.id);
-    }
-  };
-
-  const selectedStyle =
-    isSelected && isDb
-      ? {
-          backgroundColor: 'var(--color-primary-50)',
-          borderLeft: '3px solid var(--color-primary-400)',
-        }
-      : {
-          backgroundColor: '#ffffff',
-          borderLeft: '3px solid transparent',
-        };
-
-  const cardProps = isDb
-    ? {
-        role: 'button' as const,
-        tabIndex: 0,
-        onClick: () => onCardClick(spec.id),
-        onKeyDown: handleKeyDown,
-      }
-    : {};
 
   return (
     <div
@@ -86,13 +50,9 @@ export const SpecCard = ({
         gridTemplateColumns: '80px 1fr 100px 100px 80px 100px',
         alignItems: 'center',
         padding: '12px 16px',
+        backgroundColor: '#ffffff',
         borderBottom: '1px solid var(--color-neutral-100)',
-        transition: 'background-color 150ms ease',
-        cursor: isDb ? 'pointer' : 'default',
-        ...selectedStyle,
       }}
-      className={isDb ? 'hover:bg-neutral-50' : ''}
-      {...cardProps}
     >
       {/* Spec ID */}
       {isDb ? (
@@ -111,10 +71,7 @@ export const SpecCard = ({
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
           }}
-          onClick={e => {
-            e.stopPropagation();
-            onIdClick(spec.id);
-          }}
+          onClick={() => onIdClick(spec.id)}
         >
           <Body as="span">{spec.id.slice(0, 8)}</Body>
         </button>
@@ -169,7 +126,9 @@ export const SpecCard = ({
             </Label>
           )
         ) : (
-          <Label style={{ color: 'var(--color-neutral-400)' }}>—</Label>
+          <Label style={{ color: 'var(--color-neutral-400)' }}>
+            {'\u2014'}
+          </Label>
         )}
       </div>
 
@@ -191,7 +150,9 @@ export const SpecCard = ({
             </Label>
           )
         ) : (
-          <Label style={{ color: 'var(--color-neutral-400)' }}>—</Label>
+          <Label style={{ color: 'var(--color-neutral-400)' }}>
+            {'\u2014'}
+          </Label>
         )}
       </div>
 
@@ -202,7 +163,7 @@ export const SpecCard = ({
             color: 'var(--color-neutral-700)',
           }}
         >
-          {spec.created_at !== null ? formatDate(spec.created_at) : '—'}
+          {spec.created_at !== null ? formatDate(spec.created_at) : '\u2014'}
         </Label>
       </div>
     </div>

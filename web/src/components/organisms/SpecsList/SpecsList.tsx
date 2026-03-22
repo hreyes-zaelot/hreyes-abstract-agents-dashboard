@@ -8,8 +8,6 @@ import { SpecCard } from '@/components/molecules/SpecCard';
 export interface SpecsListProps {
   specs: MergedSpecListItem[][];
   folderOnlySpecs: MergedSpecListItem[];
-  selectedSpecId: string | null;
-  onCardClick: (specId: string) => void;
   onIdClick: (specId: string) => void;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
@@ -20,8 +18,6 @@ export interface SpecsListProps {
 export const SpecsList = ({
   specs,
   folderOnlySpecs,
-  selectedSpecId,
-  onCardClick,
   onIdClick,
   hasNextPage,
   isFetchingNextPage,
@@ -91,8 +87,6 @@ export const SpecsList = ({
         <SpecCard
           key={spec.id}
           spec={spec}
-          isSelected={spec.id === selectedSpecId}
-          onCardClick={onCardClick}
           onIdClick={onIdClick}
           pipelineData={pipelineDataMap?.[spec.id]}
         />
@@ -115,8 +109,6 @@ export const SpecsList = ({
         <SpecCard
           key={spec.id}
           spec={spec}
-          isSelected={false}
-          onCardClick={onCardClick}
           onIdClick={onIdClick}
           pipelineData={undefined}
         />

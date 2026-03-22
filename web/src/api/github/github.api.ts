@@ -5,6 +5,7 @@ import type {
   GitHubConnectionStatus,
   GitHubRepository,
   PipelineListData,
+  SpecFileFromBranch,
 } from './types';
 
 export const getGitHubStatus = (): Promise<
@@ -32,9 +33,23 @@ export const getSpecsPipelineData = (): Promise<
 > => get<Record<string, PipelineListData>>('/api/github/pipeline/specs');
 
 export const getSpecBranchCommits = (
-  specId: string
-): Promise<ApiResponse<BranchCommitsResponse>> =>
-  get<BranchCommitsResponse>(`/api/github/specs/${specId}/commits`);
+  specId: string,
+  params?: { parent_branch?: string }
+): Promise<ApiResponse<BranchCommitsResponse>> => {
+  const searchParams = params?.parent_branch
+    ? `?parent_branch=${encodeURIComponent(params.parent_branch)}`
+    : '';
+  return get<BranchCommitsResponse>(
+    `/api/github/specs/${specId}/commits${searchParams}`
+  );
+};
 
 export const getBranches = (): Promise<ApiResponse<string[]>> =>
   get<string[]>('/api/github/branches');
+
+export const getSpecFileFromBranch = (
+  branchName: string
+): Promise<ApiResponse<SpecFileFromBranch>> =>
+  get<SpecFileFromBranch>(
+    `/api/github/branches/${encodeURIComponent(branchName)}/spec-file`
+  );

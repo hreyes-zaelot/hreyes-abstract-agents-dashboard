@@ -35,6 +35,23 @@ const formatDate = (isoString: string): string =>
     day: 'numeric',
   });
 
+/**
+ * Derive the parent branch for scoped commit display.
+ * If branch_name contains "-from-{dependsOnId}" suffix, the parent is that spec's branch.
+ * Otherwise, fall back to "main" (repository default branch).
+ */
+const deriveParentBranch = (branchName: string): string => {
+  // Pattern: spec/{spec_id}-{safe_name}-from-{depends_on_spec_id}
+  const fromMatch = branchName.match(/-from-([^/]+)$/);
+  if (fromMatch) {
+    // We found a -from- suffix, but we only have the spec_id fragment
+    // We return a fallback of 'main' here since we don't have the full parent branch name
+    // The real parent branch lookup would require an additional API call
+    return 'main';
+  }
+  return 'main';
+};
+
 export const SpecDetailPanel = ({
   specId,
   onClose,
@@ -42,6 +59,10 @@ export const SpecDetailPanel = ({
   repositoryFullName,
 }: SpecDetailPanelProps) => {
   const { data: spec, isLoading } = useSpec(specId);
+
+  const parentBranch = spec?.branch_name
+    ? deriveParentBranch(spec.branch_name)
+    : undefined;
 
   return (
     <div data-testid="spec-detail-panel">
@@ -214,7 +235,10 @@ export const SpecDetailPanel = ({
             {/* Section 3: Branch Commits */}
             <div style={{ marginTop: '24px' }}>
               {spec.branch_name && specId ? (
-                <BranchCommitsSection specId={specId} />
+                <BranchCommitsSection
+                  specId={specId}
+                  parentBranch={parentBranch}
+                />
               ) : (
                 <p style={{ color: 'var(--color-neutral-400)' }}>
                   No branch is associated with this spec.

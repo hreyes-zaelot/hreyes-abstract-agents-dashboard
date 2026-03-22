@@ -173,6 +173,44 @@ describe('useSpecBranchCommits', () => {
     expect(result.current.data?.summary.pipeline_complete).toBe(true);
   });
 
+  it('passes parent_branch param when parentBranch is provided', async () => {
+    mockGetSpecBranchCommits.mockResolvedValue({
+      ok: true,
+      data: mockCommitsResponse,
+      error: null,
+      details: null,
+    });
+
+    const wrapper = createWrapper();
+    const { result } = renderHook(() => useSpecBranchCommits('sp-01', 'main'), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(mockGetSpecBranchCommits).toHaveBeenCalledWith('sp-01', {
+      parent_branch: 'main',
+    });
+  });
+
+  it('does not pass parent_branch when parentBranch is undefined', async () => {
+    mockGetSpecBranchCommits.mockResolvedValue({
+      ok: true,
+      data: mockCommitsResponse,
+      error: null,
+      details: null,
+    });
+
+    const wrapper = createWrapper();
+    const { result } = renderHook(() => useSpecBranchCommits('sp-01'), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(mockGetSpecBranchCommits).toHaveBeenCalledWith('sp-01');
+  });
+
   it('returns null token fields when pipeline incomplete', async () => {
     const incompleteResponse: BranchCommitsResponse = {
       ...mockCommitsResponse,

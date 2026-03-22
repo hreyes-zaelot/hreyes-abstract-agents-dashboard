@@ -640,6 +640,193 @@ def test_get_spec_commits_github_not_connected_returns_400(
 
 
 # ---------------------------------------------------------------------------
+# GET /api/github/branches/<branch_name>/spec-file
+# ---------------------------------------------------------------------------
+
+
+def test_get_branch_spec_file_found(
+    client, seed_user_with_github, seed_space_with_repo
+) -> None:
+    """GET /branches/.../spec-file returns found spec file data."""
+    token = _get_token(client, "github@example.com", "correct-password")
+    mock_result = {
+        "found": True,
+        "file_path": "specs/SP-15.spec",
+        "title": "Auth Flow",
+        "content": "# Auth Flow\n\nAs a user...",
+        "figmas": [{"name": "Overview", "url": "https://figma.com/design/abc"}],
+    }
+    with patch("src.services.github_service.get_spec_file_from_branch") as mock_fn:
+        mock_fn.return_value = mock_result
+        response = client.get(
+            "/api/github/branches/spec%2FSP-15-auth-flow/spec-file",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "X-Space-Id": str(seed_space_with_repo.id),
+            },
+        )
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["found"] is True
+    assert data["title"] == "Auth Flow"
+    assert data["file_path"] == "specs/SP-15.spec"
+    assert isinstance(data["figmas"], list)
+    assert len(data["figmas"]) == 1
+
+
+def test_get_branch_spec_file_not_found(
+    client, seed_user_with_github, seed_space_with_repo
+) -> None:
+    """GET /branches/.../spec-file returns found=false when file absent."""
+    token = _get_token(client, "github@example.com", "correct-password")
+    with patch("src.services.github_service.get_spec_file_from_branch") as mock_fn:
+        mock_fn.return_value = {"found": False}
+        response = client.get(
+            "/api/github/branches/spec%2FSP-99-no-file/spec-file",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "X-Space-Id": str(seed_space_with_repo.id),
+            },
+        )
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["found"] is False
+    assert data.get("file_path") is None
+    assert data.get("title") is None
+
+
+def test_get_branch_spec_file_no_repo_selected(
+    client, seed_user_with_github, seed_space_no_repo
+) -> None:
+    """GET /branches/.../spec-file returns 404 when space has no selected repo."""
+    token = _get_token(client, "github@example.com", "correct-password")
+    response = client.get(
+        "/api/github/branches/spec%2FSP-15-auth-flow/spec-file",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "X-Space-Id": str(seed_space_no_repo.id),
+        },
+    )
+    assert response.status_code == 404
+
+
+def test_get_branch_spec_file_no_space_id(
+    client, seed_user_with_github
+) -> None:
+    """GET /branches/.../spec-file returns 400 when X-Space-Id is missing."""
+    token = _get_token(client, "github@example.com", "correct-password")
+    response = client.get(
+        "/api/github/branches/spec%2FSP-15-auth-flow/spec-file",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 400
+
+
+def test_get_spec_commits_with_parent_branch(
+    client, seed_user_with_github, seed_space_with_repo, app
+) -> None:
+    """GET /specs/<id>/commits passes parent_branch to service when query param given."""
+    token = _get_token(client, "github@example.com", "correct-password")
+    with app.app_context():
+        user = db.session.execute(
+            db.select(User).filter_by(email="github@example.com")
+        ).scalar_one()
+        spec = Spec(
+            title="From Branch Spec",
+            content="content",
+            owner_id=user.id,
+            branch_name="spec/SP-15-from-branch",
+        )
+        db.session.add(spec)
+        db.session.commit()
+        spec_id = spec.id
+
+    mock_data = {
+        "commits": [],
+        "summary": {
+            "files_added": 0,
+            "files_modified": 0,
+            "files_deleted": 0,
+            "total_tokens": None,
+            "input_tokens": None,
+            "output_tokens": None,
+            "total_cost_usd": None,
+            "tokens_by_skill": None,
+            "report_file": None,
+            "pipeline_complete": False,
+        },
+    }
+    with patch("src.services.github_service.get_branch_commits") as mock_fn:
+        mock_fn.return_value = mock_data
+        response = client.get(
+            f"/api/github/specs/{spec_id}/commits?parent_branch=main",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "X-Space-Id": str(seed_space_with_repo.id),
+            },
+        )
+    assert response.status_code == 200
+    mock_fn.assert_called_once_with(
+        "gho_test_token",
+        "octocat/my-project",
+        "spec/SP-15-from-branch",
+        parent_branch="main",
+    )
+
+
+def test_get_spec_commits_without_parent_branch_backward_compatible(
+    client, seed_user_with_github, seed_space_with_repo, app
+) -> None:
+    """GET /specs/<id>/commits without parent_branch passes None to service."""
+    token = _get_token(client, "github@example.com", "correct-password")
+    with app.app_context():
+        user = db.session.execute(
+            db.select(User).filter_by(email="github@example.com")
+        ).scalar_one()
+        spec = Spec(
+            title="No Parent Spec",
+            content="content",
+            owner_id=user.id,
+            branch_name="spec/SP-16-no-parent",
+        )
+        db.session.add(spec)
+        db.session.commit()
+        spec_id = spec.id
+
+    mock_data = {
+        "commits": [],
+        "summary": {
+            "files_added": 0,
+            "files_modified": 0,
+            "files_deleted": 0,
+            "total_tokens": None,
+            "input_tokens": None,
+            "output_tokens": None,
+            "total_cost_usd": None,
+            "tokens_by_skill": None,
+            "report_file": None,
+            "pipeline_complete": False,
+        },
+    }
+    with patch("src.services.github_service.get_branch_commits") as mock_fn:
+        mock_fn.return_value = mock_data
+        response = client.get(
+            f"/api/github/specs/{spec_id}/commits",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "X-Space-Id": str(seed_space_with_repo.id),
+            },
+        )
+    assert response.status_code == 200
+    mock_fn.assert_called_once_with(
+        "gho_test_token",
+        "octocat/my-project",
+        "spec/SP-16-no-parent",
+        parent_branch=None,
+    )
+
+
+# ---------------------------------------------------------------------------
 # JWT enforcement
 # ---------------------------------------------------------------------------
 
@@ -655,6 +842,7 @@ def test_all_endpoints_require_jwt(client) -> None:
         ("GET", "/api/github/pipeline/specs"),
         ("GET", "/api/github/specs/some-id/commits"),
         ("GET", "/api/github/branches"),
+        ("GET", "/api/github/branches/spec%2FSP-15-auth-flow/spec-file"),
     ]
     for method, path in endpoints:
         response = client.open(path, method=method)

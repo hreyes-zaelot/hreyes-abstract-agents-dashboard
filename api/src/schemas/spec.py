@@ -19,7 +19,6 @@ class CreateSpecRequest(BaseModel):
     content: str = Field(min_length=1)
     figma: list[FigmaRef] | None = None
     sort: int | None = None
-    depends_on: str | None = None
     branch_name: str | None = None
 
 

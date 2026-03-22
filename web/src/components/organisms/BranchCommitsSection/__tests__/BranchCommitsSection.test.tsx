@@ -194,6 +194,19 @@ describe('BranchCommitsSection', () => {
     expect(screen.getByTestId('commit-row-detail')).toBeInTheDocument();
   });
 
+  it('passes parentBranch to useSpecBranchCommits when provided', () => {
+    mockUseSpecBranchCommits.mockReturnValue({
+      data: { commits: [], summary: baseSummary } as BranchCommitsResponse,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useSpecBranchCommits>);
+
+    render(<BranchCommitsSection specId="sp-01" parentBranch="main" />);
+
+    expect(mockUseSpecBranchCommits).toHaveBeenCalledWith('sp-01', 'main');
+  });
+
   it('non-pipeline commits are not expandable', () => {
     const commit = makeRegularCommit('sha-regular');
 
