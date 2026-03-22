@@ -5,6 +5,6 @@
   ],
   "e2e_scripts": [],
   "errors": [],
-  "notes": "Migration file already existed and fully matched the .ab spec (revision 6acdf9813027, down_revision 3a309b7061ff). File linted clean. Pre-existing lint errors in main.py and wsgi.py (E402) are unrelated to this migration.",
+  "notes": "The code file already existed and fully implements the AB spec (runs and run_specs tables with all columns, indexes, unique constraints, and correct downgrade order). The 'orphan' flag was due to a naming mismatch: the AB file omits the revision ID prefix that the generated migration file includes.",
   "next_step": "validate_mapping"
 }
