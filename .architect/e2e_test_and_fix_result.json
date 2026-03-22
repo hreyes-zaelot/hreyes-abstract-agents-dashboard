@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "total_scenarios": 3,
+  "passed_scenarios": 3,
+  "failed_scenarios": 0,
+  "failed_e2e_scenarios": [],
+  "ab_files_fixed": [],
+  "fixes_applied": [
+    {
+      "scenario": "user-creates-first-space-after-login.spec.sh",
+      "type": "direct_fix",
+      "description": "Added user registration setup (fresh unique user) so SpaceGuard can redirect to /create-space. Fixed InputField selector: data-testid='create-space-name' is ignored by InputField (no prop support); replaced with data-testid='input-field-space-name' for existence check and input[name='space-name'] for fill. Space selector text check updated to use substring grep instead of exact JSON match."
+    },
+    {
+      "scenario": "user-configures-space-settings.spec.sh",
+      "type": "direct_fix",
+      "description": "Added user registration + space creation setup (prerequisite: user needs a space to access settings). Fixed InputField selectors: replaced data-testid='space-name-input' with data-testid='input-field-space-name', data-testid='solution-dir-input' with data-testid='input-field-solution-directory', and fill target with input[name='solution-directory']. Settings nav selector was already correct (settings-nav-space)."
+    },
+    {
+      "scenario": "user-navigates-via-sidebar.spec.sh",
+      "type": "direct_fix",
+      "description": "Added user registration + space creation setup (SpaceGuard blocks dashboard without a space). Fixed URL comparison to use grep -q pattern instead of string equality (pwcli eval returns JSON-encoded strings). Fixed data-active check: NavButton IS the <a> element so use getAttribute directly, not .closest('a'). Fixed AC6 menu close: UserAvatarMenu listens for mousedown, not click; replaced document.body.click() with pwcli run-code page.mouse.click(1,1)."
+    }
+  ],
+  "summary": "All 3 E2E scenarios now passing. Root causes fixed: (1) missing authentication setup in all scenarios \u2014 added user registration + space creation as preconditions; (2) InputField component ignores data-testid props and uses data-testid='input-field-{name}' on wrapper div instead \u2014 fixed all form fill and existence selectors; (3) pwcli eval returns JSON-encoded strings \u2014 fixed URL comparisons to use grep patterns; (4) UserAvatarMenu closes on mousedown not click \u2014 fixed using page.mouse.click().",
+  "next_step": null
+}

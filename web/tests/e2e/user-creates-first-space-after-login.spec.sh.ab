@@ -38,17 +38,20 @@ Create a first Space and access the dashboard
 - AC4: The new space name appears in the sidebar space selector
 
 ## Steps
-1. Open $E2E_BASE_URL/specs (should redirect to /create-space)
-2. Assert AC1: URL is /create-space: pwcli eval "window.location.pathname"
-3. Take snapshot → $E2E_ARTIFACTS_DIR/first-space/create-page.yaml
-4. Assert AC2: Space Name input visible: pwcli eval "!!document.querySelector('[data-testid=create-space-name]')"
-5. Type "My First Project" into the Space Name input
-6. Click the Create Space button
-7. Wait for navigation
-8. Assert AC3: URL is /specs: pwcli eval "window.location.pathname"
-9. Assert AC4: Space name in sidebar: pwcli eval "document.querySelector('[data-testid=space-selector-trigger]').textContent"
-10. Take outcome screenshot → $E2E_ARTIFACTS_DIR/first-space/outcome.png
-11. Close the browser
+1. Open $E2E_BASE_URL/create-user — register a fresh user (unique email via date +%s)
+2. Submit registration form; auto-login redirects to /specs; SpaceGuard detects 0 spaces → redirects to /create-space
+3. Wait for URL to be /create-space: pwcli run-code waitForURL('**/create-space')
+4. Assert AC1: URL is /create-space: pwcli eval "window.location.pathname"
+5. Take snapshot → $E2E_ARTIFACTS_DIR/first-space/create-page.yaml
+6. Assert AC2: Space Name input wrapper visible: pwcli eval "!!document.querySelector('[data-testid=input-field-space-name]')"
+   Note: InputField renders data-testid="input-field-{name}" on wrapper div; fill uses input[name="space-name"]
+7. Type "My First Project" into input[name="space-name"]
+8. Click the Create Space button [data-testid="create-space-submit"]
+9. Wait for networkidle
+10. Assert AC3: URL is /specs: pwcli eval "window.location.pathname"
+11. Assert AC4: Space name in sidebar: pwcli eval "document.querySelector('[data-testid=space-selector-trigger]').textContent" contains "My First Project"
+12. Take outcome screenshot → $E2E_ARTIFACTS_DIR/first-space/outcome.png
+13. Close the browser
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/first-space/ with explicit filenames.

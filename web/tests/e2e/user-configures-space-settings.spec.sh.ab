@@ -38,17 +38,23 @@ Configure the active space settings (solution directory, pipeline entry point, e
 - AC4: GitHub connection card is visible below the space fields
 
 ## Steps
-1. Open $E2E_BASE_URL/settings
-2. Take initial snapshot → $E2E_ARTIFACTS_DIR/space-settings/settings-page.yaml
-3. Assert AC1: section label: pwcli eval "document.querySelector('[data-testid=settings-nav-item]').textContent"
-4. Assert AC2: space name input visible: pwcli eval "!!document.querySelector('[data-testid=space-name-input]')"
-5. Assert AC2: solution dir input visible: pwcli eval "!!document.querySelector('[data-testid=solution-dir-input]')"
-6. Clear and type "/updated/project/path" into the solution directory input
-7. Click the Save button
-8. Assert AC3: success indicator: pwcli eval "document.querySelector('[data-testid=space-settings-form]').textContent.includes('Settings saved')"
-9. Assert AC4: GitHub integration visible: pwcli eval "!!document.querySelector('[data-testid=github-integration]')"
-10. Take outcome screenshot → $E2E_ARTIFACTS_DIR/space-settings/outcome.png
-11. Close the browser
+1. Open $E2E_BASE_URL/create-user — register a fresh user (unique email via date +%s)
+2. Submit registration form; auto-login → SpaceGuard redirects to /create-space
+3. Create a space via input[name="space-name"] and [data-testid="create-space-submit"]
+4. Navigate to $E2E_BASE_URL/settings; wait networkidle
+5. Take initial snapshot → $E2E_ARTIFACTS_DIR/space-settings/settings-page.yaml
+6. Assert AC1: section label: pwcli eval "document.querySelector('[data-testid=settings-nav-space]').textContent"
+   Note: data-testid is "settings-nav-space" (not "settings-nav-item")
+7. Assert AC2: space name input wrapper visible: pwcli eval "!!document.querySelector('[data-testid=input-field-space-name]')"
+   Note: InputField renders data-testid="input-field-{name}" on wrapper; no custom data-testid prop support
+8. Assert AC2: solution dir input wrapper visible: pwcli eval "!!document.querySelector('[data-testid=input-field-solution-directory]')"
+9. Clear and fill input[name="solution-directory"] with "/updated/project/path"
+10. Click [data-testid="space-settings-save"]
+11. Assert AC3: success indicator: pwcli eval "document.querySelector('[data-testid=space-settings-form]').textContent.includes('Settings saved')"
+12. Click [data-testid="settings-nav-github"] to switch to GitHub section
+13. Assert AC4: GitHub integration visible: pwcli eval "!!document.querySelector('[data-testid=github-integration]')"
+14. Take outcome screenshot → $E2E_ARTIFACTS_DIR/space-settings/outcome.png
+15. Close the browser
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/space-settings/ with explicit filenames.

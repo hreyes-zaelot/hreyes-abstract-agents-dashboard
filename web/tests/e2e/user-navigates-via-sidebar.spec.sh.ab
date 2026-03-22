@@ -39,22 +39,32 @@ Navigate between primary screens using the sidebar and receive correct visual fe
 - AC5: Clicking the avatar opens a menu with Profile and Logout options
 - AC6: Clicking outside the menu closes it
 
+## Implementation Notes
+- NavButton renders as <Link data-testid="nav-button-{label.toLowerCase()}" data-active="true"|undefined>
+  Do NOT use .closest('a') — NavButton IS the <a> element; use getAttribute directly
+- URL assertions: pwcli eval returns JSON-encoded strings (e.g. "/specs" with quotes); use grep -q '"/specs"'
+- Avatar menu closes on mousedown (not click); use pwcli run-code page.mouse.click() not document.body.click()
+- SpaceGuard redirects users with 0 spaces to /create-space; setup must register + create a space first
+
 ## Steps
-1. Open $E2E_BASE_URL/summary
-2. Take initial snapshot -> $E2E_ARTIFACTS_DIR/user-navigates-sidebar/initial-summary.yaml
-3. Assert AC1: sidebar visible with all nav buttons: pwcli eval "!!document.querySelector('[data-testid=sidebar]') && !!document.querySelector('[data-testid=nav-button-summary]') && !!document.querySelector('[data-testid=nav-button-specs]') && !!document.querySelector('[data-testid=nav-button-runs]') && !!document.querySelector('[data-testid=nav-button-board]') && !!document.querySelector('[data-testid=nav-button-space]')"
-4. Assert AC2: Summary button is in active state: pwcli eval "document.querySelector('[data-testid=nav-button-summary]').closest('a').getAttribute('data-active')"
-5. Click the Specs nav button: pwcli eval "document.querySelector('[data-testid=nav-button-specs]').click()"
-6. Assert AC3: URL changed to /specs: pwcli eval "window.location.pathname"
-7. Assert AC3: Specs button is now active: pwcli eval "document.querySelector('[data-testid=nav-button-specs]').closest('a').getAttribute('data-active')"
-8. Take navigation snapshot -> $E2E_ARTIFACTS_DIR/user-navigates-sidebar/after-specs-nav.yaml
-9. Assert AC4: User avatar is visible with initials: pwcli eval "document.querySelector('[data-testid=user-avatar]').textContent"
-10. Click the avatar to open menu: pwcli eval "document.querySelector('[data-testid=user-avatar]').click()"
-11. Assert AC5: Menu shows Profile and Logout: pwcli eval "!!document.querySelector('[data-testid=avatar-menu]') && document.querySelector('[data-testid=avatar-menu]').textContent.includes('Profile') && document.querySelector('[data-testid=avatar-menu]').textContent.includes('Logout')"
-12. Click outside the menu to close it: pwcli eval "document.body.click()"
-13. Assert AC6: Menu is closed: pwcli eval "!document.querySelector('[data-testid=avatar-menu]')"
-14. Take final screenshot -> $E2E_ARTIFACTS_DIR/user-navigates-sidebar/final-state.png
-15. Close the browser
+1. Open $E2E_BASE_URL/create-user — register a fresh user (unique email via date +%s)
+2. Submit registration form; auto-login → SpaceGuard redirects to /create-space
+3. Create a space via input[name="space-name"] and [data-testid="create-space-submit"]
+4. Navigate to $E2E_BASE_URL/summary; wait networkidle
+5. Take initial snapshot -> $E2E_ARTIFACTS_DIR/user-navigates-sidebar/initial-summary.yaml
+6. Assert AC1: sidebar and all nav buttons present: pwcli eval multi-querySelector
+7. Assert AC2: Summary button is in active state: pwcli eval "document.querySelector('[data-testid=nav-button-summary]').getAttribute('data-active')"
+8. Click the Specs nav button: pwcli eval "document.querySelector('[data-testid=nav-button-specs]').click()"
+9. Assert AC3: URL changed to /specs: pwcli eval "window.location.pathname" (grep for '"/specs"')
+10. Assert AC3: Specs button is now active: getAttribute('data-active') === "true"
+11. Take navigation snapshot -> $E2E_ARTIFACTS_DIR/user-navigates-sidebar/after-specs-nav.yaml
+12. Assert AC4: User avatar is visible with initials: querySelector('[data-testid=user-avatar]').textContent
+13. Click the avatar to open menu: querySelector('[data-testid=user-avatar]').click()
+14. Assert AC5: Menu shows Profile and Logout
+15. Click outside to close menu: pwcli run-code "page.mouse.click(1,1)" (triggers mousedown)
+16. Assert AC6: Menu is closed
+17. Take final screenshot -> $E2E_ARTIFACTS_DIR/user-navigates-sidebar/final-state.png
+18. Close the browser
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/user-navigates-sidebar/ with explicit filenames.
