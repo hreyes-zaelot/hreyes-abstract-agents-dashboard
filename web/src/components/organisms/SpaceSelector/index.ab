@@ -1,0 +1,12 @@
+# File: web/src/components/organisms/SpaceSelector/index.ab
+# Purpose: Barrel export for SpaceSelector
+# Dependencies: [web/src/components/organisms/SpaceSelector/SpaceSelector.ab]
+
+## Overview
+Re-exports SpaceSelector component.
+
+## Interface
+- Re-exports: SpaceSelector
+
+## Implementation Notes
+- Pure re-export, no logic

@@ -1,0 +1,63 @@
+# File: web/src/components/organisms/SpaceSelector/__tests__/SpaceSelector.test.ab
+# Purpose: Unit tests for SpaceSelector organism
+# Dependencies: [web/src/components/organisms/SpaceSelector/SpaceSelector.ab]
+
+## Overview
+Unit tests for the SpaceSelector covering rendering, dropdown interaction, space switching, and navigation.
+
+## Test Cases
+
+- Test: Renders current space name
+  - Given: Space store has activeSpace with name "Acme Corp"
+  - When: Component is rendered
+  - Then: Text "Acme Corp" is visible in the trigger
+
+- Test: Shows "Select Space" when no active space
+  - Given: Space store has activeSpace = null
+  - When: Component is rendered
+  - Then: Text "Select Space" is visible
+
+- Test: Opens dropdown on click
+  - Given: Component is rendered with active space
+  - When: Trigger (data-testid="space-selector-trigger") is clicked
+  - Then: Dropdown (data-testid="space-selector-dropdown") becomes visible
+
+- Test: Lists all user spaces in dropdown
+  - Given: useSpaces returns [Space A, Space B, Space C]
+  - When: Dropdown is opened
+  - Then: All three space names are visible
+
+- Test: Active space has checkmark in dropdown
+  - Given: Space store activeSpace is "Space A", useSpaces returns [Space A, Space B]
+  - When: Dropdown is opened
+  - Then: Space A row shows a checkmark indicator
+
+- Test: Clicking a space switches active space
+  - Given: Dropdown is open with [Space A, Space B]
+  - When: "Space B" is clicked
+  - Then: setActiveSpace was called with Space B
+  - And: Dropdown closes
+
+- Test: Clicking "Create new Space" navigates to /create-space
+  - Given: Dropdown is open
+  - When: "Create new Space" option is clicked
+  - Then: router.push was called with "/create-space"
+
+- Test: Closes on outside click
+  - Given: Dropdown is open
+  - When: A mousedown event fires outside the dropdown
+  - Then: Dropdown closes
+
+- Test: Closes on Escape key
+  - Given: Dropdown is open
+  - When: Escape key is pressed
+  - Then: Dropdown closes
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock useSpaceStore to control active space state
+- Mock useSpaces hook to control space list
+- Mock next/navigation for useRouter
+- Use userEvent for interactions

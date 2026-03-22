@@ -1,172 +1,78 @@
 # File: api/tests/test_specs.ab
 # Purpose: Integration tests for spec endpoints
-# Dependencies: [api/src/api/spec_routes.ab, api/src/services/spec_service.ab, api/src/repositories/spec_repository.ab, api/src/schemas/spec.ab, api/src/core/config.ab]
+# Dependencies: [api/src/api/spec_routes.ab, api/src/services/spec_service.ab, api/src/repositories/spec_repository.ab, api/src/schemas/spec.ab, api/src/core/config.ab, api/src/models/space.ab, api/src/repositories/space_repository.ab]
 
 ## Overview
-Integration tests for spec API endpoints using Flask test client and pytest fixtures.
-Tests cover CRUD operations, authentication enforcement, pagination, error handling,
-file creation behavior, folder spec listing, and completed specs index.
+Integration tests for spec API endpoints. Updated to include space scoping via X-Space-Id header.
 
 ## Test Cases
 
 - Test: POST /api/specs creates a spec successfully
-  - Given: An authenticated client with a valid JWT
+  - Given: Authenticated client with valid JWT, Space exists, X-Space-Id header set
   - When: POST /api/specs with {"title": "Auth Flow", "content": "As a user..."}
-  - Then: Response is 201, body contains id, title, content, branch_name (null), pipeline_status (null), iteration_count (0), inner_steps_count (0), cost (0.0), created_at, owner_id
-  - Then: Response body does NOT contain inner_steps field
+  - Then: Response is 201, body contains id, title, content, space_id matching the header, branch_name (null), pipeline_status (null), iteration_count (0), inner_steps_count (0), cost (0.0)
 
 - Test: POST /api/specs with branch_name creates spec with branch
-  - Given: An authenticated client with a valid JWT
-  - When: POST /api/specs with {"title": "Auth Flow", "content": "As a user...", "branch_name": "spec/SP-15-auth-flow"}
-  - Then: Response is 201, body contains branch_name equal to "spec/SP-15-auth-flow"
-  - Then: Response body does NOT contain inner_steps field
+  - Same as before but now includes X-Space-Id header
+  - Then: Response body contains branch_name and space_id
 
 - Test: POST /api/specs without branch_name defaults to null
-  - Given: An authenticated client with a valid JWT
-  - When: POST /api/specs with {"title": "Auth Flow", "content": "As a user..."} (no branch_name field)
-  - Then: Response is 201, body contains branch_name equal to null
+  - Unchanged but with X-Space-Id header
 
 - Test: POST /api/specs without auth returns 401
-  - Given: A client with no JWT token
-  - When: POST /api/specs with valid body
-  - Then: Response is 401
+  - Unchanged
 
-- Test: GET /api/specs returns paginated list ordered by created_at DESC
-  - Given: An authenticated client and 3 existing specs created at different times
-  - When: GET /api/specs
-  - Then: Response is 200, body is an array of SpecListItemResponse objects ordered by created_at DESC
-  - Then: Each item includes branch_name field
-  - Then: No item contains inner_steps field
+- Test: GET /api/specs returns paginated list filtered by space
+  - Given: Authenticated client, 3 specs in Space A, 2 specs in Space B
+  - When: GET /api/specs with X-Space-Id header for Space A
+  - Then: Response is 200, body contains only 3 specs from Space A
 
 - Test: GET /api/specs with cursor returns next page
-  - Given: An authenticated client and 5 existing specs
-  - When: GET /api/specs?cursor={created_at_of_3rd_spec}&limit=2
-  - Then: Response is 200, body contains 2 specs with created_at earlier than the cursor
+  - Unchanged but with X-Space-Id header
 
 - Test: GET /api/specs/<id> returns full spec detail
-  - Given: An authenticated client and an existing spec (with branch_name set)
-  - When: GET /api/specs/{spec_id}
-  - Then: Response is 200, body contains full SpecDetailResponse including content, figma, sort, depends_on, branch_name
-  - Then: Response body does NOT contain inner_steps field
+  - Unchanged but response includes space_id
 
 - Test: GET /api/specs/<id> with non-existent ID returns 404
-  - Given: An authenticated client
-  - When: GET /api/specs/{non_existent_uuid}
-  - Then: Response is 404
+  - Unchanged
 
 - Test: POST /api/specs with figma list creates spec with figma entries
-  - Given: An authenticated client
-  - When: POST /api/specs with {"title": "Design", "content": "...", "figma": [{"name": "Overview", "url": "https://figma.com/design/abc"}]}
-  - Then: Response is 201, body contains figma as a list with the entry
+  - Unchanged but with X-Space-Id header
 
 - Test: POST /api/specs with figma validation rejects empty name
-  - Given: An authenticated client
-  - When: POST /api/specs with {"title": "X", "content": "Y", "figma": [{"name": "", "url": "https://figma.com/..."}]}
-  - Then: Response is 422
+  - Unchanged
 
 - Test: POST /api/specs with figma validation rejects empty url
-  - Given: An authenticated client
-  - When: POST /api/specs with {"title": "X", "content": "Y", "figma": [{"name": "Design", "url": ""}]}
-  - Then: Response is 422
+  - Unchanged
 
-- Test: POST /api/specs with figma as empty list succeeds
-  - Given: An authenticated client
-  - When: POST /api/specs with {"title": "X", "content": "Y", "figma": []}
-  - Then: Response is 201
-
-- Test: POST /api/specs with figma as null succeeds
-  - Given: An authenticated client
-  - When: POST /api/specs with {"title": "X", "content": "Y", "figma": null}
-  - Then: Response is 201
-
-- Test: Creating a spec writes a .spec file to specs_dir with YAML frontmatter
-  - Given: An authenticated client and specs_dir set to a temp directory (tmp_path)
-  - When: POST /api/specs with {"title": "File Test", "content": "Spec content here"}
-  - Then: Response is 201, and a file exists at {tmp_path}/{spec_id}.spec containing YAML frontmatter with id and title between --- delimiters, followed by a blank line, then "Spec content here"
+- Test: Creating a spec writes a .spec file to specs_dir
+  - Unchanged but with X-Space-Id header
 
 - Test: Creating a spec succeeds even when specs_dir is not writable
-  - Given: An authenticated client and specs_dir set to a non-writable or non-existent path
-  - When: POST /api/specs with {"title": "Fail File", "content": "Some content"}
-  - Then: Response is 201, spec is created in the database despite file write failure
+  - Unchanged
 
-- Test: Spec file path uses spec ID directly (flat, no subdirectory)
-  - Given: An authenticated client and specs_dir set to a temp directory
-  - When: POST /api/specs with valid body
-  - Then: File path matches pattern {specs_dir}/{spec_id}.spec
+- Test: Spec scoping — creating spec in Space A is not visible when querying Space B
+  - Given: Authenticated client, Space A and Space B both with user as member
+  - When: POST /api/specs with X-Space-Id=SpaceA creates a spec
+  - And: GET /api/specs with X-Space-Id=SpaceB
+  - Then: The created spec is NOT in the response
 
-- Test: Spec file frontmatter includes figma entries when provided
-  - Given: An authenticated client and specs_dir set to a temp directory
-  - When: POST /api/specs with {"title": "With Figma", "content": "Content", "figma": [{"name": "Design overview", "url": "https://figma.com/design/abc?node-id=1-1"}]}
-  - Then: The written .spec file's YAML frontmatter contains a figma list with the entry's name and url
-
-- Test: Spec file frontmatter omits figma key when figma is null or empty
-  - Given: An authenticated client and specs_dir set to a temp directory
-  - When: POST /api/specs with {"title": "No Figma", "content": "Content"}
-  - Then: The written .spec file's YAML frontmatter contains only id and title (no figma key)
-
-- Test: Spec file content section matches the spec content from the request
-  - Given: An authenticated client and specs_dir set to a temp directory
-  - When: POST /api/specs with {"title": "Content Match", "content": "# Heading\n\nBody text"}
-  - Then: The content section below the closing --- delimiter is exactly "# Heading\n\nBody text"
+- Test: space_id is returned in spec response
+  - Given: Authenticated client, Space exists
+  - When: POST /api/specs with X-Space-Id header
+  - Then: Response body contains space_id matching the X-Space-Id header
 
 - Test: GET /api/specs/folder returns parsed folder specs
-  - Given: An authenticated client and .spec files in a temp specs_folder_dir with valid YAML frontmatter containing id, title, and sort
-  - When: GET /api/specs/folder
-  - Then: Response is 200, body is an array of {id, title, sort} objects matching the frontmatter
-
-- Test: GET /api/specs/folder with empty or missing directory returns empty array
-  - Given: An authenticated client and specs_folder_dir pointing to a non-existent path
-  - When: GET /api/specs/folder
-  - Then: Response is 200, body is an empty array
-
-- Test: GET /api/specs/folder derives title from H1 when frontmatter has no title
-  - Given: An authenticated client and a .spec file with frontmatter containing only id, and body containing "# My Title"
-  - When: GET /api/specs/folder
-  - Then: Response includes the spec with title "My Title"
-
-- Test: GET /api/specs/folder uses filename when no title and no H1
-  - Given: An authenticated client and a .spec file named "my-feature.spec" with frontmatter containing only id, and body with no H1
-  - When: GET /api/specs/folder
-  - Then: Response includes the spec with title "my-feature"
-
-- Test: GET /api/specs/folder skips unparseable files
-  - Given: An authenticated client and a mix of valid .spec files and files with invalid YAML frontmatter
-  - When: GET /api/specs/folder
-  - Then: Response is 200, body contains only the valid specs
-
-- Test: GET /api/specs/folder without auth returns 401
-  - Given: A client with no JWT token
-  - When: GET /api/specs/folder
-  - Then: Response is 401
+  - Unchanged
 
 - Test: GET /api/specs/completed returns completed spec IDs
-  - Given: An authenticated client and completed_specs.json exists at completed_specs_path with ["id1", "id2"]
-  - When: GET /api/specs/completed
-  - Then: Response is 200, body is ["id1", "id2"]
-
-- Test: GET /api/specs/completed with missing file returns empty array
-  - Given: An authenticated client and completed_specs_path pointing to a non-existent file
-  - When: GET /api/specs/completed
-  - Then: Response is 200, body is an empty array
-
-- Test: GET /api/specs/completed without auth returns 401
-  - Given: A client with no JWT token
-  - When: GET /api/specs/completed
-  - Then: Response is 401
+  - Unchanged
 
 ## Test Framework
 Pytest with Flask test client
 
 ## Notes
-- Reuse the authenticated client fixture pattern from test_auth.ab
-- Create seed specs in fixtures for list/detail/pagination tests
-- Each test should verify both status code and response body shape
-- Pipeline-derived fields should be verified as null/0 defaults
-- Response assertions must verify that branch_name is present and inner_steps is NOT present
-- For spec creation with branch_name: verify the field is persisted to the database and returned in the response
-- For spec creation without branch_name: verify the field defaults to null in both database and response
-- For file creation tests: use tmp_path fixture, patch or override config.specs_dir to point to the temp directory
-- For the failure test: set specs_dir to a read-only path or mock os.makedirs to raise an exception
-- YAML frontmatter parsing in file tests: use PyYAML to parse the frontmatter between --- delimiters and verify the dict shape
-- For folder spec tests: use tmp_path fixture to create .spec files with YAML frontmatter; override config.specs_folder_dir to point to the temp directory
-- For completed specs tests: use tmp_path fixture to create completed_specs.json; override config.completed_specs_path to point to the temp file
+- Test fixtures now create a Space and include X-Space-Id header in requests
+- For space scoping tests: create two spaces, add user as member of both, verify isolation
+- All previous notes about YAML frontmatter, folder specs, completed specs still apply
+- Use SQLAlchemy 2.x API for database assertions

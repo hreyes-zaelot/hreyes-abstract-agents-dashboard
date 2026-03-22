@@ -10,39 +10,28 @@ to a file on disk with error isolation.
 
 ## Interface
 
-### Function: create_spec(owner_id: str, data: CreateSpecRequest) -> SpecDetailResponse
-  - Creates a new spec via the repository, passing branch_name from the request data
-  - Writes spec content to a file on disk (error-isolated — spec creation succeeds even if file write fails)
-  - Emits audit log at info level after successful creation
-  - Returns SpecDetailResponse with branch_name from the persisted model and null/0 defaults for pipeline-derived fields
-  - Response does NOT include inner_steps
+### Function: create_spec(owner_id: str, data: CreateSpecRequest, space_id: str | None = None) -> SpecDetailResponse
+  - Creates a new spec via the repository, passing branch_name and space_id from params
+  - Writes spec content to a file on disk (error-isolated)
+  - Emits audit log at info level
+  - Returns SpecDetailResponse with space_id included
 
 ### Function: get_spec(spec_id: str, owner_id: str) -> SpecDetailResponse
   - Fetches spec by ID via the repository
   - Raises ResourceNotFoundError if not found
-  - Returns full detail response with branch_name and pipeline defaults
-  - Response does NOT include inner_steps
+  - Returns full detail response
 
-### Function: list_specs(owner_id: str, cursor: str | None, limit: int) -> list[SpecListItemResponse]
-  - Delegates to repository list_by_owner
-  - Maps each Spec model to SpecListItemResponse with branch_name and pipeline defaults
-  - Response does NOT include inner_steps
+### Function: list_specs(owner_id: str, cursor: str | None, limit: int, space_id: str | None = None) -> list[SpecListItemResponse]
+  - Delegates to repository list_by_owner with space_id parameter
+  - Maps each Spec model to SpecListItemResponse
 
 ### Function: list_folder_specs() -> list[FolderSpecResponse]
-  - Reads all .spec files from config.specs_folder_dir using pathlib
-  - For each file: parses YAML frontmatter to extract id, title, and sort
-  - Title fallback chain: frontmatter title → first Markdown H1 heading in file body → filename without .spec extension
-  - sort is optional (int | None)
-  - Wraps entire operation in try/except — if directory doesn't exist or is unreadable, returns empty list
-  - Individual files that fail to parse are silently skipped
-  - Uses PyYAML for frontmatter parsing
-  - Does NOT depend on the repository — pure file-reading operation
+  - Reads all .spec files from config.specs_folder_dir
+  - Pure file-reading operation, no repository dependency
 
 ### Function: list_completed_specs() -> list[str]
-  - Reads config.completed_specs_path, parses as JSON array of strings
-  - If file doesn't exist, returns empty list
-  - Wraps in try/except for any IO or JSON parse errors, returns empty list on failure
-  - Does NOT depend on the repository — pure file-reading operation
+  - Reads config.completed_specs_path, parses as JSON array
+  - Pure file-reading operation
 
 ## Dependencies
 - api/src/repositories/spec_repository.ab — create_spec, find_by_id, list_by_owner
@@ -51,34 +40,18 @@ to a file on disk with error isolation.
 - api/src/core/config.ab — load_config to get specs_dir, specs_output_dir, specs_folder_dir, completed_specs_path
 
 ## Implementation Notes
-- Pipeline-derived fields (pipeline_status, iteration_count, inner_steps_count, cost) are hardcoded to None/0/0.0 for now — the pipeline spec will add join/aggregation logic later
-- inner_steps field has been removed from all response construction — pipeline step details are now retrieved via the commits endpoint
-- branch_name is read from the Spec model and included in all response schemas (SpecListItemResponse and SpecDetailResponse)
-- create_spec passes data.branch_name to the repository's create_spec function
-- Audit logging must happen in the service layer (not routes or repositories) per Flask conventions
-- Audit log entries include: action, resource, resource_id, actor_id, timestamp
-- Audit log entries must NOT include field values that may contain PII or sensitive data
-- Use Python logging module with structured key=value fields
-- created_at must be serialized as ISO 8601 string in responses
+- create_spec now passes space_id to the repository
+- list_specs now passes space_id to the repository for filtering
+- Pipeline-derived fields hardcoded to None/0/0.0 for now
+- inner_steps field removed from all response construction
+- Audit logging at service layer per Flask conventions
+- File creation behavior unchanged from previous version
 
 ### File Creation (in create_spec)
-- After the repository creates the spec and returns the persisted instance, attempt to write a `.spec` file to disk
-- Read `config.specs_dir` and resolve to an absolute path using `os.path.abspath()`
-- Create the directory if it doesn't exist using `os.makedirs(..., exist_ok=True)`
-- File path: `{resolved_specs_dir}/{spec.id}.spec`
-- File format: YAML frontmatter between `---` delimiters, followed by a blank line, then spec content verbatim
-- Build the frontmatter as a Python dict with only non-empty keys:
-  - `id` — always present (the database-generated spec ID)
-  - `title` — always present
-  - `figma` — only if non-null and non-empty list; read from the **saved ORM record** (not the raw request payload); convert each entry to a dict with `name` and `url` keys
-- Serialize the frontmatter dict to YAML using PyYAML `yaml.dump()` (default_flow_style=False)
-- Write file content as: `---\n{yaml_string}---\n\n{spec.content}`
-- Wrap the file write in try/except Exception
-  - On failure: log at WARNING level with structured fields (action='write_spec_file', spec_id=spec.id, error=str(e)). Do NOT re-raise — the spec creation still succeeds
-  - On success: log at INFO level (action='write_spec_file', spec_id=spec.id, status='success')
-- Uses Python stdlib os and pathlib for file operations, PyYAML for serialization (already used by list_folder_specs)
+- Same behavior as before: write .spec file to disk after repository create
+- YAML frontmatter with id, title, optionally figma
+- Error-isolated: spec creation succeeds even if file write fails
 
 ## Examples
-# result = create_spec(owner_id="550e...", data=CreateSpecRequest(title="Auth", content="...", branch_name="spec/SP-15-auth"))
-# result = get_spec(spec_id="660e...", owner_id="550e...")
-# results = list_specs(owner_id="550e...", cursor=None, limit=20)
+# result = create_spec(owner_id="550e...", data=CreateSpecRequest(...), space_id="770e...")
+# results = list_specs(owner_id="550e...", cursor=None, limit=20, space_id="770e...")

@@ -1,84 +1,62 @@
-# File: web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx
-# Purpose: User avatar circle with popup menu for profile, space, and logout actions
+# File: web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab
+# Purpose: User avatar circle with popup menu for profile and logout actions
 # Dependencies: [web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/store/auth.ab, web/src/app/globals.css.ab]
 
 ## Overview
-A molecule that renders the user avatar circle (showing initials) when logged in, or a Login button when not logged in. Clicking the avatar opens a popup menu with space info, profile navigation, and logout action. The menu closes on click-outside or Escape key.
+A molecule that renders the user avatar circle (showing initials) when logged in, or a Login
+button when not. Clicking the avatar opens a popup menu with profile and logout actions.
+Space display and switching is now handled by SpaceSelector in the Sidebar.
 
 ## Interface
-- Named export: `UserAvatarMenu`
-- Named export: `UserAvatarMenuProps` (TypeScript interface)
+- Named export: UserAvatarMenu
+- Named export: UserAvatarMenuProps (TypeScript interface)
 
-```
-interface UserAvatarMenuProps {
-  spaceName?: string
-}
-```
-
-- `spaceName` is optional — will be provided when Space spec is implemented
+Props: (none — spaceName prop removed)
 
 ## Dependencies
-- `web/src/components/atoms/Button/Button.ab` — use Button for Login button (ghost variant) and Change button (ghost variant)
-- `web/src/components/atoms/Typography/Body.ab` — for menu text items and user name display
-- `web/src/components/atoms/Typography/Label.ab` — for secondary text (email)
-- `web/src/store/auth.ab` — `useAuthStore` to read user state and `clearAuth` for logout
-- `web/src/app/globals.css.ab` — design tokens
-- `next/navigation` — `useRouter` for redirects on logout/login/profile navigation
+- web/src/components/atoms/Button/Button.ab — Button for Login
+- web/src/components/atoms/Typography/Body.ab — menu text
+- web/src/components/atoms/Typography/Label.ab — secondary text
+- web/src/store/auth.ab — useAuthStore for user state and clearAuth
+- web/src/app/globals.css.ab — design tokens
+- next/navigation — useRouter
 
 ## Implementation Notes
-- Client component — `'use client'` directive at top
-- Named arrow function export
-- All hooks declared before any conditional returns
-- Uses `useState` for menu open/close state
-- Uses `useRef` for click-outside detection (ref on the menu container)
-- Close on click-outside via `useEffect` with document mousedown listener
-- Close on Escape key via `useEffect` with document keydown listener
+- Client component — 'use client' directive
+- All hooks at top before conditional returns
+- useState for menu open/close
+- useRef for click-outside detection
+- Close on click-outside and Escape key
 
 ### Avatar Circle (logged in)
-- Diameter: 32px (`--spacing-8`)
-- Shape: circle (fully round — `rounded-full`)
-- Background: `--color-neutral-600`
-- Initials: white text, `--font-size-label` (11px), `--font-weight-bold` (700)
-- Centered initials (flex, items-center, justify-center)
-- `data-testid="user-avatar"`
-- Cursor: pointer
+- 32px diameter (`--spacing-8`), circle, `--color-neutral-600` background
+- White initials, `--font-size-label`, `--font-weight-bold`
+- data-testid="user-avatar", cursor pointer
 
 ### Initials Generation
-- Split user name on spaces
-- Take first character of first segment + first character of last segment
-- Uppercase both characters
-- Examples: "John Smith" -> "JS", "Ana Clara Lopez" -> "AL", "Maria" -> "M"
+- First char of first segment + first char of last segment, uppercase
 
-### User Info Section (beside avatar, within sidebar)
-- User name: Body with `weight="semibold"`, white text, `--font-size-caption` (13px)
-- User email: Label with `weight="regular"`, `--color-neutral-400` text
+### User Info Section (beside avatar)
+- User name: Body weight="semibold", white text, `--font-size-caption`
+- User email: Label weight="regular", `--color-neutral-400`
 
-### Popup Menu (when logged in, opened on avatar click)
-- Positioned above the avatar (opens upward since avatar is at bottom), left-aligned
-- Surface: `--color-neutral-950`, `--radius-lg` (8px), `--shadow-card`
-- Padding: `--spacing-3` (12px) vertical, `--spacing-4` (16px) horizontal
-- `data-testid="avatar-menu"`
+### Popup Menu (on avatar click)
+- Positioned above avatar, left-aligned
+- Surface: `--color-neutral-950`, `--radius-lg`, `--shadow-card`
+- Padding: `--spacing-3` vertical, `--spacing-4` horizontal
+- data-testid="avatar-menu"
 - Min width: 200px
 
-### Menu Content
-1. **Space section**:
-   - Label "Space" in `--color-neutral-400`, `--font-size-label`
-   - Space name via Body with `weight="semibold"`, white text
-   - Use Button (ghost variant) labeled "Change" -> navigates to /space
-2. **Divider**: 1px line, `--color-neutral-600`
-3. **Profile option**: Body text "Profile", clickable -> navigates to /profile
-   - Hover state: background `--color-neutral-700`, `--radius-lg`
-   - Padding: `--spacing-2` (8px) vertical, `--spacing-3` (12px) horizontal
-4. **Logout option**: Body text "Logout", clickable -> calls `clearAuth()` then navigates to /login
-   - Same hover state as Profile
+### Menu Content (space section removed)
+1. **Profile option**: Body "Profile", clickable -> /profile
+   - Hover: `--color-neutral-700` background, `--radius-lg`
+   - Padding: `--spacing-2` vertical, `--spacing-3` horizontal
+2. **Logout option**: Body "Logout", clickable -> clearAuth() then /login
+   - Same hover state
 
 ### Not Logged In State
-- No avatar rendered
-- Render a Button (ghost variant) labeled "Login" -> navigates to /login
-- `data-testid="login-button"`
+- No avatar, render Login Button (ghost variant) -> /login
+- data-testid="login-button"
 
 ## Examples
-```
-<UserAvatarMenu spaceName="Acme Corp" />
-<UserAvatarMenu />
-```
+- <UserAvatarMenu />

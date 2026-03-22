@@ -1,0 +1,57 @@
+# File: api/src/models/space.ab
+# Purpose: SQLAlchemy ORM models for the spaces and space_members tables
+# Dependencies: [api/src/core/database.ab, api/src/models/user.ab]
+
+## Overview
+Defines two ORM models: Space (representing a configured project environment) and SpaceMember (join table for user-space membership). Both inherit from Base for standard audit columns.
+
+## Interface
+
+### Class: Space (extends Base)
+Table name: "spaces"
+
+Columns (in addition to inherited Base columns):
+  - name: String(255), not null
+  - solution_directory: String(512), nullable
+  - pipeline_entry_point: String(512), nullable
+  - environment_activation_command: String(512), default 'source venv/bin/activate'
+  - selected_repository: String(255), nullable — the selected GitHub repository in "owner/repo" format (migrated from User model)
+
+Relationships:
+  - members: relationship to SpaceMember, back_populates="space"
+
+### Class: SpaceMember (extends Base)
+Table name: "space_members"
+
+Columns (in addition to inherited Base columns):
+  - user_id: String(36), ForeignKey('users.id'), not null
+  - space_id: String(36), ForeignKey('spaces.id'), not null
+  - role: String(50), default 'member'
+
+Table args:
+  - UniqueConstraint on (user_id, space_id)
+  - Index on user_id
+  - Index on space_id
+
+Relationships:
+  - space: relationship to Space, back_populates="members"
+  - user: relationship to User
+
+## Dependencies
+- api/src/core/database.ab — provides Base declarative model class
+- api/src/models/user.ab — users table referenced by SpaceMember.user_id FK
+
+## Implementation Notes
+- Follow the exact column declaration pattern from user.ab
+- Primary keys are UUIDs stored as String(36), auto-generated
+- All audit columns (created_at, updated_at, deleted_at) inherited from Base
+- The __repr__ should return safe strings
+- selected_repository was previously on the User model; it now lives on Space because each Space targets a different repository
+
+## Examples
+# space.name -> "My Project"
+# space.solution_directory -> "/home/user/projects/my-app"
+# space.pipeline_entry_point -> "/home/user/abstract-agents"
+# space.environment_activation_command -> "source venv/bin/activate"
+# space.selected_repository -> "octocat/my-project" or None
+# member.role -> "member"

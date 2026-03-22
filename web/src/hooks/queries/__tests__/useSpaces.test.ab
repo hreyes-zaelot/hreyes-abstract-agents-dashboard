@@ -1,0 +1,36 @@
+# File: web/src/hooks/queries/__tests__/useSpaces.test.ab
+# Purpose: Unit tests for useSpaces hook
+# Dependencies: [web/src/hooks/queries/useSpaces.ab]
+
+## Overview
+Unit tests for the useSpaces TanStack Query hook.
+
+## Test Cases
+
+- Test: Returns spaces on successful fetch
+  - Given: getSpaces mock returns ApiResponse with ok=true and data=[mockSpace]
+  - When: useSpaces hook is rendered
+  - Then: data equals [mockSpace]
+
+- Test: Shows loading state initially
+  - Given: getSpaces is pending
+  - When: useSpaces hook is rendered
+  - Then: isPending is true
+
+- Test: Shows error state on failure
+  - Given: getSpaces mock returns ApiResponse with ok=false
+  - When: useSpaces hook is rendered
+  - Then: isError is true
+
+- Test: Is disabled when not authenticated
+  - Given: Auth store has no token
+  - When: useSpaces hook is rendered
+  - Then: The query does not execute (isPending remains true, no fetch call made)
+
+## Test Framework
+Vitest + React Testing Library (renderHook)
+
+## Notes
+- Mock the spaces API module
+- Mock the auth store
+- Use QueryClientProvider wrapper for renderHook

@@ -20,6 +20,7 @@ types:
     created_at: string (ISO 8601 datetime)
     owner_id: string
     branch_name: string | null
+    space_id: string | null
 
   FigmaRef:
     name: string

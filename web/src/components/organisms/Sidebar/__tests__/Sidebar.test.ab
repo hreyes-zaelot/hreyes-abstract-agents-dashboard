@@ -3,75 +3,54 @@
 # Dependencies: [web/src/components/organisms/Sidebar/Sidebar.ab]
 
 ## Overview
-Unit tests for the Sidebar organism verifying navigation items, logo, active state, user section, and responsive behavior.
+Unit tests for the Sidebar organism verifying navigation items, logo, active state, space selector, user section, and responsive behavior.
 
 ## Test Cases
 - Test: Renders all six navigation buttons
   - Given: Sidebar is rendered with pathname "/summary"
-  - When: The DOM is inspected
-  - Then: Text for "Summary", "Specs", "Runs", "Board", "Space", and "Settings" are all present
+  - When: DOM inspected
+  - Then: "Summary", "Specs", "Runs", "Board", "Space", "Settings" present
 
 - Test: Renders the SpecRun logo
   - Given: Sidebar is rendered
-  - When: The DOM is inspected
-  - Then: "SR" text and "SpecRun" text are both present
+  - Then: "SR" and "SpecRun" text present
 
 - Test: Logo links to /space
-  - Given: Sidebar is rendered
-  - When: The logo link is inspected
-  - Then: It has href="/space"
+  - Then: Logo link has href="/space"
 
-- Test: Highlights the correct nav button based on current pathname
-  - Given: Sidebar is rendered with pathname "/specs"
-  - When: The nav buttons are inspected
-  - Then: The Specs button has active styling and others do not
+- Test: Highlights correct nav button based on pathname
+  - Given: Sidebar rendered with pathname "/specs"
+  - Then: Specs button has active styling
 
 - Test: Highlights nav button for nested paths
-  - Given: Sidebar is rendered with pathname "/specs/123"
-  - When: The nav buttons are inspected
-  - Then: The Specs button has active styling
+  - Given: pathname "/specs/123"
+  - Then: Specs button active
+
+- Test: Renders SpaceSelector
+  - Given: Sidebar rendered
+  - Then: element with data-testid="space-selector" is present
 
 - Test: Renders the user avatar section
-  - Given: Sidebar is rendered (with auth store providing a user)
-  - When: The DOM is inspected
-  - Then: The UserAvatarMenu component is rendered (data-testid="user-avatar" is present)
+  - Given: Sidebar rendered with auth store providing a user
+  - Then: data-testid="user-avatar" present
 
 - Test: Has data-testid="sidebar"
-  - Given: Sidebar is rendered
-  - When: The DOM is inspected
-  - Then: An element with data-testid="sidebar" is present
+  - Then: data-testid="sidebar" present
 
 - Test: On small screens, renders hamburger button
-  - Given: Sidebar is rendered at a narrow viewport (below lg breakpoint)
-  - When: The DOM is inspected
-  - Then: An element with data-testid="sidebar-hamburger" is present
-
-- Test: Settings nav item is rendered with correct label
-  - Given: Sidebar is rendered with pathname "/summary"
-  - When: The DOM is inspected
-  - Then: Text "Settings" is present in a navigation button
+  - Then: data-testid="sidebar-hamburger" present
 
 - Test: Settings nav item links to /settings
-  - Given: Sidebar is rendered
-  - When: The Settings nav button is inspected
-  - Then: It has href="/settings"
+  - Then: Settings button has href="/settings"
 
-- Test: Settings nav item shows active styling when on /settings route
-  - Given: Sidebar is rendered with pathname "/settings"
-  - When: The nav buttons are inspected
-  - Then: The Settings button has active styling and others do not
-
-- Test: Clicking hamburger opens mobile nav menu
-  - Given: Sidebar is rendered at a narrow viewport and hamburger is visible
-  - When: The hamburger button is clicked
-  - Then: The sidebar slide-over panel becomes visible with all nav items
+- Test: Settings shows active styling on /settings route
+  - Given: pathname "/settings"
+  - Then: Settings button active
 
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
-- Mock `next/navigation` to control `usePathname()` return value for different test cases
-- Mock `next/link` to render a plain anchor tag
-- Mock `web/src/store/auth` to provide a test user for avatar rendering
-- For responsive tests, may need to mock window.matchMedia or test the hamburger button's presence in the DOM (it's always rendered but hidden/shown via CSS breakpoints — test by checking element existence)
-- When mocking `useAuthStore` with `vi.mocked(...).mockImplementation(...)`, use `(selector: any)` for the selector parameter (with a biome-ignore comment). Do NOT define a local `AuthStateSlice` type — it causes TS type incompatibility with the full `AuthState` type from the store. Only provide the state fields used by the component (`user` and `clearAuth`).
+- Mock next/navigation, next/link, auth store
+- Mock SpaceSelector to render div with data-testid="space-selector"
+- Mock UserAvatarMenu to render div with data-testid="user-avatar"

@@ -1,24 +1,24 @@
 # File: web/src/components/organisms/index.ab
 # Purpose: Level-aggregation barrel for all organism components
-# Dependencies: [web/src/components/organisms/LoginForm/index.ab, web/src/components/organisms/BrandPanel/index.ab, web/src/components/organisms/CreateUserForm/index.ab, web/src/components/organisms/SpecsList/index.ab, web/src/components/organisms/SpecDetailPanel/index.ab, web/src/components/organisms/CreateSpecPanel/index.ab, web/src/components/organisms/Sidebar/index.ab, web/src/components/organisms/GitHubIntegration/index.ab, web/src/components/organisms/BranchCommitsSection/index.ab]
+# Dependencies: [web/src/components/organisms/LoginForm/index.ab, web/src/components/organisms/BrandPanel/index.ab, web/src/components/organisms/CreateUserForm/index.ab, web/src/components/organisms/SpecsList/index.ab, web/src/components/organisms/SpecDetailPanel/index.ab, web/src/components/organisms/CreateSpecPanel/index.ab, web/src/components/organisms/Sidebar/index.ab, web/src/components/organisms/GitHubIntegration/index.ab, web/src/components/organisms/BranchCommitsSection/index.ab, web/src/components/organisms/SpaceSelector/index.ab, web/src/components/organisms/SpaceSettingsForm/index.ab]
 
 ## Overview
 Re-exports all organism components and their prop types from a single entry point.
-Consumers can import any organism from `@/components/organisms` instead of reaching
-into individual component directories.
 
 ## Interface
 
 ### Named Exports (re-exported)
-- LoginForm, LoginFormProps (from LoginForm/index)
-- BrandPanel, BrandPanelProps (from BrandPanel/index)
-- CreateUserForm, CreateUserFormProps (from CreateUserForm/index)
-- SpecsList, SpecsListProps (from SpecsList/index)
-- SpecDetailPanel, SpecDetailPanelProps (from SpecDetailPanel/index)
-- CreateSpecPanel, CreateSpecPanelProps (from CreateSpecPanel/index)
-- Sidebar, SidebarProps (from Sidebar/index)
-- GitHubIntegration, GitHubIntegrationProps (from GitHubIntegration/index)
-- BranchCommitsSection, BranchCommitsSectionProps (from BranchCommitsSection/index)
+- LoginForm, LoginFormProps
+- BrandPanel, BrandPanelProps
+- CreateUserForm, CreateUserFormProps
+- SpecsList, SpecsListProps
+- SpecDetailPanel, SpecDetailPanelProps
+- CreateSpecPanel, CreateSpecPanelProps
+- Sidebar, SidebarProps
+- GitHubIntegration, GitHubIntegrationProps
+- BranchCommitsSection, BranchCommitsSectionProps
+- SpaceSelector (from SpaceSelector/index)
+- SpaceSettingsForm (from SpaceSettingsForm/index)
 
 ## Dependencies
 - web/src/components/organisms/LoginForm/index.ab
@@ -30,8 +30,9 @@ into individual component directories.
 - web/src/components/organisms/Sidebar/index.ab
 - web/src/components/organisms/GitHubIntegration/index.ab
 - web/src/components/organisms/BranchCommitsSection/index.ab
+- web/src/components/organisms/SpaceSelector/index.ab
+- web/src/components/organisms/SpaceSettingsForm/index.ab
 
 ## Implementation Notes
-- Pure re-export file — no logic, no side effects
-- Uses named re-exports only (no default exports)
-- ONLY export the organisms listed in the Interface section above — do NOT add exports for non-existent modules (e.g., PipelineBreakdown)
+- Pure re-export file
+- ONLY export listed organisms

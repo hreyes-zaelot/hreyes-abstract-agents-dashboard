@@ -3,49 +3,49 @@
 # Dependencies: [web/src/app/(app)/layout.ab]
 
 ## Overview
-Unit tests for the authenticated app shell layout verifying it renders children correctly within
-the expected container structure alongside the navigation sidebar, with light background on main content.
+Unit tests for the authenticated app shell layout including SpaceGuard behavior.
 
 ## Test Cases
 - Test: Renders children within the layout
-  - Given: The layout is rendered with `<div>App Content</div>` as children
-  - When: The document is inspected
-  - Then: The text "App Content" is present in the rendered output
+  - Given: Layout rendered with children, activeSpace set
+  - Then: Children text present
 
-- Test: Renders a container with min-height full screen and row direction
-  - Given: The layout is rendered with mock children
-  - When: The outermost wrapper element is inspected
-  - Then: It has min-height 100vh styling applied with flex row direction
+- Test: Renders container with min-height and flex row
+  - Then: Outermost wrapper has min-h-screen, flex row
 
 - Test: Renders the Sidebar component
-  - Given: The layout is rendered with mock children
-  - When: The DOM is inspected
-  - Then: An element with data-testid="sidebar" is present
-
-- Test: Renders children in the main content area alongside the sidebar
-  - Given: The layout is rendered with `<div>Page Content</div>` as children
-  - When: The main content area is inspected
-  - Then: The main element contains "Page Content" and has flex-1 styling
+  - Then: data-testid="sidebar" present
 
 - Test: Main content area fills remaining space
-  - Given: The layout is rendered
-  - When: The main content area element is inspected
-  - Then: It has flex-1 class to fill remaining width after sidebar
+  - Then: Main element has flex-1
 
 - Test: Main content area has light background
-  - Given: The layout is rendered
-  - When: The main content area element is inspected
-  - Then: It has white background styling applied (bg-white class)
+  - Then: White background styling
 
 - Test: Main content area has consistent padding
-  - Given: The layout is rendered
-  - When: The main content area element is inspected
-  - Then: It has padding applied on all sides (p-6 class)
+  - Then: Padding applied
+
+- Test: When user has no spaces, redirects to /create-space
+  - Given: useSpaceStore activeSpace=null, useSpaces returns empty array, pathname="/specs"
+  - Then: router.replace called with "/create-space"
+
+- Test: When user has spaces, renders children normally
+  - Given: useSpaceStore activeSpace set, useSpaces returns [space]
+  - Then: Children rendered, no redirect
+
+- Test: When user is on /create-space, does not redirect even with no spaces
+  - Given: useSpaceStore activeSpace=null, useSpaces returns [], pathname="/create-space"
+  - Then: No redirect, children rendered
+
+- Test: Auto-selects first space when spaces exist but no active space
+  - Given: useSpaceStore activeSpace=null, useSpaces returns [spaceA, spaceB]
+  - Then: setActiveSpace called with spaceA
 
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
-- The (app) layout does not render `<html>` or `<body>` — those belong to the root layout. Use standard container queries on the render result.
-- Mock the Sidebar component to render a simple div with data-testid="sidebar" to isolate layout testing from sidebar internals.
-- Mock QueryClientProvider/Providers to avoid needing TanStack Query in test setup.
+- Mock Sidebar, SpaceGuard dependencies
+- Mock useSpaceStore for active space state
+- Mock useSpaces for space list
+- Mock next/navigation for usePathname and useRouter

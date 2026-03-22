@@ -1,0 +1,37 @@
+# File: web/src/store/space.ab
+# Purpose: Zustand store for active space state with cookie persistence
+# Dependencies: [web/src/api/spaces/types.ab]
+
+## Overview
+Zustand store managing the active space. Cookie-synced using the same pattern as auth.ab
+(cookie stores JSON-encoded space object). The cookie is read by the apiFetch wrapper
+to inject X-Space-Id header.
+
+## Interface
+
+### Store: useSpaceStore
+
+State:
+  - activeSpace: Space | null
+
+Actions:
+  - setActiveSpace(space: Space): sets activeSpace, writes cookie
+  - clearActiveSpace(): clears activeSpace, deletes cookie
+
+## Dependencies
+- web/src/api/spaces/types.ab — Space type
+
+## Cookie Details
+- Cookie name: "specrun-active-space"
+- Cookie value: JSON.stringify(space) via encodeURIComponent
+- Cookie attributes: path=/, SameSite=Lax
+
+## Implementation Notes
+- Follow the exact cookie helpers pattern from auth.ab (getCookie, setCookie, deleteCookie)
+- Hydrates from cookie on init: if cookie exists, parse JSON to get Space object
+- setActiveSpace writes to cookie via setCookie
+- clearActiveSpace deletes cookie via deleteCookie
+- Export useSpaceStore as named export
+
+## Examples
+# const { activeSpace, setActiveSpace, clearActiveSpace } = useSpaceStore()

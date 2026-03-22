@@ -1,0 +1,946 @@
+{
+  "total_files": 96,
+  "files": [
+    {
+      "file_path": "web/src/components/organisms/Sidebar/Sidebar.ab",
+      "dependencies": [
+        "web/src/components/molecules/NavButton/NavButton.ab",
+        "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Persistent navigation sidebar organism with logo, nav buttons, and user section",
+      "implementation_file": "web/src/components/organisms/Sidebar/Sidebar.tsx"
+    },
+    {
+      "file_path": "web/src/hooks/mutations/useGitHubActions.ab",
+      "dependencies": [
+        "web/src/api/github/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query mutation hooks for GitHub connection and repository actions",
+      "implementation_file": "web/src/hooks/mutations/useGitHubActions.ts"
+    },
+    {
+      "file_path": "web/src/components/organisms/BrandPanel/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/BrandPanel/index.ts"
+    },
+    {
+      "file_path": "api/src/api/auth_routes.ab",
+      "dependencies": [
+        "api/src/services/auth_service.ab",
+        "api/src/schemas/auth.ab"
+      ],
+      "action": "update",
+      "purpose": "Flask Blueprint for authentication endpoints (login, register, refresh)",
+      "implementation_file": "api/src/api/auth_routes.py"
+    },
+    {
+      "file_path": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+      "dependencies": [
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/store/auth.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "User avatar circle with popup menu for profile, space, and logout actions",
+      "implementation_file": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx"
+    },
+    {
+      "file_path": "web/src/app/(app)/layout.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/app/(app)/layout.test.tsx"
+    },
+    {
+      "file_path": "api/src/schemas/github.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Pydantic schemas for GitHub integration request/response validation",
+      "implementation_file": "api/src/schemas/github.py"
+    },
+    {
+      "file_path": "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh.ab",
+      "dependencies": [
+        "web/src/api/fetch/fetch.ab",
+        "web/src/store/auth.ab",
+        "api/src/api/auth_routes.ab",
+        "api/src/services/auth_service.ab"
+      ],
+      "action": "update",
+      "purpose": "An authenticated user's session renews transparently after access token expiry",
+      "implementation_file": "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh"
+    },
+    {
+      "file_path": "web/src/components/organisms/GitHubIntegration/__tests__/GitHubIntegration.test.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/GitHubIntegration/__tests__/GitHubIntegration.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+      "dependencies": [
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/hooks/queries/useSpec.ab",
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/H3.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/api/specs/types.ab",
+        "web/src/components/organisms/BranchCommitsSection/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Spec detail slide-in panel showing full spec information with branch commits, light theme",
+      "implementation_file": "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/CreateSpecPanel/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/CreateSpecPanel/index.ts"
+    },
+    {
+      "file_path": "web/src/components/molecules/CommitRow/CommitRow.ab",
+      "dependencies": [
+        "web/src/api/github/types.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Interactive molecule for a single commit row with expand/collapse, light theme",
+      "implementation_file": "web/src/components/molecules/CommitRow/CommitRow.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/CreateUserForm/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/CreateUserForm/index.ts"
+    },
+    {
+      "file_path": "web/tests/e2e/user-navigates-via-sidebar.spec.sh.ab",
+      "dependencies": [
+        "web/src/components/organisms/Sidebar/Sidebar.ab",
+        "web/src/components/molecules/NavButton/NavButton.ab",
+        "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+        "web/src/app/(app)/layout.ab"
+      ],
+      "action": "update",
+      "purpose": "Authenticated user navigates between screens via the sidebar and observes active state",
+      "implementation_file": "web/tests/e2e/user-navigates-via-sidebar.spec.sh"
+    },
+    {
+      "file_path": "api/src/api/routes.ab",
+      "dependencies": [
+        "api/src/api/auth_routes.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/api/github_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "Main API blueprint that registers all sub-blueprints and the health endpoint",
+      "implementation_file": "api/src/api/routes.py"
+    },
+    {
+      "file_path": "api/src/core/config.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Application configuration dataclass with environment variable loading",
+      "implementation_file": "api/src/core/config.py"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/H1.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for page titles",
+      "implementation_file": "web/src/components/atoms/Typography/H1.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/BranchCommitsSection/index.ab",
+      "dependencies": [
+        "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab"
+      ],
+      "action": "update",
+      "purpose": "Barrel export for BranchCommitsSection",
+      "implementation_file": "web/src/components/organisms/BranchCommitsSection/index.ts"
+    },
+    {
+      "file_path": "web/src/components/organisms/LoginForm/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/LoginForm/index.ts"
+    },
+    {
+      "file_path": "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/settings/page.ab",
+        "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
+        "web/src/components/organisms/Sidebar/Sidebar.ab",
+        "api/src/api/github_routes.ab",
+        "web/src/app/api/github/callback/route.ab"
+      ],
+      "action": "update",
+      "purpose": "A user navigates to Settings and initiates GitHub connection via OAuth",
+      "implementation_file": "web/tests/e2e/user-connects-github-integration.spec.sh"
+    },
+    {
+      "file_path": "api/tests/test_auth.ab",
+      "dependencies": [
+        "api/src/app.ab",
+        "api/src/models/user.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for authentication endpoints (login, register, refresh)",
+      "implementation_file": "api/tests/test_auth.py"
+    },
+    {
+      "file_path": "web/src/api/github/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/github/index.ts"
+    },
+    {
+      "file_path": "web/src/components/organisms/Sidebar/__tests__/Sidebar.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/Sidebar/Sidebar.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for Sidebar organism",
+      "implementation_file": "web/src/components/organisms/Sidebar/__tests__/Sidebar.test.tsx"
+    },
+    {
+      "file_path": "web/tests/e2e/user-creates-spec-with-branch-selection.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/components/molecules/Dropdown/Dropdown.ab",
+        "web/src/components/atoms/SegmentedControl/SegmentedControl.ab",
+        "web/src/hooks/queries/useBranches.ab",
+        "api/src/api/github_routes.ab",
+        "api/src/api/spec_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "E2E scenario for creating a spec with branch selection and depends-on",
+      "implementation_file": "web/tests/e2e/user-creates-spec-with-branch-selection.spec.sh"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useRepositories.ab",
+      "dependencies": [
+        "web/src/api/github/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching GitHub repository list",
+      "implementation_file": "web/src/hooks/queries/useRepositories.ts"
+    },
+    {
+      "file_path": "web/src/api/index.ab",
+      "dependencies": [
+        "web/src/api/fetch/index.ab",
+        "web/src/api/auth/index.ab",
+        "web/src/api/specs/index.ab",
+        "web/src/api/github/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Top-level API barrel re-exporting all feature modules",
+      "implementation_file": "web/src/api/index.ts"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useSpecsPipelineData.ab",
+      "dependencies": [
+        "web/src/api/github/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching bulk specs pipeline data",
+      "implementation_file": "web/src/hooks/queries/useSpecsPipelineData.ts"
+    },
+    {
+      "file_path": "web/src/app/layout.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Root layout for the Next.js App Router",
+      "implementation_file": "web/src/app/layout.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/Sidebar/index.ab",
+      "dependencies": [
+        "web/src/components/organisms/Sidebar/Sidebar.ab"
+      ],
+      "action": "update",
+      "purpose": "Barrel export for Sidebar organism",
+      "implementation_file": "web/src/components/organisms/Sidebar/index.ts"
+    },
+    {
+      "file_path": "web/src/components/molecules/UserAvatarMenu/index.ab",
+      "dependencies": [
+        "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab"
+      ],
+      "action": "update",
+      "purpose": "Barrel export for UserAvatarMenu molecule",
+      "implementation_file": "web/src/components/molecules/UserAvatarMenu/index.ts"
+    },
+    {
+      "file_path": "api/src/models/__init__.ab",
+      "dependencies": [
+        "api/src/models/user.ab",
+        "api/src/models/spec.ab"
+      ],
+      "action": "update",
+      "purpose": "Package initialiser that registers all ORM models with SQLAlchemy metadata",
+      "implementation_file": "api/src/models/__init__"
+    },
+    {
+      "file_path": "web/src/app/globals.css.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Tailwind CSS v4 global stylesheet and design token entry point",
+      "implementation_file": "web/src/app/globals.css"
+    },
+    {
+      "file_path": "web/src/app/(app)/settings/page.ab",
+      "dependencies": [
+        "web/src/components/organisms/GitHubIntegration/index.ab",
+        "web/src/components/atoms/Typography/H1.ab"
+      ],
+      "action": "update",
+      "purpose": "Settings page at /settings route under the (app) group",
+      "implementation_file": "web/src/app/(app)/settings/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/Display.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for hero/display text",
+      "implementation_file": "web/src/components/atoms/Typography/Display.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
+      "dependencies": [
+        "web/src/hooks/queries/useGitHubConnection.ab",
+        "web/src/hooks/queries/useRepositories.ab",
+        "web/src/hooks/mutations/useGitHubActions.ab",
+        "web/src/components/molecules/ConfirmDialog/index.ab",
+        "web/src/components/atoms/Button/Button.ab"
+      ],
+      "action": "update",
+      "purpose": "GitHub Integration settings section organism with connect/disconnect and repository selection",
+      "implementation_file": "web/src/components/organisms/GitHubIntegration/GitHubIntegration.tsx"
+    },
+    {
+      "file_path": "api/tests/test_github.ab",
+      "dependencies": [
+        "api/src/api/github_routes.ab",
+        "api/src/services/github_service.ab",
+        "api/src/schemas/github.ab",
+        "api/src/core/config.ab",
+        "api/src/repositories/spec_repository.ab",
+        "api/src/models/spec.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for GitHub routes covering OAuth flow, repository operations, pipeline status, branch commits, and branch listing",
+      "implementation_file": "api/tests/test_github.py"
+    },
+    {
+      "file_path": "web/src/components/index.ab",
+      "dependencies": [
+        "web/src/components/atoms/index.ab",
+        "web/src/components/molecules/index.ab",
+        "web/src/components/organisms/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Top-level component barrel re-exporting all atomic design levels",
+      "implementation_file": "web/src/components/index.ts"
+    },
+    {
+      "file_path": "web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/SpecsList/SpecsList.ab",
+        "web/src/components/molecules/SpecCard/SpecCard.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab",
+        "api/src/api/github_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "A user with GitHub connected views pipeline status on specs list and opens detail panel for full breakdown",
+      "implementation_file": "web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh"
+    },
+    {
+      "file_path": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+      "dependencies": [
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/molecules/InputField/InputField.ab",
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/hooks/mutations/useCreateSpec.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/molecules/Dropdown/Dropdown.ab",
+        "web/src/components/atoms/SegmentedControl/SegmentedControl.ab",
+        "web/src/hooks/queries/useBranches.ab",
+        "web/src/hooks/queries/useGitHubConnection.ab"
+      ],
+      "action": "update",
+      "purpose": "Create spec form panel with title, branch selection, depends-on, and markdown editor",
+      "implementation_file": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx"
+    },
+    {
+      "file_path": "web/src/api/specs/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/specs/index.ts"
+    },
+    {
+      "file_path": "web/src/store/auth.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/store/auth.test.ts"
+    },
+    {
+      "file_path": "api/src/app.ab",
+      "dependencies": [
+        "api/src/core/config.ab",
+        "api/src/core/database.ab",
+        "api/src/core/errors.ab",
+        "api/src/api/routes.ab"
+      ],
+      "action": "update",
+      "purpose": "Application factory that assembles and configures the Flask application",
+      "implementation_file": "api/src/app.py"
+    },
+    {
+      "file_path": "web/src/api/fetch/types.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Shared TypeScript types for the fetch API layer",
+      "implementation_file": "web/src/api/fetch/types"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/H3.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for subtitle-level headings",
+      "implementation_file": "web/src/components/atoms/Typography/H3.tsx"
+    },
+    {
+      "file_path": "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab"
+      ],
+      "action": "update",
+      "purpose": "Authenticated user creates a new spec via the Create Spec panel",
+      "implementation_file": "web/tests/e2e/user-creates-new-spec.spec.sh"
+    },
+    {
+      "file_path": "web/src/components/atoms/Chip/Chip.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Label.ab"
+      ],
+      "action": "update",
+      "purpose": "Reusable Chip atom component for status indicators",
+      "implementation_file": "web/src/components/atoms/Chip/Chip.tsx"
+    },
+    {
+      "file_path": "web/src/api/fetch/fetch.ab",
+      "dependencies": [
+        "web/src/constants/index.ab",
+        "web/src/store/auth.ab",
+        "web/src/api/fetch/types.ab"
+      ],
+      "action": "update",
+      "purpose": "Core authenticated HTTP fetch wrapper with silent token refresh on 401",
+      "implementation_file": "web/src/api/fetch/fetch"
+    },
+    {
+      "file_path": "web/src/app/(app)/specs/page.test.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for the Specs Dashboard page",
+      "implementation_file": "web/src/app/(app)/specs/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecsList/SpecsList.ab",
+      "dependencies": [
+        "web/src/components/molecules/SpecCard/SpecCard.ab",
+        "web/src/api/specs/types.ab",
+        "web/src/api/github/types.ab"
+      ],
+      "action": "update",
+      "purpose": "Specs list container with CSS Grid table layout, infinite scroll, and folder-only specs section",
+      "implementation_file": "web/src/components/organisms/SpecsList/SpecsList.tsx"
+    },
+    {
+      "file_path": "api/src/core/errors.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Custom domain exception classes for structured API error handling",
+      "implementation_file": "api/src/core/errors.py"
+    },
+    {
+      "file_path": "api/src/api/spec_routes.ab",
+      "dependencies": [
+        "api/src/services/spec_service.ab",
+        "api/src/schemas/spec.ab"
+      ],
+      "action": "update",
+      "purpose": "Flask Blueprint for spec endpoints (list, detail, create)",
+      "implementation_file": "api/src/api/spec_routes.py"
+    },
+    {
+      "file_path": "api/src/schemas/spec.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Pydantic schemas for spec CRUD request/response validation and serialization",
+      "implementation_file": "api/src/schemas/spec.py"
+    },
+    {
+      "file_path": "web/src/app/design-system/page.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Display.ab",
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab"
+      ],
+      "action": "update",
+      "purpose": "Design System showcase page at /design-system",
+      "implementation_file": "web/src/app/design-system/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/app/globals.test.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for globals.css content validation",
+      "implementation_file": "web/src/app/globals.test.ts"
+    },
+    {
+      "file_path": "web/tests/e2e/user-views-spec-branch-commits.spec.sh.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab",
+        "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab",
+        "web/src/components/molecules/CommitRow/CommitRow.ab",
+        "api/src/api/github_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "E2E scenario for viewing branch commits with pipeline metrics on spec detail",
+      "implementation_file": "web/tests/e2e/user-views-spec-branch-commits.spec.sh"
+    },
+    {
+      "file_path": "web/src/api/auth/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/auth/index.ts"
+    },
+    {
+      "file_path": "web/src/api/fetch/index.ab",
+      "dependencies": [
+        "web/src/api/fetch/fetch.ab",
+        "web/src/api/fetch/methods.ab",
+        "web/src/api/fetch/types.ab"
+      ],
+      "action": "update",
+      "implementation_file": "web/src/api/fetch/index"
+    },
+    {
+      "file_path": "web/src/components/organisms/index.ab",
+      "dependencies": [
+        "web/src/components/organisms/LoginForm/index.ab",
+        "web/src/components/organisms/BrandPanel/index.ab",
+        "web/src/components/organisms/CreateUserForm/index.ab",
+        "web/src/components/organisms/SpecsList/index.ab",
+        "web/src/components/organisms/SpecDetailPanel/index.ab",
+        "web/src/components/organisms/CreateSpecPanel/index.ab",
+        "web/src/components/organisms/Sidebar/index.ab",
+        "web/src/components/organisms/GitHubIntegration/index.ab",
+        "web/src/components/organisms/BranchCommitsSection/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Level-aggregation barrel for all organism components",
+      "implementation_file": "web/src/components/organisms/index.ts"
+    },
+    {
+      "file_path": "api/src/api/github_routes.ab",
+      "dependencies": [
+        "api/src/services/github_service.ab",
+        "api/src/schemas/github.ab",
+        "api/src/models/user.ab",
+        "api/src/repositories/spec_repository.ab"
+      ],
+      "action": "update",
+      "purpose": "Flask blueprint for GitHub integration endpoints (OAuth, repository selection, pipeline status, branch commits, branch listing)",
+      "implementation_file": "api/src/api/github_routes.py"
+    },
+    {
+      "file_path": "web/src/components/molecules/Dropdown/Dropdown.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab"
+      ],
+      "action": "update",
+      "purpose": "Custom searchable dropdown molecule replacing browser-native select elements",
+      "implementation_file": "web/src/components/molecules/Dropdown/Dropdown.tsx"
+    },
+    {
+      "file_path": "web/src/components/molecules/UserAvatarMenu/__tests__/UserAvatarMenu.test.ab",
+      "dependencies": [
+        "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for UserAvatarMenu molecule",
+      "implementation_file": "web/src/components/molecules/UserAvatarMenu/__tests__/UserAvatarMenu.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/GitHubIntegration/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/GitHubIntegration/index.ts"
+    },
+    {
+      "file_path": "web/src/components/molecules/NavButton/NavButton.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Body.ab"
+      ],
+      "action": "update",
+      "purpose": "Reusable navigation button molecule for sidebar navigation items",
+      "implementation_file": "web/src/components/molecules/NavButton/NavButton.tsx"
+    },
+    {
+      "file_path": "web/src/api/specs/types.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/api/specs/types.ts"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useMergedSpecs.ab",
+      "dependencies": [
+        "web/src/hooks/queries/useSpecs.ab",
+        "web/src/hooks/queries/useSpecsFolder.ab",
+        "web/src/hooks/queries/useCompletedSpecs.ab",
+        "web/src/api/specs/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Orchestration hook that merges DB specs, folder specs, and completed index into a unified list",
+      "implementation_file": "web/src/hooks/queries/useMergedSpecs.ts"
+    },
+    {
+      "file_path": "api/src/models/user.ab",
+      "dependencies": [
+        "api/src/core/database.ab"
+      ],
+      "action": "update",
+      "purpose": "SQLAlchemy ORM model for the users table",
+      "implementation_file": "api/src/models/user.py"
+    },
+    {
+      "file_path": "api/src/repositories/spec_repository.ab",
+      "dependencies": [
+        "api/src/models/spec.ab",
+        "api/src/core/database.ab"
+      ],
+      "action": "update",
+      "purpose": "Data access layer for Spec model",
+      "implementation_file": "api/src/repositories/spec_repository.py"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/Body.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Typography atom for default body text",
+      "implementation_file": "web/src/components/atoms/Typography/Body.tsx"
+    },
+    {
+      "file_path": "api/src/services/github_service.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Service encapsulating all GitHub API interaction for OAuth, repository listing, pipeline status, branch commit retrieval, and branch listing",
+      "implementation_file": "api/src/services/github_service.py"
+    },
+    {
+      "file_path": "api/src/repositories/user_repository.ab",
+      "dependencies": [
+        "api/src/models/user.ab",
+        "api/src/core/database.ab"
+      ],
+      "action": "update",
+      "purpose": "Data access layer for User model",
+      "implementation_file": "api/src/repositories/user_repository.py"
+    },
+    {
+      "file_path": "web/src/app/(app)/specs/page.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpecsList/SpecsList.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/hooks/queries/useMergedSpecs.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/hooks/queries/useGitHubConnection.ab",
+        "web/src/hooks/queries/useSpecsPipelineData.ab"
+      ],
+      "action": "update",
+      "purpose": "Specs Dashboard page at /specs route under the (app) group, light theme with CSS Grid table",
+      "implementation_file": "web/src/app/(app)/specs/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecDetailPanel/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/SpecDetailPanel/index.ts"
+    },
+    {
+      "file_path": "web/src/components/atoms/Button/Button.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Body.ab"
+      ],
+      "action": "update",
+      "purpose": "Reusable Button atom component",
+      "implementation_file": "web/src/components/atoms/Button/Button.tsx"
+    },
+    {
+      "file_path": "web/src/components/atoms/SegmentedControl/SegmentedControl.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Label.ab"
+      ],
+      "action": "update",
+      "purpose": "Two-option segmented toggle control atom",
+      "implementation_file": "web/src/components/atoms/SegmentedControl/SegmentedControl.tsx"
+    },
+    {
+      "file_path": "web/src/api/fetch/methods.ab",
+      "dependencies": [
+        "web/src/api/fetch/fetch.ab",
+        "web/src/api/fetch/types.ab"
+      ],
+      "action": "update",
+      "purpose": "Typed HTTP method convenience wrappers built on top of apiFetch",
+      "implementation_file": "web/src/api/fetch/methods"
+    },
+    {
+      "file_path": "web/src/components/molecules/ConfirmDialog/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/molecules/ConfirmDialog/index.ts"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/H2.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for section headings",
+      "implementation_file": "web/src/components/atoms/Typography/H2.tsx"
+    },
+    {
+      "file_path": "api/migrations/versions/39f0a9b23df5_initial_users_table.ab",
+      "dependencies": [
+        "api/src/models/user.ab",
+        "api/src/core/database.ab"
+      ],
+      "action": "update",
+      "implementation_file": "api/migrations/versions/39f0a9b23df5_initial_users_table"
+    },
+    {
+      "file_path": "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.ab",
+      "dependencies": [
+        "api/migrations/versions/39f0a9b23df5_initial_users_table.ab",
+        "api/src/models/spec.ab"
+      ],
+      "action": "update",
+      "purpose": "Alembic migration that creates the specs table",
+      "implementation_file": "api/migrations/versions/a1b2c3d4e5f6_create_specs_table.py"
+    },
+    {
+      "file_path": "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab",
+        "web/src/components/atoms/Typography/Label.ab"
+      ],
+      "action": "update",
+      "purpose": "Rich Markdown editor molecule with constrained formatting toolbar",
+      "implementation_file": "web/src/components/molecules/MarkdownEditor/MarkdownEditor.tsx"
+    },
+    {
+      "file_path": "web/src/components/molecules/SidePanel/SidePanel.ab",
+      "dependencies": [
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Reusable slide-in panel component from the right side of the screen, light theme",
+      "implementation_file": "web/src/components/molecules/SidePanel/SidePanel.tsx"
+    },
+    {
+      "file_path": "api/migrations/versions/add_branch_name_to_specs.ab",
+      "dependencies": [
+        "api/src/models/spec.ab"
+      ],
+      "action": "update",
+      "purpose": "Alembic migration to add branch_name column to specs table",
+      "implementation_file": "api/migrations/versions/add_branch_name_to_specs.py"
+    },
+    {
+      "file_path": "web/src/constants/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/constants/index"
+    },
+    {
+      "file_path": "api/src/services/spec_service.ab",
+      "dependencies": [
+        "api/src/repositories/spec_repository.ab",
+        "api/src/schemas/spec.ab",
+        "api/src/core/errors.ab",
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Business logic for spec operations including file creation",
+      "implementation_file": "api/src/services/spec_service.py"
+    },
+    {
+      "file_path": "web/src/api/fetch/__tests__/fetch.test.ab",
+      "dependencies": [
+        "web/src/api/fetch/fetch.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for apiFetch function including 401 interception and silent token refresh",
+      "implementation_file": "web/src/api/fetch/__tests__/fetch.test.ts"
+    },
+    {
+      "file_path": "web/src/components/atoms/Typography/Label.ab",
+      "dependencies": [
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Typography atom for labels, captions, and metadata",
+      "implementation_file": "web/src/components/atoms/Typography/Label.tsx"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useGitHubConnection.ab",
+      "dependencies": [
+        "web/src/api/github/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching GitHub connection status",
+      "implementation_file": "web/src/hooks/queries/useGitHubConnection.ts"
+    },
+    {
+      "file_path": "api/src/models/spec.ab",
+      "dependencies": [
+        "api/src/core/database.ab",
+        "api/src/models/user.ab"
+      ],
+      "action": "update",
+      "purpose": "SQLAlchemy ORM model for the specs table",
+      "implementation_file": "api/src/models/spec.py"
+    },
+    {
+      "file_path": "api/tests/test_specs.ab",
+      "dependencies": [
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab",
+        "api/src/schemas/spec.ab",
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for spec endpoints",
+      "implementation_file": "api/tests/test_specs.py"
+    },
+    {
+      "file_path": "web/src/app/(app)/settings/page.test.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/app/(app)/settings/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/app/(app)/layout.test.ab",
+      "dependencies": [
+        "web/src/app/(app)/layout.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for the (app) layout component",
+      "implementation_file": "web/src/app/(app)/layout.test.tsx"
+    },
+    {
+      "file_path": "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab",
+      "dependencies": [
+        "web/src/api/github/types.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Presentational molecule displaying metric cards in a horizontal bar with light theme",
+      "implementation_file": "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.tsx"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpecsList/index.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "web/src/components/organisms/SpecsList/index.ts"
+    },
+    {
+      "file_path": "api/src/core/database.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "SQLAlchemy database instance and Base declarative model with audit columns",
+      "implementation_file": "api/src/core/database.py"
+    },
+    {
+      "file_path": "web/src/components/molecules/SpecCard/SpecCard.ab",
+      "dependencies": [
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/api/specs/types.ab",
+        "web/src/api/github/types.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Spec card row component displaying spec summary columns in CSS Grid",
+      "implementation_file": "web/src/components/molecules/SpecCard/SpecCard.tsx"
+    },
+    {
+      "file_path": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/SpecsList/SpecsList.ab",
+        "web/src/components/molecules/SpecCard/SpecCard.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab"
+      ],
+      "action": "update",
+      "purpose": "Authenticated user views the specs list and opens a spec detail panel",
+      "implementation_file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# File: api/migrations/versions/68cd675ca22d_add_space_id_to_specs.ab
+# Purpose: Alembic migration adding space_id to specs table
+# Dependencies: [api/migrations/versions/802b3947e431_create_spaces_and_members.ab]
+
+## Overview
+Adds space_id column to the specs table to scope specs to a Space.
+
+## Migration Metadata
+- Revision ID: 68cd675ca22d
+- Down revision: 802b3947e431 (chains after create_spaces_and_members)
+- Branch labels: None
+- Depends on: None
+
+## Schema Changes
+
+### Column Added to specs
+| Column | Type | Constraints |
+|--------|------|-------------|
+| space_id | String(36) | FK->spaces.id, Nullable |
+
+### Indexes
+- ix_specs_space_id — Index on space_id
+
+## Implementation Notes
+- Column is nullable to allow existing specs without a space
+- Use op.add_column for upgrade, op.drop_column for downgrade
+- Index added separately via op.create_index

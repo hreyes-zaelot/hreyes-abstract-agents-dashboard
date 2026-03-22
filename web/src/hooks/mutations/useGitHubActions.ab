@@ -4,48 +4,37 @@
 
 ## Overview
 Exports three hooks for GitHub actions: connecting via OAuth, disconnecting, and selecting a repository.
-Each hook manages side effects like cache invalidation and browser redirection.
 
 ## Interface
 
 ### Hook: useConnectGitHub()
-Returns: an object with a connect function (or similar callable)
+Returns: object with connect function
 
 ### Hook: useDisconnectGitHub()
-Returns: UseMutationResult for disconnecting GitHub
+Returns: UseMutationResult for disconnecting
 
 ### Hook: useSelectRepository()
 Returns: UseMutationResult for selecting a repository
 
 ## Dependencies
-- web/src/api/github/index.ab — getConnectUrl, disconnectGitHub, selectRepository API functions
+- web/src/api/github/index.ab — getConnectUrl, disconnectGitHub, selectRepository
 - @tanstack/react-query — useMutation, useQueryClient
 
 ## Implementation Notes
 
 ### useConnectGitHub
-- Not a useMutation — it is a simple hook that returns a connect function
-- The connect function calls getConnectUrl() to obtain the OAuth URL
-- Once the URL is received, redirects the browser by setting window.location.href to the returned URL
-- This initiates the GitHub OAuth flow in the same browser tab
+- Simple hook returning connect function
+- Calls getConnectUrl(), redirects browser to returned URL
 
 ### useDisconnectGitHub
-- Uses useMutation with mutationFn calling disconnectGitHub()
-- onSuccess: uses useQueryClient to invalidate both ['github', 'connection'] and ['github', 'pipeline'] query keys
-- Invalidating these keys triggers a refetch so the UI reflects the disconnected state
+- useMutation calling disconnectGitHub()
+- onSuccess: invalidates ['github', 'connection'] and ['github', 'pipeline']
 
 ### useSelectRepository
-- Uses useMutation with mutationFn calling selectRepository(fullName)
-- The mutation variable is the repository full name string
-- onSuccess: uses useQueryClient to invalidate ['github', 'connection'] and ['github', 'pipeline', 'specs'] query keys
-- Invalidating these keys ensures the UI refreshes connection info and pipeline data for the newly selected repo
+- useMutation calling selectRepository(fullName)
+- onSuccess: invalidates ['github', 'connection'], ['github', 'pipeline', 'specs'], AND ['spaces']
+- The ['spaces'] invalidation is needed because Space.selected_repository changed
 
 ## Examples
-# const { connect } = useConnectGitHub()
-# connect() — redirects browser to GitHub OAuth page
-#
-# const { mutate: disconnect, isPending } = useDisconnectGitHub()
-# disconnect()
-#
 # const { mutate: selectRepo } = useSelectRepository()
-# selectRepo('org/repo-name')
+# selectRepo('org/repo-name') — invalidates github + spaces queries

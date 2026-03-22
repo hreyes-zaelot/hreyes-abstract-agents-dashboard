@@ -13,101 +13,88 @@ pipeline summary (with token/cost from final_report), and branch commit details 
 Fields:
   - connected: bool — whether the user has a linked GitHub account
   - username: str | None — the GitHub username, or None if not connected
-  - selected_repository: str | None — the selected repository in "owner/repo" format, or None
+  - selected_repository: str | None — the selected repository in "owner/repo" format, or None (now read from Space, not User)
 
 ### Schema: GitHubConnectResponse
 Fields:
-  - url: str — the full GitHub OAuth authorization URL for the user to visit
+  - url: str — the full GitHub OAuth authorization URL
 
 ### Schema: GitHubRepositoryResponse
 Fields:
-  - full_name: str — repository full name in "owner/repo" format
-  - private: bool — whether the repository is private
-  - default_branch: str — the repository's default branch name
+  - full_name: str
+  - private: bool
+  - default_branch: str
 
 ### Schema: SelectRepositoryRequest
 Fields:
-  - repository: str — the repository to select, in "owner/repo" format; min_length=1
-Validation:
-  - repository must be a non-empty string (min_length=1)
+  - repository: str, min_length=1
 
 ### Schema: SelectRepositoryResponse
 Fields:
-  - selected_repository: str — the stored repository selection
+  - selected_repository: str
 
 ### Schema: PipelineStateResponse
 Fields:
-  - step: str — the current or last completed pipeline step name
-  - spec_id: str — the spec identifier (e.g., "SP-01")
-  - spec_name: str — human-readable spec name
-  - iteration: int — the pipeline iteration number
-  - status: str — current status (e.g., "SUCCESS", "RUNNING", "FAILED")
-  - branch_name: str — the Git branch name associated with this pipeline run
+  - step: str
+  - spec_id: str
+  - spec_name: str
+  - iteration: int
+  - status: str
+  - branch_name: str
 
 ### Schema: PipelineListData
 Fields:
-  - step: str — the current or last completed pipeline step name
-  - status: str — current status
-  - iteration: int — the pipeline iteration number
-  - total_tokens: int | None = None — total tokens from final_report, null if pipeline incomplete
-  - total_cost_usd: float | None = None — total cost from final_report, null if pipeline incomplete
+  - step: str
+  - status: str
+  - iteration: int
+  - total_tokens: int | None = None
+  - total_cost_usd: float | None = None
 
 ### Schema: SpecsPipelineSummaryResponse
-Structure: dict[str, PipelineListData] — map of spec_id to its pipeline summary data
-Note: This is represented as a RootModel (Pydantic v2) wrapping dict[str, PipelineListData].
+Structure: dict[str, PipelineListData]
 
 ### Schema: CommitFileMetricsResponse
 Fields:
-  - files_changed: int, default 0 — number of files changed in the commit
-  - additions: int, default 0 — lines added in the commit
-  - deletions: int, default 0 — lines deleted in the commit
+  - files_changed: int, default 0
+  - additions: int, default 0
+  - deletions: int, default 0
 
 ### Schema: BranchCommitResponse
 Fields:
-  - sha: str — the commit SHA
-  - message: str — the full commit message
-  - status: str | None — parsed status from commit message pattern (e.g., "SUCCESS", "FAILED"), or None if not a pipeline commit
-  - step_name: str | None — parsed pipeline step name, or None if not a pipeline commit
-  - description: str | None — parsed description from commit message, or None if not a pipeline commit
-  - is_pipeline_step: bool — whether this commit corresponds to a known pipeline step
-  - file_metrics: CommitFileMetricsResponse | None — file change metrics, or None if not a pipeline commit
-  - committed_at: str — ISO 8601 timestamp of the commit
+  - sha: str
+  - message: str
+  - status: str | None
+  - step_name: str | None
+  - description: str | None
+  - is_pipeline_step: bool
+  - file_metrics: CommitFileMetricsResponse | None
+  - committed_at: str
 
 ### Schema: CommitsSummaryResponse
 Fields:
-  - total_files_changed: int — sum of files changed across all pipeline commits
-  - total_additions: int — sum of additions across all pipeline commits
-  - total_deletions: int — sum of deletions across all pipeline commits
-  - total_tokens: int | None — total tokens from final_report, or None if pipeline incomplete
-  - input_tokens: int | None — input tokens from final_report, or None if pipeline incomplete
-  - output_tokens: int | None — output tokens from final_report, or None if pipeline incomplete
-  - total_cost_usd: float | None — total cost from final_report, or None if pipeline incomplete
-  - tokens_by_skill: dict[str, int] | None — per-step token breakdown from final_report, or None
-  - report_file: str | None — path to execution report text file on the branch, or None
-  - pipeline_complete: bool — whether the final_report commit was found
+  - total_files_changed: int
+  - total_additions: int
+  - total_deletions: int
+  - total_tokens: int | None
+  - input_tokens: int | None
+  - output_tokens: int | None
+  - total_cost_usd: float | None
+  - tokens_by_skill: dict[str, int] | None
+  - report_file: str | None
+  - pipeline_complete: bool
 
 ### Schema: BranchCommitsResponse
 Fields:
-  - commits: list[BranchCommitResponse] — all commits on the branch, ordered by commit date
-  - summary: CommitsSummaryResponse — aggregated metrics
+  - commits: list[BranchCommitResponse]
+  - summary: CommitsSummaryResponse
 
 ## Dependencies
-None — this is a leaf module with no internal imports.
+None — leaf module.
 
 ## Implementation Notes
 - All schemas inherit from Pydantic BaseModel
-- Use Optional (or | None) for nullable fields with default None
-- SelectRepositoryRequest uses Pydantic field validation (min_length=1) to reject empty strings
-- SpecsPipelineSummaryResponse can be implemented as a RootModel (Pydantic v2) wrapping dict[str, PipelineListData]
-- All response schemas should have model_config with from_attributes=True if they may be constructed from ORM objects
-- CommitMetricsResponse has been renamed to CommitFileMetricsResponse — it now contains only file metrics (files_changed, additions, deletions). Token metrics are no longer per-commit; they come from the final_report summary.
-- BranchCommitResponse.metrics has been renamed to file_metrics using CommitFileMetricsResponse
-- CommitsSummaryResponse now includes nullable token fields from final_report and a pipeline_complete boolean
+- GitHubStatusResponse.selected_repository now comes from Space model (not User) — but the schema shape is unchanged
+- All other schemas unchanged from previous version
 
 ## Examples
 # GitHubStatusResponse(connected=True, username="octocat", selected_repository="octocat/my-project")
-# PipelineListData(step="plan", status="SUCCESS", iteration=1, total_tokens=6559721, total_cost_usd=4.69)
-# PipelineListData(step="plan", status="RUNNING", iteration=1, total_tokens=None, total_cost_usd=None)
-# CommitFileMetricsResponse(files_changed=5, additions=200, deletions=50)
-# CommitsSummaryResponse(total_files_changed=35, total_additions=2000, total_deletions=500, total_tokens=6559721, input_tokens=6498321, output_tokens=61400, total_cost_usd=4.69, tokens_by_skill={"plan": 494199, "generate_ab_files": 686578}, report_file="comments/sp-01.txt", pipeline_complete=True)
-# CommitsSummaryResponse(total_files_changed=10, total_additions=500, total_deletions=100, total_tokens=None, input_tokens=None, output_tokens=None, total_cost_usd=None, tokens_by_skill=None, report_file=None, pipeline_complete=False)

@@ -1,0 +1,54 @@
+# File: web/tests/e2e/user-creates-first-space-after-login.spec.sh.ab
+# Purpose: A new user logs in and is redirected to create their first space
+# Dependencies: [web/src/app/(app)/layout.ab, web/src/app/(app)/create-space/page.ab, web/src/components/organisms/SpaceSelector/SpaceSelector.ab, api/src/api/space_routes.ab]
+
+## Overview
+Business scenario: a first-time user achieves the primary onboarding goal — creating their
+first Space so they can access the dashboard.
+
+## Covers
+web/src/app/(app)/layout.tsx, web/src/app/(app)/create-space/page.tsx, web/src/components/organisms/SpaceSelector/SpaceSelector.tsx, api/src/api/space_routes.py
+
+## Business Actor
+New user (just registered/logged in, no spaces)
+
+## Business Goal
+Create a first Space and access the dashboard
+
+## Business Scenarios
+- Scenario A (happy path): New user is redirected to /create-space, fills in name, creates space, lands on /specs
+- Scenario B (blocked path): User tries to access /specs directly without a space and is redirected to /create-space
+
+## Actor Variants
+- New user: no spaces → redirected to /create-space
+- Returning user: has spaces → proceeds normally to requested page
+
+## Outcome Branches
+- Branch A → Space created: user lands on /specs with new space active in sidebar
+- Branch B → No space created: user stays on /create-space until they create one
+
+## Business Boundaries
+- 0 spaces: user cannot access any dashboard page except /create-space
+- 1 space: user has full dashboard access, space is automatically active
+
+## Acceptance Criteria
+- AC1: User with no spaces is redirected to /create-space
+- AC2: Create Space form has a Space Name field
+- AC3: Submitting the form creates the space and redirects to /specs
+- AC4: The new space name appears in the sidebar space selector
+
+## Steps
+1. Open $E2E_BASE_URL/specs (should redirect to /create-space)
+2. Assert AC1: URL is /create-space: pwcli eval "window.location.pathname"
+3. Take snapshot → $E2E_ARTIFACTS_DIR/first-space/create-page.yaml
+4. Assert AC2: Space Name input visible: pwcli eval "!!document.querySelector('[data-testid=create-space-name]')"
+5. Type "My First Project" into the Space Name input
+6. Click the Create Space button
+7. Wait for navigation
+8. Assert AC3: URL is /specs: pwcli eval "window.location.pathname"
+9. Assert AC4: Space name in sidebar: pwcli eval "document.querySelector('[data-testid=space-selector-trigger]').textContent"
+10. Take outcome screenshot → $E2E_ARTIFACTS_DIR/first-space/outcome.png
+11. Close the browser
+
+## Artifacts
+All written to $E2E_ARTIFACTS_DIR/first-space/ with explicit filenames.

@@ -1,17 +1,18 @@
 # File: api/src/models/__init__.ab
 # Purpose: Package initialiser that registers all ORM models with SQLAlchemy metadata
-# Dependencies: [api/src/models/user.ab, api/src/models/spec.ab]
+# Dependencies: [api/src/models/user.ab, api/src/models/spec.ab, api/src/models/space.ab]
 
 ## Overview
-Imports all SQLAlchemy ORM model classes so that their table definitions are registered with the shared `Base` metadata before Alembic or the application creates/migrates the database schema. Without these imports, `Base.metadata` would be unaware of the models and migration auto-generation would produce empty revisions.
+Imports all SQLAlchemy ORM model classes so that their table definitions are registered with the shared Base metadata before Alembic or the application creates/migrates the database schema.
 
 ## Interface
 No public exports — the side-effect of importing the models is the sole purpose.
 
 ## Dependencies
-- `api/src/models/user.ab` — imported as `User` with `# noqa: F401` to suppress unused-import linter warnings
-- `api/src/models/spec.ab` — imported as `Spec` with `# noqa: F401` to suppress unused-import linter warnings
+- api/src/models/user.ab — imported as User with # noqa: F401
+- api/src/models/spec.ab — imported as Spec with # noqa: F401
+- api/src/models/space.ab — imported as Space, SpaceMember with # noqa: F401
 
 ## Implementation Notes
-- The `# noqa: F401` comment is required because linters would otherwise flag the import as unused.
-- Every new ORM model module must be added here to ensure it is registered with `Base.metadata`.
+- The # noqa: F401 comment is required because linters would otherwise flag the imports as unused.
+- Every new ORM model module must be added here to ensure it is registered with Base.metadata.

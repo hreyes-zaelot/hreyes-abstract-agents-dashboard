@@ -1,0 +1,72 @@
+# File: api/tests/test_spaces.ab
+# Purpose: Integration tests for space endpoints
+# Dependencies: [api/src/api/space_routes.ab, api/src/services/space_service.ab, api/src/repositories/space_repository.ab, api/src/schemas/space.ab]
+
+## Overview
+Integration tests for Space API endpoints using Flask test client and pytest fixtures.
+
+## Test Cases
+
+- Test: POST /api/spaces creates space with name
+  - Given: Authenticated client with valid JWT
+  - When: POST /api/spaces with {"name": "My Project"}
+  - Then: Response is 201, body contains id, name="My Project", solution_directory=null, pipeline_entry_point=null, environment_activation_command="source venv/bin/activate", selected_repository=null, created_at, updated_at
+
+- Test: POST /api/spaces creates space with all fields
+  - Given: Authenticated client
+  - When: POST /api/spaces with {"name": "Full Config", "solution_directory": "/home/user/app", "pipeline_entry_point": "/home/user/agents", "environment_activation_command": "conda activate myenv"}
+  - Then: Response is 201, all fields populated
+
+- Test: POST /api/spaces without name returns 422
+  - Given: Authenticated client
+  - When: POST /api/spaces with {}
+  - Then: Response is 422
+
+- Test: POST /api/spaces without auth returns 401
+  - Given: No JWT token
+  - When: POST /api/spaces with valid body
+  - Then: Response is 401
+
+- Test: POST /api/spaces automatically adds creator as member
+  - Given: Authenticated client
+  - When: POST /api/spaces with {"name": "Test"}
+  - Then: Response is 201
+  - And: GET /api/spaces returns the created space in the list
+
+- Test: GET /api/spaces returns only user's spaces
+  - Given: Authenticated client with 2 spaces
+  - When: GET /api/spaces
+  - Then: Response is 200, body is array with 2 spaces
+
+- Test: GET /api/spaces/<id> returns space detail
+  - Given: Authenticated client who is member of a space
+  - When: GET /api/spaces/{space_id}
+  - Then: Response is 200, body contains full SpaceResponse
+
+- Test: GET /api/spaces/<id> non-member returns 403
+  - Given: Authenticated client who is NOT member of the target space
+  - When: GET /api/spaces/{space_id}
+  - Then: Response is 403
+
+- Test: PATCH /api/spaces/<id> updates fields
+  - Given: Authenticated client who is member of a space
+  - When: PATCH /api/spaces/{space_id} with {"solution_directory": "/new/path"}
+  - Then: Response is 200, solution_directory updated
+
+- Test: PATCH /api/spaces/<id> non-member returns 403
+  - Given: Authenticated client who is NOT member
+  - When: PATCH /api/spaces/{space_id} with {"name": "Changed"}
+  - Then: Response is 403
+
+- Test: All endpoints require JWT
+  - Given: No Authorization header
+  - When: Making requests to POST /, GET /, GET /<id>, PATCH /<id>
+  - Then: Each returns 401
+
+## Test Framework
+Pytest with Flask test client
+
+## Notes
+- Reuse authenticated client fixture pattern from test_auth.ab / test_specs.ab
+- For non-member test: create a second user and space, verify first user cannot access
+- IMPORTANT: Use SQLAlchemy 2.x API for database assertions

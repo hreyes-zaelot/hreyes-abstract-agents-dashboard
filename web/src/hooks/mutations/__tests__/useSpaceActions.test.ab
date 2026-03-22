@@ -1,0 +1,36 @@
+# File: web/src/hooks/mutations/__tests__/useSpaceActions.test.ab
+# Purpose: Unit tests for useCreateSpace and useUpdateSpace mutations
+# Dependencies: [web/src/hooks/mutations/useSpaceActions.ab]
+
+## Overview
+Unit tests for space mutation hooks.
+
+## Test Cases
+
+- Test: useCreateSpace calls createSpace API
+  - Given: createSpace mock returns ApiResponse with ok=true
+  - When: mutate is called with { name: "Test" }
+  - Then: createSpace was called with { name: "Test" }
+
+- Test: useCreateSpace invalidates spaces query on success
+  - Given: createSpace succeeds
+  - When: mutation completes
+  - Then: queryClient.invalidateQueries was called with { queryKey: ['spaces'] }
+
+- Test: useUpdateSpace calls updateSpace API
+  - Given: updateSpace mock returns ApiResponse with ok=true
+  - When: mutate is called with { id: "123", body: { name: "New Name" } }
+  - Then: updateSpace was called with ("123", { name: "New Name" })
+
+- Test: useUpdateSpace invalidates spaces query on success
+  - Given: updateSpace succeeds
+  - When: mutation completes
+  - Then: queryClient.invalidateQueries was called with { queryKey: ['spaces'] }
+
+## Test Framework
+Vitest + React Testing Library (renderHook)
+
+## Notes
+- Mock the spaces API module
+- Use QueryClientProvider wrapper
+- Follow existing mutation test patterns

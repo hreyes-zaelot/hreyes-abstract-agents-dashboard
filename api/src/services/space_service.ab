@@ -1,0 +1,52 @@
+# File: api/src/services/space_service.ab
+# Purpose: Business logic for Space operations
+# Dependencies: [api/src/repositories/space_repository.ab, api/src/schemas/space.ab, api/src/core/errors.ab]
+
+## Overview
+Contains business logic for Space CRUD operations. Delegates data access to the
+space repository, validates business rules (membership), and emits audit logs.
+
+## Interface
+
+### Function: create_space(user_id: str, name: str, solution_directory: str | None = None, pipeline_entry_point: str | None = None, environment_activation_command: str = 'source venv/bin/activate') -> SpaceResponse
+  - Creates Space via repository
+  - Adds creator as member with role 'member'
+  - Emits audit log at info level
+  - Returns SpaceResponse
+
+### Function: get_user_spaces(user_id: str) -> list[SpaceResponse]
+  - Delegates to repository get_spaces_for_user
+  - Returns list of SpaceResponse
+
+### Function: get_space(space_id: str, user_id: str) -> SpaceResponse
+  - Validates membership via validate_space_access
+  - Delegates to repository get_space_by_id
+  - Raises ResourceNotFoundError if not found
+  - Returns SpaceResponse
+
+### Function: update_space(space_id: str, user_id: str, **fields) -> SpaceResponse
+  - Validates membership via validate_space_access
+  - Delegates to repository update_space
+  - Emits audit log at info level
+  - Returns SpaceResponse
+
+### Function: validate_space_access(user_id: str, space_id: str) -> None
+  - Checks membership via repository is_member
+  - Raises ForbiddenError if not a member
+
+## Dependencies
+- api/src/repositories/space_repository.ab — data access functions
+- api/src/schemas/space.ab — SpaceResponse schema
+- api/src/core/errors.ab — ResourceNotFoundError, ForbiddenError
+
+## Implementation Notes
+- Follow pattern from spec_service.ab
+- Audit logging at service layer per Flask conventions
+- Audit log entries include: action, resource ("space"), resource_id, actor_id, timestamp
+- Audit log entries must NOT include field values containing PII
+- Use Python logging module with structured key=value fields
+
+## Examples
+# result = create_space(user_id="550e...", name="My Project")
+# spaces = get_user_spaces(user_id="550e...")
+# space = get_space(space_id="660e...", user_id="550e...")

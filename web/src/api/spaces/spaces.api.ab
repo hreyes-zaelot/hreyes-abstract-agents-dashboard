@@ -1,0 +1,33 @@
+# File: web/src/api/spaces/spaces.api.ab
+# Purpose: API functions for Space CRUD operations
+# Dependencies: [web/src/api/fetch/index.ab, web/src/api/spaces/types.ab]
+
+## Overview
+API functions for Space endpoints using the shared fetch wrapper. No space_id param
+needed — space CRUD uses path params, not the X-Space-Id header.
+
+## Interface
+
+### Function: getSpaces() -> ApiResponse<Space[]>
+  - Calls get<Space[]>('/spaces')
+
+### Function: getSpace(id: string) -> ApiResponse<Space>
+  - Calls get<Space>(`/spaces/${id}`)
+
+### Function: createSpace(body: CreateSpacePayload) -> ApiResponse<Space>
+  - Calls post<Space>('/spaces', body)
+
+### Function: updateSpace(id: string, body: UpdateSpacePayload) -> ApiResponse<Space>
+  - Calls patch<Space>(`/spaces/${id}`, body)
+
+## Dependencies
+- web/src/api/fetch/index.ab — get, post, patch helpers
+- web/src/api/spaces/types.ab — Space, CreateSpacePayload, UpdateSpacePayload types
+
+## Implementation Notes
+- Follow pattern from specs.api.ab
+- No special headers needed — the fetch wrapper handles auth automatically
+
+## Examples
+# const result = await getSpaces()
+# const result = await createSpace({ name: "My Project" })

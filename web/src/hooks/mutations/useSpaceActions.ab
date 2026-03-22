@@ -1,0 +1,34 @@
+# File: web/src/hooks/mutations/useSpaceActions.ab
+# Purpose: TanStack Query mutation hooks for space create and update
+# Dependencies: [web/src/api/spaces/index.ab]
+
+## Overview
+Two mutation hooks: useCreateSpace for creating a space and useUpdateSpace for
+updating space configuration. Both invalidate the ['spaces'] query on success.
+
+## Interface
+
+### Hook: useCreateSpace()
+Returns: UseMutationResult for creating a space
+
+### Hook: useUpdateSpace()
+Returns: UseMutationResult for updating a space
+
+## Dependencies
+- web/src/api/spaces/index.ab — createSpace, updateSpace API functions
+- @tanstack/react-query — useMutation, useQueryClient
+
+## Implementation Notes
+
+### useCreateSpace
+- Uses useMutation with mutationFn calling createSpace(payload)
+- onSuccess: invalidates ['spaces'] query key
+
+### useUpdateSpace
+- Uses useMutation with mutationFn calling updateSpace(id, payload)
+- The mutation variable is an object { id: string, body: UpdateSpacePayload }
+- onSuccess: invalidates ['spaces'] query key
+
+## Examples
+# const { mutateAsync: create } = useCreateSpace()
+# const { mutateAsync: update } = useUpdateSpace()

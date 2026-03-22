@@ -1,0 +1,37 @@
+# File: web/src/api/spaces/types.ab
+# Purpose: TypeScript types for the Space domain
+# Dependencies: []
+
+## Overview
+TypeScript type definitions for Space API objects. Wire format uses snake_case.
+
+## Interface
+
+### Type: Space
+Fields:
+  - id: string
+  - name: string
+  - solution_directory: string | null
+  - pipeline_entry_point: string | null
+  - environment_activation_command: string
+  - selected_repository: string | null
+  - created_at: string (ISO 8601)
+  - updated_at: string (ISO 8601)
+
+### Type: CreateSpacePayload
+Fields:
+  - name: string
+  - solution_directory?: string
+  - pipeline_entry_point?: string
+  - environment_activation_command?: string
+
+### Type: UpdateSpacePayload
+Partial of Omit<Space, 'id' | 'created_at' | 'updated_at'>
+All fields optional.
+
+## Dependencies
+None — leaf type module.
+
+## Implementation Notes
+- All field names use snake_case to match API wire format
+- This is the source of truth for Space types on the frontend

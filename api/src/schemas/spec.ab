@@ -4,8 +4,7 @@
 
 ## Overview
 Defines data validation schemas for spec endpoints. Used by route handlers to validate
-incoming request bodies and serialize outgoing responses. These are pure data contracts
-with no framework dependencies.
+incoming request bodies and serialize outgoing responses.
 
 ## Interface
 
@@ -28,6 +27,7 @@ Fields:
   - id: str
   - title: str
   - branch_name: str | None, default None
+  - space_id: str | None, default None — the Space this spec belongs to
   - pipeline_status: str | None (null when no pipeline run exists)
   - iteration_count: int, default 0
   - inner_steps_count: int, default 0
@@ -49,23 +49,13 @@ Fields:
   - sort: int | None, default None
 
 ## Dependencies
-None — these are pure data schemas with no internal imports.
+None — pure data schemas.
 
 ## Implementation Notes
-- Use Pydantic for validation; schemas are framework-agnostic (no Flask dependency)
-- FigmaRef is a sub-model used within CreateSpecRequest and SpecDetailResponse to validate each Figma file entry
-- CreateSpecRequest validates input from POST request body
-- branch_name is an optional string field on CreateSpecRequest (defaults to None when not provided)
-- SpecListItemResponse includes branch_name so both list and detail endpoints expose it (since SpecDetailResponse extends SpecListItemResponse)
-- InnerStepResponse schema has been removed — inner_steps are no longer part of the response
-- SpecDetailResponse no longer includes inner_steps field — pipeline step details are now retrieved via the commits endpoint
-- pipeline_status, iteration_count, inner_steps_count, and cost are derived from pipeline run records — they default to null/0/0.0 until the pipeline spec is implemented
-- created_at should be serialized as an ISO 8601 string
+- space_id added to SpecListItemResponse (and by extension SpecDetailResponse)
+- space_id is nullable because existing specs may not have a space assigned
+- No change to CreateSpecRequest — space_id comes from X-Space-Id header, not request body
+- All other behavior unchanged
 
 ## Examples
-# FigmaRef(name="Design overview", url="https://www.figma.com/design/abc123?node-id=1-1")
-# CreateSpecRequest(title="Auth Flow", content="As a user...", figma=[FigmaRef(name="Design overview", url="...")], branch_name="spec/SP-15-auth-flow")
-# CreateSpecRequest(title="Auth Flow", content="As a user...") -> branch_name defaults to None
-# SpecListItemResponse(id="...", title="Auth Flow", branch_name="spec/SP-15-auth-flow", pipeline_status=None, iteration_count=0, inner_steps_count=0, cost=0.0, created_at="2026-03-20T...", owner_id="...")
-# SpecDetailResponse(id="...", title="Auth Flow", content="As a user...", branch_name="spec/SP-15-auth-flow", pipeline_status=None, iteration_count=0, inner_steps_count=0, cost=0.0, created_at="...", owner_id="...", figma=None, sort=None, depends_on=None)
-# FolderSpecResponse(id="a1b2c3d4-...", title="Specs Dashboard Screen", sort=1)
+# SpecListItemResponse(id="...", title="Auth", space_id="770e...", pipeline_status=None, ...)

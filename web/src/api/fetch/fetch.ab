@@ -1,52 +1,45 @@
 # File: web/src/api/fetch/fetch.ab
-# Purpose: Core authenticated HTTP fetch wrapper with silent token refresh on 401
-# Dependencies: [web/src/constants/index.ab, web/src/store/auth.ab, web/src/api/fetch/types.ab]
+# Purpose: Core authenticated HTTP fetch wrapper with silent token refresh on 401 and space context injection
+# Dependencies: [web/src/constants/index.ab, web/src/store/auth.ab, web/src/store/space.ab, web/src/api/fetch/types.ab]
 
 ## Overview
-Provides `apiFetch`, a thin async wrapper around the native `fetch` API that handles
-base URL resolution, JSON content-type header injection, JWT bearer token attachment,
-unified error handling, and automatic silent token refresh on 401 responses. All other
-HTTP method helpers (`get`, `post`, etc.) delegate to this function.
+Provides apiFetch, a thin async wrapper around native fetch that handles base URL resolution,
+JSON content-type, JWT bearer token, unified error handling, automatic silent token refresh on 401,
+and X-Space-Id header injection from the active space store.
 
 ## Interface
-- `apiFetch<T>(path, options?)` — performs an authenticated JSON request:
-  - `path` — URL path string appended to the API base URL (e.g., `/api/auth/login`)
-  - `options` — optional `RequestInit` object (method, body, additional headers, etc.); defaults to `{}`
-  - Returns `Promise<ApiResponse<T>>` — always resolves (never throws); normalises every response into the `ApiResponse<T>` envelope:
-    - On success (2xx): `{ ok: true, status, error: null, details: null, data: <parsed JSON> }`
-    - On error with JSON body: `{ ok: false, status, error: body.message, details: body.details ?? null, data: null }`
-    - On error without JSON body: `{ ok: false, status, error: 'Request failed with status <status>', details: null, data: null }`
+- apiFetch<T>(path, options?) -> Promise<ApiResponse<T>>
 
 ## Dependencies
-- `web/src/constants/index.ab` — reads `ENV.API_URL` to build the full request URL
-- `web/src/store/auth.ab` — dynamically imported (lazy) via `import('@/store/auth')` to read the current JWT token and refresh token, and to call setAuth/clearAuth
-- `web/src/api/fetch/types.ab` — `ApiResponse<T>` envelope type
+- web/src/constants/index.ab — ENV.API_URL
+- web/src/store/auth.ab — JWT token, refresh token, setAuth, clearAuth (lazy import)
+- web/src/store/space.ab — active space for X-Space-Id header (lazy import)
+- web/src/api/fetch/types.ab — ApiResponse<T>
 
 ## Implementation Notes
 
 ### Base behavior
-- The auth store is imported lazily inside the function body to avoid circular imports between the fetch layer and the store.
-- Sets `Content-Type: application/json` by default on every request that has a body; caller-supplied headers are merged and take precedence.
-- Attaches `Authorization: Bearer <token>` header only when a non-empty token is present in the store.
-- All responses are normalised into `ApiResponse<T>`:
-  - On 2xx: parse body as JSON, return `{ ok: true, status, error: null, details: null, data }`.
-  - On non-2xx: attempt to parse JSON body. If JSON has `message` and/or `details` fields (backend error shape `{ code, message, details }`), map them to `ApiResponse`. If JSON parse fails, use generic message `'Request failed with status <status>'`.
-  - Never throws — all error paths return `ApiResponse<T>` with `ok: false`.
+- Auth store imported lazily to avoid circular imports
+- Space store imported lazily alongside auth store
+- Sets Content-Type: application/json on requests with a body
+- Attaches Authorization: Bearer <token> when token exists
+- **NEW**: Reads activeSpace from the space store (via getState()). If activeSpace exists, sets X-Space-Id header to activeSpace.id
+- All responses normalized into ApiResponse<T>
+- Never throws — all error paths return ApiResponse<T> with ok: false
 
-### 401 interception and silent token refresh (NEW)
-- A module-scoped `refreshPromise` variable (initially null) deduplicates concurrent refresh attempts.
-- After receiving a response, if status is 401:
-  1. If the request path is `/auth/refresh` — do NOT attempt another refresh (prevents infinite loop). Call `clearAuth()` on the store and redirect to `/login` via `window.location.href = '/login'`.
-  2. If no `refresh_token` exists in the store — call `clearAuth()` and redirect to `/login`.
-  3. If a `refresh_token` exists and `refreshPromise` is null:
-     a. Set `refreshPromise` to a new promise that calls the refresh endpoint directly via native `fetch(ENV.API_URL + '/auth/refresh', { method: 'POST', headers: { Authorization: 'Bearer ' + refreshToken, 'Content-Type': 'application/json' } })` — this is a direct `fetch()` call, NOT through `apiFetch` (avoids infinite recursion).
-     b. If the refresh request succeeds (200): parse the new `access_token` from the response, call `setAuth(newAccessToken, existingRefreshToken, existingUser)` on the store, clear `refreshPromise` to null, then retry the original request exactly once with the new token and return the retried response as `ApiResponse<T>`.
-     c. If the refresh request fails (non-200): call `clearAuth()` on the store, clear `refreshPromise` to null, redirect to `/login` via `window.location.href = '/login'`. Return `ApiResponse<T>` with `ok: false`.
-  4. If a `refresh_token` exists and `refreshPromise` is NOT null (concurrent request hit 401 simultaneously): await the existing `refreshPromise`, then retry the original request with the updated token from the store.
+### X-Space-Id injection
+- After importing the space store lazily, call getState() to read activeSpace
+- If activeSpace is not null, add header: X-Space-Id = activeSpace.id
+- This is a cross-cutting concern — every API call automatically carries space context
+- Space CRUD endpoints (/spaces) also receive this header, but they use path params; the header is harmless
 
-### Key design decisions
-- The refresh endpoint is called via direct `fetch()`, NOT through `apiFetch`, to prevent infinite recursion.
-- The store is lazily imported to avoid circular dependencies with the auth.api module.
-- Only one refresh call is in-flight at a time — concurrent 401s share the same promise.
-- The original request is retried exactly once after a successful refresh.
-- Redirect uses `window.location.href = '/login'` (hard navigation) to ensure full state reset.
+### 401 interception and silent token refresh
+- Same behavior as before:
+  - Module-scoped refreshPromise for deduplication
+  - On 401: check if refresh endpoint, check refresh token, attempt refresh
+  - On successful refresh: retry original request once
+  - On failed refresh: clearAuth and redirect to /login
+  - Concurrent 401s share the same refresh promise
+
+## Examples
+# All requests automatically include X-Space-Id when an active space exists

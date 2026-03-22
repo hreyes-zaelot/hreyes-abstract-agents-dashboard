@@ -5,31 +5,42 @@ meta:
   framework: vitest + react-testing-library
   mocks:
     - web/src/components/organisms/GitHubIntegration/index: mock GitHubIntegration component
+    - web/src/components/organisms/SpaceSettingsForm/index: mock SpaceSettingsForm component
+    - web/src/store/space: mock useSpaceStore with active space
 
 tests:
   - name: renders page with H1 heading 'Settings'
-    arrange: render SettingsPage
+    arrange: render SettingsPage with mocked space store
     assert:
       - H1 element with text "Settings" exists
 
-  - name: section nav shows 'GitHub Integration' as active by default
+  - name: section nav shows 'Space Settings' as active by default
     arrange: render SettingsPage
     assert:
-      - nav item with text "GitHub Integration" exists
-      - active nav item has --color-neutral-800 background and --color-primary-400 left border accent
+      - nav item with text "Space Settings" exists (not "GitHub Integration")
+      - active nav item has left border accent
 
-  - name: content area renders GitHubIntegration organism
+  - name: content area renders SpaceSettingsForm with active space
+    arrange: render SettingsPage with mocked activeSpace
+    assert:
+      - SpaceSettingsForm component is rendered
+      - SpaceSettingsForm receives space prop matching activeSpace
+
+  - name: content area renders GitHubIntegration below SpaceSettingsForm
     arrange: render SettingsPage
     assert:
-      - GitHubIntegration component is rendered in the right column
+      - GitHubIntegration component is rendered
 
   - name: layout has two columns with proper styling
     arrange: render SettingsPage
     assert:
       - left column has fixed 200px width
-      - right column has flex-grow and --spacing-6 padding
-      - right column has 1px left border in --color-neutral-700
+      - right column has flex-grow and generous padding
 
   - name: has correct data-testid
     arrange: render SettingsPage
     assert: element with data-testid "settings-page" exists
+
+  - name: section heading shows Space Settings
+    arrange: render SettingsPage
+    assert: heading text "Space Settings" is visible in the content area

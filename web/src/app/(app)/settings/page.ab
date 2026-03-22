@@ -1,9 +1,12 @@
 # File: web/src/app/(app)/settings/page.ab
 # Purpose: Settings page at /settings route under the (app) group
-# Dependencies: [web/src/components/organisms/GitHubIntegration/index.ab, web/src/components/atoms/Typography/H1.ab]
+# Dependencies: [web/src/components/organisms/GitHubIntegration/index.ab, web/src/components/organisms/SpaceSettingsForm/index.ab, web/src/components/atoms/Typography/H1.ab, web/src/store/space.ab]
 
 ## Overview
-The Settings page. Displays a two-column layout with a vertical section navigation on the left and the active settings section content on the right. Currently supports a single section: GitHub Integration. Client component under the (app) route group.
+The Settings page. Displays a two-column layout with a vertical section navigation on the left
+and the active settings section content on the right. The section has been renamed from
+"GitHub Integration" to "Space Settings". Shows SpaceSettingsForm above GitHubIntegration.
+Client component under the (app) route group.
 
 ## Interface
 
@@ -15,37 +18,55 @@ The Settings page. Displays a two-column layout with a vertical section navigati
   - Default export: SettingsPage component
 
 ## Dependencies
-- web/src/components/organisms/GitHubIntegration/index.ab — GitHubIntegration organism for the GitHub settings section
-- web/src/components/atoms/Typography/H1.ab — use H1 atom for page title, same typography as other page headings
+- web/src/components/organisms/GitHubIntegration/index.ab — GitHubIntegration organism
+- web/src/components/organisms/SpaceSettingsForm/index.ab — SpaceSettingsForm organism for space configuration
+- web/src/components/atoms/Typography/H1.ab — H1 atom for page title
+- web/src/store/space.ab — useSpaceStore for active space data
 
 ## Implementation Notes
-- Client component — `'use client'` directive at top of file
-- `data-testid="settings-page"`
+- Client component — 'use client' directive at top of file
+- data-testid="settings-page"
 
 ### State Management
-- activeSection: string — tracks which settings section is displayed, defaults to `'github'`
+- activeSection: string — tracks which settings section is displayed, defaults to 'space'
+
+### Data
+- Read activeSpace from useSpaceStore
 
 ### Layout
 - Main container: flex column, full height
-- Page heading: use H1 atom with text "Settings" at the top
+- Page heading: H1 atom with text "Settings" at the top, margin-bottom `--spacing-6`
 - Below heading: two-column flex layout
 
 #### Left Column (Section Nav)
 - Fixed width: 200px
 - Vertical list of section nav items
-- Active item styling: `--color-neutral-800` background, 3px left border accent in `--color-primary-400`, white text with `--font-weight-semibold`
-- Inactive item styling: `--color-neutral-400` text color, on hover `--color-neutral-800` background at 50% opacity
-- Currently one nav item: label "GitHub Integration", maps to activeSection value `'github'`
-- Clicking a nav item sets activeSection to its corresponding value
+- Padding on each item: `--spacing-3` vertical, `--spacing-4` horizontal
+- Active item styling: `--color-neutral-100` background, 3px left border accent in `--color-primary-400`, `--color-neutral-700` text with `--font-weight-semibold`
+- Inactive item styling: `--color-neutral-500` text color, on hover `--color-neutral-100` background at 50% opacity
+- data-testid="settings-nav-item" on each nav item
+- Currently one nav item: label "Space Settings", maps to activeSection value 'space'
+- Clicking a nav item sets activeSection
 
 #### Right Column (Content Area)
 - flex-grow to fill remaining width
-- `--spacing-6` padding on all sides
-- 1px left border in `--color-neutral-700`
-- Renders the active section organism based on activeSection state
+- `--spacing-8` padding on all sides (generous for visual quality)
+- 1px left border in `--color-neutral-200`
+- Renders the active section content based on activeSection state
 
-### Section Rendering
-- When activeSection is `'github'`: render GitHubIntegration organism
+### Section Rendering (when activeSection is 'space')
+- Section heading "Space Settings" using H2-level text, `--font-weight-semibold`, `--color-neutral-700`
+- Margin-bottom `--spacing-6` below heading
+- SpaceSettingsForm organism, passing space={activeSpace}
+- Below SpaceSettingsForm with `--spacing-8` gap: GitHubIntegration organism
+- If activeSpace is null, show a loading or empty state
+
+### Visual Quality Fixes
+- All text uses readable contrast: headings in `--color-neutral-700`, secondary text in `--color-neutral-500`
+- Form fields have clear vertical spacing (`--spacing-6` between them)
+- Cards have adequate internal padding (`--spacing-6`)
+- Help text is clearly spaced from its field (`--spacing-1`)
+- Section nav items have comfortable padding for easy clicking
 
 ## Examples
-- SettingsPage rendered at /settings route with GitHub Integration section active by default
+- SettingsPage at /settings with Space Settings section active

@@ -1,6 +1,6 @@
 # File: api/src/api/routes.ab
 # Purpose: Main API blueprint that registers all sub-blueprints and the health endpoint
-# Dependencies: [api/src/api/auth_routes.ab, api/src/api/spec_routes.ab, api/src/api/github_routes.ab]
+# Dependencies: [api/src/api/auth_routes.ab, api/src/api/spec_routes.ab, api/src/api/github_routes.ab, api/src/api/space_routes.ab]
 
 ## Overview
 Acts as the top-level API blueprint aggregator. Registers all feature-specific
@@ -14,31 +14,25 @@ URL prefix: applied when registered in app.ab
 ### Endpoint: GET /health
   - Returns {"status": "healthy"} with HTTP 200
   - No authentication required
-  - Used for liveness/readiness probes
 
 ### Sub-blueprint Registration
   - auth_bp registered under /auth prefix
   - spec_bp registered under /specs prefix
   - github_bp registered under /github prefix
+  - space_bp registered under /spaces prefix
 
 ## Dependencies
-- api/src/api/auth_routes.ab — auth_bp blueprint for authentication endpoints
-- api/src/api/spec_routes.ab — spec_bp blueprint for spec endpoints
-- api/src/api/github_routes.ab — github_bp blueprint for GitHub integration endpoints
+- api/src/api/auth_routes.ab — auth_bp blueprint
+- api/src/api/spec_routes.ab — spec_bp blueprint
+- api/src/api/github_routes.ab — github_bp blueprint
+- api/src/api/space_routes.ab — space_bp blueprint
 
 ## Implementation Notes
 - New feature blueprints are added here as the API grows
-- The /health endpoint is defined directly on api_bp, not in a separate file
+- The /health endpoint is defined directly on api_bp
 - The api_bp itself gets a URL prefix (e.g., /api) when registered in the app factory
 
 ## Examples
 # GET /api/health -> 200 {"status": "healthy"}
-# POST /api/auth/login -> delegated to auth_routes
-# POST /api/auth/register -> delegated to auth_routes
-# GET /api/specs -> delegated to spec_routes
-# POST /api/specs -> delegated to spec_routes
-# GET /api/specs/:id -> delegated to spec_routes
-# GET /api/github/status -> delegated to github_routes
-# GET /api/github/connect -> delegated to github_routes
-# GET /api/github/repositories -> delegated to github_routes
-# GET /api/github/pipeline/specs -> delegated to github_routes
+# POST /api/spaces -> delegated to space_routes
+# GET /api/spaces -> delegated to space_routes

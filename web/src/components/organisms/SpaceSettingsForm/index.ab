@@ -1,0 +1,12 @@
+# File: web/src/components/organisms/SpaceSettingsForm/index.ab
+# Purpose: Barrel export for SpaceSettingsForm
+# Dependencies: [web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab]
+
+## Overview
+Re-exports SpaceSettingsForm component.
+
+## Interface
+- Re-exports: SpaceSettingsForm
+
+## Implementation Notes
+- Pure re-export, no logic

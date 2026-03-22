@@ -1,12 +1,12 @@
 # File: api/src/models/spec.ab
 # Purpose: SQLAlchemy ORM model for the specs table
-# Dependencies: [api/src/core/database.ab, api/src/models/user.ab]
+# Dependencies: [api/src/core/database.ab, api/src/models/user.ab, api/src/models/space.ab]
 
 ## Overview
 Defines the Spec model representing the "specs" table. Inherits from Base to get the
 standard id (UUID), created_at, updated_at, and deleted_at columns. Adds spec-specific
-columns for title, content, Figma references, ordering, dependencies, ownership, and
-the Git branch name associated with the spec's pipeline run.
+columns for title, content, Figma references, ordering, dependencies, ownership,
+the Git branch name, and the space it belongs to.
 
 ## Interface
 
@@ -21,26 +21,23 @@ Columns (in addition to inherited Base columns):
   - depends_on: String(36), nullable — self-referential FK to specs.id
   - owner_id: String(36), not null, FK to users.id, indexed
   - branch_name: String(255), nullable — Git branch name for this spec's pipeline run
+  - space_id: String(36), nullable, FK to spaces.id, indexed — the Space this spec belongs to (nullable for existing specs)
 
 ## Dependencies
 - api/src/core/database.ab — provides Base declarative model class
 - api/src/models/user.ab — users table referenced by owner_id FK
+- api/src/models/space.ab — spaces table referenced by space_id FK
 
 ## Implementation Notes
 - Follow the exact column declaration pattern from user.ab
-- owner_id has a database index defined via `__table_args__` — do NOT also set `index=True` on the column itself to avoid duplicate index errors on SQLite
-- depends_on is a simple FK, not an ORM relationship — the dependency graph is walked at application level
-- figma uses `sqlalchemy.JSON` (not `JSONB`) so the model works with both SQLite (tests) and PostgreSQL (production). Do NOT import from `sqlalchemy.dialects.postgresql`.
-- branch_name is a simple String(255) column with no default — nullable, stores the full branch name (e.g., "spec/SP-15-some-description")
+- owner_id has a database index defined via __table_args__ — do NOT also set index=True on the column itself
+- space_id index is defined via __table_args__ alongside the owner_id index
+- depends_on is a simple FK, not an ORM relationship
+- figma uses sqlalchemy.JSON (not JSONB) for SQLite/PostgreSQL compatibility
+- branch_name is a simple String(255) column with no default
+- space_id is nullable to support existing specs without a space
 - Soft deletes are handled by the inherited deleted_at column from Base
-- The __repr__ should return a safe string: `<Spec(id={self.id}, title='{self.title}')>`
 
 ## Examples
-# spec.title -> "User Authentication"
-# spec.content -> "As a user, I want to..."
-# spec.figma -> {"file_id": "abc123", "node_id": "0:1"}
-# spec.sort -> 1
-# spec.depends_on -> "550e8400-e29b-41d4-a716-446655440001"
-# spec.owner_id -> "550e8400-e29b-41d4-a716-446655440000"
-# spec.branch_name -> "spec/SP-15-branch-commits"
-# spec.id -> "660e8400-..." (inherited from Base)
+# spec.space_id -> "770e8400-..." or None
+# spec.branch_name -> "spec/SP-15-some-description"

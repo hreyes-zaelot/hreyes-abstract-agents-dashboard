@@ -1,0 +1,24 @@
+# File: web/src/hooks/queries/useSpaces.ab
+# Purpose: TanStack Query hook for fetching user's spaces
+# Dependencies: [web/src/api/spaces/index.ab, web/src/store/auth.ab]
+
+## Overview
+Custom hook wrapping TanStack Query's useQuery to fetch the user's spaces list.
+
+## Interface
+
+### Hook: useSpaces
+Returns: UseQueryResult with Space[]
+
+## Dependencies
+- web/src/api/spaces/index.ab — getSpaces API function
+- web/src/store/auth.ab — useAuthStore for checking authentication
+
+## Implementation Notes
+- queryKey: ['spaces']
+- queryFn: calls getSpaces(), extracts data from ApiResponse
+- Enabled only when authenticated (check auth store token is not null)
+- Follow pattern from useSpecs.ab
+
+## Examples
+# const { data: spaces, isPending, isError } = useSpaces()

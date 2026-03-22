@@ -1,0 +1,47 @@
+# File: api/migrations/versions/802b3947e431_create_spaces_and_members.ab
+# Purpose: Alembic migration creating spaces and space_members tables
+# Dependencies: [api/migrations/versions/add_branch_name_to_specs.ab]
+
+## Overview
+Creates the spaces table and space_members join table for the Space entity.
+
+## Migration Metadata
+- Revision ID: 802b3947e431
+- Down revision: b3c4d5e6f7a8 (chains after add_branch_name_to_specs)
+- Branch labels: None
+- Depends on: None
+
+## Schema Created
+
+### Table: spaces
+| Column | Type | Constraints |
+|--------|------|-------------|
+| id | String(36) | Primary key |
+| name | String(255) | Not null |
+| solution_directory | String(512) | Nullable |
+| pipeline_entry_point | String(512) | Nullable |
+| environment_activation_command | String(512) | Default 'source venv/bin/activate' |
+| selected_repository | String(255) | Nullable |
+| created_at | DateTime | Not null |
+| updated_at | DateTime | Not null |
+| deleted_at | DateTime | Nullable |
+
+### Table: space_members
+| Column | Type | Constraints |
+|--------|------|-------------|
+| id | String(36) | Primary key |
+| user_id | String(36) | FK->users.id, Not null |
+| space_id | String(36) | FK->spaces.id, Not null |
+| role | String(50) | Default 'member' |
+| created_at | DateTime | Not null |
+| updated_at | DateTime | Not null |
+| deleted_at | DateTime | Nullable |
+
+### Indexes and Constraints
+- UniqueConstraint on space_members (user_id, space_id)
+- Index on space_members.user_id
+- Index on space_members.space_id
+
+## Implementation Notes
+- Use op.create_table for both tables in upgrade
+- Downgrade drops space_members first (FK dependency), then spaces

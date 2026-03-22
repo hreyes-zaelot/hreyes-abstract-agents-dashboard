@@ -1,87 +1,65 @@
 # File: web/src/components/organisms/Sidebar/Sidebar.ab
-# Purpose: Persistent navigation sidebar organism with logo, nav buttons, and user section
-# Dependencies: [web/src/components/molecules/NavButton/NavButton.ab, web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/Body.ab, web/src/app/globals.css.ab]
+# Purpose: Persistent navigation sidebar organism with logo, nav buttons, space selector, and user section
+# Dependencies: [web/src/components/molecules/NavButton/NavButton.ab, web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab, web/src/components/organisms/SpaceSelector/SpaceSelector.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/Body.ab, web/src/app/globals.css.ab]
 
 ## Overview
-The top-level sidebar organism that orchestrates the full sidebar layout: logo at top, navigation buttons in the middle, and user avatar menu at the bottom. Manages responsive collapse behavior — on small screens the sidebar collapses to a hamburger button that opens a slide-over panel.
+The top-level sidebar organism. Orchestrates logo at top, navigation in middle, space
+selector and user avatar at bottom. Now includes SpaceSelector above the user section.
 
 ## Interface
-- Named export: `Sidebar`
-- Named export: `SidebarProps` (TypeScript interface)
+- Named export: Sidebar
+- Named export: SidebarProps (TypeScript interface)
 
-Props:
-  - spaceName: string (optional) — passed through to UserAvatarMenu
+Props: (none — spaceName prop removed, SpaceSelector handles space display)
 
 ## Dependencies
-- `web/src/components/molecules/NavButton/NavButton.ab` — for each navigation item
-- `web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab` — for user section at bottom
-- `web/src/components/atoms/Button/Button.ab` — for hamburger menu button (icon variant)
-- `web/src/components/atoms/Typography/Body.ab` — for "SpecRun" brand text
-- `web/src/app/globals.css.ab` — design tokens
-- `next/navigation` — `usePathname()` for determining active nav item
-- `next/link` — for logo click navigation to /space
+- web/src/components/molecules/NavButton/NavButton.ab — navigation items
+- web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab — user section
+- web/src/components/organisms/SpaceSelector/SpaceSelector.ab — space switching
+- web/src/components/atoms/Button/Button.ab — hamburger button
+- web/src/components/atoms/Typography/Body.ab — brand text
+- web/src/app/globals.css.ab — design tokens
+- next/navigation — usePathname()
+- next/link — logo navigation
 
 ## Implementation Notes
-- Client component — `'use client'` directive at top
-- Named arrow function export
-- All hooks at top: `usePathname()`, `useState` for mobile menu open/close
-- `data-testid="sidebar"` on the sidebar container
+- Client component — 'use client' directive
+- data-testid="sidebar"
 
 ### Navigation Items Configuration
-Static array (defined outside the component or as a module-level constant):
-- Summary -> /summary, icon: dashboard/chart icon (inline SVG with `aria-hidden="true"`)
-- Specs -> /specs, icon: document/list icon (inline SVG with `aria-hidden="true"`)
-- Runs -> /runs, icon: play icon (inline SVG with `aria-hidden="true"`)
-- Board -> /board, icon: grid/board icon (inline SVG with `aria-hidden="true"`)
-- Space -> /space, icon: settings/gear icon (inline SVG with `aria-hidden="true"`)
-- Settings -> /settings, icon: gear/cog icon (inline SVG with `aria-hidden="true"`)
+Static array:
+- Summary -> /summary
+- Specs -> /specs
+- Runs -> /runs
+- Board -> /board
+- Space -> /space
+- Settings -> /settings
 
 ### Active Detection
-- Compare `usePathname()` result against each NavButton's href
-- A pathname starting with the href marks that button active (e.g., `/specs/123` activates the Specs button)
+- usePathname() compared against each NavButton's href
 
-### Sidebar Container (Desktop — `lg` breakpoint and above)
-- Fixed left position, full viewport height
-- Width: 240px
+### Sidebar Container (Desktop)
+- Fixed left, full viewport height, width 240px
 - Background: `--color-neutral-950`
-- Vertical flex column
-- Padding: `--spacing-4` (16px) all sides
-- Hidden on screens below `lg` breakpoint
+- Vertical flex column, `--spacing-4` padding all sides
 
 ### Logo Section (top)
-- Horizontal flex, items centered vertically
-- Gap: `--spacing-2` (8px) between logo badge and text
-- Entire section is a Link to /space
-- Margin-bottom: `--spacing-6` (24px) below logo before nav items
-- **Logo badge**: 36px square, `--radius-lg` (8px) rounded rectangle, background `--color-primary-400`
-  - Contains "SR" text in `--color-neutral-950`, `--font-size-sm` (14px), `--font-weight-bold`
-  - Flex centered content
-- **"SpecRun" text**: white, 16px, `--font-weight-bold`
-  - Rendered via Body Typography atom with `weight="bold"`, `as="span"`, and font size override
+- Link to /space
+- Logo badge: 36px square, `--radius-lg`, `--color-primary-400` background, "SR" text
+- "SpecRun" text via Body atom
+- Margin-bottom: `--spacing-6`
 
 ### Navigation Section (middle, flex-grow)
-- Vertical flex column
-- Gap: `--spacing-1` (4px) between nav items
-- Renders each item from the navigation config as a NavButton
-- Passes `isActive` based on pathname comparison
+- Vertical flex, `--spacing-1` gap between items
 
-### User Section (bottom, pushed to bottom with margin-top auto)
-- Divider: 1px horizontal line, `--color-neutral-600`, full width
-- Margin-bottom on divider: `--spacing-4` (16px)
-- Renders UserAvatarMenu below the divider, passing `spaceName` prop
+### User Section (bottom, margin-top auto)
+- SpaceSelector organism — shows current space name, dropdown to switch
+- Divider: 1px line, `--color-neutral-600`, margin vertical `--spacing-4`
+- UserAvatarMenu below the divider (no spaceName prop needed)
 
-### Responsive Behavior (below `lg` breakpoint)
-- Sidebar container is hidden
-- A hamburger button appears fixed at top-left corner
-  - Uses Button atom with `variant="icon"`
-  - Contains a hamburger menu icon (three horizontal lines SVG, `aria-hidden="true"`)
-  - `data-testid="sidebar-hamburger"`
-- Clicking hamburger opens the sidebar as a slide-over panel from the left
-  - Slide-over has same content as desktop sidebar (Logo, Nav items, Avatar) in same order
-  - A semi-transparent backdrop overlay appears behind the slide-over
-  - Clicking the backdrop closes the mobile menu
-  - Slide-over animates in from left (translate-x transition)
+### Responsive Behavior
+- Sidebar hidden below lg breakpoint
+- Hamburger button at top-left, opens slide-over
 
 ## Examples
-- Sidebar with spaceName="Acme Corp"
-- Sidebar with no props (spaceName omitted)
+- Sidebar rendered (no props needed)

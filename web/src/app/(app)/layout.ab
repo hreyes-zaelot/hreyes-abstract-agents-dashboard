@@ -2,11 +2,13 @@ meta:
   type: layout
   name: App layout
   directive: server component
-  description: Authenticated app shell layout with persistent navigation sidebar, light-themed main content area, wrapped in QueryClientProvider.
+  description: Authenticated app shell layout with persistent navigation sidebar, light-themed main content area, wrapped in QueryClientProvider. Includes SpaceGuard for space-existence redirect.
   dependencies:
     - web/src/app/globals.css.ab
     - "@tanstack/react-query"
     - web/src/components/organisms/Sidebar/Sidebar.ab
+    - web/src/store/space.ab
+    - web/src/hooks/queries/useSpaces.ab
 
 layout:
   container:
@@ -15,29 +17,33 @@ layout:
     children:
       - Sidebar component (fixed width left, dark theme)
       - main content area (flex-grow, flex column, min-h-screen, overflow auto, light background) containing {children} slot
-    wrapped_in: Providers
+    wrapped_in: Providers > SpaceGuard
 
 implementation_notes: |
   Since this is a server component but TanStack Query requires a client-side QueryClientProvider,
-  the Providers component must be in a SEPARATE file with 'use client' directive,
-  since a single file cannot mix server and client directives:
-    web/src/app/(app)/providers.ab  — 'use client', exports Providers with QueryClientProvider
-    web/src/app/(app)/layout        — server component, imports and uses Providers
+  the Providers component must be in a SEPARATE file with 'use client' directive:
+    web/src/app/(app)/providers.ab — 'use client', exports Providers with QueryClientProvider
+    web/src/app/(app)/layout — server component, imports and uses Providers
+
+  **SpaceGuard** is a client component that checks space existence:
+  - Reads activeSpace from useSpaceStore
+  - If activeSpace is null, fetches spaces via useSpaces hook
+  - If useSpaces returns data and data.length > 0 but no activeSpace, auto-selects the first space
+  - If useSpaces returns data and data.length === 0 AND current pathname is NOT /create-space, redirects to /create-space via useRouter().replace()
+  - If current pathname IS /create-space, does not redirect (allows the page to render)
+  - Uses usePathname() to check current route
+  - While loading spaces (isPending), renders a loading indicator or children normally
+  - SpaceGuard wraps {children} and renders them when space check passes
 
   The AppLayout server component wraps children with Providers, then renders
-  a flex row container with Sidebar on the left and a main content area (flex-grow) on the right.
+  a flex row container with Sidebar on the left and a main content area on the right.
 
   **Light theme main content area:**
-  - The main content wrapper uses white background (`bg-white`)
-  - Text defaults to dark (`--color-neutral-700` or darker) for proper contrast
-  - Consistent padding on all sides: `--spacing-6` (24px) on desktop, `--spacing-4` (16px) on mobile
-  - Page content never touches the window edges
+  - White background
+  - Dark text for proper contrast
+  - Consistent padding: `--spacing-6` on desktop, `--spacing-4` on mobile
 
-  The Sidebar component remains dark-themed. Only the main content area (everything right of sidebar) is light.
-
-  On mobile (below lg breakpoint), the Sidebar hides itself and shows a hamburger button.
-  The main content area takes full width. This responsive behavior is handled within
-  the Sidebar component itself — no responsive styling needed in the layout.
+  The Sidebar component remains dark-themed. Only the main content area is light.
 
 props:
-  children: ReactNode (page content)
+  children: ReactNode

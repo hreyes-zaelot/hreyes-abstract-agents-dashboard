@@ -1,0 +1,62 @@
+# File: web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab
+# Purpose: Space configuration form with four fields and save action
+# Dependencies: [web/src/components/molecules/InputField/InputField.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/Body.ab, web/src/hooks/mutations/useSpaceActions.ab, web/src/api/spaces/types.ab]
+
+## Overview
+A 'use client' organism rendering the Space configuration form. Receives the active space
+as a prop. Shows four text inputs for Space configuration with a Save button. Uses
+useUpdateSpace mutation to persist changes.
+
+## Interface
+- Named export: SpaceSettingsForm
+- Props:
+  - space: Space — the active space data to populate form fields
+
+## Dependencies
+- web/src/components/molecules/InputField/InputField.ab — InputField molecule for form fields
+- web/src/components/atoms/Button/Button.ab — Button atom for Save action
+- web/src/components/atoms/Typography/Body.ab — Body atom for help text
+- web/src/hooks/mutations/useSpaceActions.ab — useUpdateSpace mutation hook
+- web/src/api/spaces/types.ab — Space type
+
+## Implementation Notes
+- Client component — 'use client' directive
+- data-testid="space-settings-form"
+- Uses controlled form state with useState per field, initialized from space prop
+
+### Form Fields (use InputField molecule for each)
+1. **Space Name** — text input, required, bound to space.name
+   - Label: "Space Name"
+   - data-testid="space-name-input"
+
+2. **Solution Directory** — text input, bound to space.solution_directory
+   - Label: "Solution Directory"
+   - Help text below (via Body atom, `--color-neutral-400` text, `--font-size-caption`):
+     "The filesystem path to the target project. The architect pipeline runs against this directory."
+   - data-testid="solution-dir-input"
+
+3. **Pipeline Entry Point** — text input, bound to space.pipeline_entry_point
+   - Label: "Pipeline Entry Point"
+   - Help text: "Absolute path to the architect main.py file (e.g. /home/user/abstract-agents)."
+   - data-testid="pipeline-entry-input"
+
+4. **Environment Activation Command** — text input, bound to space.environment_activation_command
+   - Label: "Environment Activation Command"
+   - Default: "source venv/bin/activate"
+   - Help text: "Shell command to activate the Python environment before running the pipeline. Executed in the same directory as the pipeline entry point."
+   - data-testid="env-command-input"
+
+### Spacing
+- Vertical gap between fields: `--spacing-6`
+- Gap between help text and its field: `--spacing-1`
+
+### Save Button
+- Below all fields with `--spacing-6` gap
+- Use Button atom, variant="primary", label "Save"
+- data-testid="space-settings-save"
+- Disabled while mutation isPending
+- On click: triggers useUpdateSpace with space.id and changed fields
+- On success: show brief success indicator (Body text "Settings saved" in success green, `--color-success` or green-500) that fades after 2-3 seconds
+
+## Examples
+- SpaceSettingsForm with space={...activeSpace}

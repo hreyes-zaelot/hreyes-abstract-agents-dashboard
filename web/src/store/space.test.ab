@@ -1,0 +1,38 @@
+# File: web/src/store/space.test.ab
+# Purpose: Unit tests for space store
+# Dependencies: [web/src/store/space.ab]
+
+## Overview
+Unit tests for the space Zustand store covering initialization, cookie hydration,
+setActiveSpace, and clearActiveSpace.
+
+## Test Cases
+
+- Test: Initial state is null when no cookie
+  - Given: No specrun-active-space cookie exists
+  - When: Store is initialized
+  - Then: activeSpace is null
+
+- Test: Hydrates from cookie when present
+  - Given: specrun-active-space cookie contains a valid JSON-encoded Space
+  - When: Store is initialized
+  - Then: activeSpace equals the parsed Space object
+
+- Test: setActiveSpace updates state and writes cookie
+  - Given: Store is initialized
+  - When: setActiveSpace is called with a Space object
+  - Then: activeSpace equals the provided Space
+  - And: specrun-active-space cookie is set with the encoded Space
+
+- Test: clearActiveSpace clears state and deletes cookie
+  - Given: activeSpace is set to a Space
+  - When: clearActiveSpace is called
+  - Then: activeSpace is null
+  - And: specrun-active-space cookie is deleted
+
+## Test Framework
+Vitest
+
+## Notes
+- Follow pattern from auth.test.ab
+- Mock document.cookie for cookie operations

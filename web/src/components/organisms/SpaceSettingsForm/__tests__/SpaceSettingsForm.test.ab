@@ -1,0 +1,46 @@
+# File: web/src/components/organisms/SpaceSettingsForm/__tests__/SpaceSettingsForm.test.ab
+# Purpose: Unit tests for SpaceSettingsForm organism
+# Dependencies: [web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab]
+
+## Overview
+Unit tests for the SpaceSettingsForm covering rendering, field interaction, and save behavior.
+
+## Test Cases
+
+- Test: Renders all four fields with initial values from space prop
+  - Given: SpaceSettingsForm rendered with space { name: "Acme", solution_directory: "/home/app", pipeline_entry_point: "/home/agents", environment_activation_command: "source venv/bin/activate" }
+  - When: DOM is inspected
+  - Then: All four inputs show their initial values
+
+- Test: Renders help text below each field (except Space Name)
+  - Given: Component is rendered
+  - When: DOM is inspected
+  - Then: Help text for Solution Directory, Pipeline Entry Point, and Environment Activation Command is visible
+
+- Test: Updates field value on change
+  - Given: Component is rendered with space
+  - When: Solution Directory input value is changed to "/new/path"
+  - Then: Input shows "/new/path"
+
+- Test: Calls updateSpace mutation on Save click
+  - Given: Component rendered, Solution Directory changed to "/new/path"
+  - When: Save button is clicked
+  - Then: updateSpace was called with space.id and the updated fields
+
+- Test: Save button is disabled while mutation is pending
+  - Given: useUpdateSpace isPending = true
+  - When: DOM is inspected
+  - Then: Save button is disabled
+
+- Test: Shows success indicator after successful save
+  - Given: Component rendered, save triggered
+  - When: Mutation succeeds
+  - Then: "Settings saved" text becomes visible
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock useUpdateSpace mutation hook
+- Mock InputField molecule to render simple inputs
+- Use userEvent for typing and clicking

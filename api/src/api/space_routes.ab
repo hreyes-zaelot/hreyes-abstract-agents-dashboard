@@ -1,0 +1,55 @@
+# File: api/src/api/space_routes.ab
+# Purpose: Flask Blueprint for space endpoints (CRUD)
+# Dependencies: [api/src/services/space_service.ab, api/src/schemas/space.ab]
+
+## Overview
+Defines the space_bp Blueprint with protected endpoints for listing, creating,
+viewing, and updating spaces. All endpoints require JWT authentication.
+
+## Interface
+
+### Blueprint: space_bp
+URL prefix: applied when registered (see routes.ab)
+
+### Endpoint: POST ''
+  - Protected by @jwt_required()
+  - Parses request JSON body as CreateSpaceRequest schema
+  - Gets user_id from get_jwt_identity()
+  - Calls space_service.create_space(user_id, **data)
+  - Returns serialized SpaceResponse with HTTP 201
+
+### Endpoint: GET ''
+  - Protected by @jwt_required()
+  - Gets user_id from get_jwt_identity()
+  - Calls space_service.get_user_spaces(user_id)
+  - Returns serialized list of SpaceResponse with HTTP 200
+
+### Endpoint: GET '/<space_id>'
+  - Protected by @jwt_required()
+  - Gets user_id from get_jwt_identity()
+  - Calls space_service.get_space(space_id, user_id)
+  - Returns serialized SpaceResponse with HTTP 200
+
+### Endpoint: PATCH '/<space_id>'
+  - Protected by @jwt_required()
+  - Parses request JSON body as UpdateSpaceRequest schema
+  - Gets user_id from get_jwt_identity()
+  - Calls space_service.update_space(space_id, user_id, **data)
+  - Returns serialized SpaceResponse with HTTP 200
+
+## Dependencies
+- api/src/services/space_service.ab — business logic functions
+- api/src/schemas/space.ab — CreateSpaceRequest, UpdateSpaceRequest, SpaceResponse
+
+## Implementation Notes
+- Follow the thin-handler pattern from spec_routes.ab
+- All endpoints require JWT authentication via @jwt_required()
+- Request validation errors from Pydantic result in 422
+- Handlers do not catch domain exceptions — those propagate to centralized error handlers
+- List endpoint returns array directly (no envelope) per Flask API wire format conventions
+
+## Examples
+# POST /spaces {"name": "My Project"} -> 201 {id, name, ...}
+# GET /spaces -> 200 [{id, name, ...}, ...]
+# GET /spaces/660e... -> 200 {id, name, ...}
+# PATCH /spaces/660e... {"solution_directory": "/new/path"} -> 200 {id, name, ...}

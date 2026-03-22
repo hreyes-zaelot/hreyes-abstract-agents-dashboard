@@ -1,5 +1,5 @@
 {
-  "total_files": 244,
+  "total_files": 272,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -700,7 +700,8 @@
       "dependencies": [
         "api/src/api/auth_routes.ab",
         "api/src/api/spec_routes.ab",
-        "api/src/api/github_routes.ab"
+        "api/src/api/github_routes.ab",
+        "api/src/api/space_routes.ab"
       ],
       "action": "update",
       "purpose": "Main API blueprint that registers all sub-blueprints and the health endpoint",
@@ -731,10 +732,11 @@
       "dependencies": [
         "web/src/constants/index.ab",
         "web/src/store/auth.ab",
+        "web/src/store/space.ab",
         "web/src/api/fetch/types.ab"
       ],
       "action": "update",
-      "purpose": "Core authenticated HTTP fetch wrapper with silent token refresh on 401",
+      "purpose": "Core authenticated HTTP fetch wrapper with silent token refresh on 401 and space context injection",
       "implementation_file": "web/src/api/fetch/fetch"
     },
     {
@@ -767,7 +769,8 @@
       "file_path": "api/src/models/__init__.ab",
       "dependencies": [
         "api/src/models/user.ab",
-        "api/src/models/spec.ab"
+        "api/src/models/spec.ab",
+        "api/src/models/space.ab"
       ],
       "action": "update",
       "purpose": "Package initialiser that registers all ORM models with SQLAlchemy metadata",
@@ -820,7 +823,7 @@
         "web/src/api/fetch/fetch.ab"
       ],
       "action": "update",
-      "purpose": "Unit tests for apiFetch function including 401 interception and silent token refresh",
+      "purpose": "Unit tests for apiFetch function including 401 interception, token refresh, and space header",
       "implementation_file": "web/src/api/fetch/__tests__/fetch.test.ts"
     },
     {
@@ -876,7 +879,8 @@
       "file_path": "api/src/models/spec.ab",
       "dependencies": [
         "api/src/core/database.ab",
-        "api/src/models/user.ab"
+        "api/src/models/user.ab",
+        "api/src/models/space.ab"
       ],
       "action": "update",
       "purpose": "SQLAlchemy ORM model for the specs table",
@@ -1006,7 +1010,9 @@
         "api/src/services/spec_service.ab",
         "api/src/repositories/spec_repository.ab",
         "api/src/schemas/spec.ab",
-        "api/src/core/config.ab"
+        "api/src/core/config.ab",
+        "api/src/models/space.ab",
+        "api/src/repositories/space_repository.ab"
       ],
       "action": "update",
       "purpose": "Integration tests for spec endpoints",
@@ -1022,7 +1028,8 @@
         "web/src/components/atoms/Button/Button.ab",
         "web/src/components/atoms/Typography/H1.ab",
         "web/src/hooks/queries/useGitHubConnection.ab",
-        "web/src/hooks/queries/useSpecsPipelineData.ab"
+        "web/src/hooks/queries/useSpecsPipelineData.ab",
+        "web/src/store/space.ab"
       ],
       "action": "update",
       "purpose": "Specs Dashboard page at /specs route under the (app) group, light theme with CSS Grid table",
@@ -1277,7 +1284,7 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "User avatar circle with popup menu for profile, space, and logout actions",
+      "purpose": "User avatar circle with popup menu for profile and logout actions",
       "implementation_file": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx"
     },
     {
@@ -1294,12 +1301,13 @@
       "dependencies": [
         "web/src/components/molecules/NavButton/NavButton.ab",
         "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+        "web/src/components/organisms/SpaceSelector/SpaceSelector.ab",
         "web/src/components/atoms/Button/Button.ab",
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Persistent navigation sidebar organism with logo, nav buttons, and user section",
+      "purpose": "Persistent navigation sidebar organism with logo, nav buttons, space selector, and user section",
       "implementation_file": "web/src/components/organisms/Sidebar/Sidebar.tsx"
     },
     {
@@ -1497,7 +1505,8 @@
         "web/src/hooks/queries/useRepositories.ab",
         "web/src/hooks/mutations/useGitHubActions.ab",
         "web/src/components/molecules/ConfirmDialog/index.ab",
-        "web/src/components/atoms/Button/Button.ab"
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/molecules/Dropdown/Dropdown.ab"
       ],
       "action": "update",
       "purpose": "GitHub Integration settings section organism with connect/disconnect and repository selection",
@@ -1532,7 +1541,8 @@
         "api/src/services/github_service.ab",
         "api/src/schemas/github.ab",
         "api/src/models/user.ab",
-        "api/src/repositories/spec_repository.ab"
+        "api/src/repositories/spec_repository.ab",
+        "api/src/repositories/space_repository.ab"
       ],
       "action": "update",
       "purpose": "Flask blueprint for GitHub integration endpoints (OAuth, repository selection, pipeline status, branch commits, branch listing)",
@@ -1628,7 +1638,9 @@
         "api/src/schemas/github.ab",
         "api/src/core/config.ab",
         "api/src/repositories/spec_repository.ab",
-        "api/src/models/spec.ab"
+        "api/src/models/spec.ab",
+        "api/src/models/space.ab",
+        "api/src/repositories/space_repository.ab"
       ],
       "action": "update",
       "purpose": "Integration tests for GitHub routes covering OAuth flow, repository operations, pipeline status, branch commits, and branch listing",
@@ -1638,7 +1650,9 @@
       "file_path": "web/src/app/(app)/settings/page.ab",
       "dependencies": [
         "web/src/components/organisms/GitHubIntegration/index.ab",
-        "web/src/components/atoms/Typography/H1.ab"
+        "web/src/components/organisms/SpaceSettingsForm/index.ab",
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/store/space.ab"
       ],
       "action": "update",
       "purpose": "Settings page at /settings route under the (app) group",
@@ -1756,7 +1770,9 @@
         "web/src/components/organisms/CreateSpecPanel/index.ab",
         "web/src/components/organisms/Sidebar/index.ab",
         "web/src/components/organisms/GitHubIntegration/index.ab",
-        "web/src/components/organisms/BranchCommitsSection/index.ab"
+        "web/src/components/organisms/BranchCommitsSection/index.ab",
+        "web/src/components/organisms/SpaceSelector/index.ab",
+        "web/src/components/organisms/SpaceSettingsForm/index.ab"
       ],
       "action": "update",
       "purpose": "Level-aggregation barrel for all organism components",
@@ -1779,7 +1795,8 @@
         "web/src/api/fetch/index.ab",
         "web/src/api/auth/index.ab",
         "web/src/api/specs/index.ab",
-        "web/src/api/github/index.ab"
+        "web/src/api/github/index.ab",
+        "web/src/api/spaces/index.ab"
       ],
       "action": "update",
       "purpose": "Top-level API barrel re-exporting all feature modules",
@@ -2048,6 +2065,255 @@
       "action": "update",
       "purpose": "E2E scenario for creating a spec with branch selection and depends-on",
       "implementation_file": "web/tests/e2e/user-creates-spec-with-branch-selection.spec.sh"
+    },
+    {
+      "file_path": "api/src/models/space.ab",
+      "dependencies": [
+        "api/src/core/database.ab",
+        "api/src/models/user.ab"
+      ],
+      "action": "create",
+      "purpose": "SQLAlchemy ORM models for the spaces and space_members tables"
+    },
+    {
+      "file_path": "api/src/services/space_service.ab",
+      "dependencies": [
+        "api/src/repositories/space_repository.ab",
+        "api/src/schemas/space.ab",
+        "api/src/core/errors.ab"
+      ],
+      "action": "update",
+      "purpose": "Business logic for Space operations"
+    },
+    {
+      "file_path": "api/src/schemas/space.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Pydantic schemas for space CRUD request/response validation"
+    },
+    {
+      "file_path": "api/src/api/space_routes.ab",
+      "dependencies": [
+        "api/src/services/space_service.ab",
+        "api/src/schemas/space.ab"
+      ],
+      "action": "create",
+      "purpose": "Flask Blueprint for space endpoints (CRUD)"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpaceSelector/SpaceSelector.ab",
+      "dependencies": [
+        "web/src/store/space.ab",
+        "web/src/hooks/queries/useSpaces.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/app/globals.css.ab"
+      ],
+      "action": "update",
+      "purpose": "Space selector dropdown for switching between spaces"
+    },
+    {
+      "file_path": "api/migrations/versions/68cd675ca22d_add_space_id_to_specs.ab",
+      "dependencies": [
+        "api/migrations/versions/802b3947e431_create_spaces_and_members.ab"
+      ],
+      "action": "update",
+      "purpose": "Alembic migration adding space_id to specs table"
+    },
+    {
+      "file_path": "api/migrations/versions/3a309b7061ff_move_selected_repo_to_spaces.ab",
+      "dependencies": [
+        "api/migrations/versions/68cd675ca22d_add_space_id_to_specs.ab"
+      ],
+      "action": "create",
+      "purpose": "Alembic migration dropping selected_repository from users table"
+    },
+    {
+      "file_path": "web/src/api/spaces/index.ab",
+      "dependencies": [
+        "web/src/api/spaces/spaces.api.ab",
+        "web/src/api/spaces/types.ab"
+      ],
+      "action": "update",
+      "purpose": "Barrel re-export for spaces API module"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useSpaces.ab",
+      "dependencies": [
+        "web/src/api/spaces/index.ab",
+        "web/src/store/auth.ab"
+      ],
+      "action": "create",
+      "purpose": "TanStack Query hook for fetching user's spaces"
+    },
+    {
+      "file_path": "web/src/hooks/mutations/useSpaceActions.ab",
+      "dependencies": [
+        "web/src/api/spaces/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query mutation hooks for space create and update"
+    },
+    {
+      "file_path": "web/src/hooks/mutations/__tests__/useSpaceActions.test.ab",
+      "dependencies": [
+        "web/src/hooks/mutations/useSpaceActions.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for useCreateSpace and useUpdateSpace mutations"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpaceSelector/index.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpaceSelector/SpaceSelector.ab"
+      ],
+      "action": "create",
+      "purpose": "Barrel export for SpaceSelector"
+    },
+    {
+      "file_path": "web/src/api/spaces/types.ab",
+      "dependencies": [],
+      "action": "create",
+      "purpose": "TypeScript types for the Space domain"
+    },
+    {
+      "file_path": "web/src/app/(app)/create-space/page.ab",
+      "dependencies": [
+        "web/src/components/molecules/InputField/InputField.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/hooks/mutations/useSpaceActions.ab",
+        "web/src/store/space.ab"
+      ],
+      "action": "update",
+      "purpose": "Create Space page for first-time and additional space creation"
+    },
+    {
+      "file_path": "web/tests/e2e/user-creates-first-space-after-login.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/layout.ab",
+        "web/src/app/(app)/create-space/page.ab",
+        "web/src/components/organisms/SpaceSelector/SpaceSelector.ab",
+        "api/src/api/space_routes.ab"
+      ],
+      "action": "create",
+      "purpose": "A new user logs in and is redirected to create their first space"
+    },
+    {
+      "file_path": "api/src/repositories/space_repository.ab",
+      "dependencies": [
+        "api/src/models/space.ab",
+        "api/src/core/database.ab"
+      ],
+      "action": "update",
+      "purpose": "Data access layer for Space and SpaceMember models"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab",
+      "dependencies": [
+        "web/src/components/molecules/InputField/InputField.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/hooks/mutations/useSpaceActions.ab",
+        "web/src/api/spaces/types.ab"
+      ],
+      "action": "update",
+      "purpose": "Space configuration form with four fields and save action"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpaceSettingsForm/index.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab"
+      ],
+      "action": "create",
+      "purpose": "Barrel export for SpaceSettingsForm"
+    },
+    {
+      "file_path": "web/src/store/space.ab",
+      "dependencies": [
+        "web/src/api/spaces/types.ab"
+      ],
+      "action": "update",
+      "purpose": "Zustand store for active space state with cookie persistence"
+    },
+    {
+      "file_path": "web/src/store/space.test.ab",
+      "dependencies": [
+        "web/src/store/space.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for space store"
+    },
+    {
+      "file_path": "api/migrations/versions/802b3947e431_create_spaces_and_members.ab",
+      "dependencies": [
+        "api/migrations/versions/add_branch_name_to_specs.ab"
+      ],
+      "action": "create",
+      "purpose": "Alembic migration creating spaces and space_members tables"
+    },
+    {
+      "file_path": "web/src/api/spaces/spaces.api.ab",
+      "dependencies": [
+        "web/src/api/fetch/index.ab",
+        "web/src/api/spaces/types.ab"
+      ],
+      "action": "update",
+      "purpose": "API functions for Space CRUD operations"
+    },
+    {
+      "file_path": "api/tests/test_spaces.ab",
+      "dependencies": [
+        "api/src/api/space_routes.ab",
+        "api/src/services/space_service.ab",
+        "api/src/repositories/space_repository.ab",
+        "api/src/schemas/space.ab"
+      ],
+      "action": "create",
+      "purpose": "Integration tests for space endpoints"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpaceSelector/__tests__/SpaceSelector.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpaceSelector/SpaceSelector.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for SpaceSelector organism"
+    },
+    {
+      "file_path": "web/tests/e2e/user-configures-space-settings.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/settings/page.ab",
+        "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab",
+        "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
+        "api/src/api/space_routes.ab"
+      ],
+      "action": "create",
+      "purpose": "An authenticated user configures space settings"
+    },
+    {
+      "file_path": "web/src/components/organisms/SpaceSettingsForm/__tests__/SpaceSettingsForm.test.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for SpaceSettingsForm organism"
+    },
+    {
+      "file_path": "web/src/hooks/queries/__tests__/useSpaces.test.ab",
+      "dependencies": [
+        "web/src/hooks/queries/useSpaces.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for useSpaces hook"
+    },
+    {
+      "file_path": "web/src/app/(app)/create-space/page.test.ab",
+      "dependencies": [
+        "web/src/app/(app)/create-space/page.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for Create Space page"
     }
   ]
 }

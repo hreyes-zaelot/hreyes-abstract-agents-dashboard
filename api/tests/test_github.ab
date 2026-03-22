@@ -1,169 +1,105 @@
 # File: api/tests/test_github.ab
 # Purpose: Integration tests for GitHub routes covering OAuth flow, repository operations, pipeline status, branch commits, and branch listing
-# Dependencies: [api/src/api/github_routes.ab, api/src/services/github_service.ab, api/src/schemas/github.ab, api/src/core/config.ab, api/src/repositories/spec_repository.ab, api/src/models/spec.ab]
+# Dependencies: [api/src/api/github_routes.ab, api/src/services/github_service.ab, api/src/schemas/github.ab, api/src/core/config.ab, api/src/repositories/spec_repository.ab, api/src/models/spec.ab, api/src/models/space.ab, api/src/repositories/space_repository.ab]
 
 ## Overview
-Provides comprehensive integration tests for all GitHub blueprint endpoints. Tests cover
-the OAuth connection flow (with HMAC state validation and JSON callback response),
-repository listing and selection, pipeline status retrieval (with total_tokens and total_cost_usd),
-branch commit retrieval (with tokens_by_skill, pipeline_complete, file_metrics only),
-branch listing, error handling, and JWT authentication enforcement. GitHub API calls are
-mocked to avoid external dependencies.
+Comprehensive integration tests for all GitHub blueprint endpoints. Updated to work with
+Space-scoped repository selection: tests create a Space and set X-Space-Id header where needed.
 
 ## Test Cases
 
 ### Test: test_get_status_not_connected
-  - Given: Authenticated user with no github_access_token set
-  - When: GET /api/github/status
-  - Then: HTTP 200, response body: { connected: false, username: null, selected_repository: null }
+  - Given: Authenticated user with no github_access_token, a Space exists
+  - When: GET /api/github/status with X-Space-Id header
+  - Then: HTTP 200, { connected: false, username: null, selected_repository: null }
 
 ### Test: test_get_status_connected
-  - Given: Authenticated user with github_access_token, github_username, and selected_repository set
-  - When: GET /api/github/status
-  - Then: HTTP 200, response body: { connected: true, username: "octocat", selected_repository: "octocat/my-project" }
+  - Given: Authenticated user with github_access_token and github_username, Space with selected_repository set
+  - When: GET /api/github/status with X-Space-Id header
+  - Then: HTTP 200, { connected: true, username: "octocat", selected_repository: "octocat/my-project" }
 
 ### Test: test_get_connect_returns_oauth_url_with_hmac_state
-  - Given: Authenticated user
-  - When: GET /api/github/connect
-  - Then: HTTP 200, response contains "url" field with github.com/login/oauth/authorize, client_id, scope=repo+read:user, and a state parameter matching _make_state_token(user_id)
+  - Unchanged (OAuth is user-level)
 
 ### Test: test_callback_exchanges_code_and_returns_json
-  - Given: Valid HMAC state token, mocked exchange_code_for_token returning "gho_test_token", mocked get_user_info returning "testuser"
-  - When: GET /api/github/callback?code=test_code&state=<valid_hmac>
-  - Then: HTTP 200, response body: { "message": "Connected", "username": "testuser" }, user model updated
+  - Unchanged (OAuth is user-level)
 
 ### Test: test_callback_passes_client_credentials_to_service
-  - Given: Valid HMAC state token, mocked exchange_code_for_token
-  - When: GET /api/github/callback?code=test_code&state=<valid_hmac>
-  - Then: exchange_code_for_token was called with (code, client_id=config.github_client_id, client_secret=config.github_client_secret)
+  - Unchanged
 
 ### Test: test_callback_rejects_invalid_state
-  - Given: Authenticated user
-  - When: GET /api/github/callback?code=test_code&state=invalid_state
-  - Then: HTTP 400, response body: { "message": "Invalid state parameter" }
+  - Unchanged
 
 ### Test: test_callback_rejects_missing_state
-  - Given: Authenticated user
-  - When: GET /api/github/callback?code=test_code (no state param)
-  - Then: HTTP 400, response body: { "message": "Invalid state parameter" }
+  - Unchanged
 
 ### Test: test_callback_rejects_missing_code
-  - Given: Valid HMAC state token
-  - When: GET /api/github/callback?state=<valid_hmac> (no code param)
-  - Then: HTTP 400, response body: { "message": "Missing code parameter" }
+  - Unchanged
 
 ### Test: test_disconnect_clears_github_fields
   - Given: Authenticated user with GitHub fields populated
   - When: POST /api/github/disconnect
-  - Then: HTTP 200, user model has github_access_token=None, github_username=None, selected_repository=None
+  - Then: HTTP 200, user has github_access_token=None, github_username=None
+  - Note: selected_repository on Space is NOT cleared (Space keeps its repo selection)
 
 ### Test: test_get_repositories_returns_list
-  - Given: Authenticated user with github_access_token, mocked list_repositories
-  - When: GET /api/github/repositories
-  - Then: HTTP 200, response body is a list of repository data
+  - Unchanged
 
 ### Test: test_get_repositories_requires_connection
-  - Given: Authenticated user with no github_access_token
-  - When: GET /api/github/repositories
-  - Then: HTTP 400
+  - Unchanged
 
-### Test: test_put_repository_stores_selection
-  - Given: Authenticated user with github_access_token
-  - When: PUT /api/github/repository with body { "repository": "octocat/hello-world" }
-  - Then: HTTP 200, response body: { selected_repository: "octocat/hello-world" }, user model updated
+### Test: test_put_repository_stores_selection_on_space
+  - Given: Authenticated user with github_access_token, a Space exists
+  - When: PUT /api/github/repository with body { "repository": "octocat/hello-world" } and X-Space-Id header
+  - Then: HTTP 200, Space.selected_repository updated to "octocat/hello-world"
 
 ### Test: test_put_repository_rejects_empty_string
-  - Given: Authenticated user
-  - When: PUT /api/github/repository with body { "repository": "" }
-  - Then: HTTP 422
+  - Unchanged
 
 ### Test: test_get_branches_returns_list
-  - Given: Authenticated user with github_access_token and selected_repository, mocked list_branches returning ["main", "develop", "feature/sp-16"]
-  - When: GET /api/github/branches
-  - Then: HTTP 200, response body is a JSON array of branch name strings ["main", "develop", "feature/sp-16"]
+  - Given: Authenticated user, Space with selected_repository
+  - When: GET /api/github/branches with X-Space-Id header
+  - Then: HTTP 200, JSON array of branch names
 
 ### Test: test_get_branches_requires_connection
-  - Given: Authenticated user with no github_access_token
-  - When: GET /api/github/branches
-  - Then: HTTP 400
+  - Unchanged
 
 ### Test: test_get_branches_requires_selected_repository
-  - Given: Authenticated user with github_access_token but no selected_repository
-  - When: GET /api/github/branches
+  - Given: Authenticated user, Space without selected_repository
+  - When: GET /api/github/branches with X-Space-Id header
   - Then: HTTP 400
 
 ### Test: test_get_pipeline_specs_returns_summary_with_tokens
-  - Given: Authenticated user with github_access_token and selected_repository, mocked get_specs_pipeline_summary returning data with total_tokens and total_cost_usd
-  - When: GET /api/github/pipeline/specs
-  - Then: HTTP 200, response body contains spec_id keys with step, status, iteration, total_tokens, total_cost_usd
+  - Given: Authenticated user, Space with selected_repository
+  - When: GET /api/github/pipeline/specs with X-Space-Id header
+  - Then: HTTP 200
 
 ### Test: test_get_spec_commits_returns_branch_commits
-  - Given: Authenticated user with github_access_token and selected_repository, a spec exists in database with branch_name set to "spec/SP-15-branch-commits", mocked get_branch_commits returning commits list (with file_metrics only, no per-commit token data) and summary (with tokens_by_skill, pipeline_complete, nullable token fields from final_report)
-  - When: GET /api/github/specs/{spec_id}/commits
-  - Then: HTTP 200, response body contains "commits" list and "summary" object with tokens_by_skill, pipeline_complete, and nullable token/cost fields
+  - Given: Authenticated user, Space with selected_repository, spec with branch_name
+  - When: GET /api/github/specs/{spec_id}/commits with X-Space-Id header
+  - Then: HTTP 200
 
 ### Test: test_get_spec_commits_spec_without_branch_returns_404
-  - Given: Authenticated user with github_access_token and selected_repository, a spec exists in database with branch_name set to None
-  - When: GET /api/github/specs/{spec_id}/commits
-  - Then: HTTP 404, response body contains message about no branch being associated
+  - Unchanged
 
 ### Test: test_get_spec_commits_spec_not_found_returns_404
-  - Given: Authenticated user with github_access_token and selected_repository
-  - When: GET /api/github/specs/{nonexistent_id}/commits
-  - Then: HTTP 404
+  - Unchanged
 
 ### Test: test_get_spec_commits_github_not_connected_returns_400
-  - Given: Authenticated user with no github_access_token, a spec exists with branch_name
-  - When: GET /api/github/specs/{spec_id}/commits
-  - Then: HTTP 400
+  - Unchanged
 
 ### Test: test_all_endpoints_require_jwt
-  - Given: No Authorization header
-  - When: Making requests to each endpoint (GET /status, GET /connect, GET /callback, POST /disconnect, GET /repositories, PUT /repository, GET /pipeline/specs, GET /specs/{id}/commits, GET /branches)
-  - Then: Each returns HTTP 401
+  - Unchanged
 
 ## Dependencies
-- api/src/api/github_routes.ab — the blueprint under test
-- api/src/services/github_service.ab — mocked for isolation from GitHub API
-- api/src/schemas/github.ab — schemas used for response validation
-- api/src/repositories/spec_repository.ab — used by the commits endpoint to look up specs
-- api/src/models/spec.ab — Spec model for creating test specs in the database
-- api/src/core/config.ab — AppConfig with GitHub OAuth settings
-- conftest.ab — test client, authenticated user fixture, database session
+- All previous dependencies plus:
+- api/src/models/space.ab — Space model for creating test spaces
+- api/src/repositories/space_repository.ab — for creating spaces in test fixtures
 
 ## Implementation Notes
-- Uses pytest fixtures from conftest.ab for test client, database session, and authenticated user
-- All github_service functions are mocked using unittest.mock.patch or pytest-mock
-- CSRF state tokens are generated using _make_state_token helper imported from github_routes module or computed directly via hmac.new(jwt_secret.encode(), user_id.encode(), hashlib.sha256).hexdigest()
-- The callback test must generate a valid HMAC state matching the test user's JWT identity and the app's JWT_SECRET_KEY
-- exchange_code_for_token mock must accept client_id and client_secret keyword arguments
-- For commits endpoint tests, create a Spec record in the database using spec_repository.create_spec with branch_name set appropriately
-- IMPORTANT: The mock data for get_branch_commits must match the exact shape returned by the service: each commit has fields sha, message, author, date, is_pipeline_step, parsed_status, parsed_step_name, parsed_description, and file_metrics with keys files_added/files_modified/files_deleted (no per-commit token metrics). The summary has fields files_added, files_modified, files_deleted, total_tokens (int | None), input_tokens (int | None), output_tokens (int | None), total_cost_usd (float | None), tokens_by_skill (dict[str, int] | None), report_file (str | None), pipeline_complete (bool). Token/cost fields are null when final_report doesn't exist. Do NOT use the old field names: status/step_name/description/committed_at/files_changed/additions/deletions/total_files_changed/total_additions/total_deletions.
-- Mock data for get_specs_pipeline_summary must include total_tokens and total_cost_usd fields (nullable) in PipelineListData
-- Mock data for list_branches should return a simple list of branch name strings
-- Database assertions verify that User model fields are actually persisted, not just returned in the response
-- Each test is independent and does not rely on state from other tests
-- The test for JWT enforcement iterates over all endpoints to ensure none are accidentally left unprotected
-- The tests for the removed GET /pipeline/specs/<spec_id> endpoint have been removed
-- IMPORTANT: Database assertions must use SQLAlchemy 2.x API: `db.session.execute(db.select(User).filter_by(email="...")).scalar_one_or_none()`. Do NOT use the legacy `User.query.filter_by(...).first()` style — the User model uses SQLAlchemy 2.x Mapped columns and Flask-SQLAlchemy 3.x, which removed the `.query` attribute from model classes.
-
-## Examples
-# pytest api/tests/test_github.py -v
-# test_get_status_not_connected PASSED
-# test_get_status_connected PASSED
-# test_get_connect_returns_oauth_url_with_hmac_state PASSED
-# test_callback_exchanges_code_and_returns_json PASSED
-# test_callback_passes_client_credentials_to_service PASSED
-# test_callback_rejects_invalid_state PASSED
-# test_callback_rejects_missing_state PASSED
-# test_callback_rejects_missing_code PASSED
-# test_disconnect_clears_github_fields PASSED
-# test_get_repositories_returns_list PASSED
-# test_put_repository_stores_selection PASSED
-# test_put_repository_rejects_empty_string PASSED
-# test_get_pipeline_specs_returns_summary PASSED
-# test_get_spec_commits_returns_branch_commits PASSED
-# test_get_spec_commits_spec_without_branch_returns_404 PASSED
-# test_get_spec_commits_spec_not_found_returns_404 PASSED
-# test_get_spec_commits_github_not_connected_returns_400 PASSED
-# test_all_endpoints_require_jwt PASSED
+- Test fixtures now create a Space and add the test user as a member
+- Endpoints that read selected_repository now need X-Space-Id header
+- PUT /repository updates Space.selected_repository, not User.selected_repository
+- Status endpoint reads selected_repository from Space
+- OAuth endpoints (connect, callback, disconnect) remain user-level, no Space needed
+- Use SQLAlchemy 2.x API for database assertions

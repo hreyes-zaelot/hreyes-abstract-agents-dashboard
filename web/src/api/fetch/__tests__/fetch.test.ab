@@ -1,101 +1,43 @@
 # File: web/src/api/fetch/__tests__/fetch.test.ab
-# Purpose: Unit tests for apiFetch function including 401 interception and silent token refresh
+# Purpose: Unit tests for apiFetch function including 401 interception, token refresh, and space header
 # Dependencies: [web/src/api/fetch/fetch.ab]
 
 ## Overview
-Tests the `apiFetch` function covering base behavior (JSON requests, auth header attachment,
-error handling) and the new 401 interception logic (automatic token refresh, retry,
-concurrent deduplication, and redirect-on-failure).
+Tests apiFetch covering base behavior, 401 interception, and X-Space-Id header injection.
 
 ## Test Cases
 
 ### Base behavior
+- test_successful_request_returns_api_response_with_data (unchanged)
+- test_attaches_authorization_header_when_token_exists (unchanged)
+- test_sets_content_type_json (unchanged)
+- test_error_returns_api_response_with_error_and_details (unchanged)
+- test_validation_error_returns_field_level_details (unchanged)
+- test_non_json_error_returns_generic_message (unchanged)
 
-#### test_successful_request_returns_api_response_with_data
-  - Given: global.fetch mock returns a 200 response with JSON body { id: "1", name: "Test" }
-  - When: apiFetch("/users/1") is called
-  - Then: resolves with { ok: true, status: 200, error: null, details: null, data: { id: "1", name: "Test" } }
+### X-Space-Id header injection (NEW)
 
-#### test_attaches_authorization_header_when_token_exists
-  - Given: auth store has token "access-abc"
-  - When: apiFetch("/users") is called
-  - Then: global.fetch was called with Authorization header "Bearer access-abc"
+#### test_includes_x_space_id_header_when_active_space_exists
+  - Given: space store has activeSpace { id: "space-123", name: "Test" }
+  - When: apiFetch("/specs") is called
+  - Then: global.fetch was called with X-Space-Id header "space-123"
 
-#### test_sets_content_type_json
-  - Given: global.fetch mock returns 200
-  - When: apiFetch("/users", { method: "POST", body: JSON.stringify({}) }) is called
-  - Then: global.fetch was called with Content-Type header "application/json"
+#### test_omits_x_space_id_header_when_no_active_space
+  - Given: space store has activeSpace = null
+  - When: apiFetch("/specs") is called
+  - Then: global.fetch was NOT called with X-Space-Id header
 
-#### test_error_returns_api_response_with_error_and_details
-  - Given: global.fetch mock returns 400 with JSON body { code: "BAD_REQUEST", message: "Bad input", details: null }
-  - When: apiFetch("/users") is called
-  - Then: resolves with { ok: false, status: 400, error: "Bad input", details: null, data: null }
-
-#### test_validation_error_returns_field_level_details
-  - Given: global.fetch mock returns 422 with JSON body { code: "VALIDATION_ERROR", message: "Invalid input", details: [{ field: "email", error: "Invalid format" }] }
-  - When: apiFetch("/users") is called
-  - Then: resolves with { ok: false, status: 422, error: "Invalid input", details: [{ field: "email", error: "Invalid format" }], data: null }
-
-#### test_non_json_error_returns_generic_message
-  - Given: global.fetch mock returns 500 with non-JSON body
-  - When: apiFetch("/users") is called
-  - Then: resolves with { ok: false, status: 500, error: "Request failed with status 500", details: null, data: null }
-
-### 401 interception — refresh succeeds
-
-#### test_401_with_refresh_token_retries_after_refresh
-  - Given: auth store has token "expired-token", refresh_token "valid-refresh", user { id: "1", ... }
-  - And: global.fetch mock returns 401 for the first call, then 200 with JSON { access_token: "new-token" } for /auth/refresh, then 200 with JSON { data: "ok" } for the retry
-  - When: apiFetch("/protected") is called
-  - Then: the refresh endpoint was called with Authorization "Bearer valid-refresh"
-  - And: setAuth was called with ("new-token", "valid-refresh", user)
-  - And: the retried request used Authorization "Bearer new-token"
-  - And: resolves with { ok: true, status: 200, error: null, details: null, data: { data: "ok" } }
-
-### 401 interception — refresh fails
-
-#### test_401_refresh_fails_clears_auth_and_redirects
-  - Given: auth store has token "expired-token", refresh_token "bad-refresh", user { ... }
-  - And: global.fetch mock returns 401 for the first call, then 401 for /auth/refresh
-  - When: apiFetch("/protected") is called
-  - Then: clearAuth was called
-  - And: window.location.href was set to "/login"
-
-### 401 interception — no refresh token
-
-#### test_401_without_refresh_token_clears_auth_and_redirects
-  - Given: auth store has token "expired-token", refresh_token null
-  - And: global.fetch mock returns 401
-  - When: apiFetch("/protected") is called
-  - Then: clearAuth was called
-  - And: window.location.href was set to "/login"
-
-### 401 interception — concurrent deduplication
-
-#### test_concurrent_401s_deduplicate_refresh_call
-  - Given: auth store has token "expired-token", refresh_token "valid-refresh", user { ... }
-  - And: global.fetch mock returns 401 for both initial calls, then 200 with { access_token: "new-token" } for refresh (only one refresh call expected), then 200 for both retries
-  - When: apiFetch("/a") and apiFetch("/b") are called concurrently (Promise.all)
-  - Then: /auth/refresh was called exactly once
-  - And: both requests were retried with the new token
-  - And: both resolve successfully
-
-### 401 interception — infinite loop prevention
-
-#### test_refresh_endpoint_401_does_not_retry
-  - Given: auth store has token "expired-token", refresh_token "valid-refresh"
-  - And: global.fetch mock returns 401 for /auth/refresh
-  - When: apiFetch("/auth/refresh") is called
-  - Then: no second refresh call was made (no infinite loop)
-  - And: clearAuth was called
-  - And: window.location.href was set to "/login"
+### 401 interception
+- test_401_with_refresh_token_retries_after_refresh (unchanged)
+- test_401_refresh_fails_clears_auth_and_redirects (unchanged)
+- test_401_without_refresh_token_clears_auth_and_redirects (unchanged)
+- test_concurrent_401s_deduplicate_refresh_call (unchanged)
+- test_refresh_endpoint_401_does_not_retry (unchanged)
 
 ## Test Framework
 Vitest
 
 ## Notes
-- Mock `global.fetch` using vi.fn() to control responses per call
-- Mock the auth store module (lazy import) to control token/refresh_token/user state and spy on setAuth/clearAuth
-- Mock `window.location` by defining a writable property for href assertions
-- Reset the module-level `refreshPromise` between tests by re-importing or resetting module state
-- Each test must be independent — reset all mocks and store state in beforeEach
+- Mock global.fetch, auth store, space store, window.location
+- For space store mock: provide getState() returning { activeSpace: ... }
+- Reset all mocks between tests

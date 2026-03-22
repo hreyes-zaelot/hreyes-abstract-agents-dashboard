@@ -1,12 +1,13 @@
 # File: api/src/api/github_routes.ab
 # Purpose: Flask blueprint for GitHub integration endpoints (OAuth, repository selection, pipeline status, branch commits, branch listing)
-# Dependencies: [api/src/services/github_service.ab, api/src/schemas/github.ab, api/src/models/user.ab, api/src/repositories/spec_repository.ab]
+# Dependencies: [api/src/services/github_service.ab, api/src/schemas/github.ab, api/src/models/user.ab, api/src/repositories/spec_repository.ab, api/src/repositories/space_repository.ab]
 
 ## Overview
 Defines the github_bp blueprint with prefix /github. All routes require JWT authentication.
 Provides endpoints for connecting/disconnecting a GitHub account via OAuth, listing and
 selecting repositories, retrieving pipeline status for specs, fetching branch commit
-details for individual specs, and listing branches in the connected repository.
+details, and listing branches. Repository selection now operates on the Space model
+instead of User.
 
 ## Interface
 
@@ -14,107 +15,67 @@ details for individual specs, and listing branches in the connected repository.
 URL prefix: /github
 
 ### Private Function: _make_state_token(user_id: str) -> str
-  - Generates an HMAC-SHA256 CSRF state token tied to the user
-  - Uses JWT_SECRET_KEY from current_app.config as the HMAC secret
-  - Computes hmac.new(secret.encode(), user_id.encode(), hashlib.sha256).hexdigest()
-  - Returns the hex digest string
+  - Generates HMAC-SHA256 CSRF state token tied to the user
 
 ### Private Function: _verify_state_token(user_id: str, state: str) -> bool
-  - Verifies a CSRF state token by computing the expected HMAC and comparing
-  - Uses hmac.compare_digest for constant-time comparison
-  - Returns True if the state matches, False otherwise
+  - Verifies CSRF state token
 
 ### Endpoint: GET /status
-  - Returns the current user's GitHub connection status
-  - Reads github_access_token, github_username, and selected_repository from the User model
-  - Response body: GitHubStatusResponse { connected: bool, username: str | None, selected_repository: str | None }
-  - "connected" is true when github_access_token is not None
-  - HTTP 200
+  - Returns GitHub connection status from User model (github_access_token, github_username)
+  - Reads selected_repository from the Space identified by X-Space-Id header (not from User)
+  - Response: GitHubStatusResponse { connected, username, selected_repository }
 
 ### Endpoint: GET /connect
-  - Generates a GitHub OAuth authorization URL
-  - Constructs the URL using config github_client_id, github_redirect_uri, scope='repo read:user'
-  - Generates a CSRF state token using _make_state_token(user_id) with the current JWT identity
-  - Response body: GitHubConnectResponse { url: str }
-  - HTTP 200
+  - Generates GitHub OAuth authorization URL (unchanged)
 
 ### Endpoint: GET /callback
-  - Handles the OAuth callback — called by the frontend Route Handler, NOT by a direct browser redirect
-  - Validates the state query parameter using _verify_state_token(user_id, state)
-  - If state is missing or invalid, returns HTTP 400 with { "message": "Invalid state parameter" }
-  - If code is missing, returns HTTP 400 with { "message": "Missing code parameter" }
-  - Calls github_service.exchange_code_for_token(code, client_id=config.github_client_id, client_secret=config.github_client_secret) to get an access token
-  - Calls github_service.get_user_info(access_token) to fetch the GitHub username
-  - Stores github_access_token and github_username on the current User model and commits
-  - Returns HTTP 200 with { "message": "Connected", "username": "..." }
+  - Handles OAuth callback — stores token and username on User model (unchanged)
+  - Does NOT store selected_repository (that's on Space now)
 
 ### Endpoint: POST /disconnect
-  - Clears github_access_token, github_username, and selected_repository on the current User model
-  - Commits changes to the database
-  - Invalidates any cached GitHub session data
-  - Response body: { "message": "GitHub account disconnected" }
-  - HTTP 200
+  - Clears github_access_token and github_username on User model
+  - Does NOT clear selected_repository (that's on Space)
 
 ### Endpoint: GET /repositories
-  - Requires that the user has a connected GitHub account (github_access_token is not None)
-  - If not connected, returns HTTP 400 with error message
-  - Calls github_service.list_repositories(user.github_access_token)
-  - Response body: list of GitHubRepositoryResponse
-  - HTTP 200
+  - Requires github_access_token on User
+  - Lists repositories (unchanged)
 
 ### Endpoint: PUT /repository
-  - Validates request body as SelectRepositoryRequest (repository field, min_length=1)
-  - If validation fails, returns HTTP 422
-  - Stores the repository value in selected_repository on the current User model and commits
-  - Response body: SelectRepositoryResponse { selected_repository: str }
-  - HTTP 200
+  - Reads space_id from X-Space-Id header
+  - Validates request body as SelectRepositoryRequest
+  - Stores repository value in Space.selected_repository (via space_repository)
+  - Response: SelectRepositoryResponse
 
 ### Endpoint: GET /pipeline/specs
-  - Requires connected GitHub account and a selected_repository
-  - If either is missing, returns HTTP 400
-  - Calls github_service.get_specs_pipeline_summary(user.github_access_token, user.selected_repository)
-  - Response body: SpecsPipelineSummaryResponse (dict of spec_id to PipelineListData, now including total_tokens and total_cost_usd)
-  - HTTP 200
+  - Requires github_access_token on User
+  - Reads selected_repository from Space (via X-Space-Id header and space_repository)
+  - Calls github_service.get_specs_pipeline_summary
 
 ### Endpoint: GET /specs/<spec_id>/commits
-  - Requires connected GitHub account (github_access_token is not None)
-  - If not connected, returns HTTP 400 with error message
-  - Requires selected_repository on the user
-  - If not set, returns HTTP 400 with error message
-  - Looks up the spec via spec_repository.find_by_id(spec_id)
-  - If spec not found, returns HTTP 404
-  - If spec.branch_name is None or empty, returns HTTP 404 with message indicating no branch is associated
-  - Calls github_service.get_branch_commits(user.github_access_token, user.selected_repository, spec.branch_name)
-  - Response body: BranchCommitsResponse
-  - HTTP 200
+  - Requires github_access_token on User
+  - Reads selected_repository from Space (via X-Space-Id header)
+  - Looks up spec, gets branch_name, calls github_service.get_branch_commits
 
 ### Endpoint: GET /branches
-  - Requires connected GitHub account (github_access_token is not None)
-  - If not connected, returns HTTP 400 with error message
-  - Requires selected_repository on the user
-  - If not set, returns HTTP 400 with error message
-  - Calls github_service.list_branches(user.github_access_token, user.selected_repository)
-  - Response body: JSON array of branch name strings (list[str])
-  - HTTP 200
+  - Requires github_access_token on User
+  - Reads selected_repository from Space (via X-Space-Id header)
+  - Lists branches
 
 ## Dependencies
-- api/src/services/github_service.ab — github_service functions for GitHub API interaction
-- api/src/schemas/github.ab — Pydantic request/response schemas
-- api/src/models/user.ab — User model for reading/writing GitHub fields
-- api/src/repositories/spec_repository.ab — spec_repository.find_by_id for looking up specs by ID
-- api/src/core/config.ab — AppConfig for github_client_id, github_client_secret, github_redirect_uri
+- api/src/services/github_service.ab — GitHub API interaction
+- api/src/schemas/github.ab — Pydantic schemas
+- api/src/models/user.ab — User model for GitHub OAuth fields
+- api/src/repositories/spec_repository.ab — spec lookup
+- api/src/repositories/space_repository.ab — Space lookup for selected_repository
+- api/src/core/config.ab — AppConfig
 
 ## Implementation Notes
-- All endpoints are decorated with @jwt_required() to enforce authentication
-- The current user is resolved from the JWT identity and loaded from the database
-- Error responses from GitHub API calls should be caught and returned as HTTP 502 with a descriptive message
-- The /callback endpoint returns JSON (HTTP 200), not a redirect — because the caller is the frontend Route Handler
-- CSRF state protection uses HMAC-SHA256 with JWT_SECRET_KEY as the signing secret, binding the state to the user_id
-- The GET /branches endpoint is a new endpoint for the branch selector dropdown in spec creation
+- OAuth connection (connect/callback/disconnect) still operates on User model — OAuth is user-level
+- Repository selection (PUT /repository) now updates Space.selected_repository via space_repository
+- All endpoints that read selected_repository now get it from the Space model, identified by the X-Space-Id request header
+- The space_id is read from request.headers.get('X-Space-Id')
+- If X-Space-Id is missing and selected_repository is needed, return HTTP 400
 
 ## Examples
-# GET /api/github/status -> 200 {"connected": false, "username": null, "selected_repository": null}
-# GET /api/github/branches -> 200 ["main", "spec/SP-01-feature", "develop"]
-# GET /api/github/branches (not connected) -> 400 {"message": "GitHub account not connected"}
-# GET /api/github/branches (no repo selected) -> 400 {"message": "No repository selected"}
-# GET /api/github/pipeline/specs -> 200 {"SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1, "total_tokens": 6559721, "total_cost_usd": 4.69}}
+# PUT /api/github/repository with X-Space-Id header -> updates Space.selected_repository
+# GET /api/github/status with X-Space-Id header -> includes Space.selected_repository

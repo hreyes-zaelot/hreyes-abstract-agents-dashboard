@@ -1,0 +1,46 @@
+# File: web/src/app/(app)/create-space/page.test.ab
+# Purpose: Unit tests for Create Space page
+# Dependencies: [web/src/app/(app)/create-space/page.ab]
+
+## Overview
+Unit tests for the Create Space page.
+
+## Test Cases
+
+- Test: Renders form with Space Name field
+  - Given: Page is rendered
+  - When: DOM is inspected
+  - Then: Input with label "Space Name" and heading "Create Space" are visible
+
+- Test: Submits and creates space
+  - Given: Page rendered, "My Project" typed in Space Name
+  - When: Create Space button is clicked
+  - Then: createSpace was called with { name: "My Project", ... }
+
+- Test: Sets active space on success
+  - Given: createSpace mutation succeeds with a Space object
+  - When: Submission completes
+  - Then: setActiveSpace was called with the returned Space
+
+- Test: Navigates to /specs after creation
+  - Given: createSpace mutation succeeds
+  - When: Submission completes
+  - Then: router.push was called with "/specs"
+
+- Test: Shows validation error when name is empty
+  - Given: Space Name is empty
+  - When: Submit button is clicked
+  - Then: An error message appears (name is required)
+
+- Test: Submit button is disabled while pending
+  - Given: useCreateSpace isPending = true
+  - When: DOM is inspected
+  - Then: Submit button is disabled
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock useCreateSpace mutation hook
+- Mock useSpaceStore for setActiveSpace
+- Mock next/navigation for useRouter

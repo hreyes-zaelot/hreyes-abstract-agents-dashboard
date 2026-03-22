@@ -1,0 +1,78 @@
+# File: web/src/app/(app)/create-space/page.ab
+# Purpose: Create Space page for first-time and additional space creation
+# Dependencies: [web/src/components/molecules/InputField/InputField.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/H1.ab, web/src/hooks/mutations/useSpaceActions.ab, web/src/store/space.ab]
+
+## Overview
+A 'use client' page at /create-space for creating a new Space. Renders a centered card with
+a form. Minimum required field: Space name. Optional fields for configuration. On success,
+sets new space as active and navigates to /specs.
+
+## Interface
+
+### Page Route
+  - Path: /create-space (under (app) route group)
+
+### Named Export
+  - Default export: CreateSpacePage component
+
+## Dependencies
+- web/src/components/molecules/InputField/InputField.ab — InputField molecule
+- web/src/components/atoms/Button/Button.ab — Button atom
+- web/src/components/atoms/Typography/H1.ab — H1 atom for heading
+- web/src/hooks/mutations/useSpaceActions.ab — useCreateSpace mutation
+- web/src/store/space.ab — useSpaceStore for setActiveSpace
+- next/navigation — useRouter for navigation
+
+## Implementation Notes
+- Client component — 'use client' directive
+- data-testid="create-space-page"
+
+### Layout
+- Centered container, max-width 480px
+- Light background (white), generous padding `--spacing-8` all sides
+- `--radius-lg` border radius, `--shadow-card` shadow on the card
+
+### Heading
+- H1 atom with text "Create Space"
+- Margin below: `--spacing-6`
+
+### Form Fields (use InputField molecule)
+1. **Space Name** — text input, required
+   - Label: "Space Name"
+   - Placeholder: "My Project"
+   - data-testid="create-space-name"
+
+2. **Solution Directory** — text input, optional
+   - Label: "Solution Directory"
+   - Placeholder: "/home/user/projects/my-app"
+   - data-testid="create-space-solution-dir"
+
+3. **Pipeline Entry Point** — text input, optional
+   - Label: "Pipeline Entry Point"
+   - Placeholder: "/home/user/abstract-agents"
+   - data-testid="create-space-pipeline-entry"
+
+4. **Environment Activation Command** — text input, optional
+   - Label: "Environment Activation Command"
+   - Default value: "source venv/bin/activate"
+   - data-testid="create-space-env-command"
+
+### Spacing
+- Vertical gap between fields: `--spacing-4`
+
+### Submit Button
+- Below fields with `--spacing-6` gap
+- Button atom, variant="primary", label "Create Space", full width
+- data-testid="create-space-submit"
+- Disabled while mutation isPending
+
+### Submit Flow
+- On submit: call useCreateSpace with form values
+- On success: call setActiveSpace with the returned Space, then navigate to /specs via useRouter().push()
+- On error: show form-level error message
+
+### Validation
+- Space name is required — show validation error when empty and submit attempted
+
+## Examples
+- CreateSpacePage rendered for first-time user

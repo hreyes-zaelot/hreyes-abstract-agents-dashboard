@@ -1,0 +1,22 @@
+# File: api/migrations/versions/3a309b7061ff_move_selected_repo_to_spaces.ab
+# Purpose: Alembic migration dropping selected_repository from users table
+# Dependencies: [api/migrations/versions/68cd675ca22d_add_space_id_to_specs.ab]
+
+## Overview
+Drops the selected_repository column from the users table since it has moved to the Space model.
+
+## Migration Metadata
+- Revision ID: 3a309b7061ff
+- Down revision: 68cd675ca22d (chains after add_space_id_to_specs)
+- Branch labels: None
+- Depends on: None
+
+## Schema Changes
+
+### Column Dropped from users
+- selected_repository: String(255), Nullable
+
+## Implementation Notes
+- Upgrade: op.drop_column('users', 'selected_repository')
+- Downgrade: op.add_column('users', sa.Column('selected_repository', sa.String(255), nullable=True))
+- No data migration needed

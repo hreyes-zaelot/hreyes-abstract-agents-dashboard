@@ -1,0 +1,67 @@
+# File: web/src/components/organisms/SpaceSelector/SpaceSelector.ab
+# Purpose: Space selector dropdown for switching between spaces
+# Dependencies: [web/src/store/space.ab, web/src/hooks/queries/useSpaces.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/app/globals.css.ab]
+
+## Overview
+A 'use client' organism placed in the Sidebar's bottom user section area. Displays the
+current active Space name (from space store). On click, opens a popover/dropdown listing
+all user Spaces plus a 'Create new Space' option. Selecting a space switches the active
+space. Selecting 'Create new Space' navigates to /create-space.
+
+## Interface
+- Named export: SpaceSelector
+
+## Dependencies
+- web/src/store/space.ab — useSpaceStore for activeSpace, setActiveSpace
+- web/src/hooks/queries/useSpaces.ab — useSpaces hook for fetching all user spaces
+- web/src/components/atoms/Typography/Body.ab — Body atom for text rendering
+- web/src/components/atoms/Typography/Label.ab — Label atom for secondary text
+- web/src/app/globals.css.ab — design tokens
+- next/navigation — useRouter for /create-space navigation
+
+## Implementation Notes
+- Client component — 'use client' directive
+- data-testid="space-selector"
+- Uses useState for dropdown open/close
+- Uses useRef for click-outside detection
+- Close on click-outside and Escape key
+
+### Trigger
+- Horizontal flex, items centered
+- Shows current space name via Body atom with weight="semibold", white text, `--font-size-caption` (13px)
+- Chevron icon (inline SVG, aria-hidden="true") after the name, `--color-neutral-400`
+- If no active space, shows "Select Space" as placeholder
+- data-testid="space-selector-trigger"
+- Cursor: pointer
+- Full width within its container
+- Padding: `--spacing-2` vertical, `--spacing-3` horizontal
+- On hover: `--color-neutral-800` background, `--radius-lg` border radius
+
+### Dropdown
+- Positioned above the trigger (opens upward since it's near the bottom of the sidebar)
+- Surface: `--color-neutral-950` background, `--radius-lg` border radius, `--shadow-card` shadow
+- 1px border in `--color-neutral-700`
+- Padding: `--spacing-2` vertical
+- Min width: 200px
+- Max height: 300px, scrollable if more spaces
+- data-testid="space-selector-dropdown"
+
+### Dropdown Items
+- Each space renders as a row with the space name via Body atom
+- Padding: `--spacing-2` vertical, `--spacing-3` horizontal
+- On hover: `--color-neutral-800` background
+- Active space has a checkmark icon on the right side, `--color-primary-400`
+- Clicking a space: calls setActiveSpace(space) and closes dropdown
+
+### Create New Space Option
+- Separator line: 1px `--color-neutral-700`, margin vertical `--spacing-2`
+- "Create new Space" text with a plus icon, `--color-neutral-400`
+- On hover: `--color-neutral-800` background
+- Clicking navigates to /create-space via useRouter().push()
+
+### No Spaces State
+- If useSpaces returns empty list, only show "Create Space" option
+
+## Examples
+- SpaceSelector with active space "Acme Corp"
+- SpaceSelector with no spaces
