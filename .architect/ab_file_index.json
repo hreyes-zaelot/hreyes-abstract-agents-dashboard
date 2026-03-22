@@ -2453,7 +2453,7 @@
       "dependencies": [
         "api/migrations/versions/3a309b7061ff_move_selected_repo_to_spaces.ab"
       ],
-      "action": "create",
+      "action": "update",
       "purpose": "Alembic migration creating the runs and run_specs tables",
       "implementation_file": "api/migrations/versions/6acdf9813027_create_runs_and_run_specs_tables.py"
     },
