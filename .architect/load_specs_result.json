@@ -187,8 +187,353 @@
       "content": "# Spec: Runs Dashboard \u2014 Run Management, Execution & Live Logs\n\n## Purpose\n\nIntroduce the Runs Dashboard where users create, manage, and execute Runs \u2014 ordered groups of Specs sent to the architect pipeline. This spec covers the Run lifecycle from creation through execution to completion, including live log streaming and per-spec progress tracking.\n\n---\n\n## 1. Run Concept\n\n### Intent\n\nA Run is an ordered group of Specs that are executed together through the architect pipeline. A Run belongs to a Space \u2014 it is created within the active Space and only visible to members of that Space. A Run has a name, a status reflecting its lifecycle, and an ordered list of Specs. The ordering determines the dependency chain \u2014 each Spec depends on the one before it.\n\n### Run Status Lifecycle\n\n| Status | Meaning |\n|--------|---------|\n| `draft` | Run created but not yet executed |\n| `queued` | Execution requested, waiting to start |\n| `running` | Pipeline is actively executing |\n| `completed` | Pipeline finished successfully |\n| `failed` | Pipeline encountered an error |\n\n### Spec Ordering & Dependencies\n\nEach Spec within a Run has a position (1-based). Dependencies are auto-computed from position:\n\n- Position 1: no dependency\n- Position N (N > 1): depends on the Spec at position N-1\n\nA Spec can belong to at most one Run at a time.\n\n---\n\n## 2. Runs Dashboard\n\n### Sidebar Navigation\n\nAT the sidebar navigation (defined in `nav-01-sidebar`)\n\nThe **Runs** button navigates to the Runs Dashboard Screen at route `/runs`.\n\nWHEN I am on the Runs Dashboard screen or viewing a Run Detail\n\n\u2192 the **Runs** navigation button shows the active state\n\n---\n\n### Page Layout\n\nGIVEN I am logged in\n\nWHEN I navigate to `/runs`\n\nI SEE the Runs Dashboard Screen.\n\nAT the top of the page\nI SEE a page heading:\n\n> **Runs**\n\n---\n\n### Create Run Button\n\nAT the top of the Runs Dashboard, near the page heading\nI SEE a button labeled:\n\n> **Create Run**\n\nWHEN I click **Create Run**\n\n\u2192 the Create Run Panel opens\n\n---\n\n### Runs List\n\nAT the center of the screen, below the heading\nI SEE the Runs container displaying all Runs in the current Space.\n\nEach Run is displayed as a card showing:\n\n- **Run Name** \u2014 the user-provided name\n- **Status** \u2014 a status indicator reflecting the Run's current lifecycle state\n- **Spec Count** \u2014 number of specs in the run\n- **Created Date** \u2014 when the Run was created\n- **Duration** \u2014 elapsed time (if started), formatted as human-readable (e.g. \"3m 42s\")\n\nAT the Runs container\nI SEE the cards ordered by creation date, most recent first.\n\n---\n\n### Run Card \u2014 Status Indicators\n\nFOR each Run card:\n\n| Status | Visual Treatment |\n|--------|-----------------|\n| `draft` | Neutral/muted indicator |\n| `queued` | Neutral indicator with \"waiting\" connotation |\n| `running` | Active/animated indicator suggesting ongoing work |\n| `completed` | Success indicator |\n| `failed` | Error indicator |\n\n---\n\n### Run Card \u2014 Click\n\nWHEN I click on a Run card\n\n\u2192 the Run Detail panel opens\n\nThis applies to all Run statuses. The detail panel adapts its content based on the Run's current status.\n\n---\n\n### Run Card \u2014 Play Button\n\nAT each Run card\nI SEE an action area on the right side with:\n\n- A **play button** (\u25b6) \u2014 visible when status is `draft` or `failed`\n\nWHEN I click the **play button**\n\n\u2192 the Run execution begins (see Section 5)\n\u2192 the Run status transitions to `queued`\n\nWHEN the Run status is `running`\n\n\u2192 the play button is replaced by a visual indicator that the pipeline is active\n\n---\n\n### Play Button \u2014 Disabled State\n\nGIVEN the Space has no `solution_dir` configured, no `pipeline_entry_point` configured, or no GitHub repository connected\n\n\u2192 the play button is disabled\n\u2192 hovering over it shows a tooltip explaining which configuration is missing\n\n---\n\n### Empty State\n\nGIVEN there are no Runs in the current Space\n\nAT the Runs container\nI SEE an empty state message:\n\n> No runs yet. Create a run to group and execute your specs.\n\nAnd a prominent **Create Run** button.\n\n---\n\n## 3. Create Run Panel\n\n### Panel Behavior\n\nWHEN the Create Run Panel opens\n\n\u2192 it slides in from the right side of the screen\n\u2192 it occupies approximately one half of the screen width\n\n---\n\n### Panel Header\n\nAT the top of the panel\nI SEE a header:\n\n> **Create Run**\n\nAT the right side of the header\nI SEE a close button **(X)**\n\nWHEN I click the close button\n\n\u2192 the panel closes\n\u2192 no Run is created\n\n---\n\n### Run Name Field\n\nAT below the header\nI SEE a text input labeled:\n\n> **Name**\n\nThe user provides a name for the Run.\n\n---\n\n### Spec Selection\n\nAT below the Name field\nI SEE a section labeled:\n\n> **Specs**\n\nAT this section\nI SEE a list of all available Specs (from the database) that are NOT already assigned to another Run.\n\nEach available Spec shows:\n\n- A selectable action (checkbox or add button)\n- The Spec title\n- The Spec ID (muted, secondary text)\n\nWHEN I select a Spec\n\n\u2192 the Spec moves from the \"available\" list to the \"selected\" list below\n\n---\n\n### Selected Specs \u2014 Ordered List\n\nAT below the available Specs\nI SEE a section labeled:\n\n> **Selected Specs (Execution Order)**\n\nThis section shows all Specs that have been added to the Run, in their execution order.\n\nEach selected Spec shows:\n\n- A drag handle for reordering\n- The position number (1, 2, 3, \u2026)\n- The Spec title\n- An auto-computed dependency label showing which spec it depends on (e.g. \"depends on: [title of previous spec]\"). The first spec shows \"no dependency\".\n- A remove button **(\u00d7)**\n\n---\n\n### Reordering\n\nWHEN I drag a Spec to a new position in the selected list\n\n\u2192 the position numbers update\n\u2192 the dependency labels are automatically recomputed based on the new order\n\n---\n\n### Removing a Spec from Selection\n\nWHEN I click the remove button on a selected Spec\n\n\u2192 the Spec is removed from the selected list\n\u2192 the Spec reappears in the available list\n\u2192 the remaining selected Specs' positions and dependency labels are recomputed\n\n---\n\n### Action Buttons\n\nAT the bottom of the panel\nI SEE two buttons:\n\n- **Cancel** \u2014 closes the panel, no Run is created\n- **Create** \u2014 creates the Run\n\nThe **Create** button is disabled unless:\n\n- The Name field is not empty\n- At least one Spec is selected\n\n---\n\n### Create Action\n\nWHEN I click **Create**\n\n\u2192 a new Run is created with status `draft` in the database\n\u2192 the selected Specs are associated with the Run in their specified order\n\u2192 the dependency chain for each spec within the Run is set based on position\n\u2192 the panel closes\n\u2192 the new Run card appears at the top of the Runs container\n\n---\n\n## 4. Editing a Run\n\n### Intent\n\nA Run in `draft` or `failed` status can be edited \u2014 the user can add more Specs, remove Specs, reorder Specs, and rename the Run. Runs that are `running` or `completed` cannot be edited.\n\n---\n\n### Edit Entry Point\n\nGIVEN I am viewing the Run Detail panel for a Run with status `draft` or `failed`\n\nAT the Run Detail header area\nI SEE an **Edit** button\n\nWHEN I click **Edit**\n\n\u2192 the Run Detail panel switches to an editable state\n\u2192 the Run name becomes an editable text input\n\u2192 the Specs list shows drag handles for reordering and remove buttons\n\u2192 an \"Add Specs\" section appears showing available Specs (not assigned to any other Run)\n\n---\n\n### Adding Specs\n\nWHEN I am in edit mode\n\nAT the \"Add Specs\" section\nI SEE the list of available Specs (same filtering as Create Run \u2014 excludes Specs already in any Run)\n\nWHEN I select a Spec\n\n\u2192 the Spec is added to the end of the selected Specs list\n\u2192 its position and dependency label are computed based on its new position\n\n---\n\n### Saving Edits\n\nAT the bottom of the edit view\nI SEE two buttons:\n\n- **Cancel** \u2014 discards all changes and returns to the read-only detail view\n- **Save** \u2014 persists the updated name, spec list, ordering, and dependency chain\n\nWHEN I click **Save**\n\n\u2192 the Run is updated\n\u2192 positions and dependencies are recomputed from the final order\n\u2192 the view returns to read-only mode\n\n---\n\n### Edit Unavailable\n\nGIVEN a Run has status `running` or `completed`\n\n\u2192 the Edit button is NOT shown\n\u2192 the Run Detail panel is read-only\n\n---\n\n## 5. Run Execution\n\n### Trigger\n\nWHEN I click the **play button** on a Run card\n\n\u2192 the Run status changes to `queued`\n\u2192 the backend begins the execution process\n\n---\n\n### Execution Flow\n\nGIVEN a Run execution is triggered\n\nThe system performs the following steps in order:\n\n1. **Write Spec files to disk** \u2014 For each Spec in the Run (in order), the system writes its content as a `.spec` file to the **solution directory's `specs/` subfolder** (i.e. `{solution_dir}/specs/`). This is where the architect pipeline reads spec files from. Each file includes YAML frontmatter with `id`, `title`, `figma` (if present), and `depends_on` (computed from the Run's ordering), followed by the spec content. If a file with the same ID already exists, it is overwritten.\n\n```\n---\nid: [spec-id]\ntitle: [spec-title]\ndepends_on: [optional-other-spec-id]\nfigma:\n  - name: [optional]\n    url: [optional]\n---\n\n[SPEC CONTENT]\n```\n\n2. **Invoke the pipeline** \u2014 The system constructs and executes the shell command. The environment activation command (from Space settings) runs first, then the pipeline script:\n\n```\ncd [pipeline_entry_point_dir] && [env_activation_command] && python architect/.main.py [solution_dir] --auto --spec-id=[id1],[id2],[id3] 2>&1 | tee [solution_dir]/.architect/debug.log\n```\n\nWhere:\n- `[pipeline_entry_point_dir]` is the parent directory of the pipeline entry point path\n- `[env_activation_command]` is the configured activation command (e.g. `source venv/bin/activate`)\n- `[pipeline_entry_point]` is the absolute path to `main.py`\n- `[solution_dir]` is the Space's configured solution directory\n- `[id1],[id2],[id3]` are the spec IDs in execution order\n\n3. **Track lifecycle** \u2014 The system updates the Run status to `running` when the process starts. Start and completion timestamps are recorded. Progress tracking and completion detection are handled by the unified polling described in Section 7.\n\n---\n\n### Re-running a Failed Run\n\nGIVEN a Run has status `failed`\n\nWHEN I click the play button\n\n\u2192 the Run is re-executed from the beginning\n\u2192 spec files are re-written to disk (with potentially updated content or ordering if edited)\n\u2192 the status resets through `queued` \u2192 `running`\n\n---\n\n## 6. Run Detail Panel\n\n### Panel Behavior\n\nWHEN I click on a Run card\n\n\u2192 a Run Detail panel opens from the right side of the screen\n\u2192 it occupies approximately one half of the screen width\n\n---\n\n### Panel Header\n\nAT the top of the Run Detail panel\nI SEE:\n\n- **Run name**\n- **Run status** \u2014 a status indicator reflecting the current lifecycle state\n- **Duration** \u2014 elapsed time since execution started, formatted as human-readable (e.g. \"3m 42s\"). Not shown if the Run has never been executed. Extracted from the debug.log created datetime and last modified datetime.\n- A close button **(X)** on the right side\n\nWHEN I click the close button\n\n\u2192 the Run Detail panel closes\n\n---\n\n### Specs List\n\nAT below the header\nI SEE a section labeled:\n\n> **Specs**\n\nThis section shows the ordered list of Specs in this Run.\n\nEach Spec shows:\n\n- The position number (1, 2, 3, \u2026)\n- The Spec title\n- The dependency label (e.g. \"depends on: [title of previous spec]\"). The first spec shows \"no dependency\".\n- A per-spec status indicator (see Section 7 \u2014 Run Progress Tracking)\n\nThe Specs list is always visible regardless of Run status.\n\n---\n\n### Run Detail \u2014 Draft State\n\nGIVEN the Run has status `draft`\n\nAT the Run Detail panel\nI SEE:\n\n- The header with Run name and `draft` status\n- The Specs list with the ordered specs and their dependency chain\n- An **Edit** button in the header area (as defined in Section 4)\n- A **play button** to start execution\n\nNo log viewer. No duration.\n\n---\n\n### Run Detail \u2014 Queued State\n\nGIVEN the Run has status `queued`\n\nAT the Run Detail panel\nI SEE:\n\n- The header with Run name and `queued` status\n- The Specs list\n- A message below the Specs list indicating the Run is waiting to start\n\nNo log viewer yet. No duration.\n\n---\n\n### Run Detail \u2014 Running State\n\nGIVEN the Run has status `running`\n\nAT the Run Detail panel\nI SEE:\n\n- The header with Run name, `running` status, and a live-updating duration counter\n- The Specs list (with per-spec progress indicators from Section 7)\n- A **View Log** button below the Specs list\n\nWHEN I click **View Log**\n\n\u2192 a modal opens displaying the pipeline's `debug.log` output in real-time\n\n---\n\n### Run Detail \u2014 Completed State\n\nGIVEN the Run has status `completed`\n\nAT the Run Detail panel\nI SEE:\n\n- The header with Run name, `completed` status, and the final duration\n- The Specs list (all specs showing completed indicator)\n- A **View Log** button showing the full log history in the modal\n\n---\n\n### Run Detail \u2014 Failed State\n\nGIVEN the Run has status `failed`\n\nAT the Run Detail panel\nI SEE:\n\n- The header with Run name, `failed` status, and the duration until failure\n- The Specs list (with per-spec progress \u2014 some completed, one failed, rest pending)\n- A **View Log** button showing the full log history including error output\n- An **Edit** button in the header area (as defined in Section 4)\n- A **play button** to re-execute the Run\n\n---\n\n## 7. Run Progress Tracking & Completion Detection\n\n### Intent\n\nWhile a Run is executing, a single polling mechanism tracks per-spec progress and detects Run completion or failure. The system inspects branch presence on the connected repository and reads pipeline result files to determine the Run's state.\n\n---\n\n### Polling Cycle\n\nGIVEN a Run has status `running`\n\nThe system performs the following check every 1 minute:\n\n**Step 1 \u2014 Find the active Spec via branch inspection**\n\nThe system checks the connected repository for branches matching each Spec in the Run, scanning from the **last Spec** (highest position) back to the **first Spec** (position 1).\n\nFOR each Spec in the Run, in reverse position order:\n\n\u2192 the system looks for a branch matching the naming convention `spec/{spec_id}-{safe_name}[-from-{depends_on_spec_id}]`\n\nThe **first Spec** (in reverse order) that has a matching branch is considered the **active Spec** \u2014 the one the pipeline is currently processing or has most recently processed.\n\n**Step 2 \u2014 Determine status from pipeline files**\n\nOn the active Spec's branch, the system reads `{solution_dir}/.architect/pipeline_state.json`. This file is written by the pipeline during execution and contains:\n\n- `status` \u2014 `\"in_progress\"` while the pipeline is running, `\"failed\"` if it encountered an error\n- `step` \u2014 the name of the step that was last executed or failed\n- `spec_id` \u2014 the spec being processed\n- `spec_name` \u2014 the spec's human-readable name\n\nIF `pipeline_state.json` has `status: \"failed\"`\n\n\u2192 the active Spec failed\n\u2192 the Run status transitions to `failed`\n\u2192 polling stops\n\nIF the active Spec is the **last Spec** in the Run (highest position), the system additionally checks for `{solution_dir}/.architect/final_report_result.json` on that branch.\n\nIF `final_report_result.json` exists\n\n\u2192 the Run completed successfully\n\u2192 the Run status transitions to `completed`\n\u2192 polling stops\n\nOtherwise, the pipeline is still in progress \u2014 polling continues.\n\n---\n\n### Per-Spec Status Indicators\n\nAT the Specs list in the Run Detail panel:\n\n- Specs **before** the active Spec (earlier positions) \u2192 completed indicator\n- The **active Spec** itself \u2192 active/in-progress indicator (visually highlighted)\n- Specs **after** the active Spec (later positions) \u2192 pending indicator\n\n---\n\n### No Branch Found Yet\n\nGIVEN a Run has status `running`\nAND no Spec in the Run has a matching branch on the repository yet\n\n\u2192 all Specs show a pending indicator\n\u2192 this indicates the pipeline has not yet pushed its first branch\n\n---\n\n### Polling Lifecycle\n\nGIVEN a Run has status `running`\n\n\u2192 polling runs periodically until the Run transitions to `completed` or `failed`\n\nGIVEN a Run has status `completed`\n\n\u2192 all Specs show a completed indicator\n\u2192 no polling occurs\n\nGIVEN a Run has status `failed`\n\n\u2192 the system performs one final branch check to determine which Spec was active at failure time\n\u2192 Specs before the active Spec show completed\n\u2192 the active Spec shows failed\n\u2192 Specs after the active Spec show pending\n\u2192 no further polling occurs\n\n---\n\n## 8. Log Viewer\n\n### Log Modal\n\nWHEN I click **View Log** in the Run Detail panel\n\n\u2192 a modal opens displaying the pipeline log output\n\nThe modal shows the content of `{solution_dir}/.architect/debug.log`.\n\n---\n\n### Live Streaming (Running State)\n\nGIVEN the Run has status `running`\n\n\u2192 new log lines appear at the bottom as they are produced\n\u2192 the viewer auto-scrolls to follow new output\n\nWHEN I scroll up manually in the log viewer\n\n\u2192 auto-scroll pauses\n\u2192 a \"Jump to latest\" indicator appears at the bottom of the viewer\n\nWHEN I click \"Jump to latest\"\n\n\u2192 the viewer scrolls to the bottom\n\u2192 auto-scroll resumes\n\n---\n\n### Static View (Completed / Failed)\n\nGIVEN the Run has status `completed` or `failed`\n\n\u2192 the log viewer shows the full log history\n\u2192 no lines are streaming\n\u2192 the viewer is scrollable\n\n---\n\n### Connection Resilience\n\nIF the connection between frontend and backend is interrupted during streaming\n\n\u2192 the frontend reconnects and fetches any missed output\n\u2192 no log lines are lost\n\n---\n\n## 9. Constraints & Edge Cases\n\n### Spec Assignment Exclusivity\n\nA Spec that is currently assigned to a Run cannot be added to another Run.\n\nAT the available Specs list in the Create Run Panel or Edit mode\n\n\u2192 Specs that belong to an existing Run are NOT shown in the available list\n\n---\n\n### Spec Removal from a Run\n\nGIVEN a Run is in `draft` or `failed` status\n\n\u2192 Specs can be removed via Edit mode\n\u2192 removing a Spec makes it available for other Runs\n\u2192 remaining Specs' positions and dependency chain are recomputed\n\nGIVEN a Run is in `running` or `completed` status\n\n\u2192 Specs cannot be removed\n\n---\n\n### Run Deletion\n\nGIVEN a Run is in `draft` or `failed` status\n\n\u2192 the Run can be deleted\n\u2192 deleting a Run releases all its Specs (they become available again)\n\nGIVEN a Run is in `running` status\n\n\u2192 the Run cannot be deleted\n\n---\n\n## Notes\n\n- The Runs Dashboard route `/runs` is already defined in the sidebar navigation (`nav-01-sidebar`) but has no implementation yet\n- The `--spec-id` flag on `main.py` accepts comma-separated spec IDs, which aligns with how the Run passes its ordered specs\n- The `depends_on` field on the Spec model already exists in the database; the Run writes this field into the `.spec` file frontmatter at execution time\n- Spec files are written to `{solution_dir}/specs/` \u2014 this is where the architect pipeline's `load_specs` step reads from (configured as `paths.specs_dir` in `architect/config/settings.py`, defaulting to `specs`)\n- The `tee` command in the pipeline invocation writes output to `{solution_dir}/.architect/debug.log` \u2014 the log viewer reads from this file\n",
       "depends_on": "run-02-spec-dashboard-updates",
       "figma": []
+    },
+    {
+      "id": "00090718-2bc6-4781-b2af-273933e607ea",
+      "name": "00090718-2bc6-4781-b2af-273933e607ea.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "07544538-fa46-460d-9f20-7270bdb1b78b",
+      "name": "07544538-fa46-460d-9f20-7270bdb1b78b.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "0bfcbbfe-287c-4ca3-8117-bf2cb3ca7f69",
+      "name": "0bfcbbfe-287c-4ca3-8117-bf2cb3ca7f69.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "0f4fb10f-0ebb-445b-9b8c-a5057bae39e3",
+      "name": "0f4fb10f-0ebb-445b-9b8c-a5057bae39e3.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "0f908970-c772-4d34-8a8b-b28a9bc22f8b",
+      "name": "0f908970-c772-4d34-8a8b-b28a9bc22f8b.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "1292bba8-f548-4577-82d3-cb9ab3bc061d",
+      "name": "1292bba8-f548-4577-82d3-cb9ab3bc061d.spec",
+      "sort": null,
+      "content": "content",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "18f85cbb-3b87-4456-9728-2edc5795afa7",
+      "name": "18f85cbb-3b87-4456-9728-2edc5795afa7.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "1a45bdeb-d292-49fb-9bc6-cc8a3d638ab1",
+      "name": "1a45bdeb-d292-49fb-9bc6-cc8a3d638ab1.spec",
+      "sort": null,
+      "content": "content",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "27c62509-f663-496c-8780-53bbb6982166",
+      "name": "27c62509-f663-496c-8780-53bbb6982166.spec",
+      "sort": null,
+      "content": "content",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "335e1b13-5098-43f0-bf5b-837d1a9a209f",
+      "name": "335e1b13-5098-43f0-bf5b-837d1a9a209f.spec",
+      "sort": null,
+      "content": "content",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "342e1ea7-b3be-4436-8fdb-19e9da86c2a4",
+      "name": "342e1ea7-b3be-4436-8fdb-19e9da86c2a4.spec",
+      "sort": null,
+      "content": "...",
+      "depends_on": null,
+      "figma": [
+        {
+          "name": "Overview",
+          "url": "https://figma.com/design/abc"
+        }
+      ]
+    },
+    {
+      "id": "39cb1dd6-6314-4971-9f98-7eee2aefe423",
+      "name": "39cb1dd6-6314-4971-9f98-7eee2aefe423.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "475055be-e34b-4043-a26d-00aea226b551",
+      "name": "475055be-e34b-4043-a26d-00aea226b551.spec",
+      "sort": null,
+      "content": "...",
+      "depends_on": null,
+      "figma": [
+        {
+          "name": "Overview",
+          "url": "https://figma.com/design/abc"
+        }
+      ]
+    },
+    {
+      "id": "4797da87-fb2e-47e5-bc21-627561233d25",
+      "name": "4797da87-fb2e-47e5-bc21-627561233d25.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "486ef525-f658-47c0-ba1c-df73669744a4",
+      "name": "486ef525-f658-47c0-ba1c-df73669744a4.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "48ce90dd-b8f8-4815-99a8-ddc6de789da2",
+      "name": "48ce90dd-b8f8-4815-99a8-ddc6de789da2.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "56e03aa1-f3bb-41cb-9f3d-0735a13e7b4b",
+      "name": "56e03aa1-f3bb-41cb-9f3d-0735a13e7b4b.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "57d75a43-e169-4f72-b35e-55b4ad6f4b87",
+      "name": "57d75a43-e169-4f72-b35e-55b4ad6f4b87.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "5a605a54-9b47-4433-befb-edd5d36a2e45",
+      "name": "5a605a54-9b47-4433-befb-edd5d36a2e45.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "62bdebd1-a804-47ce-ac3e-054ced84462b",
+      "name": "62bdebd1-a804-47ce-ac3e-054ced84462b.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "81c21482-bb39-43cc-afe1-99b148b55203",
+      "name": "81c21482-bb39-43cc-afe1-99b148b55203.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "87cfca0d-2d7b-4081-851e-0305272c33e9",
+      "name": "87cfca0d-2d7b-4081-851e-0305272c33e9.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "883cd2e8-5c48-45ae-81f3-01ef72965a04",
+      "name": "883cd2e8-5c48-45ae-81f3-01ef72965a04.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "90bfab56-2562-4ecc-8167-16d6bba06e4c",
+      "name": "90bfab56-2562-4ecc-8167-16d6bba06e4c.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "96db099f-c431-42a1-9b4d-6bc6d57dea18",
+      "name": "96db099f-c431-42a1-9b4d-6bc6d57dea18.spec",
+      "sort": null,
+      "content": "...",
+      "depends_on": null,
+      "figma": [
+        {
+          "name": "Overview",
+          "url": "https://figma.com/design/abc"
+        }
+      ]
+    },
+    {
+      "id": "9e77fda2-69ae-454e-9b03-2486188ea86b",
+      "name": "9e77fda2-69ae-454e-9b03-2486188ea86b.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "a64edfff-3c7a-40ec-84a1-cba0239a5a63",
+      "name": "a64edfff-3c7a-40ec-84a1-cba0239a5a63.spec",
+      "sort": null,
+      "content": "...",
+      "depends_on": null,
+      "figma": [
+        {
+          "name": "Overview",
+          "url": "https://figma.com/design/abc"
+        }
+      ]
+    },
+    {
+      "id": "afea53e9-ce2f-490e-9729-2eade3aba597",
+      "name": "afea53e9-ce2f-490e-9729-2eade3aba597.spec",
+      "sort": null,
+      "content": "content",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "bb285cb4-6ee0-4ab5-b19b-293b5405babf",
+      "name": "bb285cb4-6ee0-4ab5-b19b-293b5405babf.spec",
+      "sort": null,
+      "content": "content",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "cc72e637-6457-42f4-9870-4d53e74510c8",
+      "name": "cc72e637-6457-42f4-9870-4d53e74510c8.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "cd2ef3fe-8459-4c2d-be94-8b0874e983d8",
+      "name": "cd2ef3fe-8459-4c2d-be94-8b0874e983d8.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "d5ceb86b-4ea6-4b73-aa69-7db09debf0db",
+      "name": "d5ceb86b-4ea6-4b73-aa69-7db09debf0db.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "dc375ec6-2314-435b-b8a5-9410a848faaa",
+      "name": "dc375ec6-2314-435b-b8a5-9410a848faaa.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "e6659b4a-bc7e-4c81-839b-a77e6d2f6895",
+      "name": "e6659b4a-bc7e-4c81-839b-a77e6d2f6895.spec",
+      "sort": null,
+      "content": "...",
+      "depends_on": null,
+      "figma": [
+        {
+          "name": "Overview",
+          "url": "https://figma.com/design/abc"
+        }
+      ]
+    },
+    {
+      "id": "e8b4fa58-2ba6-44c2-bc0d-cf0bb4f573be",
+      "name": "e8b4fa58-2ba6-44c2-bc0d-cf0bb4f573be.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "f54d1d65-8d04-4da7-9597-eb57a81ce969",
+      "name": "f54d1d65-8d04-4da7-9597-eb57a81ce969.spec",
+      "sort": null,
+      "content": "content",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "f721185f-c076-4220-b7c3-8da652fe196f",
+      "name": "f721185f-c076-4220-b7c3-8da652fe196f.spec",
+      "sort": null,
+      "content": "Y",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "f9cf408a-34d6-4a03-9489-e0a11438b196",
+      "name": "f9cf408a-34d6-4a03-9489-e0a11438b196.spec",
+      "sort": null,
+      "content": "content",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "fa2a0b44-9e98-4dc6-b496-3000c52b1d07",
+      "name": "fa2a0b44-9e98-4dc6-b496-3000c52b1d07.spec",
+      "sort": null,
+      "content": "content",
+      "depends_on": null,
+      "figma": []
+    },
+    {
+      "id": "fc9fe304-fefd-409f-9a41-e59ca8ddac80",
+      "name": "fc9fe304-fefd-409f-9a41-e59ca8ddac80.spec",
+      "sort": null,
+      "content": "As a user...",
+      "depends_on": null,
+      "figma": []
     }
   ],
-  "specs_count": 21,
+  "specs_count": 61,
   "next_step": "load_state"
 }
