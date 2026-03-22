@@ -2407,13 +2407,15 @@
         "api/src/core/database.ab"
       ],
       "action": "update",
-      "purpose": "Data access layer for Run and RunSpec models"
+      "purpose": "Data access layer for Run and RunSpec models",
+      "implementation_file": "api/src/repositories/run_repository.py"
     },
     {
       "file_path": "api/src/schemas/run.ab",
       "dependencies": [],
       "action": "update",
-      "purpose": "Pydantic schemas for run endpoints"
+      "purpose": "Pydantic schemas for run endpoints",
+      "implementation_file": "api/src/schemas/run.py"
     },
     {
       "file_path": "api/src/services/run_service.ab",
@@ -2423,8 +2425,9 @@
         "api/src/schemas/run.ab",
         "api/src/core/errors.ab"
       ],
-      "action": "create",
-      "purpose": "Business logic for run CRUD operations"
+      "action": "update",
+      "purpose": "Business logic for run CRUD operations",
+      "implementation_file": "api/src/services/run_service.py"
     },
     {
       "file_path": "web/src/api/runs/index.ab",
@@ -2433,15 +2436,17 @@
         "web/src/api/runs/types.ab"
       ],
       "action": "update",
-      "purpose": "Barrel re-export for runs API module"
+      "purpose": "Barrel re-export for runs API module",
+      "implementation_file": "web/src/api/runs/index.ts"
     },
     {
       "file_path": "web/src/hooks/queries/useRun.ab",
       "dependencies": [
         "web/src/api/runs/index.ab"
       ],
-      "action": "create",
-      "purpose": "TanStack Query hook for fetching a single run by ID"
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching a single run by ID",
+      "implementation_file": "web/src/hooks/queries/useRun.ts"
     },
     {
       "file_path": "api/migrations/versions/create_runs_and_run_specs_tables.ab",
@@ -2454,7 +2459,8 @@
     {
       "file_path": "web/src/api/runs/types.ab",
       "dependencies": [],
-      "action": "update"
+      "action": "update",
+      "implementation_file": "web/src/api/runs/types.ts"
     },
     {
       "file_path": "web/src/components/molecules/RunCard/RunCard.ab",
@@ -2465,8 +2471,9 @@
         "web/src/components/atoms/Button/Button.ab",
         "web/src/api/runs/types.ab"
       ],
-      "action": "create",
-      "purpose": "Run card molecule for the runs list"
+      "action": "update",
+      "purpose": "Run card molecule for the runs list",
+      "implementation_file": "web/src/components/molecules/RunCard/RunCard.tsx"
     },
     {
       "file_path": "web/src/hooks/queries/useRuns.ab",
@@ -2474,16 +2481,18 @@
         "web/src/api/runs/index.ab",
         "web/src/store/space.ab"
       ],
-      "action": "create",
-      "purpose": "TanStack Query hook for fetching runs list"
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching runs list",
+      "implementation_file": "web/src/hooks/queries/useRuns.ts"
     },
     {
       "file_path": "web/src/hooks/queries/__tests__/useRuns.test.ab",
       "dependencies": [
         "web/src/hooks/queries/useRuns.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for useRuns hook"
+      "action": "update",
+      "purpose": "Unit tests for useRuns hook",
+      "implementation_file": "web/src/hooks/queries/__tests__/useRuns.test.ts"
     },
     {
       "file_path": "web/src/components/organisms/LogViewerModal/LogViewerModal.ab",
@@ -2494,15 +2503,17 @@
         "web/src/api/runs/types.ab"
       ],
       "action": "update",
-      "purpose": "Log viewer modal organism for pipeline debug output"
+      "purpose": "Log viewer modal organism for pipeline debug output",
+      "implementation_file": "web/src/components/organisms/LogViewerModal/LogViewerModal.tsx"
     },
     {
       "file_path": "web/src/components/organisms/LogViewerModal/index.ab",
       "dependencies": [
         "web/src/components/organisms/LogViewerModal/LogViewerModal.ab"
       ],
-      "action": "create",
-      "purpose": "Barrel export for LogViewerModal organism"
+      "action": "update",
+      "purpose": "Barrel export for LogViewerModal organism",
+      "implementation_file": "web/src/components/organisms/LogViewerModal/index.ts"
     },
     {
       "file_path": "web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab",
@@ -2520,15 +2531,17 @@
         "web/src/api/runs/types.ab"
       ],
       "action": "update",
-      "purpose": "Run detail slide-in panel organism"
+      "purpose": "Run detail slide-in panel organism",
+      "implementation_file": "web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx"
     },
     {
       "file_path": "web/src/components/organisms/RunDetailPanel/index.ab",
       "dependencies": [
         "web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab"
       ],
-      "action": "create",
-      "purpose": "Barrel export for RunDetailPanel organism"
+      "action": "update",
+      "purpose": "Barrel export for RunDetailPanel organism",
+      "implementation_file": "web/src/components/organisms/RunDetailPanel/index.ts"
     },
     {
       "file_path": "web/src/hooks/queries/useAvailableSpecs.ab",
@@ -2537,15 +2550,17 @@
         "web/src/store/space.ab"
       ],
       "action": "update",
-      "purpose": "TanStack Query hook for fetching specs not assigned to any run"
+      "purpose": "TanStack Query hook for fetching specs not assigned to any run",
+      "implementation_file": "web/src/hooks/queries/useAvailableSpecs.ts"
     },
     {
       "file_path": "web/src/hooks/queries/__tests__/useAvailableSpecs.test.ab",
       "dependencies": [
         "web/src/hooks/queries/useAvailableSpecs.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for useAvailableSpecs hook"
+      "action": "update",
+      "purpose": "Unit tests for useAvailableSpecs hook",
+      "implementation_file": "web/src/hooks/queries/__tests__/useAvailableSpecs.test.ts"
     },
     {
       "file_path": "web/src/app/(app)/runs/page.ab",
@@ -2562,7 +2577,8 @@
         "web/src/hooks/queries/useGitHubConnection.ab"
       ],
       "action": "update",
-      "purpose": "Runs Dashboard page at /runs route under the (app) group"
+      "purpose": "Runs Dashboard page at /runs route under the (app) group",
+      "implementation_file": "web/src/app/(app)/runs/page.test.tsx"
     },
     {
       "file_path": "web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab",
@@ -2578,7 +2594,8 @@
         "web/src/api/specs/types.ab"
       ],
       "action": "update",
-      "purpose": "Create run slide-in panel organism"
+      "purpose": "Create run slide-in panel organism",
+      "implementation_file": "web/src/components/organisms/CreateRunPanel/CreateRunPanel.tsx"
     },
     {
       "file_path": "web/tests/e2e/user-creates-and-views-run.spec.sh.ab",
@@ -2588,21 +2605,24 @@
         "web/src/components/molecules/RunCard/RunCard.ab",
         "web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab"
       ],
-      "action": "create",
-      "purpose": "An authenticated user creates a run with specs and views the run detail"
+      "action": "update",
+      "purpose": "An authenticated user creates a run with specs and views the run detail",
+      "implementation_file": "web/tests/e2e/user-creates-and-views-run.spec.sh"
     },
     {
       "file_path": "web/src/api/runs/runs.api.ab",
       "dependencies": [],
-      "action": "create"
+      "action": "update",
+      "implementation_file": "web/src/api/runs/runs.api.ts"
     },
     {
       "file_path": "web/src/components/organisms/CreateRunPanel/__tests__/CreateRunPanel.test.ab",
       "dependencies": [
         "web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for CreateRunPanel organism"
+      "action": "update",
+      "purpose": "Unit tests for CreateRunPanel organism",
+      "implementation_file": "web/src/components/organisms/CreateRunPanel/__tests__/CreateRunPanel.test.tsx"
     },
     {
       "file_path": "api/src/api/run_routes.ab",
@@ -2612,39 +2632,44 @@
         "api/src/schemas/run.ab"
       ],
       "action": "update",
-      "purpose": "Flask Blueprint for run endpoints"
+      "purpose": "Flask Blueprint for run endpoints",
+      "implementation_file": "api/src/api/run_routes.py"
     },
     {
       "file_path": "web/src/components/organisms/CreateRunPanel/index.ab",
       "dependencies": [
         "web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab"
       ],
-      "action": "create",
-      "purpose": "Barrel export for CreateRunPanel organism"
+      "action": "update",
+      "purpose": "Barrel export for CreateRunPanel organism",
+      "implementation_file": "web/src/components/organisms/CreateRunPanel/index.ts"
     },
     {
       "file_path": "web/src/hooks/queries/useRunProgress.ab",
       "dependencies": [
         "web/src/api/runs/index.ab"
       ],
-      "action": "create",
-      "purpose": "TanStack Query hook for polling run progress"
+      "action": "update",
+      "purpose": "TanStack Query hook for polling run progress",
+      "implementation_file": "web/src/hooks/queries/useRunProgress.ts"
     },
     {
       "file_path": "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.ab",
       "dependencies": [
         "web/src/components/organisms/LogViewerModal/LogViewerModal.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for LogViewerModal organism"
+      "action": "update",
+      "purpose": "Unit tests for LogViewerModal organism",
+      "implementation_file": "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.tsx"
     },
     {
       "file_path": "web/src/components/organisms/RunDetailPanel/__tests__/RunDetailPanel.test.ab",
       "dependencies": [
         "web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for RunDetailPanel organism"
+      "action": "update",
+      "purpose": "Unit tests for RunDetailPanel organism",
+      "implementation_file": "web/src/components/organisms/RunDetailPanel/__tests__/RunDetailPanel.test.tsx"
     },
     {
       "file_path": "web/src/hooks/mutations/useRunActions.ab",
@@ -2652,7 +2677,8 @@
         "web/src/api/runs/index.ab"
       ],
       "action": "update",
-      "purpose": "TanStack Query mutation hooks for run operations"
+      "purpose": "TanStack Query mutation hooks for run operations",
+      "implementation_file": "web/src/hooks/mutations/useRunActions.ts"
     },
     {
       "file_path": "api/src/models/run.ab",
@@ -2661,7 +2687,8 @@
         "api/src/models/space.ab"
       ],
       "action": "update",
-      "purpose": "SQLAlchemy ORM model for the runs table"
+      "purpose": "SQLAlchemy ORM model for the runs table",
+      "implementation_file": "api/src/models/run.py"
     },
     {
       "file_path": "api/src/models/run_spec.ab",
@@ -2671,7 +2698,8 @@
         "api/src/models/spec.ab"
       ],
       "action": "update",
-      "purpose": "SQLAlchemy ORM model for the run_specs join table"
+      "purpose": "SQLAlchemy ORM model for the run_specs join table",
+      "implementation_file": "api/src/models/run_spec.py"
     },
     {
       "file_path": "api/src/services/run_executor_service.ab",
@@ -2684,7 +2712,8 @@
         "api/src/core/errors.ab"
       ],
       "action": "update",
-      "purpose": "Handles run execution lifecycle — file writing, pipeline invocation, progress tracking"
+      "purpose": "Handles run execution lifecycle — file writing, pipeline invocation, progress tracking",
+      "implementation_file": "api/src/services/run_executor_service.py"
     },
     {
       "file_path": "api/tests/test_runs.ab",
@@ -2693,16 +2722,18 @@
         "api/src/models/run.ab",
         "api/src/models/run_spec.ab"
       ],
-      "action": "create",
-      "purpose": "Integration tests for run endpoints"
+      "action": "update",
+      "purpose": "Integration tests for run endpoints",
+      "implementation_file": "api/tests/test_runs.py"
     },
     {
       "file_path": "web/src/components/molecules/RunCard/index.ab",
       "dependencies": [
         "web/src/components/molecules/RunCard/RunCard.ab"
       ],
-      "action": "create",
-      "purpose": "Barrel export for RunCard molecule"
+      "action": "update",
+      "purpose": "Barrel export for RunCard molecule",
+      "implementation_file": "web/src/components/molecules/RunCard/index.ts"
     },
     {
       "file_path": "web/src/hooks/queries/useRunLog.ab",
@@ -2710,55 +2741,62 @@
         "web/src/api/runs/index.ab"
       ],
       "action": "update",
-      "purpose": "TanStack Query hook for fetching run log content"
+      "purpose": "TanStack Query hook for fetching run log content",
+      "implementation_file": "web/src/hooks/queries/useRunLog.ts"
     },
     {
       "file_path": "web/src/hooks/queries/__tests__/useRunLog.test.ab",
       "dependencies": [
         "web/src/hooks/queries/useRunLog.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for useRunLog hook"
+      "action": "update",
+      "purpose": "Unit tests for useRunLog hook",
+      "implementation_file": "web/src/hooks/queries/__tests__/useRunLog.test.ts"
     },
     {
       "file_path": "web/src/hooks/queries/__tests__/useRun.test.ab",
       "dependencies": [
         "web/src/hooks/queries/useRun.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for useRun hook"
+      "action": "update",
+      "purpose": "Unit tests for useRun hook",
+      "implementation_file": "web/src/hooks/queries/__tests__/useRun.test.ts"
     },
     {
       "file_path": "web/src/components/molecules/RunCard/__tests__/RunCard.test.ab",
       "dependencies": [
         "web/src/components/molecules/RunCard/RunCard.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for RunCard molecule"
+      "action": "update",
+      "purpose": "Unit tests for RunCard molecule",
+      "implementation_file": "web/src/components/molecules/RunCard/__tests__/RunCard.test.tsx"
     },
     {
       "file_path": "web/src/hooks/mutations/__tests__/useRunActions.test.ab",
       "dependencies": [
         "web/src/hooks/mutations/useRunActions.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for run mutation hooks"
+      "action": "update",
+      "purpose": "Unit tests for run mutation hooks",
+      "implementation_file": "web/src/hooks/mutations/__tests__/useRunActions.test.ts"
     },
     {
       "file_path": "web/src/app/(app)/runs/page.test.ab",
       "dependencies": [
         "web/src/app/(app)/runs/page.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for the Runs Dashboard page"
+      "action": "update",
+      "purpose": "Unit tests for the Runs Dashboard page",
+      "implementation_file": "web/src/app/(app)/runs/page.test.tsx"
     },
     {
       "file_path": "web/src/hooks/queries/__tests__/useRunProgress.test.ab",
       "dependencies": [
         "web/src/hooks/queries/useRunProgress.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for useRunProgress hook"
+      "action": "update",
+      "purpose": "Unit tests for useRunProgress hook",
+      "implementation_file": "web/src/hooks/queries/__tests__/useRunProgress.test.ts"
     }
   ]
 }
