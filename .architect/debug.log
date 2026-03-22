@@ -2212,3 +2212,139 @@ Traceback (most recent call last):
   File "/Users/ramiro/Projects/Zaelot Tools/abstract-agents/architect/core/orchestrator.py", line 527, in _topological_sort_specs
     raise ValueError(
 ValueError: Branching dependencies are not supported: specs ['setup-01-nextjs-setup', '00090718-2bc6-4781-b2af-273933e607ea', '07544538-fa46-460d-9f20-7270bdb1b78b', '0bfcbbfe-287c-4ca3-8117-bf2cb3ca7f69', '0f4fb10f-0ebb-445b-9b8c-a5057bae39e3', '0f908970-c772-4d34-8a8b-b28a9bc22f8b', '1292bba8-f548-4577-82d3-cb9ab3bc061d', '18f85cbb-3b87-4456-9728-2edc5795afa7', '1a45bdeb-d292-49fb-9bc6-cc8a3d638ab1', '27c62509-f663-496c-8780-53bbb6982166', '335e1b13-5098-43f0-bf5b-837d1a9a209f', '342e1ea7-b3be-4436-8fdb-19e9da86c2a4', '39cb1dd6-6314-4971-9f98-7eee2aefe423', '475055be-e34b-4043-a26d-00aea226b551', '4797da87-fb2e-47e5-bc21-627561233d25', '486ef525-f658-47c0-ba1c-df73669744a4', '48ce90dd-b8f8-4815-99a8-ddc6de789da2', '56e03aa1-f3bb-41cb-9f3d-0735a13e7b4b', '57d75a43-e169-4f72-b35e-55b4ad6f4b87', '5a605a54-9b47-4433-befb-edd5d36a2e45', '62bdebd1-a804-47ce-ac3e-054ced84462b', '81c21482-bb39-43cc-afe1-99b148b55203', '87cfca0d-2d7b-4081-851e-0305272c33e9', '883cd2e8-5c48-45ae-81f3-01ef72965a04', '90bfab56-2562-4ecc-8167-16d6bba06e4c', '96db099f-c431-42a1-9b4d-6bc6d57dea18', '9e77fda2-69ae-454e-9b03-2486188ea86b', 'a64edfff-3c7a-40ec-84a1-cba0239a5a63', 'afea53e9-ce2f-490e-9729-2eade3aba597', 'bb285cb4-6ee0-4ab5-b19b-293b5405babf', 'cc72e637-6457-42f4-9870-4d53e74510c8', 'cd2ef3fe-8459-4c2d-be94-8b0874e983d8', 'd5ceb86b-4ea6-4b73-aa69-7db09debf0db', 'dc375ec6-2314-435b-b8a5-9410a848faaa', 'e6659b4a-bc7e-4c81-839b-a77e6d2f6895', 'e8b4fa58-2ba6-44c2-bc0d-cf0bb4f573be', 'f54d1d65-8d04-4da7-9597-eb57a81ce969', 'f721185f-c076-4220-b7c3-8da652fe196f', 'f9cf408a-34d6-4a03-9489-e0a11438b196', 'fa2a0b44-9e98-4dc6-b496-3000c52b1d07', 'fc9fe304-fefd-409f-9a41-e59ca8ddac80'] all branch from main. Only one spec can be the root; the rest must form a linear chain.
+⚠️  Warning: ab.config not found in ./dashboard
+   A default configuration will be used.
+======================================================================
+  🏗️  Abstract Architect v3.0
+  Claude Code Skills Architecture
+  Natural Language → Abstract Definitions → Production Code
+======================================================================
+
+📁 Solution: ./dashboard
+🤖 Engine: Claude Code (Skills-based)
+🔧 Auto mode: Yes
+
+
+[19:27:40] 🚀 Stage: Initialization
+   ℹ️  Solution directory: ./dashboard
+   ℹ️  Claude Code Skills Architecture
+[19:27:40] ✅ Initialization: success (0.00s)
+
+[19:27:42] 🚀 Stage: Load Specifications
+   ℹ️  Loaded: setup-01-nextjs-setup.spec (id=setup-01-nextjs-setup, sort=1.0)
+   ℹ️  Loaded: ds-01-design-system.spec (id=ds-01-design-system, sort=2.0, depends_on=setup-01-nextjs-setup)
+   ℹ️  Loaded: ds-02-typography.spec (id=ds-02-typography, sort=3.0, depends_on=ds-01-design-system)
+   ℹ️  Loaded: nav-01-sidebar.spec (id=nav-01-sidebar, sort=4.0, depends_on=sp-11-create-spec-with-file-and-figma)
+   ℹ️  Loaded: au-01-login.spec (id=au-01-login, sort=5.0, depends_on=ds-02-typography)
+   ℹ️  Loaded: au-02-refresh-tokens.spec (id=au-02-refresh-tokens, sort=6.0, depends_on=au-01-login)
+   ℹ️  Loaded: sp-00-summary.spec (id=sp-00-summary, sort=7.0, depends_on=au-02-refresh-tokens)
+   ℹ️  Loaded: sp-01-specs-dashboard.spec (id=sp-01-specs-dashboard, sort=8.0, depends_on=sp-00-summary)
+   ℹ️  Loaded: sp-02-create-spec-flow.spec (id=sp-02-create-spec-flow, sort=9.0, depends_on=sp-01-specs-dashboard)
+   ℹ️  Loaded: sp-03-spec-detail-panel.spec (id=sp-03-spec-detail-panel, sort=10.0, depends_on=nav-01-sidebar)
+   ℹ️  Loaded: sp-09-create-spec-panel.spec (id=sp-09-create-spec-panel, sort=11.0, depends_on=sp-02-create-spec-flow)
+   ℹ️  Loaded: sp-10-specs-list.spec (id=sp-10-specs-list, sort=12.0, depends_on=sp-09-create-spec-panel)
+   ℹ️  Loaded: sp-11-create-spec-with-file-and-figma.spec (id=sp-11-create-spec-with-file-and-figma, sort=13.0, depends_on=sp-10-specs-list)
+   ℹ️  Loaded: sp-13-github-pipeline-status.spec (id=sp-13-github-pipeline-status, sort=14.0, depends_on=sp-03-spec-detail-panel)
+   ℹ️  Loaded: std-01-standards-alignment.spec (id=std-01-standards-alignment, sort=99.0, depends_on=sp-13-github-pipeline-status)
+   ℹ️  Loaded: std-02-oauth-standards-alignment.spec (id=std-02-oauth-standards-alignment, sort=100.0, depends_on=std-01-standards-alignment)
+   ℹ️  Loaded: sp-15-spec-branch-commits.spec (id=sp-15-spec-branch-commits, sort=101.0, depends_on=std-02-oauth-standards-alignment)
+   ℹ️  Loaded: sp-16-token-counts-table-design.spec (id=sp-16-token-counts-table-design, sort=102.0, depends_on=sp-15-spec-branch-commits)
+   ℹ️  Loaded: run-01-space-and-settings.spec (id=run-01-space-and-settings, sort=103.0, depends_on=sp-16-token-counts-table-design)
+   ℹ️  Loaded: run-02-spec-dashboard-updates.spec (id=run-02-spec-dashboard-updates, sort=104.0, depends_on=run-01-space-and-settings)
+   ℹ️  Loaded: run-03-runs-dashboard.spec (id=run-03-runs-dashboard, sort=105.0, depends_on=run-02-spec-dashboard-updates)
+   ℹ️  Loaded: 00090718-2bc6-4781-b2af-273933e607ea.spec (id=00090718-2bc6-4781-b2af-273933e607ea, sort=auto)
+   ℹ️  Loaded: 07544538-fa46-460d-9f20-7270bdb1b78b.spec (id=07544538-fa46-460d-9f20-7270bdb1b78b, sort=auto)
+   ℹ️  Loaded: 0bfcbbfe-287c-4ca3-8117-bf2cb3ca7f69.spec (id=0bfcbbfe-287c-4ca3-8117-bf2cb3ca7f69, sort=auto)
+   ℹ️  Loaded: 0f4fb10f-0ebb-445b-9b8c-a5057bae39e3.spec (id=0f4fb10f-0ebb-445b-9b8c-a5057bae39e3, sort=auto)
+   ℹ️  Loaded: 0f908970-c772-4d34-8a8b-b28a9bc22f8b.spec (id=0f908970-c772-4d34-8a8b-b28a9bc22f8b, sort=auto)
+   ℹ️  Loaded: 1292bba8-f548-4577-82d3-cb9ab3bc061d.spec (id=1292bba8-f548-4577-82d3-cb9ab3bc061d, sort=auto)
+   ℹ️  Loaded: 18f85cbb-3b87-4456-9728-2edc5795afa7.spec (id=18f85cbb-3b87-4456-9728-2edc5795afa7, sort=auto)
+   ℹ️  Loaded: 1a45bdeb-d292-49fb-9bc6-cc8a3d638ab1.spec (id=1a45bdeb-d292-49fb-9bc6-cc8a3d638ab1, sort=auto)
+   ℹ️  Loaded: 27c62509-f663-496c-8780-53bbb6982166.spec (id=27c62509-f663-496c-8780-53bbb6982166, sort=auto)
+   ℹ️  Loaded: 335e1b13-5098-43f0-bf5b-837d1a9a209f.spec (id=335e1b13-5098-43f0-bf5b-837d1a9a209f, sort=auto)
+   ℹ️  Loaded: 342e1ea7-b3be-4436-8fdb-19e9da86c2a4.spec (id=342e1ea7-b3be-4436-8fdb-19e9da86c2a4, sort=auto)
+   ℹ️  Loaded: 39cb1dd6-6314-4971-9f98-7eee2aefe423.spec (id=39cb1dd6-6314-4971-9f98-7eee2aefe423, sort=auto)
+   ℹ️  Loaded: 475055be-e34b-4043-a26d-00aea226b551.spec (id=475055be-e34b-4043-a26d-00aea226b551, sort=auto)
+   ℹ️  Loaded: 4797da87-fb2e-47e5-bc21-627561233d25.spec (id=4797da87-fb2e-47e5-bc21-627561233d25, sort=auto)
+   ℹ️  Loaded: 486ef525-f658-47c0-ba1c-df73669744a4.spec (id=486ef525-f658-47c0-ba1c-df73669744a4, sort=auto)
+   ℹ️  Loaded: 48ce90dd-b8f8-4815-99a8-ddc6de789da2.spec (id=48ce90dd-b8f8-4815-99a8-ddc6de789da2, sort=auto)
+   ℹ️  Loaded: 56e03aa1-f3bb-41cb-9f3d-0735a13e7b4b.spec (id=56e03aa1-f3bb-41cb-9f3d-0735a13e7b4b, sort=auto)
+   ℹ️  Loaded: 57d75a43-e169-4f72-b35e-55b4ad6f4b87.spec (id=57d75a43-e169-4f72-b35e-55b4ad6f4b87, sort=auto)
+   ℹ️  Loaded: 5a605a54-9b47-4433-befb-edd5d36a2e45.spec (id=5a605a54-9b47-4433-befb-edd5d36a2e45, sort=auto)
+   ℹ️  Loaded: 62bdebd1-a804-47ce-ac3e-054ced84462b.spec (id=62bdebd1-a804-47ce-ac3e-054ced84462b, sort=auto)
+   ℹ️  Loaded: 81c21482-bb39-43cc-afe1-99b148b55203.spec (id=81c21482-bb39-43cc-afe1-99b148b55203, sort=auto)
+   ℹ️  Loaded: 87cfca0d-2d7b-4081-851e-0305272c33e9.spec (id=87cfca0d-2d7b-4081-851e-0305272c33e9, sort=auto)
+   ℹ️  Loaded: 883cd2e8-5c48-45ae-81f3-01ef72965a04.spec (id=883cd2e8-5c48-45ae-81f3-01ef72965a04, sort=auto)
+   ℹ️  Loaded: 90bfab56-2562-4ecc-8167-16d6bba06e4c.spec (id=90bfab56-2562-4ecc-8167-16d6bba06e4c, sort=auto)
+   ℹ️  Loaded: 96db099f-c431-42a1-9b4d-6bc6d57dea18.spec (id=96db099f-c431-42a1-9b4d-6bc6d57dea18, sort=auto)
+   ℹ️  Loaded: 9e77fda2-69ae-454e-9b03-2486188ea86b.spec (id=9e77fda2-69ae-454e-9b03-2486188ea86b, sort=auto)
+   ℹ️  Loaded: a64edfff-3c7a-40ec-84a1-cba0239a5a63.spec (id=a64edfff-3c7a-40ec-84a1-cba0239a5a63, sort=auto)
+   ℹ️  Loaded: afea53e9-ce2f-490e-9729-2eade3aba597.spec (id=afea53e9-ce2f-490e-9729-2eade3aba597, sort=auto)
+   ℹ️  Loaded: bb285cb4-6ee0-4ab5-b19b-293b5405babf.spec (id=bb285cb4-6ee0-4ab5-b19b-293b5405babf, sort=auto)
+   ℹ️  Loaded: cc72e637-6457-42f4-9870-4d53e74510c8.spec (id=cc72e637-6457-42f4-9870-4d53e74510c8, sort=auto)
+   ℹ️  Loaded: cd2ef3fe-8459-4c2d-be94-8b0874e983d8.spec (id=cd2ef3fe-8459-4c2d-be94-8b0874e983d8, sort=auto)
+   ℹ️  Loaded: d5ceb86b-4ea6-4b73-aa69-7db09debf0db.spec (id=d5ceb86b-4ea6-4b73-aa69-7db09debf0db, sort=auto)
+   ℹ️  Loaded: dc375ec6-2314-435b-b8a5-9410a848faaa.spec (id=dc375ec6-2314-435b-b8a5-9410a848faaa, sort=auto)
+   ℹ️  Loaded: e6659b4a-bc7e-4c81-839b-a77e6d2f6895.spec (id=e6659b4a-bc7e-4c81-839b-a77e6d2f6895, sort=auto)
+   ℹ️  Loaded: e8b4fa58-2ba6-44c2-bc0d-cf0bb4f573be.spec (id=e8b4fa58-2ba6-44c2-bc0d-cf0bb4f573be, sort=auto)
+   ℹ️  Loaded: f54d1d65-8d04-4da7-9597-eb57a81ce969.spec (id=f54d1d65-8d04-4da7-9597-eb57a81ce969, sort=auto)
+   ℹ️  Loaded: f721185f-c076-4220-b7c3-8da652fe196f.spec (id=f721185f-c076-4220-b7c3-8da652fe196f, sort=auto)
+   ℹ️  Loaded: f9cf408a-34d6-4a03-9489-e0a11438b196.spec (id=f9cf408a-34d6-4a03-9489-e0a11438b196, sort=auto)
+   ℹ️  Loaded: fa2a0b44-9e98-4dc6-b496-3000c52b1d07.spec (id=fa2a0b44-9e98-4dc6-b496-3000c52b1d07, sort=auto)
+   ℹ️  Loaded: fc9fe304-fefd-409f-9a41-e59ca8ddac80.spec (id=fc9fe304-fefd-409f-9a41-e59ca8ddac80, sort=auto)
+[19:27:42] ✅ Load Specifications: success (0.05s)
+   ❌ Error: Branching dependencies are not supported: specs ['setup-01-nextjs-setup', '00090718-2bc6-4781-b2af-273933e607ea', '07544538-fa46-460d-9f20-7270bdb1b78b', '0bfcbbfe-287c-4ca3-8117-bf2cb3ca7f69', '0f4fb10f-0ebb-445b-9b8c-a5057bae39e3', '0f908970-c772-4d34-8a8b-b28a9bc22f8b', '1292bba8-f548-4577-82d3-cb9ab3bc061d', '18f85cbb-3b87-4456-9728-2edc5795afa7', '1a45bdeb-d292-49fb-9bc6-cc8a3d638ab1', '27c62509-f663-496c-8780-53bbb6982166', '335e1b13-5098-43f0-bf5b-837d1a9a209f', '342e1ea7-b3be-4436-8fdb-19e9da86c2a4', '39cb1dd6-6314-4971-9f98-7eee2aefe423', '475055be-e34b-4043-a26d-00aea226b551', '4797da87-fb2e-47e5-bc21-627561233d25', '486ef525-f658-47c0-ba1c-df73669744a4', '48ce90dd-b8f8-4815-99a8-ddc6de789da2', '56e03aa1-f3bb-41cb-9f3d-0735a13e7b4b', '57d75a43-e169-4f72-b35e-55b4ad6f4b87', '5a605a54-9b47-4433-befb-edd5d36a2e45', '62bdebd1-a804-47ce-ac3e-054ced84462b', '81c21482-bb39-43cc-afe1-99b148b55203', '87cfca0d-2d7b-4081-851e-0305272c33e9', '883cd2e8-5c48-45ae-81f3-01ef72965a04', '90bfab56-2562-4ecc-8167-16d6bba06e4c', '96db099f-c431-42a1-9b4d-6bc6d57dea18', '9e77fda2-69ae-454e-9b03-2486188ea86b', 'a64edfff-3c7a-40ec-84a1-cba0239a5a63', 'afea53e9-ce2f-490e-9729-2eade3aba597', 'bb285cb4-6ee0-4ab5-b19b-293b5405babf', 'cc72e637-6457-42f4-9870-4d53e74510c8', 'cd2ef3fe-8459-4c2d-be94-8b0874e983d8', 'd5ceb86b-4ea6-4b73-aa69-7db09debf0db', 'dc375ec6-2314-435b-b8a5-9410a848faaa', 'e6659b4a-bc7e-4c81-839b-a77e6d2f6895', 'e8b4fa58-2ba6-44c2-bc0d-cf0bb4f573be', 'f54d1d65-8d04-4da7-9597-eb57a81ce969', 'f721185f-c076-4220-b7c3-8da652fe196f', 'f9cf408a-34d6-4a03-9489-e0a11438b196', 'fa2a0b44-9e98-4dc6-b496-3000c52b1d07', 'fc9fe304-fefd-409f-9a41-e59ca8ddac80'] all branch from main. Only one spec can be the root; the rest must form a linear chain.
+
+❌ Pipeline failed: Branching dependencies are not supported: specs ['setup-01-nextjs-setup', '00090718-2bc6-4781-b2af-273933e607ea', '07544538-fa46-460d-9f20-7270bdb1b78b', '0bfcbbfe-287c-4ca3-8117-bf2cb3ca7f69', '0f4fb10f-0ebb-445b-9b8c-a5057bae39e3', '0f908970-c772-4d34-8a8b-b28a9bc22f8b', '1292bba8-f548-4577-82d3-cb9ab3bc061d', '18f85cbb-3b87-4456-9728-2edc5795afa7', '1a45bdeb-d292-49fb-9bc6-cc8a3d638ab1', '27c62509-f663-496c-8780-53bbb6982166', '335e1b13-5098-43f0-bf5b-837d1a9a209f', '342e1ea7-b3be-4436-8fdb-19e9da86c2a4', '39cb1dd6-6314-4971-9f98-7eee2aefe423', '475055be-e34b-4043-a26d-00aea226b551', '4797da87-fb2e-47e5-bc21-627561233d25', '486ef525-f658-47c0-ba1c-df73669744a4', '48ce90dd-b8f8-4815-99a8-ddc6de789da2', '56e03aa1-f3bb-41cb-9f3d-0735a13e7b4b', '57d75a43-e169-4f72-b35e-55b4ad6f4b87', '5a605a54-9b47-4433-befb-edd5d36a2e45', '62bdebd1-a804-47ce-ac3e-054ced84462b', '81c21482-bb39-43cc-afe1-99b148b55203', '87cfca0d-2d7b-4081-851e-0305272c33e9', '883cd2e8-5c48-45ae-81f3-01ef72965a04', '90bfab56-2562-4ecc-8167-16d6bba06e4c', '96db099f-c431-42a1-9b4d-6bc6d57dea18', '9e77fda2-69ae-454e-9b03-2486188ea86b', 'a64edfff-3c7a-40ec-84a1-cba0239a5a63', 'afea53e9-ce2f-490e-9729-2eade3aba597', 'bb285cb4-6ee0-4ab5-b19b-293b5405babf', 'cc72e637-6457-42f4-9870-4d53e74510c8', 'cd2ef3fe-8459-4c2d-be94-8b0874e983d8', 'd5ceb86b-4ea6-4b73-aa69-7db09debf0db', 'dc375ec6-2314-435b-b8a5-9410a848faaa', 'e6659b4a-bc7e-4c81-839b-a77e6d2f6895', 'e8b4fa58-2ba6-44c2-bc0d-cf0bb4f573be', 'f54d1d65-8d04-4da7-9597-eb57a81ce969', 'f721185f-c076-4220-b7c3-8da652fe196f', 'f9cf408a-34d6-4a03-9489-e0a11438b196', 'fa2a0b44-9e98-4dc6-b496-3000c52b1d07', 'fc9fe304-fefd-409f-9a41-e59ca8ddac80'] all branch from main. Only one spec can be the root; the rest must form a linear chain.
+
+============================================================
+  Skill: final_report
+  Model: claude-sonnet-4-6
+  Working dir: /Users/ramiro/Projects/Zaelot Tools/abstract-agents/dashboard
+  Input file: /Users/ramiro/Projects/Zaelot Tools/abstract-agents/dashboard/.architect/final_report_input.json
+  Result file: /Users/ramiro/Projects/Zaelot Tools/abstract-agents/dashboard/.architect/final_report_result.json
+  context.spec_name: unknown
+  context.status: failed
+  context.total_tokens: 0
+  context.total_cost_usd: 0.0
+  context.ab_index: dashboard/.architect/ab_file_index.json
+============================================================
+
+   Prompt preview:
+   | # Final Report Skill
+   | 
+   | ## Your Role
+   | You are a technical writer summarizing the entire architecture execution cycle.
+   | 
+   | ## Input Configuration
+   | 
+   | **FIRST**: Read the input file at `/Users/ramiro/Projects/Zaelot Tools/abstract-agents/dashboard/.architect/final_report_input.json` using the Read tool.
+   | ...
+   Command: claude -p --output-format stream-json --verbose --permission-mode default --no-session-persistence --setting-sources project --add-dir /Users/ramiro/Projects/Zaelot Tools/abstract-agents/architect/templates --add-dir /Users/ramiro/Projects/Zaelot Tools/abstract-agents/architect/skills --add-dir /Users/ramiro/Projects/Zaelot Tools/abstract-agents/architect/vendor/skills --allowedTools Read,Write,Edit,Bash,Glob,Grep --disallowedTools TodoWrite,WebSearch,WebFetch --model claude-sonnet-4-6
+   Streaming output...
+
+────────────────────────────────────────────────────────────
+  [final_report|[2m[3mthink[0m] [2m[3mLet me read the input file first to understand what I need to do.[0m
+  [final_report|[36mtool[0m] [1mRead[0m([2m{"file_path": "/Users/ramiro/Projects/Zaelot Tools/abstract-agents/dashboard/.architect/final_report_input.json"}[0m)
+  [final_report|[2m[3mthink[0m] [2m[3mThe input file has minimal context - no previous stage results, just a basic configuration with spec_name "unknown" and status "failed". I'll create a report based on this limited information.[0m
+  [final_report|[2m[3mthink[0m] [2m[3m[0m
+  [final_report|[2m[3mthink[0m] [2m[3mLet me create the comments directory and write the report.[0m
+  [final_report|[36mtool[0m] [1mBash[0m([2m{"command": "mkdir -p \"/Users/ramiro/Projects/Zaelot Tools/abstract-agents/dashboard/comments\"", "description": "Create comments directory"}[0m)
+  [final_report|[36mtool[0m] [1mWrite[0m([2m{"file_path": "/Users/ramiro/Projects/Zaelot Tools/abstract-agents/dashboard/comments/unknown_20260322_000000.txt", "content": "========================================================================...[0m)
+  [final_report|[36mtool[0m] [1mWrite[0m([2m{"file_path": "/Users/ramiro/Projects/Zaelot Tools/abstract-agents/dashboard/.architect/final_report_result.json", "content": "{\n  \"spec_name\": \"unknown\",\n  \"timestamp\": \"2026-03-22T00:00:00Z...[0m)
+  [final_report] Final report generated. Summary:
+  [final_report] 
+  [final_report] - **Status**: FAILED
+  [final_report] - **Spec**: unknown (pipeline likely failed during initialization)
+  [final_report] - **Root cause**: No stage results were available — all `previous_*` fields absent from input, and spec name was not resolved
+  [final_report] - **Recommendation**: Needs human review; check orchestrator logs for initialization errors
+  [final_report] - **Report file**: `comments/unknown_20260322_000000.txt`
+  [final_report] - **Result file**: `.architect/final_report_result.json`
+────────────────────────────────────────────────────────────
+   Process exited with code 0
+   stdout: 454 chars, stderr: 0 lines
+   Tokens: 82,780 input + 1,306 output = 84,086 total ($0.0886)
+   ✓ Results file: final_report_result.json
+
+  ✓ Skill 'final_report' completed successfully
+  ✓ Cleaned up final_report_input.json
