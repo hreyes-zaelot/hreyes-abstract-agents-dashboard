@@ -2,6 +2,6 @@
   "orphan_ab_files": [
     "api/migrations/versions/create_runs_and_run_specs_tables.ab"
   ],
-  "checked": 8,
+  "checked": 1,
   "next_step": "translate_ab_to_code"
 }
