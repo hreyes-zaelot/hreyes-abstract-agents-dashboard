@@ -1,5 +1,7 @@
 {
-  "orphan_ab_files": [],
-  "checked": 29,
-  "next_step": "lint_code"
+  "orphan_ab_files": [
+    "api/migrations/versions/create_runs_and_run_specs_tables.ab"
+  ],
+  "checked": 8,
+  "next_step": "translate_ab_to_code"
 }
