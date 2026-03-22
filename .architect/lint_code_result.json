@@ -1,0 +1,76 @@
+{
+  "success": false,
+  "linters_run": [
+    "ruff",
+    "biome"
+  ],
+  "summary": {
+    "total_files": 173,
+    "total_issues": 7,
+    "by_severity": {
+      "error": 4,
+      "warning": 3,
+      "info": 0
+    }
+  },
+  "issues": [
+    {
+      "file": "api/main.py",
+      "line": 14,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "api/main.py",
+      "line": 15,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "api/wsgi.py",
+      "line": 9,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "web/src/app/(app)/layout.test.tsx",
+      "line": 58,
+      "severity": "error",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion."
+    },
+    {
+      "file": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx",
+      "line": 9,
+      "severity": "warning",
+      "rule": "noBannedTypes",
+      "message": "Don't use '{}' as a type."
+    },
+    {
+      "file": "web/src/components/organisms/Sidebar/Sidebar.tsx",
+      "line": 12,
+      "severity": "warning",
+      "rule": "noBannedTypes",
+      "message": "Don't use '{}' as a type."
+    },
+    {
+      "file": "web/src/app/(app)/layout.test.tsx",
+      "line": 2,
+      "severity": "warning",
+      "rule": "noUnusedImports",
+      "message": "Several of these imports are unused."
+    }
+  ],
+  "auto_fixes_applied": [],
+  "recommendations": [
+    "Fix E402 errors in api/main.py and api/wsgi.py by moving imports to the top of files",
+    "Remove non-null assertion in web/src/app/(app)/layout.test.tsx:58 or use optional chaining",
+    "Replace empty type '{}' with appropriate type in UserAvatarMenu and Sidebar components",
+    "Remove unused imports in layout.test.tsx (beforeEach, vi)"
+  ],
+  "notes": "Lint issues found across both active projects \u2014 pipeline will re-translate affected files.",
+  "next_step": "fix_compilation_errors"
+}

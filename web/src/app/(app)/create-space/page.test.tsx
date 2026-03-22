@@ -57,13 +57,18 @@ describe('CreateSpacePage', () => {
     expect(
       screen.getByRole('heading', { name: /create space/i })
     ).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: /space name/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('textbox', { name: /space name/i })
+    ).toBeInTheDocument();
   });
 
   it('submits and creates space with the entered name', async () => {
     const user = userEvent.setup();
     render(<CreateSpacePage />);
-    await user.type(screen.getByRole('textbox', { name: /space name/i }), 'My Project');
+    await user.type(
+      screen.getByRole('textbox', { name: /space name/i }),
+      'My Project'
+    );
     await user.click(screen.getByTestId('create-space-submit'));
     expect(mockMutate).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'My Project' }),
@@ -83,7 +88,10 @@ describe('CreateSpacePage', () => {
     );
     const user = userEvent.setup();
     render(<CreateSpacePage />);
-    await user.type(screen.getByRole('textbox', { name: /space name/i }), 'My Project');
+    await user.type(
+      screen.getByRole('textbox', { name: /space name/i }),
+      'My Project'
+    );
     await user.click(screen.getByTestId('create-space-submit'));
     await waitFor(() => expect(mockSetActiveSpace).toHaveBeenCalledWith(space));
   });
@@ -100,7 +108,10 @@ describe('CreateSpacePage', () => {
     );
     const user = userEvent.setup();
     render(<CreateSpacePage />);
-    await user.type(screen.getByRole('textbox', { name: /space name/i }), 'My Project');
+    await user.type(
+      screen.getByRole('textbox', { name: /space name/i }),
+      'My Project'
+    );
     await user.click(screen.getByTestId('create-space-submit'));
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/specs'));
   });

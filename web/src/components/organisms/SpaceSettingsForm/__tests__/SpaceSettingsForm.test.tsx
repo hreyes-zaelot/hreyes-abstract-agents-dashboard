@@ -39,14 +39,18 @@ describe('SpaceSettingsForm', () => {
   it('renders all four fields with initial values from space prop', () => {
     const space = makeSpace();
     render(<SpaceSettingsForm space={space} />);
-    expect(screen.getByRole('textbox', { name: /space name/i })).toHaveValue('Acme');
-    expect(screen.getByRole('textbox', { name: /solution directory/i })).toHaveValue('/home/app');
-    expect(screen.getByRole('textbox', { name: /pipeline entry point/i })).toHaveValue(
-      '/home/agents'
+    expect(screen.getByRole('textbox', { name: /space name/i })).toHaveValue(
+      'Acme'
     );
-    expect(screen.getByRole('textbox', { name: /environment activation command/i })).toHaveValue(
-      'source venv/bin/activate'
-    );
+    expect(
+      screen.getByRole('textbox', { name: /solution directory/i })
+    ).toHaveValue('/home/app');
+    expect(
+      screen.getByRole('textbox', { name: /pipeline entry point/i })
+    ).toHaveValue('/home/agents');
+    expect(
+      screen.getByRole('textbox', { name: /environment activation command/i })
+    ).toHaveValue('source venv/bin/activate');
   });
 
   it('renders help text for Solution Directory', () => {
