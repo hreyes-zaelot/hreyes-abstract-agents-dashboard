@@ -1,0 +1,9 @@
+{
+  "files_created": [
+    "web/src/app/(app)/space-guard.ab",
+    "web/src/app/(app)/space-guard.test.ab"
+  ],
+  "files_modified": [],
+  "files_skipped": [],
+  "notes": "Extracted .ab files for SpaceGuard component and its unit tests. space-guard.ab documents the client-side guard that redirects to /create-space when no spaces exist and auto-selects the first space when none is active. space-guard.test.ab documents four test cases covering all guard branches using Vitest and React Testing Library with mocks for useSpaces, useSpaceStore, and next/navigation."
+}

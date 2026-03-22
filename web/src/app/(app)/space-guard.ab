@@ -1,0 +1,33 @@
+# File: web/src/app/(app)/space-guard.ab
+# Purpose: Client-side guard that enforces space selection before rendering protected app routes
+# Dependencies: [web/src/hooks/queries/useSpaces.ab, web/src/store/space.ab]
+
+## Overview
+A "use client" wrapper component that sits above all protected app routes. On mount and whenever its dependencies change, it runs a side effect to ensure the user has a valid active space. It handles two cases: no spaces exist (redirect to onboarding) and spaces exist but none is active (auto-select the first one). It always renders its children without any loading UI of its own.
+
+## Interface
+- `SpaceGuard({ children: ReactNode })` — exported named component; wraps protected content and manages space initialization logic transparently
+
+## Dependencies
+- `next/navigation` — `useRouter` (for `router.replace` redirects), `usePathname` (to avoid redirect loops)
+- `react` — `useEffect`, `ReactNode`
+- `@/hooks/queries/useSpaces` — `useSpaces` hook providing `{ data: spaces, isPending }`
+- `@/store/space` — `useSpaceStore` hook providing `{ activeSpace, setActiveSpace }`
+
+## Implementation Notes
+- Declared with `'use client'` directive
+- The `useEffect` runs when any of `[spaces, isPending, activeSpace, pathname, router, setActiveSpace]` change
+- Guard logic order:
+  1. If `isPending` is true, do nothing (spaces are still loading)
+  2. If `spaces` is falsy, do nothing
+  3. If `spaces.length === 0` and `pathname !== '/create-space'`, call `router.replace('/create-space')` and return
+  4. If `!activeSpace`, call `setActiveSpace(spaces[0])` to auto-select the first space
+- Always renders `<>{children}</>` — no conditional rendering or loading state
+
+## Examples
+Used as a layout wrapper in `web/src/app/(app)/layout.tsx`:
+```
+<SpaceGuard>
+  {children}
+</SpaceGuard>
+```

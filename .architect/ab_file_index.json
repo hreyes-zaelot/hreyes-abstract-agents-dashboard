@@ -1,5 +1,5 @@
 {
-  "total_files": 272,
+  "total_files": 274,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -2072,8 +2072,9 @@
         "api/src/core/database.ab",
         "api/src/models/user.ab"
       ],
-      "action": "create",
-      "purpose": "SQLAlchemy ORM models for the spaces and space_members tables"
+      "action": "update",
+      "purpose": "SQLAlchemy ORM models for the spaces and space_members tables",
+      "implementation_file": "api/src/models/space.py"
     },
     {
       "file_path": "api/src/services/space_service.ab",
@@ -2083,13 +2084,15 @@
         "api/src/core/errors.ab"
       ],
       "action": "update",
-      "purpose": "Business logic for Space operations"
+      "purpose": "Business logic for Space operations",
+      "implementation_file": "api/src/services/space_service.py"
     },
     {
       "file_path": "api/src/schemas/space.ab",
       "dependencies": [],
       "action": "update",
-      "purpose": "Pydantic schemas for space CRUD request/response validation"
+      "purpose": "Pydantic schemas for space CRUD request/response validation",
+      "implementation_file": "api/src/schemas/space.py"
     },
     {
       "file_path": "api/src/api/space_routes.ab",
@@ -2097,8 +2100,9 @@
         "api/src/services/space_service.ab",
         "api/src/schemas/space.ab"
       ],
-      "action": "create",
-      "purpose": "Flask Blueprint for space endpoints (CRUD)"
+      "action": "update",
+      "purpose": "Flask Blueprint for space endpoints (CRUD)",
+      "implementation_file": "api/src/api/space_routes.py"
     },
     {
       "file_path": "web/src/components/organisms/SpaceSelector/SpaceSelector.ab",
@@ -2110,7 +2114,8 @@
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Space selector dropdown for switching between spaces"
+      "purpose": "Space selector dropdown for switching between spaces",
+      "implementation_file": "web/src/components/organisms/SpaceSelector/SpaceSelector.tsx"
     },
     {
       "file_path": "api/migrations/versions/68cd675ca22d_add_space_id_to_specs.ab",
@@ -2118,15 +2123,17 @@
         "api/migrations/versions/802b3947e431_create_spaces_and_members.ab"
       ],
       "action": "update",
-      "purpose": "Alembic migration adding space_id to specs table"
+      "purpose": "Alembic migration adding space_id to specs table",
+      "implementation_file": "api/migrations/versions/68cd675ca22d_add_space_id_to_specs.py"
     },
     {
       "file_path": "api/migrations/versions/3a309b7061ff_move_selected_repo_to_spaces.ab",
       "dependencies": [
         "api/migrations/versions/68cd675ca22d_add_space_id_to_specs.ab"
       ],
-      "action": "create",
-      "purpose": "Alembic migration dropping selected_repository from users table"
+      "action": "update",
+      "purpose": "Alembic migration dropping selected_repository from users table",
+      "implementation_file": "api/migrations/versions/3a309b7061ff_move_selected_repo_to_spaces.py"
     },
     {
       "file_path": "web/src/api/spaces/index.ab",
@@ -2135,7 +2142,8 @@
         "web/src/api/spaces/types.ab"
       ],
       "action": "update",
-      "purpose": "Barrel re-export for spaces API module"
+      "purpose": "Barrel re-export for spaces API module",
+      "implementation_file": "web/src/api/spaces/index.ts"
     },
     {
       "file_path": "web/src/hooks/queries/useSpaces.ab",
@@ -2143,8 +2151,9 @@
         "web/src/api/spaces/index.ab",
         "web/src/store/auth.ab"
       ],
-      "action": "create",
-      "purpose": "TanStack Query hook for fetching user's spaces"
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching user's spaces",
+      "implementation_file": "web/src/hooks/queries/useSpaces.ts"
     },
     {
       "file_path": "web/src/hooks/mutations/useSpaceActions.ab",
@@ -2152,29 +2161,33 @@
         "web/src/api/spaces/index.ab"
       ],
       "action": "update",
-      "purpose": "TanStack Query mutation hooks for space create and update"
+      "purpose": "TanStack Query mutation hooks for space create and update",
+      "implementation_file": "web/src/hooks/mutations/useSpaceActions.ts"
     },
     {
       "file_path": "web/src/hooks/mutations/__tests__/useSpaceActions.test.ab",
       "dependencies": [
         "web/src/hooks/mutations/useSpaceActions.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for useCreateSpace and useUpdateSpace mutations"
+      "action": "update",
+      "purpose": "Unit tests for useCreateSpace and useUpdateSpace mutations",
+      "implementation_file": "web/src/hooks/mutations/__tests__/useSpaceActions.test.ts"
     },
     {
       "file_path": "web/src/components/organisms/SpaceSelector/index.ab",
       "dependencies": [
         "web/src/components/organisms/SpaceSelector/SpaceSelector.ab"
       ],
-      "action": "create",
-      "purpose": "Barrel export for SpaceSelector"
+      "action": "update",
+      "purpose": "Barrel export for SpaceSelector",
+      "implementation_file": "web/src/components/organisms/SpaceSelector/index.ts"
     },
     {
       "file_path": "web/src/api/spaces/types.ab",
       "dependencies": [],
-      "action": "create",
-      "purpose": "TypeScript types for the Space domain"
+      "action": "update",
+      "purpose": "TypeScript types for the Space domain",
+      "implementation_file": "web/src/api/spaces/types.ts"
     },
     {
       "file_path": "web/src/app/(app)/create-space/page.ab",
@@ -2186,7 +2199,8 @@
         "web/src/store/space.ab"
       ],
       "action": "update",
-      "purpose": "Create Space page for first-time and additional space creation"
+      "purpose": "Create Space page for first-time and additional space creation",
+      "implementation_file": "web/src/app/(app)/create-space/page.test.tsx"
     },
     {
       "file_path": "web/tests/e2e/user-creates-first-space-after-login.spec.sh.ab",
@@ -2196,8 +2210,9 @@
         "web/src/components/organisms/SpaceSelector/SpaceSelector.ab",
         "api/src/api/space_routes.ab"
       ],
-      "action": "create",
-      "purpose": "A new user logs in and is redirected to create their first space"
+      "action": "update",
+      "purpose": "A new user logs in and is redirected to create their first space",
+      "implementation_file": "web/tests/e2e/user-creates-first-space-after-login.spec.sh"
     },
     {
       "file_path": "api/src/repositories/space_repository.ab",
@@ -2206,7 +2221,8 @@
         "api/src/core/database.ab"
       ],
       "action": "update",
-      "purpose": "Data access layer for Space and SpaceMember models"
+      "purpose": "Data access layer for Space and SpaceMember models",
+      "implementation_file": "api/src/repositories/space_repository.py"
     },
     {
       "file_path": "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab",
@@ -2218,15 +2234,17 @@
         "web/src/api/spaces/types.ab"
       ],
       "action": "update",
-      "purpose": "Space configuration form with four fields and save action"
+      "purpose": "Space configuration form with four fields and save action",
+      "implementation_file": "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx"
     },
     {
       "file_path": "web/src/components/organisms/SpaceSettingsForm/index.ab",
       "dependencies": [
         "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab"
       ],
-      "action": "create",
-      "purpose": "Barrel export for SpaceSettingsForm"
+      "action": "update",
+      "purpose": "Barrel export for SpaceSettingsForm",
+      "implementation_file": "web/src/components/organisms/SpaceSettingsForm/index.ts"
     },
     {
       "file_path": "web/src/store/space.ab",
@@ -2234,23 +2252,26 @@
         "web/src/api/spaces/types.ab"
       ],
       "action": "update",
-      "purpose": "Zustand store for active space state with cookie persistence"
+      "purpose": "Zustand store for active space state with cookie persistence",
+      "implementation_file": "web/src/store/space.test.ts"
     },
     {
       "file_path": "web/src/store/space.test.ab",
       "dependencies": [
         "web/src/store/space.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for space store"
+      "action": "update",
+      "purpose": "Unit tests for space store",
+      "implementation_file": "web/src/store/space.test.ts"
     },
     {
       "file_path": "api/migrations/versions/802b3947e431_create_spaces_and_members.ab",
       "dependencies": [
         "api/migrations/versions/add_branch_name_to_specs.ab"
       ],
-      "action": "create",
-      "purpose": "Alembic migration creating spaces and space_members tables"
+      "action": "update",
+      "purpose": "Alembic migration creating spaces and space_members tables",
+      "implementation_file": "api/migrations/versions/802b3947e431_create_spaces_and_members.py"
     },
     {
       "file_path": "web/src/api/spaces/spaces.api.ab",
@@ -2259,7 +2280,8 @@
         "web/src/api/spaces/types.ab"
       ],
       "action": "update",
-      "purpose": "API functions for Space CRUD operations"
+      "purpose": "API functions for Space CRUD operations",
+      "implementation_file": "web/src/api/spaces/spaces.api.ts"
     },
     {
       "file_path": "api/tests/test_spaces.ab",
@@ -2269,16 +2291,18 @@
         "api/src/repositories/space_repository.ab",
         "api/src/schemas/space.ab"
       ],
-      "action": "create",
-      "purpose": "Integration tests for space endpoints"
+      "action": "update",
+      "purpose": "Integration tests for space endpoints",
+      "implementation_file": "api/tests/test_spaces.py"
     },
     {
       "file_path": "web/src/components/organisms/SpaceSelector/__tests__/SpaceSelector.test.ab",
       "dependencies": [
         "web/src/components/organisms/SpaceSelector/SpaceSelector.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for SpaceSelector organism"
+      "action": "update",
+      "purpose": "Unit tests for SpaceSelector organism",
+      "implementation_file": "web/src/components/organisms/SpaceSelector/__tests__/SpaceSelector.test.tsx"
     },
     {
       "file_path": "web/tests/e2e/user-configures-space-settings.spec.sh.ab",
@@ -2288,32 +2312,53 @@
         "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
         "api/src/api/space_routes.ab"
       ],
-      "action": "create",
-      "purpose": "An authenticated user configures space settings"
+      "action": "update",
+      "purpose": "An authenticated user configures space settings",
+      "implementation_file": "web/tests/e2e/user-configures-space-settings.spec.sh"
     },
     {
       "file_path": "web/src/components/organisms/SpaceSettingsForm/__tests__/SpaceSettingsForm.test.ab",
       "dependencies": [
         "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for SpaceSettingsForm organism"
+      "action": "update",
+      "purpose": "Unit tests for SpaceSettingsForm organism",
+      "implementation_file": "web/src/components/organisms/SpaceSettingsForm/__tests__/SpaceSettingsForm.test.tsx"
     },
     {
       "file_path": "web/src/hooks/queries/__tests__/useSpaces.test.ab",
       "dependencies": [
         "web/src/hooks/queries/useSpaces.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for useSpaces hook"
+      "action": "update",
+      "purpose": "Unit tests for useSpaces hook",
+      "implementation_file": "web/src/hooks/queries/__tests__/useSpaces.test.ts"
     },
     {
       "file_path": "web/src/app/(app)/create-space/page.test.ab",
       "dependencies": [
         "web/src/app/(app)/create-space/page.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for Create Space page"
+      "action": "update",
+      "purpose": "Unit tests for Create Space page",
+      "implementation_file": "web/src/app/(app)/create-space/page.test.tsx"
+    },
+    {
+      "file_path": "web/src/app/(app)/space-guard.ab",
+      "dependencies": [
+        "web/src/hooks/queries/useSpaces.ab",
+        "web/src/store/space.ab"
+      ],
+      "action": "update",
+      "implementation_file": "web/src/app/(app)/space-guard"
+    },
+    {
+      "file_path": "web/src/app/(app)/space-guard.test.ab",
+      "dependencies": [
+        "web/src/app/(app)/space-guard.ab"
+      ],
+      "action": "update",
+      "implementation_file": "web/src/app/(app)/space-guard.test"
     }
   ]
 }
