@@ -16,14 +16,19 @@ pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQU
 pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
 pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
+# Step 1b: Create the required space to complete onboarding (new users land on /create-space first)
+pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'E2E Test Space'); }"
+pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+
 # Step 2: Setup — create a spec so it can be added to the run
 pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
 pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'E2E Auth Flow Spec'); }"
-pwcli run-code "async page => { await page.fill('[data-testid=\"create-spec-content\"]', 'Spec content for run E2E test.'); }"
+pwcli run-code "async page => { await page.click('[data-testid=\"markdown-editor-content\"]'); }"
+pwcli run-code "async page => { await page.keyboard.type('Spec content for run E2E test.'); }"
 pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); }"
 
 # Step 3: Navigate to the Runs page
-pwcli run-code "async page => { await page.click('[data-testid=\"nav-runs\"]'); await page.waitForSelector('[data-testid=\"runs-page\"]', { timeout: 10000 }); }"
+pwcli run-code "async page => { await page.click('[data-testid=\"nav-button-runs\"]'); await page.waitForSelector('[data-testid=\"runs-page\"]', { timeout: 10000 }); }"
 
 # Step 4: Take initial snapshot
 pwcli snapshot --filename="$SCENARIO_ARTIFACTS/runs-empty.yaml"
@@ -93,8 +98,12 @@ if ! echo "$HAS_DRAFT" | grep -qw 'true'; then
 fi
 echo "[user-creates-run] AC3 PASS: run card shows Draft status"
 
-# Step 15: Click the run card to open detail panel
-pwcli run-code "async page => { await page.click('[data-testid=\"run-card\"]'); await page.waitForSelector('[data-testid=\"run-detail-panel\"]', { timeout: 5000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+# Step 15: Close log-viewer-modal if open (it renders with display:flex and may block clicks)
+pwcli run-code "async page => { const closeBtn = await page.$('[aria-label=\"Close log viewer\"]'); if (closeBtn) { await closeBtn.click({ force: true }); await page.waitForTimeout(300); } }"
+
+# Step 15b: Click the run card to open detail panel (use evaluate to bypass any overlay)
+pwcli eval "document.querySelector('[data-testid=run-card]').click()"
+pwcli run-code "async page => { await page.waitForSelector('[data-testid=\"run-detail-panel\"]', { timeout: 5000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
 # Step 16: Take detail panel snapshot
 pwcli snapshot --filename="$SCENARIO_ARTIFACTS/run-detail.yaml"

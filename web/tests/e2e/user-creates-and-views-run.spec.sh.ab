@@ -41,7 +41,10 @@ Create a run that groups specs in a chosen order, and verify the run and its spe
 - AC5: Run detail panel shows ordered specs with dependency chain
 
 ## Steps
-1. Login and navigate to $E2E_BASE_URL/runs via sidebar
+1. Register a unique user: open $E2E_BASE_URL/create-user, fill and submit registration, waitForLoadState networkidle
+1b. Create the required space (new users land on /create-space after registration): fill input[name="space-name"] with "E2E Test Space", click [data-testid=create-space-submit], waitForLoadState networkidle
+1c. Navigate to runs via sidebar: click [data-testid=nav-button-runs], waitForSelector [data-testid=runs-page]
+1d. Create a spec first (setup for the run): click [data-testid=specs-create-button], fill title, click [data-testid=markdown-editor-content] then keyboard.type content (NOT page.fill — content field is a div not an input), submit
 2. Take initial snapshot → $E2E_ARTIFACTS_DIR/user-creates-views-run/empty-state.yaml
 3. Assert AC1: empty state message visible: pwcli eval "document.querySelector('[data-testid=runs-empty-state]').textContent"
 4. Click "Create Run" button

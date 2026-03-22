@@ -55,6 +55,7 @@ Review existing specs and inspect the details of a specific spec
 
 ## Steps
 1. Register unique user: UNIQUE_EMAIL="viewspecs_$(date +%s)@example.com", open $E2E_BASE_URL/create-user, fill name="View Specs User", email=$UNIQUE_EMAIL, password="ValidPassword123" using run-code page.fill, click [data-testid=create-user-submit-button] and waitForLoadState networkidle
+1b. Create the required space (new users land on /create-space after registration): fill input[name="space-name"] with "E2E Test Space", click [data-testid=create-space-submit], waitForLoadState networkidle
 2. Setup: click Create button (waitForSelector create-spec-panel), fill title/content via run-code page.fill, submit and waitForSelector side-panel hidden then spec-card visible
 3. Take initial snapshot → $E2E_ARTIFACTS_DIR/user-views-specs/specs-list.yaml
 4. Assert AC1: page h1 title visible — grep for '"' in eval result

@@ -20,14 +20,18 @@ pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'GitHub 
 # Step 3: Submit registration and wait for auto-login redirect
 pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-# Step 4: Assert registration succeeded — redirected to /specs
-SPECS_PATH=$(pwcli eval "window.location.pathname")
-if [[ "$SPECS_PATH" != *"/specs"* ]]; then
-  echo "[user-connects-github-integration] FAIL: registration did not redirect to /specs (path: $SPECS_PATH)" >&2
+# Step 4: Assert registration succeeded — redirected to /create-space (first-time space setup)
+CREATE_SPACE_PATH=$(pwcli eval "window.location.pathname")
+if [[ "$CREATE_SPACE_PATH" != *"/create-space"* ]]; then
+  echo "[user-connects-github-integration] FAIL: registration did not redirect to /create-space (path: $CREATE_SPACE_PATH)" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-registration.png"
   pwcli close
   exit 1
 fi
+
+# Step 4b: Create the required space to complete onboarding
+pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'GitHub Test Space'); }"
+pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
 # Step 5: Take post-registration screenshot
 pwcli screenshot --filename="$SCENARIO_ARTIFACTS/post-registration.png"
@@ -35,7 +39,10 @@ pwcli screenshot --filename="$SCENARIO_ARTIFACTS/post-registration.png"
 # Step 6: Click Settings in sidebar navigation
 pwcli eval "document.querySelector('[data-testid=nav-button-settings], a[href=\"/settings\"]').click()"
 
-# Step 7: Wait for Settings page to load and GitHub status to resolve
+# Step 6b: Click GitHub Integration tab in settings (default tab is Space Settings)
+pwcli run-code "async page => { await page.waitForSelector('[data-testid=settings-nav-github]', { timeout: 10000 }); await page.click('[data-testid=settings-nav-github]'); }"
+
+# Step 7: Wait for GitHub integration panel to load
 pwcli run-code "async page => { await page.waitForSelector('[data-testid=github-integration]', { timeout: 10000 }); }"
 
 # Step 8: Assert AC1 — Settings page is accessible and shows a Settings heading

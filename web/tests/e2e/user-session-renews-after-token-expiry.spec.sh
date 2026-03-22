@@ -9,7 +9,21 @@ SCENARIO_ARTIFACTS="${E2E_ARTIFACTS_DIR:-.artifacts/playwright-cli}/session-rene
 mkdir -p "$SCENARIO_ARTIFACTS"
 
 # ---------------------------------------------------------------------------
-# Setup: Navigate to login page
+# Setup: Create testuser@example.com with a space (idempotent — handles re-runs gracefully)
+# ---------------------------------------------------------------------------
+
+pwcli open "$E2E_BASE_URL/create-user" --browser=chromium
+pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Test User'); await page.fill('input[name=\"email\"]', 'testuser@example.com'); await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
+pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+SETUP_PATH=$(pwcli eval "window.location.pathname")
+if echo "$SETUP_PATH" | grep -q '"/create-space"'; then
+  pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'Test Space'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+fi
+pwcli close
+
+# ---------------------------------------------------------------------------
+# AC1 — Session persists after access token expiry
 # ---------------------------------------------------------------------------
 
 pwcli open "$E2E_BASE_URL/login" --browser=chromium

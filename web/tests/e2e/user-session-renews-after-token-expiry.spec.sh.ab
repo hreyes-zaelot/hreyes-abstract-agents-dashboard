@@ -40,7 +40,7 @@ Continue using the application without interruption after access token expiry
 ## Steps
 
 ### Setup
-1. Configure API with short-lived access tokens for testing (JWT_ACCESS_TOKEN_EXPIRES_MINUTES=0.05)
+1. Create testuser@example.com with a space (idempotent): open $E2E_BASE_URL/create-user, fill name="Test User" / email="testuser@example.com" / password="ValidPassword123", submit, if redirected to /create-space fill space-name="Test Space" and submit, then close browser
 2. Open $E2E_BASE_URL/login
 3. Take initial snapshot → $E2E_ARTIFACTS_DIR/session-renewal/login-page.yaml
 

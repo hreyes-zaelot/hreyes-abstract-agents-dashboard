@@ -16,6 +16,10 @@ pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQU
 pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
 pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
+# Step 1b: Create the required space to complete onboarding (new users land on /create-space first)
+pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'E2E Test Space'); }"
+pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+
 # Step 2: Setup — create a spec so the list is non-empty
 pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
 pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'E2E Setup Spec'); }"

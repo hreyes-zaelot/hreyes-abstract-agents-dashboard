@@ -69,15 +69,15 @@ pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-form-filled.png"
 
 pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-# AC5: Verify auto-login and redirect to /specs
-SPECS_PATH=$(pwcli eval "window.location.pathname")
-if ! echo "$SPECS_PATH" | grep -q '"/specs"'; then
-  echo "[create-user] FAIL: expected redirect to /specs after account creation, got $SPECS_PATH" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-no-redirect-to-specs.png"
+# AC5: Verify auto-login — new users are redirected to /create-space (first-time space setup)
+CREATE_SPACE_PATH=$(pwcli eval "window.location.pathname")
+if ! echo "$CREATE_SPACE_PATH" | grep -q '"/create-space"'; then
+  echo "[create-user] FAIL: expected redirect to /create-space after account creation, got $CREATE_SPACE_PATH" >&2
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-no-redirect-to-create-space.png"
   pwcli close
   exit 1
 fi
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-redirect-to-specs.png"
+pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-redirect-to-create-space.png"
 
 TOKEN_STORED=$(pwcli eval "document.cookie.includes('specrun-auth-token')")
 if ! echo "$TOKEN_STORED" | grep -qw 'true'; then
@@ -87,11 +87,14 @@ if ! echo "$TOKEN_STORED" | grep -qw 'true'; then
   exit 1
 fi
 
-# Verify specs accessible after auto-login (navigate in same session to preserve cookie)
-pwcli run-code "async page => { await page.goto('${E2E_BASE_URL}/specs'); await page.waitForLoadState('load'); }"
+# Complete space creation to verify full onboarding flow reaches /specs
+pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'E2E Test Space'); }"
+pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+
+# Verify specs accessible after space creation
 AFTER_SPECS=$(pwcli eval "window.location.pathname")
 if ! echo "$AFTER_SPECS" | grep -q '"/specs"'; then
-  echo "[create-user] FAIL: /specs not accessible after account creation, got $AFTER_SPECS" >&2
+  echo "[create-user] FAIL: /specs not accessible after space creation, got $AFTER_SPECS" >&2
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-specs-not-accessible.png"
   pwcli close
   exit 1
@@ -105,7 +108,7 @@ pwcli screenshot --filename="$SCENARIO_ARTIFACTS/specs-accessible-after-create-u
 # Open fresh browser (no cookies) for duplicate email test
 pwcli open "$E2E_BASE_URL/create-user"
 pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Duplicate User'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'testuser@example.com'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
 pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'AnotherPass123'); }"
 pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
