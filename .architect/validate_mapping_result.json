@@ -1,7 +1,5 @@
 {
-  "orphan_ab_files": [
-    "api/migrations/versions/6acdf9813027_create_runs_and_run_specs_tables.ab"
-  ],
-  "checked": 1,
-  "next_step": "translate_ab_to_code"
+  "orphan_ab_files": [],
+  "checked": 0,
+  "next_step": "lint_code"
 }
