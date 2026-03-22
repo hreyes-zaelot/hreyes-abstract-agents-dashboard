@@ -2364,16 +2364,18 @@
       "dependencies": [
         "web/src/api/github/index.ab"
       ],
-      "action": "create",
-      "purpose": "TanStack Query hook for fetching a spec file from a branch"
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching a spec file from a branch",
+      "implementation_file": "web/src/hooks/queries/useSpecBranchFile.ts"
     },
     {
       "file_path": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ab",
       "dependencies": [
         "web/src/hooks/queries/useSpecBranchFile.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for useSpecBranchFile hook"
+      "action": "update",
+      "purpose": "Unit tests for useSpecBranchFile hook",
+      "implementation_file": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts"
     },
     {
       "file_path": "web/tests/e2e/user-imports-spec-from-branch.spec.sh.ab",
@@ -2385,8 +2387,9 @@
         "api/src/api/github_routes.ab",
         "api/src/api/spec_routes.ab"
       ],
-      "action": "create",
-      "purpose": "E2E scenario for importing a spec from an existing GitHub branch"
+      "action": "update",
+      "purpose": "E2E scenario for importing a spec from an existing GitHub branch",
+      "implementation_file": "web/tests/e2e/user-imports-spec-from-branch.spec.sh"
     }
   ]
 }
