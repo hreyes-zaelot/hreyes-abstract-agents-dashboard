@@ -19,7 +19,6 @@ Fields:
   - content: str, required (min_length=1)
   - figma: list[FigmaRef] | None, optional, default None
   - sort: int | None, optional, default None
-  - depends_on: str | None, optional, default None
   - branch_name: str | None, optional, default None
 
 ### Schema: SpecListItemResponse
@@ -54,8 +53,10 @@ None — pure data schemas.
 ## Implementation Notes
 - space_id added to SpecListItemResponse (and by extension SpecDetailResponse)
 - space_id is nullable because existing specs may not have a space assigned
-- No change to CreateSpecRequest — space_id comes from X-Space-Id header, not request body
-- All other behavior unchanged
+- depends_on removed from CreateSpecRequest — it is not set during creation
+- depends_on remains in SpecDetailResponse for display purposes (existing specs may have it)
+- space_id comes from X-Space-Id header, not request body
+- branch_name is optional (str | None, default None) to support "From Scratch" specs
 
 ## Examples
 # SpecListItemResponse(id="...", title="Auth", space_id="770e...", pipeline_status=None, ...)

@@ -1,0 +1,27 @@
+# File: web/src/hooks/queries/useSpecBranchFile.ts
+# Purpose: TanStack Query hook for fetching a spec file from a branch
+# Dependencies: [web/src/api/github/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch a spec file from a specific
+GitHub branch. Only executes when a valid branch name is provided.
+
+## Interface
+
+### Hook: useSpecBranchFile(branchName: string | null)
+Returns: UseQueryResult with SpecFileFromBranch data
+
+## Dependencies
+- web/src/api/github/index.ab — getSpecFileFromBranch API function, SpecFileFromBranch type
+
+## Implementation Notes
+- Uses useQuery with queryKey ['github', 'spec-file', branchName]
+- queryFn calls getSpecFileFromBranch(branchName!)
+- enabled: only when branchName is truthy (Boolean(branchName))
+- Returns the standard useQuery result object
+
+## Examples
+# const { data, isLoading, error } = useSpecBranchFile(selectedBranch)
+# data?.found is boolean indicating if a spec file was found on the branch
+# data?.title, data?.content contain the parsed spec file contents when found
+# data?.figmas contains any figma references found in the spec file

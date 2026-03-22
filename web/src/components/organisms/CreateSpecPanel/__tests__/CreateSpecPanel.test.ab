@@ -3,8 +3,12 @@
 # Dependencies: [web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab]
 
 ## Overview
-Unit tests for the CreateSpecPanel organism component. Updated to cover branch field
-(segmented control, existing branch dropdown, new branch input) and depends-on dropdown.
+Unit tests for the CreateSpecPanel organism component. Covers mode selector visibility,
+From Branch mode (branch dropdown, spec file detection, preview, auto-population),
+From Scratch mode (manual entry), and form submission payloads for both modes.
+
+## Implementation Notes
+- InputField does not accept a custom `data-testid` prop — it generates its own testid as `input-field-${name}` on the wrapper div.
 
 ## Test Cases
 
@@ -23,48 +27,65 @@ Unit tests for the CreateSpecPanel organism component. Updated to cover branch f
   - When: The DOM is inspected
   - Then: A row with label "Space" and value "My Project" is visible (data-testid="create-spec-space-name")
 
-- Test: Renders branch section when GitHub is connected
+- Test: Mode selector shown when GitHub is connected with selected repository
   - Given: CreateSpecPanel with isOpen={true}, useGitHubConnection returns isConnected=true with selectedRepository
   - When: The DOM is inspected
-  - Then: Branch section (data-testid="create-spec-branch-section") is visible with SegmentedControl
+  - Then: SegmentedControl (data-testid="create-spec-mode-selector") is visible with 'From Scratch' and 'From Branch' options
 
-## Implementation Notes
-- InputField does not accept a custom `data-testid` prop — it generates its own testid as `input-field-${name}` on the wrapper div. When testing for the "new branch" input field (name="branch_name"), use `getByTestId('input-field-branch_name')`, not `getByTestId('create-spec-branch-input')`.
-
-- Test: Branch section not visible when GitHub is not connected
+- Test: Mode selector hidden when GitHub is not connected
   - Given: CreateSpecPanel with isOpen={true}, useGitHubConnection returns isConnected=false
   - When: The DOM is inspected
-  - Then: Branch section is NOT visible
+  - Then: Mode selector (data-testid="create-spec-mode-selector") is NOT visible
 
-- Test: Segmented control toggles between existing and new branch modes
-  - Given: CreateSpecPanel with branch section visible
-  - When: "New branch name" segment is clicked
-  - Then: A text input appears (data-testid="create-spec-branch-input") and the dropdown is hidden
+- Test: Defaults to From Scratch mode
+  - Given: CreateSpecPanel with isOpen={true}, GitHub connected
+  - When: The DOM is inspected
+  - Then: 'From Scratch' segment is active, no branch dropdown is shown
 
-- Test: Existing branch mode shows searchable dropdown
-  - Given: CreateSpecPanel with branch section visible and useBranches returning ["main", "develop"]
-  - When: The branch dropdown is opened
-  - Then: Options "main" and "develop" are visible
+- Test: Switching to From Branch mode shows branch dropdown
+  - Given: CreateSpecPanel with isOpen={true}, GitHub connected, useBranches returning ["main", "develop"]
+  - When: 'From Branch' segment is clicked
+  - Then: Branch section (data-testid="create-spec-branch-section") appears with searchable branch dropdown
 
-- Test: Renders depends-on dropdown with all specs
-  - Given: CreateSpecPanel with isOpen={true}, allSpecs=[{id:'sp-01',title:'Auth Flow'},{id:'sp-02',title:'Dashboard'}]
-  - When: The depends-on dropdown is opened
-  - Then: Options "Auth Flow" and "Dashboard" are visible
+- Test: Selecting a branch triggers spec file detection
+  - Given: CreateSpecPanel in From Branch mode with branches available
+  - When: Branch "develop" is selected from the dropdown
+  - Then: useSpecBranchFile is called with "develop", loading indicator appears
+
+- Test: Spec file found — shows file path and auto-populates fields
+  - Given: CreateSpecPanel in From Branch mode, branch selected, useSpecBranchFile returns data with frontmatter title="Auth Flow", body content, and figmas
+  - When: The spec file data loads
+  - Then: File path label is visible (data-testid="create-spec-branch-file-found"), Title field populated with "Auth Flow", Content populated with body text, Figma entries populated
+
+- Test: Auto-populated fields are editable
+  - Given: CreateSpecPanel with auto-populated Title from spec file
+  - When: The Title field is edited by the user
+  - Then: The Title field value updates to the new user input
+
+- Test: Spec file not found — shows muted message and disables Create
+  - Given: CreateSpecPanel in From Branch mode, branch selected, useSpecBranchFile returns no data (not loading)
+  - When: The DOM is inspected
+  - Then: Muted message "No spec file found on this branch..." is visible (data-testid="create-spec-branch-file-not-found"), Create button is disabled
+
+- Test: From Scratch mode has no branch dropdown
+  - Given: CreateSpecPanel in From Scratch mode
+  - When: The DOM is inspected
+  - Then: No branch section (data-testid="create-spec-branch-section") is present
 
 - Test: Calls onClose when Cancel is clicked
   - Given: CreateSpecPanel with isOpen={true}, spaceName="Test Space", and onClose mock
   - When: The Cancel button is clicked
   - Then: onClose is called once
 
-- Test: Submits form with title, content, branch_name, and depends_on
-  - Given: CreateSpecPanel with isOpen={true}, title "Auth Flow" typed, content entered, existing branch "main" selected, depends_on "sp-01" selected
+- Test: Submits From Branch payload with branch_name
+  - Given: CreateSpecPanel in From Branch mode, branch "develop" selected, spec file found, title "Auth Flow" typed, content entered
   - When: The Create button is clicked
-  - Then: useCreateSpec.mutate is called with { title: "Auth Flow", content: "...", branch_name: "main", depends_on: "sp-01" }
+  - Then: useCreateSpec.mutate is called with { title: "Auth Flow", content: "...", branch_name: "develop", figmas: ... }
 
-- Test: Submits with null branch_name when no branch selected
-  - Given: CreateSpecPanel with isOpen={true}, title and content filled, no branch selected
+- Test: Submits From Scratch payload without branch_name
+  - Given: CreateSpecPanel in From Scratch mode, title and content filled
   - When: The Create button is clicked
-  - Then: useCreateSpec.mutate is called with branch_name: null
+  - Then: useCreateSpec.mutate is called with { title: "...", content: "...", figmas: ... } — no branch_name field
 
 - Test: Disables Create button while mutation is pending
   - Given: CreateSpecPanel with isOpen={true} and useCreateSpec returning isPending=true
@@ -94,7 +115,7 @@ Unit tests for the CreateSpecPanel organism component. Updated to cover branch f
 - Test: Resets form and closes on successful creation
   - Given: CreateSpecPanel with form filled out, mutation succeeds
   - When: The mutation onSuccess callback fires
-  - Then: Form fields are reset to empty (including branch and depends-on), onClose is called
+  - Then: Form fields are reset to empty (including branch selection and mode), onClose is called
 
 ## Test Framework
 Vitest + React Testing Library
@@ -103,6 +124,7 @@ Vitest + React Testing Library
 - Mock useCreateSpec hook with vi.mock()
 - Mock useGitHubConnection hook to control connected/disconnected state
 - Mock useBranches hook to return controlled branch list
+- Mock useSpecBranchFile hook to control spec file detection states (loading, found, not found)
 - Mock MarkdownEditor if needed to simplify content interaction in tests
 - Mock Dropdown and SegmentedControl components or render fully
 - Use userEvent for typing and clicking

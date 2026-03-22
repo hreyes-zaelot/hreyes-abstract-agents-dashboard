@@ -1,0 +1,70 @@
+# File: web/tests/e2e/user-imports-spec-from-branch.spec.sh.ab
+# Purpose: E2E scenario for importing a spec from an existing GitHub branch
+# Dependencies: [web/src/app/(app)/specs/page.ab, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab, web/src/hooks/queries/useSpecBranchFile.ab, web/src/hooks/queries/useBranches.ab, api/src/api/github_routes.ab, api/src/api/spec_routes.ab]
+
+## Overview
+Business scenario: an authenticated user with GitHub connected imports a spec from an existing
+GitHub branch into the dashboard. The Create panel's mode selector allows choosing "From Branch"
+which presents a branch dropdown, fetches the spec file from the selected branch, previews it,
+and auto-populates the Title and Content fields for creation.
+
+## Covers
+web/src/app/(app)/specs/page.tsx, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx, web/src/hooks/queries/useSpecBranchFile.ts, web/src/hooks/queries/useBranches.ts, api/src/api/github_routes.py, api/src/api/spec_routes.py
+
+## Business Actor
+Authenticated user with GitHub connected and a repository selected
+
+## Business Goal
+Import a spec from an existing GitHub branch into the dashboard
+
+## Business Scenarios
+- Scenario A (requires GitHub OAuth — not E2E testable): User navigates to /specs, clicks Create, sees mode selector, selects "From Branch", selects branch from dropdown, sees loading indicator, sees spec file preview with markdown content and file path label, Title and Content auto-populated, edits Title, clicks Create, new spec card appears
+- Scenario B (requires GitHub OAuth — not E2E testable): User selects a branch without a spec file, sees "No spec file found" message, Create button disabled
+- Scenario C (E2E testable without GitHub): Without GitHub connected, mode selector not shown, only From Scratch mode available
+
+## Actor Variants
+- User with GitHub connected and repository selected (requires OAuth — not achievable in E2E environment)
+- User without GitHub connected (falls back to From Scratch only)
+
+## Outcome Branches
+- Branch A -> Spec imported successfully from branch: panel closes, new spec card appears with imported content
+- Branch B -> No spec file on branch: user informed with "No spec file found" message, Create button disabled
+- Branch C -> No GitHub: mode selector absent, only From Scratch fields available
+
+## Business Boundaries
+- GitHub OAuth required for From Branch mode
+- Branch must contain a .spec file matching naming convention
+- Without GitHub, only From Scratch mode is available
+- Mode selector only rendered when GitHub connection is active
+
+## Acceptance Criteria
+- AC1: Mode selector shows "From Branch" and "From Scratch" when GitHub connected
+- AC2: Branch dropdown populated with repository branches
+- AC3: Loading indicator shown while fetching spec file
+- AC4: Spec file preview shows rendered markdown content and file path
+- AC5: Title and Content auto-populated from spec file
+- AC6: Edited title is used when creating the spec
+- AC7: New spec card appears in list after creation
+- AC8: "No spec file found" message shown for branches without .spec files
+- AC9: Create button disabled when no spec file found
+- AC10: Mode selector not shown when GitHub not connected
+
+## Steps
+Note: Scenarios A and B require GitHub OAuth which is not possible in the E2E environment.
+Only Scenario C (no GitHub) is tested below. Scenarios A and B coverage is provided by unit tests.
+
+1. Generate unique email: UNIQUE_EMAIL="importbranch_$(date +%s)@example.com"
+2. Open $E2E_BASE_URL/create-user --browser=chromium
+3. Fill registration form: pwcli run-code fills name "Import Branch User", email $UNIQUE_EMAIL, password "ValidPassword123"
+4. Submit registration and wait for auto-login: click create-user-submit-button, wait for networkidle
+5. Assert redirect to /specs: pwcli eval "window.location.pathname" should include "/specs"
+6. Navigate to $E2E_BASE_URL/specs
+7. Click Create button: click specs-create-button, wait for create-spec-panel visible
+8. Assert AC10: Mode selector not visible (no GitHub connected) — use grep -qw 'false' on eval "!!document.querySelector('[data-testid=create-spec-mode-selector]')"
+9. Assert From Scratch fields visible: title input and markdown editor are present
+10. Close panel
+11. Take screenshot: $SCENARIO_ARTIFACTS/no-github-fallback.png
+12. Close the browser
+
+## Artifacts
+All written to $E2E_ARTIFACTS_DIR/import-spec-from-branch/ with explicit filenames.

@@ -24,7 +24,8 @@ switching spaces triggers a data refetch.
 - data-testid="specs-page"
 
 ### State Management
-- selectedSpecId, detailSpecId, isCreatePanelOpen (unchanged)
+- detailSpecId (string | null) — tracks which spec's detail panel is open, set when user clicks a Spec ID link
+- isCreatePanelOpen (boolean) — tracks whether the Create panel is open
 
 ### Data Fetching
 - Read activeSpace from useSpaceStore
@@ -39,11 +40,15 @@ switching spaces triggers a data refetch.
 - Unchanged from previous version
 
 ### Handler Mapping
-- Unchanged
+- onCreateClick: sets isCreatePanelOpen to true
+- onCreatePanelClose: sets isCreatePanelOpen to false
+- onDetailOpen(specId): sets detailSpecId to open the detail panel
+- onDetailClose: sets detailSpecId to null
 
 ### Panel Rendering
 - CreateSpecPanel: spaceName={activeSpace?.name ?? ""} (passes current space name)
-- All other props unchanged
+- SpecDetailPanel: opened when detailSpecId is set
+- SpecsList: receives specs data, pipeline data, onDetailOpen callback — no onCardClick for selection
 
 ## Examples
 - SpecsPage with active space "Acme Corp"

@@ -1,12 +1,14 @@
 # File: web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab
-# Purpose: Create spec form panel with title, branch selection, depends-on, and markdown editor
-# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/molecules/InputField/InputField.ab, web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab, web/src/components/atoms/Button/Button.ab, web/src/hooks/mutations/useCreateSpec.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/molecules/Dropdown/Dropdown.ab, web/src/components/atoms/SegmentedControl/SegmentedControl.ab, web/src/hooks/queries/useBranches.ab, web/src/hooks/queries/useGitHubConnection.ab]
+# Purpose: Create spec form panel with mode selector for From Branch or From Scratch creation
+# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/molecules/InputField/InputField.ab, web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab, web/src/components/atoms/Button/Button.ab, web/src/hooks/mutations/useCreateSpec.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/molecules/Dropdown/Dropdown.ab, web/src/components/atoms/SegmentedControl/SegmentedControl.ab, web/src/hooks/queries/useBranches.ab, web/src/hooks/queries/useGitHubConnection.ab, web/src/hooks/queries/useSpecBranchFile.ab]
 
 ## Overview
 An organism that provides a form for creating a new spec. Renders inside a SidePanel
-with half-width variant. Contains a read-only space context row, title input, branch field
-with mode toggle, depends-on dropdown, markdown editor for content, figma section, and action
-buttons. Uses the useCreateSpec mutation hook. Client component.
+with half-width variant. Supports two creation modes: 'From Branch' (detects and imports
+a .spec file from a GitHub branch) and 'From Scratch' (manual entry). The mode selector
+is only shown when GitHub is connected with a selected repository. Contains a read-only
+space context row, mode-dependent form fields, figma section, and action buttons.
+Uses the useCreateSpec mutation hook. Client component.
 
 ## Interface
 
@@ -14,7 +16,6 @@ buttons. Uses the useCreateSpec mutation hook. Client component.
   - isOpen: boolean — controls panel visibility
   - onClose: () => void — called when the panel should close
   - spaceName: string — name of the current space, displayed read-only
-  - allSpecs?: Array<{ id: string, title: string }> — list of all known specs for the depends-on dropdown
 
 ### Named Exports
   - CreateSpecPanel
@@ -22,15 +23,16 @@ buttons. Uses the useCreateSpec mutation hook. Client component.
 
 ## Dependencies
 - web/src/components/molecules/SidePanel/SidePanel.ab — use SidePanel wrapper with variant='half'
-- web/src/components/molecules/InputField/InputField.ab — use InputField for title and new branch name fields
+- web/src/components/molecules/InputField/InputField.ab — use InputField for title field
 - web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab — use MarkdownEditor for the spec content field
 - web/src/components/atoms/Button/Button.ab — use Button for Cancel and Create actions
 - web/src/hooks/mutations/useCreateSpec.ab — useCreateSpec hook for the mutation
 - web/src/components/atoms/Typography/Body.ab — for space context label and field labels
-- web/src/components/molecules/Dropdown/Dropdown.ab — use Dropdown for branch and depends-on selection
-- web/src/components/atoms/SegmentedControl/SegmentedControl.ab — use SegmentedControl for branch mode toggle
+- web/src/components/molecules/Dropdown/Dropdown.ab — use Dropdown for branch selection
+- web/src/components/atoms/SegmentedControl/SegmentedControl.ab — use SegmentedControl for mode toggle
 - web/src/hooks/queries/useBranches.ab — useBranches hook for fetching branch list
 - web/src/hooks/queries/useGitHubConnection.ab — useGitHubConnection hook for checking GitHub status
+- web/src/hooks/queries/useSpecBranchFile.ab — useSpecBranchFile hook for detecting .spec file on a branch
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
@@ -38,7 +40,7 @@ buttons. Uses the useCreateSpec mutation hook. Client component.
 - `data-testid="create-spec-panel"`
 
 ### Hook Ordering
-- All hooks (useState for title, content, figmaEntries, branchMode, branchName, dependsOn, useCreateSpec, useGitHubConnection, useBranches) must be called before any conditional return
+- All hooks (useState for title, content, figmaEntries, creationMode, selectedBranch, useCreateSpec, useGitHubConnection, useBranches, useSpecBranchFile) must be called before any conditional return
 
 ### Panel Control
 - SidePanel isOpen = isOpen prop
@@ -53,47 +55,60 @@ buttons. Uses the useCreateSpec mutation hook. Client component.
 - `data-testid="create-spec-space-name"`
 - Margin bottom: `--spacing-4` (16px)
 
-### Form Fields
+### Mode Selector
+- data-testid="create-spec-mode-selector"
+- Only shown when useGitHubConnection reports isConnected=true with a selectedRepository
+- When not connected: mode selector is hidden, panel behaves as 'From Scratch' only
+- SegmentedControl with two options:
+  - { value: 'from-scratch', label: 'From Scratch' }
+  - { value: 'from-branch', label: 'From Branch' }
+- value: creationMode state (default 'from-scratch')
+- onChange: sets creationMode
+- Margin bottom: `--spacing-4` (16px)
+
+### From Branch Mode (creationMode === 'from-branch')
+- data-testid="create-spec-branch-section"
+
+#### Branch Dropdown
+- Searchable Dropdown labeled "Branch" populated by useBranches hook data
+- options: branches.map(name => ({value: name, label: name}))
+- value: selectedBranch state
+- onChange: sets selectedBranch, triggers useSpecBranchFile
+- placeholder: "Select branch..."
+- data-testid="create-spec-branch-dropdown"
+
+#### Spec File Detection
+- Uses useSpecBranchFile(selectedBranch) hook — enabled when selectedBranch is truthy
+- While loading: show a loading indicator below the branch dropdown
+- data-testid="create-spec-branch-file-loading"
+
+#### When spec file is found (useSpecBranchFile returns data):
+- data-testid="create-spec-branch-file-found"
+- Show file path label (e.g., "Found: docs/spec.md") above a markdown preview of the file content
+- Auto-populate form fields from file data:
+  - Title: from frontmatter title field
+  - Content: from markdown body text
+  - Figma entries: from frontmatter figmas field (if present)
+- All auto-populated fields remain editable by the user
+- Margin top: `--spacing-4` (16px)
+
+#### When spec file is NOT found (useSpecBranchFile returns no data, not loading):
+- data-testid="create-spec-branch-file-not-found"
+- Show muted message: "No spec file found on this branch. You can still create a spec manually by switching to 'From Scratch' mode."
+- Text color: `--color-neutral-400`
+- Create button is disabled in this state
+
+### From Scratch Mode (creationMode === 'from-scratch')
+- No branch dropdown, no spec file detection
+
+### Form Fields (shown in both modes, populated differently)
 
 1. **Title Field**: use InputField molecule
    - name="title", label="Title", type="text"
    - value and onChange bound to local state
    - data-testid="create-spec-title"
 
-2. **Branch Field** (only shown when GitHub is connected with a selected repository):
-   - data-testid="create-spec-branch-section"
-   - Label: "Branch" wrapped in `<div style={{ color: 'var(--color-neutral-700)', display: 'block', marginBottom: '8px' }}>` containing `<Body weight="medium">` (Body does not accept style prop)
-   - SegmentedControl to toggle between 'existing' and 'new' modes:
-     - options: [{value:'existing', label:'Existing branch'}, {value:'new', label:'New branch name'}]
-     - value: branchMode state (default 'existing')
-     - onChange: sets branchMode
-   - When branchMode is 'existing':
-     - Render Dropdown (searchable) populated by useBranches hook data
-     - options: branches.map(name => ({value: name, label: name}))
-     - value: branchName state
-     - onChange: sets branchName
-     - placeholder: "Select branch..."
-     - data-testid="create-spec-branch-dropdown"
-   - When branchMode is 'new':
-     - Render InputField for free-text entry
-     - name="branch_name", label="", placeholder="Enter branch name..."
-     - value and onChange bound to branchName state
-     - data-testid="create-spec-branch-input"
-   - Both modes write to the same branchName state field
-   - Margin top: `--spacing-4` (16px)
-
-3. **Depends-On Field**:
-   - data-testid="create-spec-depends-on"
-   - Render Dropdown (searchable) listing all known specs from allSpecs prop
-   - options: allSpecs.map(s => ({value: s.id, label: s.title}))
-   - value: dependsOn state (string | null)
-   - onChange: sets dependsOn
-   - placeholder: "Select dependency (optional)..."
-   - label: "Depends On"
-   - Optional field — can be cleared
-   - Margin top: `--spacing-4` (16px)
-
-4. **Content Field**: use MarkdownEditor molecule
+2. **Content Field**: use MarkdownEditor molecule
    - label="Spec"
    - value and onChange bound to local content state
    - data-testid="create-spec-content" on the wrapper
@@ -116,7 +131,7 @@ buttons. Uses the useCreateSpec mutation hook. Client component.
 - Each row contains:
   - InputField for Name — name="figma-name", label="Name", data-testid="figma-entry-name-{id}"
   - InputField for Link — name="figma-url", label="Link", data-testid="figma-entry-url-{id}"
-  - Remove button (×) — data-testid="figma-entry-remove-{id}", on click filters the entry out by id
+  - Remove button (x) — data-testid="figma-entry-remove-{id}", on click filters the entry out by id
 - Layout per row: horizontal flex, gap `--spacing-3` (12px), items end
 - Vertical gap between rows: `--spacing-3` (12px)
 
@@ -126,12 +141,15 @@ buttons. Uses the useCreateSpec mutation hook. Client component.
 - **Cancel**: Button with variant="secondary", onClick calls onClose. data-testid="create-spec-cancel"
 - **Create**: Button with variant="primary", type="submit". data-testid="create-spec-submit"
   - Disabled when useCreateSpec isPending is true, or when title is empty, or when content is empty, or when any figma entry has an empty name or empty url
+  - In From Branch mode: also disabled when spec file is not found (no data from useSpecBranchFile)
   - Shows loading state when isPending
 
 ### Form Submission
 - Form element wraps the fields and buttons with onSubmit handler
-- onSubmit calls preventDefault, then calls useCreateSpec.mutate with { title, content, branch_name: branchName || null, depends_on: dependsOn || null, figma: figmaEntries.length > 0 ? figmaEntries.map(e => ({ name: e.name, url: e.url })) : null }
-- On mutation success: reset title, content, figmaEntries, branchName, dependsOn state, call onClose
+- onSubmit calls preventDefault, then calls useCreateSpec.mutate with payload:
+  - From Branch mode: { title, content, branch_name: selectedBranch, figmas: figmaEntries.length > 0 ? figmaEntries.map(e => ({ name: e.name, url: e.url })) : null }
+  - From Scratch mode: { title, content, figmas: figmaEntries.length > 0 ? figmaEntries.map(e => ({ name: e.name, url: e.url })) : null }
+- On mutation success: reset title, content, figmaEntries, selectedBranch, creationMode state, call onClose
 - On mutation error: display error message below the form fields
 
 ### Error Display

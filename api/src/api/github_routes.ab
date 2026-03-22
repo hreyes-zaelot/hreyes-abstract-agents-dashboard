@@ -54,7 +54,18 @@ URL prefix: /github
 ### Endpoint: GET /specs/<spec_id>/commits
   - Requires github_access_token on User
   - Reads selected_repository from Space (via X-Space-Id header)
-  - Looks up spec, gets branch_name, calls github_service.get_branch_commits
+  - Accepts optional query parameter: parent_branch (string)
+  - Looks up spec, gets branch_name, calls github_service.get_branch_commits with parent_branch parameter
+
+### Endpoint: GET /branches/<branch_name>/spec-file
+  - JWT-protected
+  - Reads space_id from X-Space-Id header
+  - Looks up Space's selected_repository via space_repository
+  - If no repository selected, returns HTTP 404
+  - Parses owner and repo from selected_repository (format: "owner/repo")
+  - Calls github_service.get_spec_file_from_branch(owner, repo, branch_name, token)
+  - Returns HTTP 200 with spec file data if found (serialized as SpecFileResponse)
+  - Returns HTTP 200 with { "found": false } if spec file not found on branch
 
 ### Endpoint: GET /branches
   - Requires github_access_token on User
@@ -79,3 +90,5 @@ URL prefix: /github
 ## Examples
 # PUT /api/github/repository with X-Space-Id header -> updates Space.selected_repository
 # GET /api/github/status with X-Space-Id header -> includes Space.selected_repository
+# GET /api/github/branches/spec%2FSP-01-auth-flow/spec-file with X-Space-Id header -> returns spec file content from branch
+# GET /api/github/specs/SP-01/commits?parent_branch=main -> returns only diverging commits

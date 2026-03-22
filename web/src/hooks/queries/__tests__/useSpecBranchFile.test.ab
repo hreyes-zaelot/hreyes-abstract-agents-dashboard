@@ -1,0 +1,42 @@
+# File: web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts
+# Purpose: Unit tests for useSpecBranchFile hook
+# Dependencies: [web/src/hooks/queries/useSpecBranchFile.ab]
+
+## Overview
+Unit tests for the useSpecBranchFile hook. Validates query enable/disable logic,
+successful data fetching, not-found responses, and error handling.
+
+## Test Cases
+
+- Test: Disabled when branchName is null
+  - Given: branchName is null
+  - When: The hook is rendered
+  - Then: The query does not execute, isLoading is false, data is undefined
+
+- Test: Disabled when branchName is empty string
+  - Given: branchName is ""
+  - When: The hook is rendered
+  - Then: The query does not execute, isLoading is false, data is undefined
+
+- Test: Fetches and returns spec file data on valid branch
+  - Given: branchName is "feature/auth-flow" and the API returns { found: true, file_path: "specs/auth-flow.md", title: "Auth Flow", content: "As a user...", figmas: [{ name: "Login", url: "https://figma.com/..." }] }
+  - When: The query resolves
+  - Then: data.found is true, data.title is "Auth Flow", data.content is "As a user...", data.figmas has length 1
+
+- Test: Returns found=false when no spec file exists
+  - Given: branchName is "chore/cleanup" and the API returns { found: false, file_path: null, title: null, content: null, figmas: null }
+  - When: The query resolves
+  - Then: data.found is false, data.file_path is null, data.title is null, data.content is null
+
+- Test: Handles error state
+  - Given: branchName is "feature/broken" and the API returns an error
+  - When: The query rejects
+  - Then: error is truthy, data is undefined
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use renderHook from @testing-library/react with a QueryClientProvider wrapper
+- Mock the getSpecFileFromBranch API function to control responses
+- Each test provides controlled mock return data matching the SpecFileFromBranch type

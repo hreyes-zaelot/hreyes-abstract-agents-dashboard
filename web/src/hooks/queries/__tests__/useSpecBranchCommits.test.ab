@@ -4,7 +4,7 @@
 
 ## Overview
 Unit tests for the useSpecBranchCommits hook. Validates query behavior, enable/disable logic,
-loading state, error handling, and correct data shape with updated summary format.
+loading state, error handling, correct data shape with updated summary format, and parentBranch support.
 
 ## Test Cases
 
@@ -38,10 +38,25 @@ loading state, error handling, and correct data shape with updated summary forma
   - When: The query resolves
   - Then: data.summary.pipeline_complete is false, data.summary.total_tokens is null, data.summary.tokens_by_skill is null
 
+- Test: Passes parentBranch parameter to API call
+  - Given: specId is "sp-01" and parentBranch is "main"
+  - When: The query resolves
+  - Then: getSpecBranchCommits was called with ("sp-01", { parent_branch: "main" })
+
+- Test: Query key includes parentBranch
+  - Given: specId is "sp-01" and parentBranch is "main"
+  - When: The hook is rendered
+  - Then: The query key is ['github', 'commits', 'sp-01', 'main']
+
+- Test: Backward compatibility when parentBranch is undefined
+  - Given: specId is "sp-01" and parentBranch is not provided
+  - When: The query resolves
+  - Then: getSpecBranchCommits was called with ("sp-01") without a second argument, query key is ['github', 'commits', 'sp-01', undefined]
+
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - Use renderHook from @testing-library/react with a QueryClientProvider wrapper
 - Mock the getSpecBranchCommits API function to control responses
-- Each test provides controlled mock return data matching the new BranchCommitsResponse shape
+- Each test provides controlled mock return data matching the BranchCommitsResponse shape

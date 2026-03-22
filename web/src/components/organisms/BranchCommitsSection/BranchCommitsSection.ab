@@ -6,6 +6,7 @@
 A data-fetching organism that displays branch commits with pipeline metrics for a spec.
 Fetches commit data via the useSpecBranchCommits hook and renders a metrics summary bar
 followed by a timeline of commit rows. Handles loading, error, and success states.
+Accepts an optional parentBranch prop to scope commit data to a specific parent branch.
 Light theme. Uses the new response shape with tokens_by_skill and pipeline_complete.
 Client component.
 
@@ -16,6 +17,7 @@ Client component.
 ```
 interface BranchCommitsSectionProps {
   specId: string
+  parentBranch?: string | undefined
 }
 ```
 
@@ -31,7 +33,7 @@ interface BranchCommitsSectionProps {
 - data-testid="branch-commits-section"
 
 ### Data Fetching
-- Uses useSpecBranchCommits(specId) hook
+- Uses useSpecBranchCommits(specId, parentBranch) hook
 - Destructures: data, isLoading, error, refetch
 
 ### Section Heading
@@ -68,4 +70,5 @@ interface BranchCommitsSectionProps {
 ## Examples
 ```
 <BranchCommitsSection specId="sp-01" />
+<BranchCommitsSection specId="sp-02" parentBranch="spec/sp-01-auth-flow" />
 ```

@@ -6,6 +6,7 @@
 A container organism that renders a CSS Grid table of SpecCard components from two sources:
 paginated DB specs with infinite scroll, followed by folder-only specs as a flat list.
 The table has a sticky header row with columns matching SpecCard grid layout.
+The list is a pure display container with no selection state.
 Light theme. Client component.
 
 ## Interface
@@ -13,8 +14,6 @@ Light theme. Client component.
 ### Props
   - specs: MergedSpecListItem[][] — paginated pages of DB specs (from useMergedSpecs)
   - folderOnlySpecs: MergedSpecListItem[] — folder-only specs to render below DB specs
-  - selectedSpecId: string | null — ID of the currently selected spec
-  - onCardClick: (specId: string) => void — card body click handler (selection)
   - onIdClick: (specId: string) => void — spec ID click handler (detail panel)
   - hasNextPage: boolean — whether more DB pages are available
   - isFetchingNextPage: boolean — whether the next DB page is currently loading
@@ -55,7 +54,7 @@ Light theme. Client component.
 #### Section 1: DB Specs (Paginated)
 - Flattens the specs pages array (MergedSpecListItem[][]) into a single array for rendering
 - Renders one SpecCard per spec in the flattened list
-- Each SpecCard receives: spec, isSelected (spec.id === selectedSpecId), onCardClick, onIdClick, pipelineData={pipelineDataMap?.[spec.id]}
+- Each SpecCard receives: spec, onIdClick, pipelineData={pipelineDataMap?.[spec.id]}
 - Key prop on each SpecCard: spec.id
 
 #### Infinite Scroll (applies only to DB specs section)
@@ -68,7 +67,7 @@ Light theme. Client component.
 - Rendered AFTER the sentinel element
 - Renders each MergedSpecListItem in folderOnlySpecs via SpecCard
 - No pagination, no sentinel for this section
-- Each SpecCard receives same props pattern: spec, isSelected (always false), onCardClick, onIdClick, pipelineData=undefined
+- Each SpecCard receives: spec, onIdClick, pipelineData=undefined
 - Key prop on each SpecCard: spec.id
 - If folderOnlySpecs is empty, nothing is rendered in this section
 
@@ -79,6 +78,3 @@ Light theme. Client component.
 ### Empty State
 - When both the flattened DB specs array AND folderOnlySpecs are empty, shows a message like "No specs yet"
 - data-testid="specs-list-empty"
-
-### Row Hover States
-- Row hover states span the full row width (handled in SpecCard)

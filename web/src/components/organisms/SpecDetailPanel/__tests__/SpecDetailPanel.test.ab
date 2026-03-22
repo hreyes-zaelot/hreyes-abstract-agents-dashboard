@@ -48,6 +48,21 @@ layout with light theme, Pending metric state, and proper contrast.
   - When: The panel content is inspected
   - Then: Text uses dark neutral colors, backgrounds are white/light
 
+- Test: Derives parent branch from -from- suffix in branch_name
+  - Given: SpecDetailPanel with a loaded spec with branch_name="spec/sp-02-dashboard-from-sp-01-auth-flow" and depends_on="sp-01"
+  - When: BranchCommitsSection is rendered
+  - Then: BranchCommitsSection receives parentBranch derived from the depends_on spec's branch (or 'main' as fallback)
+
+- Test: Uses default branch as parent when no -from- suffix
+  - Given: SpecDetailPanel with a loaded spec with branch_name="spec/sp-01-auth-flow" (no -from- suffix)
+  - When: BranchCommitsSection is rendered
+  - Then: BranchCommitsSection receives parentBranch="main" (repository default branch)
+
+- Test: Does not pass parentBranch when branch_name is null
+  - Given: SpecDetailPanel with a loaded spec with branch_name=null
+  - When: The panel is inspected
+  - Then: BranchCommitsSection is not rendered, no parentBranch is computed
+
 ## Test Framework
 Vitest + React Testing Library
 

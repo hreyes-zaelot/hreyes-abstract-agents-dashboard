@@ -4,6 +4,7 @@
 
 ## Overview
 Integration tests for spec API endpoints. Updated to include space scoping via X-Space-Id header.
+Spec creation no longer writes .spec files to disk. depends_on is not accepted during creation.
 
 ## Test Cases
 
@@ -13,11 +14,26 @@ Integration tests for spec API endpoints. Updated to include space scoping via X
   - Then: Response is 201, body contains id, title, content, space_id matching the header, branch_name (null), pipeline_status (null), iteration_count (0), inner_steps_count (0), cost (0.0)
 
 - Test: POST /api/specs with branch_name creates spec with branch
-  - Same as before but now includes X-Space-Id header
-  - Then: Response body contains branch_name and space_id
+  - Given: Authenticated client, Space exists, X-Space-Id header set
+  - When: POST /api/specs with {"title": "Auth", "content": "...", "branch_name": "spec/SP-01-auth-flow"}
+  - Then: Response is 201, body contains branch_name="spec/SP-01-auth-flow" and space_id
 
 - Test: POST /api/specs without branch_name defaults to null
-  - Unchanged but with X-Space-Id header
+  - Given: Authenticated client, Space exists, X-Space-Id header set
+  - When: POST /api/specs with {"title": "From Scratch Spec", "content": "..."} (no branch_name)
+  - Then: Response is 201, branch_name is null (From Scratch spec)
+
+- Test: POST /api/specs does not write .spec file to disk
+  - Given: Authenticated client, Space exists, X-Space-Id header set
+  - When: POST /api/specs with valid data
+  - Then: Response is 201, no .spec file is written to specs_dir
+  - Verify: specs_dir does not contain any new files after creation
+
+- Test: POST /api/specs does not accept depends_on
+  - Given: Authenticated client, Space exists, X-Space-Id header set
+  - When: POST /api/specs with {"title": "Auth", "content": "...", "depends_on": "some-id"}
+  - Then: Response is 201, but depends_on is not set on the created spec (field is ignored or rejected)
+  - Verify: the returned spec detail has depends_on as null
 
 - Test: POST /api/specs without auth returns 401
   - Unchanged
@@ -45,12 +61,6 @@ Integration tests for spec API endpoints. Updated to include space scoping via X
 - Test: POST /api/specs with figma validation rejects empty url
   - Unchanged
 
-- Test: Creating a spec writes a .spec file to specs_dir
-  - Unchanged but with X-Space-Id header
-
-- Test: Creating a spec succeeds even when specs_dir is not writable
-  - Unchanged
-
 - Test: Spec scoping — creating spec in Space A is not visible when querying Space B
   - Given: Authenticated client, Space A and Space B both with user as member
   - When: POST /api/specs with X-Space-Id=SpaceA creates a spec
@@ -74,5 +84,8 @@ Pytest with Flask test client
 ## Notes
 - Test fixtures now create a Space and include X-Space-Id header in requests
 - For space scoping tests: create two spaces, add user as member of both, verify isolation
-- All previous notes about YAML frontmatter, folder specs, completed specs still apply
+- File-writing assertions have been REMOVED — spec creation no longer writes .spec files
+- The "Creating a spec writes a .spec file" and "Creating a spec succeeds even when specs_dir is not writable" tests have been REPLACED by the "does not write .spec file to disk" test
+- depends_on is not accepted in CreateSpecRequest; verify it is ignored if sent
+- branch_name can be optionally set during creation (for "From Branch" specs) or omitted (for "From Scratch" specs)
 - Use SQLAlchemy 2.x API for database assertions

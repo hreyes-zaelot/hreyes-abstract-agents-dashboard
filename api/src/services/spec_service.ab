@@ -1,18 +1,26 @@
 # File: api/src/services/spec_service.ab
-# Purpose: Business logic for spec operations including file creation
-# Dependencies: [api/src/repositories/spec_repository.ab, api/src/schemas/spec.ab, api/src/core/errors.ab, api/src/core/config.ab]
+# Purpose: Business logic for spec operations including DB record creation
+# Dependencies: [api/src/repositories/spec_repository.ab, api/src/schemas/spec.ab, api/src/core/errors.ab]
 
 ## Overview
 Contains business logic for spec CRUD operations. Delegates data access to the
 spec repository, validates business rules, constructs response schemas, and emits
-audit logs for write operations. On spec creation, also writes the spec content
-to a file on disk with error isolation.
+audit logs for write operations. Spec creation only creates a DB record — no .spec
+file is written to disk (file writing happens at Run execution time).
 
 ## Interface
 
 ### Function: create_spec(owner_id: str, data: CreateSpecRequest, space_id: str | None = None) -> SpecDetailResponse
-  - Creates a new spec via the repository, passing branch_name and space_id from params
-  - Writes spec content to a file on disk (error-isolated)
+  - Validates input data
+  - Creates a new Spec record in the database via the repository, passing:
+    - title from data.title
+    - content from data.content
+    - branch_name from data.branch_name (optional, may be None for "From Scratch" specs)
+    - figmas from data.figma (optional)
+    - owner_id from parameter
+    - space_id from parameter
+  - does NOT accept or set depends_on during creation
+  - does NOT write any .spec file to disk
   - Emits audit log at info level
   - Returns SpecDetailResponse with space_id included
 
@@ -37,21 +45,18 @@ to a file on disk with error isolation.
 - api/src/repositories/spec_repository.ab — create_spec, find_by_id, list_by_owner
 - api/src/schemas/spec.ab — CreateSpecRequest, SpecDetailResponse, SpecListItemResponse, FolderSpecResponse
 - api/src/core/errors.ab — ResourceNotFoundError
-- api/src/core/config.ab — load_config to get specs_dir, specs_output_dir, specs_folder_dir, completed_specs_path
+- api/src/core/config.ab — load_config to get specs_folder_dir, completed_specs_path
 
 ## Implementation Notes
+- create_spec does NOT write .spec files to disk — file creation is deferred to Run execution time
+- create_spec does NOT accept depends_on; the depends_on column remains in the DB for display but is not set during creation
+- No file-I/O imports needed for spec creation (removed pathlib/os usage for spec file writing)
+- list_folder_specs and list_completed_specs still perform file reads (unchanged)
 - create_spec now passes space_id to the repository
 - list_specs now passes space_id to the repository for filtering
 - Pipeline-derived fields hardcoded to None/0/0.0 for now
-- inner_steps field removed from all response construction
 - Audit logging at service layer per Flask conventions
-- File creation behavior unchanged from previous version
-
-### File Creation (in create_spec)
-- Same behavior as before: write .spec file to disk after repository create
-- YAML frontmatter with id, title, optionally figma
-- Error-isolated: spec creation succeeds even if file write fails
 
 ## Examples
-# result = create_spec(owner_id="550e...", data=CreateSpecRequest(...), space_id="770e...")
+# result = create_spec(owner_id="550e...", data=CreateSpecRequest(title="Auth", content="..."), space_id="770e...")
 # results = list_specs(owner_id="550e...", cursor=None, limit=20, space_id="770e...")

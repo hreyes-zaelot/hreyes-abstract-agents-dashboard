@@ -1,11 +1,13 @@
 # File: web/tests/e2e/user-creates-new-spec.spec.sh.ab
-# Purpose: Authenticated user creates a new spec via the Create Spec panel
+# Purpose: Authenticated user creates a new spec via the From Scratch creation mode
 # Dependencies: [web/src/app/(app)/specs/page.ab, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab, web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab, api/src/api/spec_routes.ab, api/src/services/spec_service.ab, api/src/repositories/spec_repository.ab]
 
 ## Overview
-Business scenario: an authenticated user creates a new spec to define requirements
-for their project. This validates the primary content creation flow including the
-markdown editor and space context display.
+Business scenario: an authenticated user creates a new spec using the From Scratch creation
+mode. This validates the primary content creation flow including the markdown editor and
+space context display. When GitHub is connected, the user must first select "From Scratch"
+in the mode selector; without GitHub, the mode selector is absent and From Scratch is the
+default.
 
 ## Covers
 web/src/app/(app)/specs/page.tsx, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx, web/src/components/molecules/SidePanel/SidePanel.tsx, web/src/components/molecules/MarkdownEditor/MarkdownEditor.tsx, api/src/api/spec_routes.py, api/src/services/spec_service.py, api/src/repositories/spec_repository.py
@@ -14,15 +16,15 @@ web/src/app/(app)/specs/page.tsx, web/src/components/organisms/CreateSpecPanel/C
 Self-registered user (registers with unique email and auto-logs in — no dependency on seeded users)
 
 ## Business Goal
-Create a new spec with a title, markdown content, optional branch selection, optional depends-on
-spec, and optional Figma file references
+Create a new spec with a title and markdown content using the From Scratch creation mode,
+with optional Figma file references
 
 ## Business Scenarios
-- Scenario A (happy path): User fills in the form and creates a spec successfully
+- Scenario A (happy path): User fills in title and content via From Scratch mode and creates a spec successfully
 - Scenario B (happy path with figma): User fills in title, content, and adds Figma references, then creates successfully
 - Scenario C (validation): User tries to create with empty fields and is blocked
 - Scenario D (figma validation): User adds a Figma entry with incomplete fields and is blocked
-- Scenario E (branch selection — requires GitHub OAuth, not E2E testable): User selects an existing branch or enters a new branch name
+- Scenario E (GitHub connected — requires OAuth, not E2E testable): Mode selector visible, user selects "From Scratch" explicitly before filling fields
 
 ## Actor Variants
 - User with no existing specs: creates the first spec, it appears as the only card
@@ -33,7 +35,7 @@ spec, and optional Figma file references
 - Branch B -> Spec created with figma: panel closes, spec includes figma references
 - Branch C -> Validation blocked: Create button is disabled when title or content is empty
 - Branch D -> Figma validation blocked: Create button is disabled when a figma entry has empty name or url
-- Branch E -> Spec created with branch: branch_name stored in spec record (not directly verifiable in E2E without GitHub)
+- Branch E -> From Scratch selected explicitly: mode selector shown, user picks From Scratch, then proceeds as Branch A
 
 ## Business Boundaries
 - Empty title: Create button disabled
@@ -43,8 +45,7 @@ spec, and optional Figma file references
 - Figma entry with empty url: Create button disabled
 - Figma entry with both name and url filled: Create button enabled
 - Zero figma entries: Create button enabled (figma is optional)
-- Branch selection: optional — only visible when GitHub is connected (not testable in E2E without OAuth)
-- Depends-on selection: optional — can be left empty
+- No depends_on is set in From Scratch mode — field is not present
 - After creation: new spec card is the first item in the list (most recent)
 
 ## Acceptance Criteria
@@ -57,7 +58,8 @@ spec, and optional Figma file references
 - AC7: User can add a Figma reference with name and link fields
 - AC8: Create button is disabled when a Figma entry has an empty name field
 - AC9: Create button is re-enabled after filling the incomplete Figma entry
-- AC10: Branch selection section is not visible when GitHub is not connected (E2E environment has no GitHub OAuth)
+- AC10: Mode selector not shown when GitHub is not connected (E2E environment has no GitHub OAuth)
+- AC11: No depends_on field is present or set during From Scratch creation
 
 ## Implementation Notes
 - pwcli eval output includes "### Result\n" prefix — use grep -qw 'true' not direct string comparison
@@ -75,22 +77,23 @@ spec, and optional Figma file references
 4. Click Create button and wait for panel: run-code click+waitForSelector('[data-testid=create-spec-panel]')
 5. Assert AC2: Create panel visible — use grep -qw 'true' on eval "!!document.querySelector('[data-testid=create-spec-panel]')"
 6. Assert AC3: Space Context row visible with space name — use grep -qw 'true' on eval "!!document.querySelector('[data-testid=create-spec-space-name]')" and eval "document.querySelector('[data-testid=create-spec-space-name]').textContent" to verify it contains a space name
-7. Assert AC10: Branch selection section not visible (no GitHub connected) — use grep -qw 'false' on eval "!!document.querySelector('[data-testid=create-spec-branch-section]')"
+7. Assert AC10: Mode selector not visible (no GitHub connected) — use grep -qw 'false' on eval "!!document.querySelector('[data-testid=create-spec-mode-selector]')"
 8. Assert AC4: Submit button disabled initially — use grep -qw 'true' on eval "document.querySelector('[data-testid=create-spec-submit]').disabled"
-8. Fill Title using run-code page.fill('input[name="title"]', 'E2E Test Spec')
-9. Fill Content: click into the markdown editor content area and type text — run-code page.click('[data-testid="markdown-editor-content"]') then run-code page.keyboard.type('This is a test specification...')
-10. Assert AC7: Click 'Add Figma file' button (data-testid="create-spec-add-figma") — run-code click and waitForSelector('[data-testid="input-field-figma-name"]') to confirm a figma entry row appears (InputField renders data-testid=input-field-{name}, not forwarded from props — use input-field-figma-name)
-11. Fill Figma Link first, leave Name empty — run-code page.fill on the Link input of the figma entry with 'https://figma.com/design/test123'
-12. Assert AC8: Submit button disabled with incomplete figma — use grep -qw 'true' on eval "document.querySelector('[data-testid=create-spec-submit]').disabled"
-13. Fill Figma Name — run-code page.fill on the Name input of the figma entry with 'Hero Design'
-14. Assert AC9: Submit now enabled with complete figma — use grep -qw 'true' on eval "!document.querySelector('[data-testid=create-spec-submit]').disabled"
-15. Take form snapshot -> $E2E_ARTIFACTS_DIR/user-creates-spec/form-filled.yaml
-16. Assert AC4 (negated): Submit now enabled — use grep -qw 'true' on eval "!document.querySelector('[data-testid=create-spec-submit]').disabled"
-17. Submit and wait for panel close: run-code click+waitForSelector('[data-testid=side-panel]', hidden)
-18. Assert AC5: Create panel gone — use grep -qw 'true' on eval "!document.querySelector('[data-testid=create-spec-panel]')"
-19. Assert AC6: New spec card chip text present — use grep -qE '"[A-Za-z]' on eval chip textContent
-20. Take final screenshot -> $E2E_ARTIFACTS_DIR/user-creates-spec/after-create.png
-21. Close the browser
+9. Fill Title using run-code page.fill('input[name="title"]', 'E2E Test Spec')
+10. Fill Content: click into the markdown editor content area and type text — run-code page.click('[data-testid="markdown-editor-content"]') then run-code page.keyboard.type('This is a test specification...')
+11. Assert AC7: Click 'Add Figma file' button (data-testid="create-spec-add-figma") — run-code click and waitForSelector('[data-testid="input-field-figma-name"]') to confirm a figma entry row appears
+12. Fill Figma Link first, leave Name empty — run-code page.fill on the Link input of the figma entry with 'https://figma.com/design/test123'
+13. Assert AC8: Submit button disabled with incomplete figma — use grep -qw 'true' on eval "document.querySelector('[data-testid=create-spec-submit]').disabled"
+14. Fill Figma Name — run-code page.fill on the Name input of the figma entry with 'Hero Design'
+15. Assert AC9: Submit now enabled with complete figma — use grep -qw 'true' on eval "!document.querySelector('[data-testid=create-spec-submit]').disabled"
+16. Take form snapshot -> $E2E_ARTIFACTS_DIR/user-creates-spec/form-filled.yaml
+17. Assert AC4 (negated): Submit now enabled — use grep -qw 'true' on eval "!document.querySelector('[data-testid=create-spec-submit]').disabled"
+18. Submit and wait for panel close: run-code click+waitForSelector('[data-testid=side-panel]', hidden)
+19. Assert AC5: Create panel gone — use grep -qw 'true' on eval "!document.querySelector('[data-testid=create-spec-panel]')"
+20. Assert AC6: New spec card chip text present — use grep -qE '"[A-Za-z]' on eval chip textContent
+21. Assert AC11: Verify no depends_on was set — the created spec should not have a depends_on value (verified by absence of depends_on in creation payload)
+22. Take final screenshot -> $E2E_ARTIFACTS_DIR/user-creates-spec/after-create.png
+23. Close the browser
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/user-creates-spec/ with explicit filenames.

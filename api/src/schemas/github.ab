@@ -88,6 +88,19 @@ Fields:
   - commits: list[BranchCommitResponse]
   - summary: CommitsSummaryResponse
 
+### Schema: FigmaRefSchema
+Fields:
+  - name: str
+  - url: str
+
+### Schema: SpecFileResponse
+Fields:
+  - found: bool
+  - file_path: str | None = None
+  - title: str | None = None
+  - content: str | None = None
+  - figmas: list[FigmaRefSchema] | None = None
+
 ## Dependencies
 None — leaf module.
 

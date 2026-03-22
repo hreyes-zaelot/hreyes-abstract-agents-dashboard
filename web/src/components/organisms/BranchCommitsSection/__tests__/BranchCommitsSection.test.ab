@@ -4,7 +4,8 @@
 
 ## Overview
 Unit tests for the BranchCommitsSection organism verifying loading, error, success states,
-tokens_by_skill passthrough, Pending state, light theme, and semantic error colors.
+tokens_by_skill passthrough, Pending state, light theme, semantic error colors, and
+parentBranch prop behavior.
 
 ## Test Cases
 
@@ -48,9 +49,25 @@ tokens_by_skill passthrough, Pending state, light theme, and semantic error colo
   - When: The non-pipeline commit row is clicked
   - Then: No detail card appears
 
+- Test: Passes parentBranch to useSpecBranchCommits
+  - Given: BranchCommitsSection rendered with specId="sp-02" and parentBranch="spec/sp-01-auth-flow"
+  - When: The hook is invoked
+  - Then: useSpecBranchCommits is called with ("sp-02", "spec/sp-01-auth-flow")
+
+- Test: Renders correctly with scoped commits when parentBranch is provided
+  - Given: BranchCommitsSection with parentBranch="spec/sp-01-auth-flow", useSpecBranchCommits returns data scoped to that parent
+  - When: The DOM is inspected
+  - Then: MetricsSummaryBar and CommitRow elements render with the scoped data
+
+- Test: Works without parentBranch (backward compatibility)
+  - Given: BranchCommitsSection rendered with specId="sp-01" and no parentBranch prop
+  - When: The hook is invoked
+  - Then: useSpecBranchCommits is called with ("sp-01", undefined)
+
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - Mock useSpecBranchCommits hook with vi.mock() to control loading, error, and success states
 - Provide complete mock BranchCommitsResponse data with new shape (file_metrics, tokens_by_skill, pipeline_complete)
+- Verify hook call arguments to confirm parentBranch passthrough

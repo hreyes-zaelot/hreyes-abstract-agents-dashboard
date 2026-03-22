@@ -83,10 +83,18 @@ metrics show "Pending". Client component.
 - Renders each FigmaRef as a named external link: `--color-primary-500`, target="_blank"
 - Layout: vertical list, gap `--spacing-2` (8px)
 
+### Parent Branch Determination (for commit scoping)
+- When spec.branch_name is truthy, determine the parent branch for scoped commit display:
+  - Parse spec.branch_name against the naming convention regex: `spec/{spec_id}-{safe_name}-from-{depends_on_spec_id}`
+  - If the branch name contains `-from-{depends_on_spec_id}` suffix: the parent branch is derived from the depends_on spec's branch. Use the spec.depends_on field to look up the parent spec's branch, or fall back to the repository's default branch (e.g., 'main')
+  - If no `-from-` suffix is present: the parent branch is the repository's default branch (e.g., 'main')
+- This logic is a simple string parse of branch_name — no additional API call needed
+- If spec.branch_name is null/undefined, parentBranch is not computed
+
 ### Section 3 — Branch Commits
 - Gap `--spacing-6` from preceding section
 - If spec.branch_name is null: render muted text "No branch is associated with this spec." in `--color-neutral-400`
-- If spec.branch_name is truthy: render BranchCommitsSection with specId prop
+- If spec.branch_name is truthy: render BranchCommitsSection with specId prop and parentBranch prop (the determined parent branch from above)
 
 ### Loading State
 - When useSpec isLoading is true, show a loading indicator inside the panel

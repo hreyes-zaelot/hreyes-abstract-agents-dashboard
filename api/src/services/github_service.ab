@@ -60,7 +60,26 @@ spec's branch. Individual step result files are NOT fetched.
   - Returns a dict mapping spec_id to PipelineListData { step, status, iteration, total_tokens, total_cost_usd }
   - Branches without a valid pipeline_state.json are silently skipped
 
-### Function: get_branch_commits(access_token: str, repo_full_name: str, branch_name: str) -> dict
+### Function: get_spec_file_from_branch(owner: str, repo: str, branch_name: str, token: str) -> dict
+  - Extracts spec_id from branch_name using regex pattern: `spec/{spec_id}-{safe_name}` with optional `-from-{depends_on}` suffix
+  - The regex: `^spec/(SP-\d+)-` extracts the spec_id portion (e.g., "SP-01")
+  - Constructs expected file path: `specs/{spec_id}.spec`
+  - Fetches file via GitHub Contents API: GET /repos/{owner}/{repo}/contents/{file_path}?ref={branch_name}
+  - Sets Authorization: Bearer {token}, Accept: application/vnd.github+json, X-GitHub-Api-Version: 2022-11-28
+  - If file not found (HTTP 404), returns { "found": False }
+  - Decodes Base64 content from the response
+  - Parses YAML frontmatter: content between first pair of `---` delimiters at the top of the file
+  - Uses yaml.safe_load to parse the frontmatter block
+  - Extracts title: from frontmatter 'title' field; if absent, falls back to first H1 line (# Title) in the body
+  - Extracts content: everything below the closing `---` of the frontmatter
+  - Extracts figmas: from frontmatter 'figma' array (list of {name, url} dicts), or empty list if absent
+  - Returns dict: { "found": True, "file_path": str, "title": str, "content": str, "figmas": list[dict] }
+
+### Function: get_branch_commits(access_token: str, repo_full_name: str, branch_name: str, parent_branch: str | None = None) -> dict
+  - When parent_branch is provided: uses GitHub Compare API via GET /repos/{repo_full_name}/compare/{parent_branch}...{branch_name}
+    - Extracts only the diverging commits from the compare response
+    - Response format stays the same as existing behavior
+  - When parent_branch is not provided: falls back to existing behavior below
   - Lists commits on the given branch via GET /repos/{repo_full_name}/commits?sha={branch_name}&per_page=100
   - Sets Accept header to application/vnd.github+json
   - Sets X-GitHub-Api-Version header to 2022-11-28
@@ -111,6 +130,7 @@ spec's branch. Individual step result files are NOT fetched.
 None — config values (client_id, client_secret) are now passed as parameters by the route layer
 
 ## Implementation Notes
+- Add 'pyyaml' dependency for YAML frontmatter parsing in get_spec_file_from_branch
 - All GitHub API requests must include a User-Agent header (GitHub API requirement)
 - Accept header must be set to "application/vnd.github+json" for all GitHub API calls
 - All GitHub API requests must include header X-GitHub-Api-Version: 2022-11-28
@@ -129,3 +149,5 @@ None — config values (client_id, client_secret) are now passed as parameters b
 # list_branches("gho_xxx", "octocat/my-project") -> ["main", "spec/SP-01-feature", "spec/SP-02-bugfix"]
 # get_specs_pipeline_summary("gho_xxx", "octocat/my-project") -> {"SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1, "total_tokens": 6559721, "total_cost_usd": 4.69}}
 # get_branch_commits("gho_xxx", "octocat/my-project", "spec/SP-15-branch-commits") -> {"commits": [...], "summary": {"total_files_changed": 35, "total_additions": 2000, "total_deletions": 500, "total_tokens": 6559721, "input_tokens": 6498321, "output_tokens": 61400, "total_cost_usd": 4.69, "tokens_by_skill": {"plan": 494199, "generate_ab_files": 686578}, "report_file": "comments/sp-15.txt", "pipeline_complete": true}}
+# get_branch_commits("gho_xxx", "octocat/my-project", "spec/SP-15-branch-commits", parent_branch="main") -> same format but only diverging commits
+# get_spec_file_from_branch("octocat", "my-project", "spec/SP-01-auth-flow", "gho_xxx") -> {"found": True, "file_path": "specs/SP-01.spec", "title": "Auth Flow", "content": "As a user...", "figmas": [{"name": "Login", "url": "https://figma.com/..."}]}

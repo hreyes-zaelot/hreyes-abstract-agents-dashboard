@@ -4,10 +4,8 @@
 
 ## Overview
 Unit tests for the SpecCard molecule component, covering both DB-sourced and folder-only spec behavior,
-CSS Grid layout, new Tokens/Cost columns, Pending and em-dash states, and light theme.
-
-## Implementation Notes
-- SpecCard applies selected state via inline styles (`backgroundColor: 'var(--color-primary-50)'`, `borderLeft: '3px solid var(--color-primary-400)'`), not via Tailwind CSS classes. Tests must check `getAttribute('style')` for `--color-primary-50` and `--color-primary-400`, not `className` for `bg-primary-50` / `border-l-primary-400`.
+CSS Grid layout, Tokens/Cost columns, Pending and em-dash states, and light theme. The card is a
+non-interactive presentational row; only the Spec ID is clickable (for DB specs).
 
 ## Test Cases
 
@@ -26,20 +24,15 @@ CSS Grid layout, new Tokens/Cost columns, Pending and em-dash states, and light 
   - When: The Spec ID text area is clicked
   - Then: onIdClick is NOT called
 
-- Test: Folder-only spec card body is not clickable
-  - Given: A SpecCard with source='folder-only' and onCardClick mock
-  - When: The card body is clicked
-  - Then: onCardClick is NOT called
-
-- Test: DB spec ID click calls onIdClick (not onCardClick)
-  - Given: A SpecCard with source='db', onIdClick and onCardClick mocks
+- Test: DB spec ID click calls onIdClick
+  - Given: A SpecCard with source='db' and onIdClick mock
   - When: The Spec ID text is clicked
-  - Then: onIdClick is called with the spec id, onCardClick is NOT called
+  - Then: onIdClick is called with the spec id
 
-- Test: DB spec card click calls onCardClick
-  - Given: A SpecCard with source='db' and onCardClick mock
-  - When: The card body (outside the Spec ID) is clicked
-  - Then: onCardClick is called with the spec id
+- Test: Card body has no click handler
+  - Given: A SpecCard with source='db'
+  - When: The card element (data-testid="spec-card") is inspected
+  - Then: The card div has no role="button", no tabIndex, and no onClick handler
 
 - Test: Pipeline status chip shows 'Done' when pipeline_status is 'done'
   - Given: A SpecCard with spec.pipeline_status = 'done'
@@ -50,11 +43,6 @@ CSS Grid layout, new Tokens/Cost columns, Pending and em-dash states, and light 
   - Given: A SpecCard with spec.pipeline_status = 'backlog'
   - When: The chip is inspected
   - Then: Chip shows "Backlog" text
-
-- Test: Applies selected styling when isSelected is true for DB spec
-  - Given: A SpecCard with source='db' and isSelected={true}
-  - When: The card element is inspected
-  - Then: The card has highlighted background and left border indicator
 
 - Test: Formats cost as currency
   - Given: A SpecCard with pipelineData.total_cost_usd=12.5

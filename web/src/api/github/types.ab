@@ -52,3 +52,10 @@ types:
   BranchCommitsResponse:
     commits: BranchCommit[]
     summary: CommitsSummary
+
+  SpecFileFromBranch:
+    found: boolean
+    file_path: string | null
+    title: string | null
+    content: string | null
+    figmas: Array<{ name: string; url: string }> | null

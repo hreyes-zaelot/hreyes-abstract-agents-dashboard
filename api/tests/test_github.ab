@@ -88,6 +88,35 @@ Space-scoped repository selection: tests create a Space and set X-Space-Id heade
 ### Test: test_get_spec_commits_github_not_connected_returns_400
   - Unchanged
 
+### Test: test_get_spec_file_from_branch_found
+  - Given: Authenticated user, Space with selected_repository, a spec branch exists with a .spec file
+  - When: GET /api/github/branches/spec%2FSP-01-auth-flow/spec-file with X-Space-Id header
+  - Then: HTTP 200, { found: true, file_path: "specs/SP-01.spec", title: "Auth Flow", content: "As a user...", figmas: [...] }
+  - Mock: github_service.get_spec_file_from_branch returns found result
+
+### Test: test_get_spec_file_from_branch_not_found
+  - Given: Authenticated user, Space with selected_repository, branch exists but no .spec file
+  - When: GET /api/github/branches/spec%2FSP-99-missing/spec-file with X-Space-Id header
+  - Then: HTTP 200, { found: false }
+  - Mock: github_service.get_spec_file_from_branch returns { found: False }
+
+### Test: test_get_spec_file_from_branch_no_repo_selected
+  - Given: Authenticated user, Space without selected_repository
+  - When: GET /api/github/branches/spec%2FSP-01-auth-flow/spec-file with X-Space-Id header
+  - Then: HTTP 404
+
+### Test: test_get_spec_commits_with_parent_branch
+  - Given: Authenticated user, Space with selected_repository, spec with branch_name
+  - When: GET /api/github/specs/{spec_id}/commits?parent_branch=main with X-Space-Id header
+  - Then: HTTP 200, github_service.get_branch_commits called with parent_branch="main"
+  - Mock: verify parent_branch parameter is passed through to service
+
+### Test: test_get_spec_commits_without_parent_branch_backward_compatible
+  - Given: Authenticated user, Space with selected_repository, spec with branch_name
+  - When: GET /api/github/specs/{spec_id}/commits with X-Space-Id header (no parent_branch param)
+  - Then: HTTP 200, github_service.get_branch_commits called with parent_branch=None
+  - Mock: verify backward compatibility — no parent_branch means all commits returned
+
 ### Test: test_all_endpoints_require_jwt
   - Unchanged
 

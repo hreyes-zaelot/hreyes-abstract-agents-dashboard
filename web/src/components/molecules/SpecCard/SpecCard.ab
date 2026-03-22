@@ -4,17 +4,15 @@
 
 ## Overview
 A CSS Grid row that displays a spec's summary information in six columns: Spec ID, Title, Status,
-Tokens, Cost, and Date. Supports click interactions for opening the detail panel (Spec ID click)
-and selection mode (card body click). Shows a visual selection state. Handles both DB-sourced
-specs (fully interactive) and folder-only specs (display-only with em-dash placeholders).
+Tokens, Cost, and Date. The card is a purely presentational row with no click interaction for
+selection. The Spec ID is clickable to open the detail panel (for DB specs). Handles both
+DB-sourced specs (ID clickable) and folder-only specs (display-only with em-dash placeholders).
 Light theme. Client component.
 
 ## Interface
 
 ### Props
   - spec: MergedSpecListItem — the merged spec data to display
-  - isSelected: boolean — whether the card is in selected state
-  - onCardClick: (specId: string) => void — called when the card body is clicked (selection)
   - onIdClick: (specId: string) => void — called when the Spec ID is clicked (detail panel)
   - pipelineData?: PipelineListData | undefined — pipeline data from GitHub for token/cost display
 
@@ -41,12 +39,11 @@ Light theme. Client component.
 - grid-template-columns: 80px 1fr 100px 100px 80px 100px
 - Items aligned center vertically
 - Padding: `--spacing-3` (12px) vertical, `--spacing-4` (16px) horizontal
-- When spec.source is 'db': the entire card is clickable (triggers onCardClick with spec.id), cursor: pointer
-- When spec.source is 'folder-only': the card is NOT clickable — no onCardClick trigger, no role="button", no cursor:pointer, no hover state
+- The card is a plain `<div>` with no click handler, no role="button", no tabIndex, no cursor:pointer, no hover state
 
 ### Columns (left to right)
 1. **Spec ID** (80px):
-   - When spec.source is 'db': Clickable text, rendered via Body atom. Triggers onIdClick with stopPropagation. Text color: `--color-primary-500` (link-like appearance). Cursor: pointer. Monospace font.
+   - When spec.source is 'db': Clickable text, rendered via Body atom. Triggers onIdClick. Text color: `--color-primary-500` (link-like appearance). Cursor: pointer. Monospace font.
    - When spec.source is 'folder-only': Plain text via Body atom. NOT clickable, text color: `--color-neutral-500`. Monospace font.
    - Truncated with ellipsis if needed
    - data-testid="spec-card-id"
@@ -84,21 +81,14 @@ Light theme. Client component.
 - Compact format: >= 1,000,000 → "X.XM", >= 1,000 → "XXXK", < 1,000 → plain number
 - Example: 6559721 → "6.6M", 494199 → "494K", 500 → "500"
 
-### Selection State
-- When isSelected is true AND spec.source is 'db':
-  - Background: `--color-primary-50` (light gold highlight)
-  - Left border: 3px solid `--color-primary-400` (gold accent indicator)
-- When isSelected is false or spec.source is 'folder-only':
-  - Background: white
-  - Left border: 3px solid transparent (maintains consistent layout)
-- Hover state (only when spec.source is 'db'): background shifts to `--color-neutral-50`
-
 ### Styling
+- Background: white
 - Border-bottom: 1px solid `--color-neutral-100` (subtle row separator)
 - Border-radius: none (cards are stacked in a list)
-- Transition: background-color 150ms ease
+- No hover state (card is not interactive)
 - Light theme: white background, dark text
 
 ### Accessibility
-- When spec.source is 'db': Card is a `<div>` with `role="button"` and `tabIndex={0}` for keyboard accessibility. onKeyDown handler: Enter or Space triggers onCardClick. Spec ID click area uses a `<button>` element for proper semantics.
-- When spec.source is 'folder-only': Card is a plain `<div>` with no role or tabIndex. Spec ID is plain text, not a button.
+- Card is a plain `<div>` with no role or tabIndex (not interactive at card level)
+- When spec.source is 'db': Spec ID click area uses a `<button>` element for proper semantics
+- When spec.source is 'folder-only': Spec ID is plain text, not a button

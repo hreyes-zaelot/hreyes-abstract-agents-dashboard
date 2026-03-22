@@ -14,10 +14,12 @@ URL prefix: applied when registered (see routes.ab)
 
 ### Endpoint: POST ''
   - Protected by @jwt_required()
-  - Parses request JSON body as CreateSpecRequest schema
+  - Parses request JSON body as CreateSpecRequest schema (no depends_on field)
   - Gets owner_id from get_jwt_identity()
   - Reads space_id from the X-Space-Id request header (optional)
+  - Passes branch_name from request body to service (may be None for "From Scratch" specs)
   - Calls spec_service.create_spec(owner_id, data, space_id=space_id)
+  - Only creates DB record — no file-writing or branch-creation logic
   - Returns serialized SpecDetailResponse with HTTP 201
 
 ### Endpoint: GET ''
@@ -53,6 +55,8 @@ URL prefix: applied when registered (see routes.ab)
 - The X-Space-Id header is set by the frontend's apiFetch wrapper
 - Follow the same thin-handler pattern as auth_routes.ab
 - The '/folder' and '/completed' routes must be registered BEFORE '/<spec_id>'
+- POST handler does NOT write .spec files to disk or create branches — only creates a DB record
+- CreateSpecRequest no longer includes depends_on
 
 ## Examples
 # POST /specs with X-Space-Id header -> creates spec scoped to space

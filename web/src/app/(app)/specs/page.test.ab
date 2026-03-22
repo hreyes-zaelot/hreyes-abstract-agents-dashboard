@@ -4,6 +4,7 @@
 
 ## Overview
 Unit tests for the Specs Dashboard page. Updated to mock space store with active space.
+No selection state tests — the page no longer manages selectedSpecId for Run creation.
 
 ## Test Cases
 
@@ -26,7 +27,8 @@ Unit tests for the Specs Dashboard page. Updated to mock space store with active
   - Unchanged
 
 - Test: Opens SpecDetailPanel when spec ID clicked
-  - Unchanged
+  - Given: user clicks a Spec ID link in the list
+  - Then: SpecDetailPanel opens with the correct specId
 
 - Test: Fetches GitHub connection status
   - Unchanged

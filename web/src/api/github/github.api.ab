@@ -56,6 +56,13 @@ functions:
     returns: Promise<ApiResponse<string[]>>
     implementation: GET request to "/github/branches". Returns an array of branch name strings.
 
+  getSpecFileFromBranch:
+    description: Fetch a spec file from a specific branch by name.
+    params:
+      branchName: string
+    returns: Promise<ApiResponse<SpecFileFromBranch>>
+    implementation: GET request to "/github/branches/" + encodeURIComponent(branchName) + "/spec-file". Returns parsed SpecFileFromBranch.
+
 notes:
   - Uses project-level fetch wrapper (get, post, put from ../fetch).
   - All request/response payloads use snake_case field names matching the API wire format.
