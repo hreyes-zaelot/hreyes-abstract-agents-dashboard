@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { Label } from '@/components/atoms/Typography';
 import { ConfirmDialog } from '@/components/molecules/ConfirmDialog';
+import { Dropdown } from '@/components/molecules/Dropdown';
 import {
   useConnectGitHub,
   useDisconnectGitHub,
@@ -31,7 +32,7 @@ export const GitHubIntegration = () => {
   const { data: connection, isLoading } = useGitHubConnection();
   const isConnected = connection?.connected ?? false;
   const username = connection?.username;
-  const currentRepo = connection?.selected_repository ?? '';
+  const currentRepo = connection?.selected_repository ?? null;
 
   const { data: reposData } = useRepositories(isConnected);
   const repos = reposData ?? [];
@@ -40,10 +41,10 @@ export const GitHubIntegration = () => {
   const { mutate: disconnect } = useDisconnectGitHub();
   const { mutate: selectRepo } = useSelectRepository();
 
-  const handleSelectRepo = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    if (value) selectRepo(value);
-  };
+  const repoOptions = repos.map(repo => ({
+    value: repo.full_name,
+    label: repo.full_name,
+  }));
 
   if (isLoading) {
     return (
@@ -115,20 +116,13 @@ export const GitHubIntegration = () => {
           {/* Repository Selection */}
           <div className="mt-6 flex flex-col gap-2">
             <Label>Repository</Label>
-            <select
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary-400"
+            <Dropdown
+              options={repoOptions}
               value={currentRepo}
-              onChange={handleSelectRepo}
-            >
-              <option value="" disabled>
-                Select a repository
-              </option>
-              {repos.map(repo => (
-                <option key={repo.full_name} value={repo.full_name}>
-                  {repo.full_name}
-                </option>
-              ))}
-            </select>
+              onChange={value => selectRepo(value)}
+              placeholder="Select a repository"
+              searchable
+            />
             {currentRepo && (
               <span className="text-green-500 text-xs">
                 Repository selected

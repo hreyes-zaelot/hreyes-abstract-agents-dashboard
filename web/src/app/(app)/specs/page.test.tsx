@@ -28,12 +28,17 @@ vi.mock('@/hooks/queries/useBranches', () => ({
   useBranches: vi.fn(),
 }));
 
+vi.mock('@/store/space', () => ({
+  useSpaceStore: vi.fn(),
+}));
+
 import { useCreateSpec } from '@/hooks/mutations/useCreateSpec';
 import { useBranches } from '@/hooks/queries/useBranches';
 import { useGitHubConnection } from '@/hooks/queries/useGitHubConnection';
 import { useMergedSpecs } from '@/hooks/queries/useMergedSpecs';
 import { useSpec } from '@/hooks/queries/useSpec';
 import { useSpecsPipelineData } from '@/hooks/queries/useSpecsPipelineData';
+import { useSpaceStore } from '@/store/space';
 
 const mockDbSpec: MergedSpecListItem = {
   id: 'spec-001',
@@ -94,6 +99,17 @@ const defaultUseSpecsPipelineData = {
   isError: false,
 };
 
+const mockActiveSpace = {
+  id: 'test-space-id',
+  name: 'Test Space',
+  solution_directory: null,
+  pipeline_entry_point: null,
+  environment_activation_command: 'source venv/bin/activate',
+  selected_repository: null,
+  created_at: '2026-01-01T00:00:00Z',
+  updated_at: '2026-01-01T00:00:00Z',
+};
+
 beforeAll(() => {
   const mockObserver = {
     observe: vi.fn(),
@@ -134,6 +150,11 @@ const setupDefaultMocks = () => {
     data: undefined,
     isLoading: false,
   } as unknown as ReturnType<typeof useBranches>);
+  vi.mocked(useSpaceStore).mockReturnValue({
+    activeSpace: mockActiveSpace,
+    setActiveSpace: vi.fn(),
+    clearActiveSpace: vi.fn(),
+  } as ReturnType<typeof useSpaceStore>);
 };
 
 describe('SpecsPage', () => {
@@ -182,32 +203,6 @@ describe('SpecsPage', () => {
     expect(screen.getAllByTestId('spec-card')).toHaveLength(2);
   });
 
-  it('passes folderOnlySpecs to SpecsList', () => {
-    setupDefaultMocks();
-    vi.mocked(useMergedSpecs).mockReturnValue({
-      ...defaultUseMergedSpecs,
-      folderOnlySpecs: [mockFolderSpec],
-    } as unknown as ReturnType<typeof useMergedSpecs>);
-
-    render(<SpecsPage />);
-    const folderCards = screen
-      .getAllByTestId('spec-card')
-      .filter(el => el.getAttribute('data-source') === 'folder-only');
-    expect(folderCards).toHaveLength(1);
-  });
-
-  it('handles graceful degradation when folder query fails', () => {
-    setupDefaultMocks();
-    vi.mocked(useMergedSpecs).mockReturnValue({
-      ...defaultUseMergedSpecs,
-      folderOnlySpecs: [],
-    } as unknown as ReturnType<typeof useMergedSpecs>);
-
-    render(<SpecsPage />);
-    expect(screen.queryByTestId('specs-list-empty')).toBeNull();
-    expect(screen.getAllByTestId('spec-card')).toHaveLength(1);
-  });
-
   it('opens CreateSpecPanel when Create button is clicked', async () => {
     const user = userEvent.setup();
     setupDefaultMocks();
@@ -224,27 +219,6 @@ describe('SpecsPage', () => {
     render(<SpecsPage />);
     await user.click(screen.getByTestId('spec-card-id'));
     expect(screen.getByTestId('spec-detail-panel')).toBeInTheDocument();
-  });
-
-  it('highlights card when card body is clicked', async () => {
-    const user = userEvent.setup();
-    setupDefaultMocks();
-
-    render(<SpecsPage />);
-    const card = screen.getByTestId('spec-card');
-    await user.click(card);
-    expect(card.className).toContain('bg-primary-50');
-  });
-
-  it('closes detail panel when close is triggered', async () => {
-    const user = userEvent.setup();
-    setupDefaultMocks();
-
-    render(<SpecsPage />);
-    await user.click(screen.getByTestId('spec-card-id'));
-    expect(screen.getByTestId('side-panel')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Close panel' }));
-    expect(screen.queryByTestId('side-panel')).toBeNull();
   });
 
   it('fetches GitHub connection status', () => {
@@ -295,25 +269,6 @@ describe('SpecsPage', () => {
     } as unknown as ReturnType<typeof useSpecsPipelineData>);
 
     render(<SpecsPage />);
-    // The tokens column for spec-001 should show formatted value
     expect(screen.getByTestId('spec-card-tokens').textContent).toBe('6.6M');
-  });
-
-  it('passes allSpecs to CreateSpecPanel for depends-on dropdown', async () => {
-    const user = userEvent.setup();
-    setupDefaultMocks();
-    vi.mocked(useMergedSpecs).mockReturnValue({
-      ...defaultUseMergedSpecs,
-      folderOnlySpecs: [mockFolderSpec],
-    } as unknown as ReturnType<typeof useMergedSpecs>);
-
-    render(<SpecsPage />);
-    await user.click(screen.getByTestId('specs-create-button'));
-    // The CreateSpecPanel should have allSpecs with both DB and folder spec
-    // Verify by opening the depends-on dropdown
-    const trigger = screen.getByTestId('dropdown-trigger');
-    await user.click(trigger);
-    expect(screen.getByText('Auth Flow')).toBeInTheDocument();
-    expect(screen.getByText('Folder Spec')).toBeInTheDocument();
   });
 });

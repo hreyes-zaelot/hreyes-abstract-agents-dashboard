@@ -50,6 +50,7 @@ export const useSelectRepository = () => {
       void queryClient.invalidateQueries({
         queryKey: ['github', 'pipeline', 'specs'],
       });
+      void queryClient.invalidateQueries({ queryKey: ['spaces'] });
     },
   });
 };

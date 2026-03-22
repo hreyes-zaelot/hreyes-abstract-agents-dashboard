@@ -1,0 +1,203 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { useSpaces } from '@/hooks/queries/useSpaces';
+import { useSpaceStore } from '@/store/space';
+
+export const SpaceSelector = () => {
+  const router = useRouter();
+  const { activeSpace, setActiveSpace } = useSpaceStore();
+  const { data: spaces = [] } = useSpaces();
+  const [isOpen, setIsOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleMouseDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleMouseDown);
+    return () => document.removeEventListener('mousedown', handleMouseDown);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{ position: 'relative' }}
+      data-testid="space-selector"
+    >
+      {/* Trigger */}
+      <button
+        type="button"
+        data-testid="space-selector-trigger"
+        onClick={() => setIsOpen(prev => !prev)}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          width: '100%',
+          cursor: 'pointer',
+          padding: 'var(--spacing-2) var(--spacing-3)',
+          borderRadius: 'var(--radius-lg)',
+          background: 'transparent',
+          border: 'none',
+          color: 'white',
+          gap: 'var(--spacing-2)',
+        }}
+        className="hover:bg-neutral-800"
+      >
+        <span
+          style={{
+            fontSize: 'var(--font-size-caption)',
+            fontWeight: 600,
+            flex: 1,
+            textAlign: 'left',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {activeSpace?.name ?? 'Select Space'}
+        </span>
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M2 4l4 4 4-4"
+            stroke="var(--color-neutral-400)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+
+      {/* Dropdown */}
+      {isOpen && (
+        <div
+          data-testid="space-selector-dropdown"
+          style={{
+            position: 'absolute',
+            bottom: '100%',
+            left: 0,
+            right: 0,
+            minWidth: '200px',
+            background: 'var(--color-neutral-950)',
+            border: '1px solid var(--color-neutral-700)',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-card)',
+            padding: 'var(--spacing-2) 0',
+            maxHeight: '300px',
+            overflowY: 'auto',
+            zIndex: 50,
+          }}
+        >
+          {spaces.map(space => (
+            <button
+              key={space.id}
+              type="button"
+              onClick={() => {
+                setActiveSpace(space);
+                setIsOpen(false);
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                width: '100%',
+                padding: 'var(--spacing-2) var(--spacing-3)',
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                color: 'white',
+                textAlign: 'left',
+              }}
+              className="hover:bg-neutral-800"
+            >
+              <span style={{ flex: 1, fontSize: 'var(--font-size-caption)' }}>
+                {space.name}
+              </span>
+              {activeSpace?.id === space.id && (
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2 7l4 4 6-8"
+                    stroke="var(--color-primary-400)"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
+            </button>
+          ))}
+
+          {/* Separator */}
+          <div
+            style={{
+              height: '1px',
+              background: 'var(--color-neutral-700)',
+              margin: 'var(--spacing-2) 0',
+            }}
+          />
+
+          {/* Create new Space */}
+          <button
+            type="button"
+            onClick={() => {
+              setIsOpen(false);
+              router.push('/create-space');
+            }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              width: '100%',
+              padding: 'var(--spacing-2) var(--spacing-3)',
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'var(--color-neutral-400)',
+              textAlign: 'left',
+              gap: 'var(--spacing-2)',
+              fontSize: 'var(--font-size-caption)',
+            }}
+            className="hover:bg-neutral-800"
+          >
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 12 12"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M6 2v8M2 6h8"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+            Create new Space
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};

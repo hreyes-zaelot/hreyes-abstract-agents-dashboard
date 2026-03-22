@@ -24,7 +24,10 @@ export const BranchCommitsSection = ({ specId }: BranchCommitsSectionProps) => {
   const { data, isLoading, error, refetch } = useSpecBranchCommits(specId);
 
   return (
-    <div data-testid="branch-commits-section" style={{ color: 'var(--color-neutral-700)' }}>
+    <div
+      data-testid="branch-commits-section"
+      style={{ color: 'var(--color-neutral-700)' }}
+    >
       <H2>Branch Commits</H2>
 
       {isLoading && (

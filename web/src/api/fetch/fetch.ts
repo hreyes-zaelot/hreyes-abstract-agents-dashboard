@@ -15,6 +15,13 @@ export const apiFetch = async <T>(
     storeHeaders.Authorization = `Bearer ${token}`;
   }
 
+  // Also lazily import space store
+  const { useSpaceStore } = await import('@/store/space');
+  const { activeSpace } = useSpaceStore.getState();
+  if (activeSpace) {
+    storeHeaders['X-Space-Id'] = activeSpace.id;
+  }
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...storeHeaders,

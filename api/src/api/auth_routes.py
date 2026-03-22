@@ -19,9 +19,16 @@ def login() -> tuple[Any, int]:
     """Authenticate a user and return JWT access and refresh tokens."""
     body = request.get_json(force=False)
     if body is None:
-        return jsonify(
-            {"code": "VALIDATION_ERROR", "message": "Request body must be JSON", "details": None}
-        ), 400
+        return (
+            jsonify(
+                {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Request body must be JSON",
+                    "details": None,
+                }
+            ),
+            400,
+        )
 
     try:
         payload = LoginRequest(**body)
@@ -31,9 +38,16 @@ def login() -> tuple[Any, int]:
             for err in exc.errors()
             if err["loc"]
         ]
-        return jsonify(
-            {"code": "VALIDATION_ERROR", "message": "Invalid input", "details": details}
-        ), 422
+        return (
+            jsonify(
+                {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "details": details,
+                }
+            ),
+            422,
+        )
 
     result = auth_service.login(payload.email, payload.password)
     return jsonify(result.model_dump()), 200
@@ -44,9 +58,16 @@ def register() -> tuple[Any, int]:
     """Create a new user account and return JWT access and refresh tokens."""
     body = request.get_json(force=False)
     if body is None:
-        return jsonify(
-            {"code": "VALIDATION_ERROR", "message": "Request body must be JSON", "details": None}
-        ), 400
+        return (
+            jsonify(
+                {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Request body must be JSON",
+                    "details": None,
+                }
+            ),
+            400,
+        )
 
     try:
         payload = RegisterRequest(**body)
@@ -56,9 +77,16 @@ def register() -> tuple[Any, int]:
             for err in exc.errors()
             if err["loc"]
         ]
-        return jsonify(
-            {"code": "VALIDATION_ERROR", "message": "Invalid input", "details": details}
-        ), 422
+        return (
+            jsonify(
+                {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "details": details,
+                }
+            ),
+            422,
+        )
 
     result = auth_service.register(payload.name, payload.email, payload.password)
     return jsonify(result.model_dump()), 201

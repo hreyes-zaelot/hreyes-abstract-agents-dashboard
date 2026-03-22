@@ -163,7 +163,9 @@ def list_branches(access_token: str, repo_full_name: str) -> list[str]:
     return [b["name"] for b in raw_branches]
 
 
-def get_specs_pipeline_summary(access_token: str, repo_full_name: str) -> dict[str, Any]:
+def get_specs_pipeline_summary(
+    access_token: str, repo_full_name: str
+) -> dict[str, Any]:
     """Return pipeline summary data for all specs in the repository.
 
     Returns dict of spec_id -> {step, status, iteration, total_tokens, total_cost_usd}.
@@ -300,17 +302,19 @@ def get_branch_commits(
             summary_files_modified += files_modified
             summary_files_deleted += files_deleted
 
-        commits_out.append({
-            "sha": sha,
-            "message": message,
-            "author": author,
-            "date": date,
-            "is_pipeline_step": is_pipeline_step,
-            "parsed_status": parsed_status,
-            "parsed_step_name": step_name,
-            "parsed_description": parsed_description,
-            "file_metrics": file_metrics,
-        })
+        commits_out.append(
+            {
+                "sha": sha,
+                "message": message,
+                "author": author,
+                "date": date,
+                "is_pipeline_step": is_pipeline_step,
+                "parsed_status": parsed_status,
+                "parsed_step_name": step_name,
+                "parsed_description": parsed_description,
+                "file_metrics": file_metrics,
+            }
+        )
 
     # Fetch token/cost metrics from final_report_result.json
     total_tokens: int | None = None
@@ -365,7 +369,7 @@ def _parse_spec_id_from_branch(branch_name: str) -> str | None:
     """
     if not branch_name.startswith("spec/"):
         return None
-    rest = branch_name[len("spec/"):]
+    rest = branch_name[len("spec/") :]
     match = re.match(r"^([A-Z]+-\d+)-", rest)
     if match:
         return match.group(1)

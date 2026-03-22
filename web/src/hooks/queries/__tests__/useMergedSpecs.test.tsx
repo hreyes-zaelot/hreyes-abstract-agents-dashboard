@@ -32,6 +32,7 @@ const makeDbSpec = (
   created_at: '2026-03-20T10:00:00Z',
   owner_id: 'owner-001',
   branch_name: null,
+  space_id: null,
   ...overrides,
 });
 

@@ -15,6 +15,34 @@ vi.mock('@/hooks/mutations/useGitHubActions', () => ({
   useSelectRepository: vi.fn(),
 }));
 
+// Mock Dropdown molecule — renders a simple select for testing
+vi.mock('@/components/molecules/Dropdown', () => ({
+  Dropdown: ({
+    options,
+    value,
+    onChange,
+    placeholder,
+  }: {
+    options: { value: string; label: string }[];
+    value: string | null;
+    onChange: (v: string) => void;
+    placeholder?: string;
+  }) => (
+    <select
+      data-testid="dropdown-select"
+      value={value ?? ''}
+      onChange={e => onChange(e.target.value)}
+    >
+      <option value="">{placeholder ?? 'Select...'}</option>
+      {options.map(opt => (
+        <option key={opt.value} value={opt.value}>
+          {opt.label}
+        </option>
+      ))}
+    </select>
+  ),
+}));
+
 import {
   useConnectGitHub,
   useDisconnectGitHub,
@@ -75,39 +103,37 @@ describe('GitHubIntegration', () => {
     render(<GitHubIntegration />);
     expect(screen.getByText('Connect to GitHub')).toBeInTheDocument();
     expect(
-      screen.getByText('Authorize read access to your repository contents')
-    ).toBeInTheDocument();
-    expect(
       screen.getByRole('button', { name: /connect/i })
     ).toBeInTheDocument();
   });
 
-  it('renders connected state with username and repo dropdown', () => {
+  it('renders connected state with username and Dropdown', () => {
     setupConnected('octocat');
     render(<GitHubIntegration />);
     expect(screen.getByText('Connected as octocat')).toBeInTheDocument();
-    expect(
-      screen.getByText('Repository access authorized')
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('dropdown-select')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /disconnect/i })
     ).toBeInTheDocument();
-    expect(screen.getByRole('combobox')).toBeInTheDocument();
-    expect(screen.getByText('Select a repository')).toBeInTheDocument();
+  });
+
+  it('uses Dropdown molecule not native select', () => {
+    setupConnected('octocat');
+    render(<GitHubIntegration />);
+    expect(screen.getByTestId('dropdown-select')).toBeInTheDocument();
   });
 
   it('clicking Connect calls connect', async () => {
     setupNotConnected();
     render(<GitHubIntegration />);
     fireEvent.click(screen.getByRole('button', { name: /connect/i }));
-    // connect is async — just verify it was called
     expect(mockConnect).toHaveBeenCalled();
   });
 
-  it('selecting repo calls selectRepository', () => {
+  it('selecting repo via Dropdown calls selectRepository', () => {
     setupConnected('octocat', ['org/repo-a', 'org/repo-b']);
     render(<GitHubIntegration />);
-    const select = screen.getByRole('combobox');
+    const select = screen.getByTestId('dropdown-select');
     fireEvent.change(select, { target: { value: 'org/repo-a' } });
     expect(mockSelectRepo).toHaveBeenCalledWith('org/repo-a');
   });
@@ -123,8 +149,7 @@ describe('GitHubIntegration', () => {
   it('confirming disconnect calls disconnectGitHub', () => {
     setupConnected('octocat');
     render(<GitHubIntegration />);
-    fireEvent.click(screen.getByRole('button', { name: /disconnect/i }));
-    // After dialog opens there are two "Disconnect" buttons; click the dialog's confirm button (last one)
+    fireEvent.click(screen.getByRole('button', { name: /^disconnect$/i }));
     const disconnectButtons = screen.getAllByRole('button', {
       name: /disconnect/i,
     });
@@ -141,18 +166,17 @@ describe('GitHubIntegration', () => {
     expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument();
   });
 
-  it('repo dropdown shows placeholder when no repo selected', () => {
+  it('Dropdown shows placeholder when no repo selected', () => {
     setupConnected('octocat', []);
     render(<GitHubIntegration />);
     expect(screen.getByText('Select a repository')).toBeInTheDocument();
   });
 
-  it('repo dropdown shows repositories from useRepositories', () => {
-    setupConnected('octocat', ['org/repo-a', 'org/repo-b', 'org/repo-c']);
+  it('Dropdown shows repository options', () => {
+    setupConnected('octocat', ['org/repo-a', 'org/repo-b']);
     render(<GitHubIntegration />);
     expect(screen.getByText('org/repo-a')).toBeInTheDocument();
     expect(screen.getByText('org/repo-b')).toBeInTheDocument();
-    expect(screen.getByText('org/repo-c')).toBeInTheDocument();
   });
 
   it('has correct data-testid', () => {

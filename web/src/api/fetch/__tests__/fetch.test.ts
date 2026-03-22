@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // ---------------------------------------------------------------------------
-// Shared mutable auth state — updated by the mock setAuth/clearAuth so the
-// retry path in apiFetch sees the new token after a successful refresh.
+// Shared mutable auth state
 // ---------------------------------------------------------------------------
 
 const mockState = {
@@ -33,6 +32,24 @@ vi.mock('@/store/auth', () => ({
       },
       setAuth: mockSetAuth,
       clearAuth: mockClearAuth,
+    }),
+  },
+}));
+
+// ---------------------------------------------------------------------------
+// Space store mock
+// ---------------------------------------------------------------------------
+
+const mockSpaceState = {
+  activeSpace: null as { id: string; name: string } | null,
+};
+
+vi.mock('@/store/space', () => ({
+  useSpaceStore: {
+    getState: () => ({
+      get activeSpace() {
+        return mockSpaceState.activeSpace;
+      },
     }),
   },
 }));
@@ -90,6 +107,7 @@ beforeEach(() => {
   mockState.token = null;
   mockState.refresh_token = null;
   mockState.user = null;
+  mockSpaceState.activeSpace = null;
 
   Object.defineProperty(window, 'location', {
     value: { href: '' },
@@ -202,6 +220,37 @@ describe('apiFetch — base behavior', () => {
 });
 
 // ---------------------------------------------------------------------------
+// X-Space-Id header injection
+// ---------------------------------------------------------------------------
+
+describe('apiFetch — X-Space-Id header injection', () => {
+  it('test_includes_x_space_id_header_when_active_space_exists', async () => {
+    mockSpaceState.activeSpace = { id: 'space-123', name: 'Test' };
+    mockFetch.mockReturnValueOnce(makeResponse(200, {}));
+    const { apiFetch } = await import('../fetch');
+    await apiFetch('/specs');
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          'X-Space-Id': 'space-123',
+        }),
+      })
+    );
+  });
+
+  it('test_omits_x_space_id_header_when_no_active_space', async () => {
+    mockSpaceState.activeSpace = null;
+    mockFetch.mockReturnValueOnce(makeResponse(200, {}));
+    const { apiFetch } = await import('../fetch');
+    await apiFetch('/specs');
+    const callHeaders = (mockFetch.mock.calls[0][1] as RequestInit)
+      .headers as Record<string, string>;
+    expect(callHeaders).not.toHaveProperty('X-Space-Id');
+  });
+});
+
+// ---------------------------------------------------------------------------
 // 401 interception — refresh succeeds
 // ---------------------------------------------------------------------------
 
@@ -213,14 +262,13 @@ describe('apiFetch — 401 interception: refresh succeeds', () => {
     mockState.user = user;
 
     mockFetch
-      .mockReturnValueOnce(makeResponse(401, {})) // original request → 401
-      .mockReturnValueOnce(makeResponse(200, { access_token: 'new-token' })) // refresh → 200
-      .mockReturnValueOnce(makeResponse(200, { data: 'ok' })); // retry → 200
+      .mockReturnValueOnce(makeResponse(401, {}))
+      .mockReturnValueOnce(makeResponse(200, { access_token: 'new-token' }))
+      .mockReturnValueOnce(makeResponse(200, { data: 'ok' }));
 
     const { apiFetch } = await import('../fetch');
     const result = await apiFetch('/protected');
 
-    // Refresh endpoint was called with the refresh token
     expect(mockFetch).toHaveBeenCalledWith(
       expect.stringContaining('/auth/refresh'),
       expect.objectContaining({
@@ -230,14 +278,12 @@ describe('apiFetch — 401 interception: refresh succeeds', () => {
       })
     );
 
-    // setAuth was called with new access token + existing refresh token + user
     expect(mockSetAuth).toHaveBeenCalledWith(
       'new-token',
       'valid-refresh',
       user
     );
 
-    // Retry used the new token
     const retryCall = mockFetch.mock.calls[2];
     expect((retryCall[1] as RequestInit).headers).toMatchObject({
       Authorization: 'Bearer new-token',
@@ -264,8 +310,8 @@ describe('apiFetch — 401 interception: refresh fails', () => {
     mockState.user = makeUser();
 
     mockFetch
-      .mockReturnValueOnce(makeResponse(401, {})) // original → 401
-      .mockReturnValueOnce(makeResponse(401, {})); // refresh → 401 (fails)
+      .mockReturnValueOnce(makeResponse(401, {}))
+      .mockReturnValueOnce(makeResponse(401, {}));
 
     const { apiFetch } = await import('../fetch');
     const result = await apiFetch('/protected');
@@ -307,8 +353,6 @@ describe('apiFetch — 401 interception: concurrent deduplication', () => {
     mockState.refresh_token = 'valid-refresh';
     mockState.user = user;
 
-    // Route responses by URL+call-count so the test is robust to microtask
-    // ordering differences between the two concurrent requests.
     const callsByUrl: Record<string, number> = {};
     mockFetch.mockImplementation((url: string) => {
       callsByUrl[url] = (callsByUrl[url] ?? 0) + 1;
@@ -327,13 +371,11 @@ describe('apiFetch — 401 interception: concurrent deduplication', () => {
       apiFetch('/b'),
     ]);
 
-    // Refresh was called exactly once
     const refreshCalls = mockFetch.mock.calls.filter(call =>
       (call[0] as string).includes('/auth/refresh')
     );
     expect(refreshCalls).toHaveLength(1);
 
-    // Both requests resolved successfully
     expect(resultA.ok).toBe(true);
     expect(resultB.ok).toBe(true);
   });
@@ -354,7 +396,6 @@ describe('apiFetch — 401 interception: infinite loop prevention', () => {
 
     const result = await apiFetch('/api/auth/refresh');
 
-    // Only one fetch call — no retry
     expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(mockClearAuth).toHaveBeenCalled();
     expect(window.location.href).toBe('/login');

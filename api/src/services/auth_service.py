@@ -7,7 +7,11 @@ import logging
 import bcrypt
 from flask_jwt_extended import create_access_token, create_refresh_token
 
-from src.core.errors import AuthenticationError, DuplicateResourceError, ResourceNotFoundError
+from src.core.errors import (
+    AuthenticationError,
+    DuplicateResourceError,
+    ResourceNotFoundError,
+)
 from src.repositories import user_repository
 from src.schemas.auth import AuthResponse, RefreshResponse, UserResponse
 
@@ -56,9 +60,9 @@ def register(name: str, email: str, password: str) -> AuthResponse:
     if existing is not None:
         raise DuplicateResourceError("Email already registered")
 
-    password_hash = bcrypt.hashpw(
-        password.encode("utf-8"), bcrypt.gensalt()
-    ).decode("utf-8")
+    password_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode(
+        "utf-8"
+    )
 
     user = user_repository.create_user(
         name=name, email=email, password_hash=password_hash

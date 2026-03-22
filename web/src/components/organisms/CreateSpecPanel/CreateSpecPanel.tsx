@@ -147,7 +147,13 @@ export const CreateSpecPanel = ({
                 data-testid="create-spec-branch-section"
                 style={{ marginTop: '16px' }}
               >
-                <div style={{ color: 'var(--color-neutral-700)', display: 'block', marginBottom: '8px' }}>
+                <div
+                  style={{
+                    color: 'var(--color-neutral-700)',
+                    display: 'block',
+                    marginBottom: '8px',
+                  }}
+                >
                   <Body weight="medium">Branch</Body>
                 </div>
                 <SegmentedControl

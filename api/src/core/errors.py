@@ -60,3 +60,14 @@ class AuthenticationError(DomainError):
         details: dict | None = None,
     ) -> None:
         super().__init__(message=message, code="AUTHENTICATION_ERROR", details=details)
+
+
+class ForbiddenError(DomainError):
+    """Raised when a user lacks permission to access a resource. Maps to HTTP 403."""
+
+    def __init__(
+        self,
+        message: str = "Access forbidden",
+        details: dict | None = None,
+    ) -> None:
+        super().__init__(message=message, code="FORBIDDEN", details=details)

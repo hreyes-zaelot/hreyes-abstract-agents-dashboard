@@ -3,13 +3,19 @@
 import { useState } from 'react';
 import { H1 } from '@/components/atoms/Typography';
 import { GitHubIntegration } from '@/components/organisms/GitHubIntegration';
+import { SpaceSettingsForm } from '@/components/organisms/SpaceSettingsForm';
+import { useSpaceStore } from '@/store/space';
 
-const SECTIONS = [{ label: 'GitHub Integration', value: 'github' }] as const;
+const SECTIONS = [
+  { label: 'Space Settings', value: 'space' },
+  { label: 'GitHub Integration', value: 'github' },
+] as const;
 
 type SectionValue = (typeof SECTIONS)[number]['value'];
 
 export default function SettingsPage() {
-  const [activeSection, setActiveSection] = useState<SectionValue>('github');
+  const [activeSection, setActiveSection] = useState<SectionValue>('space');
+  const { activeSpace } = useSpaceStore();
 
   return (
     <div data-testid="settings-page" className="flex flex-col h-full">
@@ -40,6 +46,9 @@ export default function SettingsPage() {
 
         {/* Right content area */}
         <div className="flex-1 px-6 py-6 border-l border-neutral-700">
+          {activeSection === 'space' && (
+            <SpaceSettingsForm space={activeSpace} />
+          )}
           {activeSection === 'github' && <GitHubIntegration />}
         </div>
       </div>

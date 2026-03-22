@@ -7,10 +7,9 @@ import { Button } from '@/components/atoms/Button';
 import { Body } from '@/components/atoms/Typography';
 import { NavButton } from '@/components/molecules/NavButton';
 import { UserAvatarMenu } from '@/components/molecules/UserAvatarMenu';
+import { SpaceSelector } from '@/components/organisms/SpaceSelector';
 
-export interface SidebarProps {
-  spaceName?: string;
-}
+export type SidebarProps = {};
 
 const navItems = [
   {
@@ -202,13 +201,7 @@ const hamburgerIcon = (
   </svg>
 );
 
-const SidebarContent = ({
-  pathname,
-  spaceName,
-}: {
-  pathname: string;
-  spaceName?: string;
-}) => (
+const SidebarContent = ({ pathname }: { pathname: string }) => (
   <>
     <Link
       href="/space"
@@ -238,13 +231,17 @@ const SidebarContent = ({
       ))}
     </nav>
     <div className="mt-auto">
-      <div className="mb-4 h-px w-full bg-neutral-600" />
-      <UserAvatarMenu spaceName={spaceName} />
+      <SpaceSelector />
+      <div
+        className="mb-4 h-px w-full bg-neutral-600"
+        style={{ margin: 'var(--spacing-4) 0' }}
+      />
+      <UserAvatarMenu />
     </div>
   </>
 );
 
-export const Sidebar = ({ spaceName }: SidebarProps) => {
+export const Sidebar = (_props: SidebarProps) => {
   const pathname = usePathname();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
@@ -256,7 +253,7 @@ export const Sidebar = ({ spaceName }: SidebarProps) => {
         className="hidden w-60 shrink-0 flex-col bg-neutral-950 p-4 lg:flex"
         style={{ minHeight: '100vh' }}
       >
-        <SidebarContent pathname={pathname} spaceName={spaceName} />
+        <SidebarContent pathname={pathname} />
       </aside>
 
       {/* Mobile hamburger button */}
@@ -281,7 +278,7 @@ export const Sidebar = ({ spaceName }: SidebarProps) => {
             onClick={() => setIsMobileOpen(false)}
           />
           <aside className="fixed left-0 top-0 z-50 flex h-full w-60 flex-col bg-neutral-950 p-4 transition-transform lg:hidden">
-            <SidebarContent pathname={pathname} spaceName={spaceName} />
+            <SidebarContent pathname={pathname} />
           </aside>
         </>
       )}

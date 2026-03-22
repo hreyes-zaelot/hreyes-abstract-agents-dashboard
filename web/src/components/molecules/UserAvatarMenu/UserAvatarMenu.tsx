@@ -3,12 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/atoms/Button';
-import { Body, Label } from '@/components/atoms/Typography';
+import { Body } from '@/components/atoms/Typography';
 import { useAuthStore } from '@/store/auth';
 
-export interface UserAvatarMenuProps {
-  spaceName?: string;
-}
+export type UserAvatarMenuProps = {};
 
 const getInitials = (name: string): string => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -19,7 +17,7 @@ const getInitials = (name: string): string => {
   return `${first.charAt(0).toUpperCase()}${last.charAt(0).toUpperCase()}`;
 };
 
-export const UserAvatarMenu = ({ spaceName }: UserAvatarMenuProps) => {
+export const UserAvatarMenu = (_props: UserAvatarMenuProps) => {
   const router = useRouter();
   const user = useAuthStore(state => state.user);
   const clearAuth = useAuthStore(state => state.clearAuth);
@@ -79,18 +77,6 @@ export const UserAvatarMenu = ({ spaceName }: UserAvatarMenuProps) => {
           data-testid="avatar-menu"
           className="absolute bottom-full left-0 mb-2 min-w-[200px] rounded-lg bg-neutral-950 px-4 py-3 shadow-card"
         >
-          <div className="mb-3">
-            <Label className="mb-1 block text-neutral-400">Space</Label>
-            {spaceName && (
-              <Body weight="semibold" className="mb-2 text-white">
-                {spaceName}
-              </Body>
-            )}
-            <Button variant="ghost" onClick={() => router.push('/space')}>
-              Change
-            </Button>
-          </div>
-          <div className="mb-2 h-px w-full bg-neutral-600" />
           <button
             type="button"
             onClick={() => router.push('/profile')}

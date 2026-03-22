@@ -20,9 +20,16 @@ def create_spec() -> tuple[Any, int]:
     """Create a new spec and return the full detail response (201)."""
     body = request.get_json(force=False)
     if body is None:
-        return jsonify(
-            {"code": "VALIDATION_ERROR", "message": "Request body must be JSON", "details": None}
-        ), 400
+        return (
+            jsonify(
+                {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Request body must be JSON",
+                    "details": None,
+                }
+            ),
+            400,
+        )
 
     try:
         payload = CreateSpecRequest(**body)
@@ -32,12 +39,20 @@ def create_spec() -> tuple[Any, int]:
             for err in exc.errors()
             if err["loc"]
         ]
-        return jsonify(
-            {"code": "VALIDATION_ERROR", "message": "Invalid input", "details": details}
-        ), 422
+        return (
+            jsonify(
+                {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "details": details,
+                }
+            ),
+            422,
+        )
 
     owner_id = get_jwt_identity()
-    result = spec_service.create_spec(owner_id, payload)
+    space_id: str | None = request.headers.get("X-Space-Id")
+    result = spec_service.create_spec(owner_id, payload, space_id=space_id)
     return jsonify(result.model_dump()), 201
 
 
@@ -48,8 +63,11 @@ def list_specs() -> tuple[Any, int]:
     owner_id = get_jwt_identity()
     cursor: str | None = request.args.get("cursor", None)
     limit: int = int(request.args.get("limit", 20))
+    space_id: str | None = request.headers.get("X-Space-Id")
 
-    results = spec_service.list_specs(owner_id, cursor=cursor, limit=limit)
+    results = spec_service.list_specs(
+        owner_id, cursor=cursor, limit=limit, space_id=space_id
+    )
     return jsonify([item.model_dump() for item in results]), 200
 
 

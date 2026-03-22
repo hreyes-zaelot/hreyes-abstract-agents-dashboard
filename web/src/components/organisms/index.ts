@@ -5,5 +5,7 @@ export * from './CreateUserForm';
 export * from './GitHubIntegration';
 export * from './LoginForm';
 export * from './Sidebar';
+export * from './SpaceSelector';
+export * from './SpaceSettingsForm';
 export * from './SpecDetailPanel';
 export * from './SpecsList';

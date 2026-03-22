@@ -30,9 +30,9 @@ def client(app) -> FlaskClient:
 def seed_user(app):
     """Insert a known user into the test database."""
     with app.app_context():
-        password_hash = bcrypt.hashpw(
-            b"correct-password", bcrypt.gensalt()
-        ).decode("utf-8")
+        password_hash = bcrypt.hashpw(b"correct-password", bcrypt.gensalt()).decode(
+            "utf-8"
+        )
         user = User(
             name="Test User",
             email="test@example.com",

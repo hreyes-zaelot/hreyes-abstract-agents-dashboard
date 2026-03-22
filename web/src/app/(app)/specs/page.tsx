@@ -9,11 +9,14 @@ import { SpecsList } from '@/components/organisms/SpecsList';
 import { useGitHubConnection } from '@/hooks/queries/useGitHubConnection';
 import { useMergedSpecs } from '@/hooks/queries/useMergedSpecs';
 import { useSpecsPipelineData } from '@/hooks/queries/useSpecsPipelineData';
+import { useSpaceStore } from '@/store/space';
 
 export default function SpecsPage() {
   const [selectedSpecId, setSelectedSpecId] = useState<string | null>(null);
   const [detailSpecId, setDetailSpecId] = useState<string | null>(null);
   const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
+
+  const { activeSpace } = useSpaceStore();
 
   const {
     dbSpecPages,
@@ -120,7 +123,7 @@ export default function SpecsPage() {
       <CreateSpecPanel
         isOpen={isCreatePanelOpen}
         onClose={() => setIsCreatePanelOpen(false)}
-        spaceName=""
+        spaceName={activeSpace?.name ?? ''}
         allSpecs={allSpecs}
       />
     </div>

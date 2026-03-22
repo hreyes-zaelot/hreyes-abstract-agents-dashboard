@@ -29,6 +29,7 @@ const mockSpec: Spec = {
   figma: null,
   sort: null,
   depends_on: null,
+  space_id: null,
 };
 
 describe('SpecDetailPanel', () => {

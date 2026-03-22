@@ -23,6 +23,7 @@ export interface SpecListItem {
   created_at: string;
   owner_id: string;
   branch_name: string | null;
+  space_id: string | null;
 }
 
 export interface FigmaRef {

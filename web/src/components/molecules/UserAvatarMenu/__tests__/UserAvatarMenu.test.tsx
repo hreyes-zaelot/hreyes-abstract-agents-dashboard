@@ -61,14 +61,6 @@ describe('UserAvatarMenu', () => {
     expect(screen.getByTestId('avatar-menu')).toBeInTheDocument();
   });
 
-  it('menu shows space name when provided', async () => {
-    setupLoggedIn();
-    const user = userEvent.setup();
-    render(<UserAvatarMenu spaceName="Acme Corp" />);
-    await user.click(screen.getByTestId('user-avatar'));
-    expect(screen.getByTestId('avatar-menu')).toHaveTextContent('Acme Corp');
-  });
-
   it('menu shows Profile and Logout options', async () => {
     setupLoggedIn();
     const user = userEvent.setup();

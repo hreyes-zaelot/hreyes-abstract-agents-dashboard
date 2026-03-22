@@ -16,6 +16,7 @@ from src.core.errors import (
     AuthenticationError,
     DomainError,
     DuplicateResourceError,
+    ForbiddenError,
     ResourceNotFoundError,
     ValidationDomainError,
 )
@@ -96,40 +97,62 @@ def _register_error_handlers(app: Flask) -> None:
 
     @app.errorhandler(AuthenticationError)
     def handle_auth_error(exc: AuthenticationError) -> tuple[Any, int]:
-        return jsonify(
-            {"code": exc.code, "message": exc.message, "details": exc.details}
-        ), 401
+        return (
+            jsonify({"code": exc.code, "message": exc.message, "details": exc.details}),
+            401,
+        )
+
+    @app.errorhandler(ForbiddenError)
+    def handle_forbidden(exc: ForbiddenError) -> tuple[Any, int]:
+        return (
+            jsonify({"code": exc.code, "message": exc.message, "details": exc.details}),
+            403,
+        )
 
     @app.errorhandler(ResourceNotFoundError)
     def handle_not_found(exc: ResourceNotFoundError) -> tuple[Any, int]:
-        return jsonify(
-            {"code": exc.code, "message": exc.message, "details": exc.details}
-        ), 404
+        return (
+            jsonify({"code": exc.code, "message": exc.message, "details": exc.details}),
+            404,
+        )
 
     @app.errorhandler(DuplicateResourceError)
     def handle_duplicate(exc: DuplicateResourceError) -> tuple[Any, int]:
-        return jsonify(
-            {"code": exc.code, "message": exc.message, "details": exc.details}
-        ), 409
+        return (
+            jsonify({"code": exc.code, "message": exc.message, "details": exc.details}),
+            409,
+        )
 
     @app.errorhandler(ValidationDomainError)
     def handle_validation(exc: ValidationDomainError) -> tuple[Any, int]:
-        return jsonify(
-            {"code": exc.code, "message": exc.message, "details": exc.details}
-        ), 422
+        return (
+            jsonify({"code": exc.code, "message": exc.message, "details": exc.details}),
+            422,
+        )
 
     @app.errorhandler(ValidationError)
     def handle_pydantic_validation(exc: ValidationError) -> tuple[Any, int]:
         details = [
-            {"field": str(err["loc"][0]) if err["loc"] else "unknown", "error": err["msg"]}
+            {
+                "field": str(err["loc"][0]) if err["loc"] else "unknown",
+                "error": err["msg"],
+            }
             for err in exc.errors()
         ]
-        return jsonify(
-            {"code": "VALIDATION_ERROR", "message": "Invalid input", "details": details}
-        ), 422
+        return (
+            jsonify(
+                {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "details": details,
+                }
+            ),
+            422,
+        )
 
     @app.errorhandler(DomainError)
     def handle_domain_error(exc: DomainError) -> tuple[Any, int]:
-        return jsonify(
-            {"code": exc.code, "message": exc.message, "details": exc.details}
-        ), 500
+        return (
+            jsonify({"code": exc.code, "message": exc.message, "details": exc.details}),
+            500,
+        )

@@ -122,15 +122,11 @@ export const SpecDetailPanel = ({
               <H2>Spec Detail</H2>
 
               {/* Title */}
-              <H3>
-                {spec.title}
-              </H3>
+              <H3>{spec.title}</H3>
 
               {/* Content */}
               <span style={{ color: 'var(--color-neutral-600)' }}>
-                <Body>
-                  {spec.content}
-                </Body>
+                <Body>{spec.content}</Body>
               </span>
 
               {/* Branch */}

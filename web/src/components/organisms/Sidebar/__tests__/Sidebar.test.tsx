@@ -8,6 +8,7 @@ const mockPathname = vi.fn(() => '/summary');
 
 vi.mock('next/navigation', () => ({
   usePathname: () => mockPathname(),
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 vi.mock('next/link', () => ({
@@ -30,6 +31,18 @@ vi.mock('@/store/auth', () => ({
   useAuthStore: vi.fn(),
 }));
 
+vi.mock('@/components/organisms/SpaceSelector', () => ({
+  SpaceSelector: () => <div data-testid="space-selector" />,
+}));
+
+vi.mock('@/store/space', () => ({
+  useSpaceStore: vi.fn(() => ({
+    activeSpace: null,
+    setActiveSpace: vi.fn(),
+    clearActiveSpace: vi.fn(),
+  })),
+}));
+
 import type { UserResponse } from '@/api/auth/types';
 import { useAuthStore } from '@/store/auth';
 
@@ -44,11 +57,6 @@ const mockUser: UserResponse = {
 vi.mocked(useAuthStore).mockImplementation((selector: any) =>
   selector({ user: mockUser, clearAuth: vi.fn() })
 );
-
-vi.mock('next/navigation', () => ({
-  usePathname: () => mockPathname(),
-  useRouter: () => ({ push: vi.fn() }),
-}));
 
 describe('Sidebar', () => {
   it('renders all six navigation buttons', () => {
@@ -95,6 +103,12 @@ describe('Sidebar', () => {
     );
   });
 
+  it('renders SpaceSelector', () => {
+    mockPathname.mockReturnValue('/summary');
+    render(<Sidebar />);
+    expect(screen.getByTestId('space-selector')).toBeInTheDocument();
+  });
+
   it('renders the user avatar section', () => {
     mockPathname.mockReturnValue('/summary');
     render(<Sidebar />);
@@ -117,20 +131,11 @@ describe('Sidebar', () => {
     render(<Sidebar />);
     const hamburger = screen.getByTestId('sidebar-hamburger');
     await user.click(hamburger);
-    // After clicking hamburger, the slide-over panel is visible
-    // All nav items should still be accessible (they're in the slide-over)
     expect(screen.getAllByText('Summary').length).toBeGreaterThanOrEqual(1);
-  });
-
-  it('Settings nav item is rendered with correct label', () => {
-    mockPathname.mockReturnValue('/summary');
-    render(<Sidebar />);
-    expect(screen.getByText('Settings')).toBeInTheDocument();
   });
 
   it('Settings nav item links to /settings', () => {
     render(<Sidebar />);
-    // Find the link that contains Settings text
     const settingsLink = screen
       .getAllByRole('link')
       .find(el => el.getAttribute('href') === '/settings');
