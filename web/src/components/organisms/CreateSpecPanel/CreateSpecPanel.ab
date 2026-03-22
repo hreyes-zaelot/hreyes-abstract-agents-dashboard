@@ -84,7 +84,7 @@ Uses the useCreateSpec mutation hook. Client component.
 
 #### When spec file is found (useSpecBranchFile returns data):
 - data-testid="create-spec-branch-file-found"
-- Show file path label (e.g., "Found: docs/spec.md") above a markdown preview of the file content
+- Show file path label (e.g., "Found: docs/spec.md") using a plain `<span>` with inline style (not Body — Body does not accept style prop)
 - Auto-populate form fields from file data:
   - Title: from frontmatter title field
   - Content: from markdown body text

@@ -229,15 +229,9 @@ export const CreateSpecPanel = ({
                       data-testid="create-spec-branch-file-found"
                       style={{ marginTop: '16px' }}
                     >
-                      <Body
-                        as="span"
-                        style={{
-                          color: 'var(--color-neutral-500)',
-                          fontSize: '12px',
-                        }}
-                      >
+                      <span style={{ color: 'var(--color-neutral-500)', fontSize: '12px' }}>
                         Found: {branchFileData.file_path}
-                      </Body>
+                      </span>
                     </div>
                   )}
 

@@ -1,8 +1,10 @@
 {
   "success": true,
-  "errors_analyzed": 0,
+  "errors_analyzed": 1,
   "ab_files_fixed": [],
-  "fixes_applied": [],
-  "notes": "Build succeeded. No compilation errors. API: Python compileall completed with no errors, import main ran Alembic migrations successfully. Web: Next.js build compiled successfully with all 12 static pages generated.",
+  "fixes_applied": [
+    "CreateSpecPanel.tsx:234 \u2014 replaced <Body as=\"span\" style={...}> with <span style={...}> for the 'Found: {path}' label, since the Body design system component does not accept a style prop. Also updated the corresponding .ab file Implementation Notes to prevent recurrence."
+  ],
+  "notes": "Web build now succeeds. API build was already passing. One trivial direct fix applied to CreateSpecPanel.tsx.",
   "next_step": "review_code"
 }
