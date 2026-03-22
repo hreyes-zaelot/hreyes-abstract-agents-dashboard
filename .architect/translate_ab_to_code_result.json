@@ -5,6 +5,6 @@
   ],
   "e2e_scripts": [],
   "errors": [],
-  "notes": "Migration file already existed and correctly implements the .ab spec: creates runs and run_specs tables with all columns, constraints, and indexes. Revision ID 6acdf9813027, down_revision 3a309b7061ff.",
+  "notes": "Migration file already existed and correctly implements the .ab spec. Revision ID: 6acdf9813027, down_revision: 3a309b7061ff. Tables 'runs' and 'run_specs' with all columns, constraints, and indexes are in place.",
   "next_step": "validate_mapping"
 }
