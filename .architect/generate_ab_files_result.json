@@ -52,9 +52,9 @@
   "files_deleted": [],
   "notes": "Implemented the Runs Dashboard feature across the full stack. API layer: Run and RunSpec ORM models, repository for data access, schemas for validation, run_service for CRUD business logic, run_executor_service for pipeline execution/progress/log, run_routes blueprint with 9 endpoints, Alembic migration for runs and run_specs tables, integration tests. Frontend layer: TypeScript types, API functions, TanStack Query hooks (useRuns, useRun, useAvailableSpecs, useRunProgress with 60s polling, useRunLog with 5s polling), mutation hooks (create/update/delete/execute), RunCard molecule, RunDetailPanel organism (with edit mode and per-spec progress), CreateRunPanel organism (with drag-reorder and dependency labels), LogViewerModal organism (with auto-scroll and live streaming), Runs Dashboard page at /runs. Modified barrel exports and registered new blueprint. Added run_id field to SpecListItem type for assignment exclusivity. E2E scenario covers run creation and detail viewing.",
   "ab_files": [
-    "web/src/hooks/queries/useRunLog.ab",
     "api/src/services/run_service.ab",
     "web/src/hooks/queries/useRun.ab",
+    "api/migrations/versions/create_runs_and_run_specs_tables.ab",
     "web/src/components/molecules/RunCard/RunCard.ab",
     "web/src/hooks/queries/useRuns.ab",
     "web/src/hooks/queries/__tests__/useRuns.test.ab",
@@ -67,7 +67,6 @@
     "web/src/api/runs/runs.api.ab",
     "web/src/components/organisms/CreateRunPanel/__tests__/CreateRunPanel.test.ab",
     "api/src/api/routes.ab",
-    "web/src/hooks/mutations/useRunActions.ab",
     "web/src/components/organisms/CreateRunPanel/index.ab",
     "web/src/hooks/queries/useRunProgress.ab",
     "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.ab",
@@ -92,11 +91,12 @@
     "web/src/app/(app)/runs/page.ab",
     "web/src/hooks/mutations/__tests__/useRunActions.test.ab",
     "web/src/app/(app)/runs/page.test.ab",
+    "web/src/components/organisms/index.ab",
     "api/src/services/run_executor_service.ab",
     "web/src/hooks/queries/useAvailableSpecs.ab",
     "web/src/hooks/queries/__tests__/useRunProgress.test.ab",
-    "web/src/components/organisms/index.ab",
-    "api/migrations/versions/create_runs_and_run_specs_tables.ab"
+    "web/src/hooks/queries/useRunLog.ab",
+    "web/src/hooks/mutations/useRunActions.ab"
   ],
   "next_step": "translate_ab_to_code"
 }
