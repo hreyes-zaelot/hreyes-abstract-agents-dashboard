@@ -16,7 +16,14 @@ pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQU
 pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
 pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-# Step 2: Verify auto-login redirect to /specs
+# Step 2: Handle first-time user space creation (SpaceGuard redirects new users to /create-space)
+AFTER_REG_PATH=$(pwcli eval "window.location.pathname")
+if echo "$AFTER_REG_PATH" | grep -q '"/create-space"'; then
+  pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'E2E Test Space'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+fi
+
+# Step 3: Verify auto-login redirect to /specs
 REG_PATH=$(pwcli eval "window.location.pathname")
 if ! echo "$REG_PATH" | grep -q '"/specs"'; then
   echo "[branch-commits] FAIL: expected redirect to /specs after registration, got $REG_PATH" >&2
@@ -28,7 +35,8 @@ fi
 # Step 3: Create a spec so the list is non-empty
 pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
 pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'Branch Commits E2E Spec'); }"
-pwcli run-code "async page => { await page.fill('[data-testid=\"create-spec-content\"]', 'Spec for branch commits E2E test.'); }"
+pwcli run-code "async page => { await page.click('[data-testid=\"markdown-editor-content\"]'); }"
+pwcli run-code "async page => { await page.keyboard.type('Spec for branch commits E2E test.'); }"
 pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); await page.waitForSelector('[data-testid=\"spec-card\"]', { timeout: 10000 }); }"
 
 # Step 4: Take specs list snapshot

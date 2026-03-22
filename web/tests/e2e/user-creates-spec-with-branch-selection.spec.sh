@@ -22,7 +22,14 @@ pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQU
 pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
 pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-# Step 2: Assert redirect to /specs
+# Step 2: Handle first-time user space creation (SpaceGuard redirects new users to /create-space)
+AFTER_REG_PATH=$(pwcli eval "window.location.pathname")
+if echo "$AFTER_REG_PATH" | grep -q '"/create-space"'; then
+  pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'E2E Test Space'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+fi
+
+# Step 3: Assert redirect to /specs
 REG_PATH=$(pwcli eval "window.location.pathname")
 if ! echo "$REG_PATH" | grep -q '"/specs"'; then
   echo "[branch-selection] FAIL: expected redirect to /specs after registration, got $REG_PATH" >&2

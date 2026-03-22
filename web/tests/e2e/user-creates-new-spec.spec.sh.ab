@@ -72,7 +72,8 @@ with optional Figma file references
 
 ## Steps
 1. Register unique user: UNIQUE_EMAIL="createspec_$(date +%s)@example.com", open $E2E_BASE_URL/create-user, fill name="Create Spec User", email=$UNIQUE_EMAIL, password="ValidPassword123" using run-code page.fill, click [data-testid=create-user-submit-button] and waitForLoadState networkidle
-2. Take initial snapshot -> $E2E_ARTIFACTS_DIR/user-creates-spec/before-create.yaml
+2. Handle first-time user space creation: eval pathname — if it includes "/create-space", fill input[name="space-name"] with "E2E Test Space" and click create-space-submit, wait for networkidle
+3. Take initial snapshot -> $E2E_ARTIFACTS_DIR/user-creates-spec/before-create.yaml
 3. Assert AC1: Create button visible — use grep -qw 'true' on eval "!!document.querySelector('[data-testid=specs-create-button]')"
 4. Click Create button and wait for panel: run-code click+waitForSelector('[data-testid=create-spec-panel]')
 5. Assert AC2: Create panel visible — use grep -qw 'true' on eval "!!document.querySelector('[data-testid=create-spec-panel]')"

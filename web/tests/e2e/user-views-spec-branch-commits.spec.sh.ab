@@ -49,8 +49,9 @@ View pipeline execution metrics for a spec through scoped branch commits display
 2. Open $E2E_BASE_URL/create-user --browser=chromium
 3. Fill registration form: pwcli run-code fills name "Branch Commits User", email $UNIQUE_EMAIL, password "ValidPassword123"
 4. Submit registration and wait for auto-login: click create-user-submit-button, wait for networkidle
-5. Assert redirect to /specs: pwcli eval "window.location.pathname" should include "/specs"
-6. Create a spec: click specs-create-button, fill title "Branch Commits E2E Spec", fill create-spec-content, click create-spec-submit, wait for side-panel hidden, wait for spec-card
+5. Handle first-time user space creation: eval pathname — if it includes "/create-space", fill input[name="space-name"] with "E2E Test Space" and click create-space-submit, wait for networkidle
+6. Assert redirect to /specs: pwcli eval "window.location.pathname" should include "/specs"
+7. Create a spec: click specs-create-button, fill input[name="title"] "Branch Commits E2E Spec", click into [data-testid="markdown-editor-content"] and keyboard.type "Spec for branch commits E2E test.", click create-spec-submit, wait for side-panel hidden, wait for spec-card
 7. Take specs list snapshot: $SCENARIO_ARTIFACTS/specs-list.yaml
 8. Click spec-card-id to open detail panel: wait for side-panel visible, wait for networkidle
 9. Take spec detail screenshot: $SCENARIO_ARTIFACTS/spec-detail-panel.png

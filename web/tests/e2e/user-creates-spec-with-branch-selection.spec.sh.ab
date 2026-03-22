@@ -52,8 +52,9 @@ Only Scenario B (no GitHub) is tested below. Scenario A coverage is provided by 
 2. Open $E2E_BASE_URL/create-user --browser=chromium
 3. Fill registration form: pwcli run-code fills name "From Branch User", email $UNIQUE_EMAIL, password "ValidPassword123"
 4. Submit registration and wait for auto-login: click create-user-submit-button, wait for networkidle
-5. Assert redirect to /specs: pwcli eval "window.location.pathname" should include "/specs"
-6. Open Create panel: click specs-create-button, wait for create-spec-panel visible
+5. Handle first-time user space creation: eval pathname — if it includes "/create-space", fill input[name="space-name"] with "E2E Test Space" and click create-space-submit, wait for networkidle
+6. Assert redirect to /specs: pwcli eval "window.location.pathname" should include "/specs"
+7. Open Create panel: click specs-create-button, wait for create-spec-panel visible
 7. Assert AC6: Mode selector not visible (no GitHub connected) — use grep -qw 'false' on eval "!!document.querySelector('[data-testid=create-spec-mode-selector]')"
 8. Assert From Scratch fields visible: title input and markdown editor are present
 9. Take screenshot: $SCENARIO_ARTIFACTS/create-panel-no-github.png
