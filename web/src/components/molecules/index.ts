@@ -5,6 +5,7 @@ export * from './InputField';
 export * from './MarkdownEditor';
 export * from './MetricsSummaryBar';
 export * from './NavButton';
+export * from './RunCard';
 export * from './SidePanel';
 export * from './SpecCard';
 export * from './UserAvatarMenu';

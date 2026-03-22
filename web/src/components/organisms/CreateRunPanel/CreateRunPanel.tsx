@@ -1,0 +1,285 @@
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/atoms/Button';
+import { Body, Label } from '@/components/atoms/Typography';
+import { InputField } from '@/components/molecules/InputField';
+import { SidePanel } from '@/components/molecules/SidePanel';
+import { useCreateRun } from '@/hooks/mutations/useRunActions';
+import { useAvailableSpecs } from '@/hooks/queries/useAvailableSpecs';
+
+export interface CreateRunPanelProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+interface SelectedSpec {
+  id: string;
+  title: string;
+}
+
+export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
+  const [name, setName] = useState('');
+  const [selectedSpecs, setSelectedSpecs] = useState<SelectedSpec[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+
+  const { data: availableSpecsData = [] } = useAvailableSpecs();
+  const createRunMutation = useCreateRun();
+
+  const selectedIds = new Set(selectedSpecs.map(s => s.id));
+  const availableSpecs = availableSpecsData.filter(s => !selectedIds.has(s.id));
+
+  const handleAddSpec = (spec: { id: string; title: string }) => {
+    setSelectedSpecs(prev => [...prev, spec]);
+  };
+
+  const handleRemoveSpec = (specId: string) => {
+    setSelectedSpecs(prev => prev.filter(s => s.id !== specId));
+  };
+
+  const handleDragStart = (index: number) => {
+    setDragIndex(index);
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    setDragOverIndex(index);
+  };
+
+  const handleDrop = (e: React.DragEvent, targetIndex: number) => {
+    e.preventDefault();
+    if (dragIndex === null || dragIndex === targetIndex) {
+      setDragIndex(null);
+      setDragOverIndex(null);
+      return;
+    }
+
+    setSelectedSpecs(prev => {
+      const updated = [...prev];
+      const [moved] = updated.splice(dragIndex, 1);
+      updated.splice(targetIndex, 0, moved);
+      return updated;
+    });
+    setDragIndex(null);
+    setDragOverIndex(null);
+  };
+
+  const handleDragEnd = () => {
+    setDragIndex(null);
+    setDragOverIndex(null);
+  };
+
+  const handleCreate = async () => {
+    setError(null);
+    try {
+      await createRunMutation.mutateAsync({
+        name,
+        spec_ids: selectedSpecs.map(s => s.id),
+      });
+      setName('');
+      setSelectedSpecs([]);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create run');
+    }
+  };
+
+  const isCreateDisabled =
+    !name.trim() || selectedSpecs.length === 0 || createRunMutation.isPending;
+
+  return (
+    <SidePanel
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Create Run"
+      variant="half"
+    >
+      <div
+        data-testid="create-run-panel"
+        style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
+      >
+        {/* Name field */}
+        <InputField
+          label="Name"
+          name="run-name"
+          type="text"
+          value={name}
+          onChange={e => setName(e.target.value)}
+          data-testid="create-run-name"
+        />
+
+        {/* Available specs */}
+        <div>
+          <Body
+            weight="medium"
+            style={{ color: 'var(--color-neutral-700)', marginBottom: '8px' }}
+          >
+            Specs
+          </Body>
+          <div
+            data-testid="create-run-available-specs"
+            style={{
+              border: '1px solid var(--color-neutral-200)',
+              borderRadius: '8px',
+              overflow: 'hidden',
+            }}
+          >
+            {availableSpecs.length === 0 ? (
+              <div style={{ padding: '12px 16px' }}>
+                <Label style={{ color: 'var(--color-neutral-400)' }}>
+                  No available specs
+                </Label>
+              </div>
+            ) : (
+              availableSpecs.map(spec => (
+                <div
+                  key={spec.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '10px 16px',
+                    borderBottom: '1px solid var(--color-neutral-100)',
+                  }}
+                >
+                  <div>
+                    <Body style={{ color: 'var(--color-neutral-700)' }}>
+                      {spec.title}
+                    </Body>
+                    <Label
+                      style={{
+                        color: 'var(--color-neutral-400)',
+                        fontFamily: 'monospace',
+                      }}
+                    >
+                      {spec.id.slice(0, 8)}
+                    </Label>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    onClick={() => handleAddSpec(spec)}
+                    aria-label={`Add ${spec.title}`}
+                  >
+                    +
+                  </Button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Selected specs */}
+        {selectedSpecs.length > 0 && (
+          <div>
+            <Body
+              weight="medium"
+              style={{ color: 'var(--color-neutral-700)', marginBottom: '8px' }}
+            >
+              Selected Specs (Execution Order)
+            </Body>
+            <ol
+              data-testid="create-run-selected-specs"
+              style={{
+                listStyle: 'none',
+                padding: 0,
+                margin: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '4px',
+              }}
+            >
+              {selectedSpecs.map((spec, idx) => {
+                const dependsOn = idx > 0 ? selectedSpecs[idx - 1] : null;
+                return (
+                  <li
+                    key={spec.id}
+                    draggable
+                    onDragStart={() => handleDragStart(idx)}
+                    onDragOver={e => handleDragOver(e, idx)}
+                    onDrop={e => handleDrop(e, idx)}
+                    onDragEnd={handleDragEnd}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '10px 12px',
+                      border: `1px solid ${dragOverIndex === idx ? 'var(--color-primary-400)' : 'var(--color-neutral-200)'}`,
+                      borderRadius: '6px',
+                      backgroundColor: '#fff',
+                      cursor: 'grab',
+                    }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        color: 'var(--color-neutral-400)',
+                        cursor: 'grab',
+                        userSelect: 'none',
+                      }}
+                    >
+                      ⠿
+                    </span>
+                    <Label
+                      style={{
+                        color: 'var(--color-neutral-400)',
+                        minWidth: '20px',
+                      }}
+                    >
+                      {idx + 1}.
+                    </Label>
+                    <div style={{ flex: 1 }}>
+                      <Body style={{ color: 'var(--color-neutral-700)' }}>
+                        {spec.title}
+                      </Body>
+                      <Label style={{ color: 'var(--color-neutral-400)' }}>
+                        {dependsOn
+                          ? `depends on: ${dependsOn.title}`
+                          : 'no dependency'}
+                      </Label>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      onClick={() => handleRemoveSpec(spec.id)}
+                      aria-label={`Remove ${spec.title}`}
+                    >
+                      ×
+                    </Button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        )}
+
+        {/* Error message */}
+        {error && (
+          <p style={{ color: 'var(--color-danger-600)', fontSize: '13px' }}>
+            {error}
+          </p>
+        )}
+
+        {/* Actions */}
+        <div style={{ display: 'flex', gap: '12px' }}>
+          <Button
+            variant="secondary"
+            onClick={onClose}
+            data-testid="create-run-cancel"
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            onClick={handleCreate}
+            disabled={isCreateDisabled}
+            loading={createRunMutation.isPending}
+            data-testid="create-run-submit"
+          >
+            Create
+          </Button>
+        </div>
+      </div>
+    </SidePanel>
+  );
+};
