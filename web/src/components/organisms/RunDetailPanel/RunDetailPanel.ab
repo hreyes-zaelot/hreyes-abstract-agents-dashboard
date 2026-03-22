@@ -38,6 +38,7 @@ specs, and reorder specs. Uses SidePanel molecule for slide-in behavior.
 - Client component — `'use client'` directive
 - data-testid="run-detail-panel"
 - SidePanel isOpen = runId !== null, variant='half'
+- IMPORTANT: `Body` does NOT accept a `style` prop. To color text, wrap `Body` in a `<span style={{ color: '...' }}>` — Body inherits color via currentColor from its parent.
 
 ### Hook Ordering
 - All hooks must be called before any conditional return

@@ -31,6 +31,7 @@ a selected specs ordered list with drag-reorder and dependency labels, and actio
 ## Implementation Notes
 - Client component — `'use client'` directive
 - data-testid="create-run-panel"
+- IMPORTANT: `Body` does NOT accept a `style` prop. To apply color or margin to a `Body` element, wrap it in a `<div>` or `<span>` with inline styles — Body inherits color via currentColor from its parent.
 
 ### Hook Ordering
 - All hooks (useState for name, selectedSpecs, useAvailableSpecs, useCreateRun) must be called before any conditional return

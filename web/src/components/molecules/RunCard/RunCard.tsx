@@ -120,9 +120,9 @@ export const RunCard = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <Body weight="medium" style={{ color: 'var(--color-neutral-700)' }}>
-            {run.name}
-          </Body>
+          <span style={{ color: 'var(--color-neutral-700)' }}>
+            <Body weight="medium">{run.name}</Body>
+          </span>
           <Chip status={chipStatus}>{chipLabel}</Chip>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>

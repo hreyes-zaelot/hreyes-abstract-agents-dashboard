@@ -1,5 +1,5 @@
 {
-  "step": "lint_code",
+  "step": "fix_compilation_errors",
   "spec_id": "run-03-runs-dashboard",
   "spec_name": "run-03-runs-dashboard.spec",
   "iteration": 1,

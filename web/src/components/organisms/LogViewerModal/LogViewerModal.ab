@@ -28,6 +28,7 @@ with pause/resume) and static viewing for completed/failed runs.
 ## Implementation Notes
 - Client component — `'use client'` directive
 - data-testid="log-viewer-modal"
+- IMPORTANT: `Body` does NOT accept a `style` prop. To color text, wrap `Body` in a `<span style={{ color: '...' }}>` — Body inherits color via currentColor from its parent.
 
 ### Dialog Element
 - Uses native `<dialog>` element

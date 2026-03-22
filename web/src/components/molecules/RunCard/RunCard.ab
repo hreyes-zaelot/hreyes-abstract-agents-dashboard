@@ -32,6 +32,7 @@ a play button for draft/failed runs and an active indicator for running runs.
 - Named arrow function export
 - `data-testid="run-card"`
 - Card is a clickable container — onClick calls onCardClick(run.id)
+- IMPORTANT: `Body` does NOT accept a `style` prop (unlike `Label`). To color the run name, wrap `Body` in a `<span style={{ color: '...' }}>` since Body inherits color via currentColor from its parent.
 
 ### Status-to-Chip Variant Mapping
   - draft → status="backlog" (neutral appearance)

@@ -5,38 +5,21 @@
    ▲ Next.js 15.5.2 (Turbopack)
 
    Creating an optimized production build ...
- ✓ Finished writing to disk in 139ms
- ✓ Compiled successfully in 2.4s
+ ✓ Finished writing to disk in 80ms
+ ✓ Compiled successfully in 2.6s
    Linting and checking validity of types ...
-   Collecting page data ...
-   Generating static pages (0/12) ...
-   Generating static pages (3/12) 
-   Generating static pages (6/12) 
-   Generating static pages (9/12) 
- ✓ Generating static pages (12/12)
-   Finalizing page optimization ...
-   Collecting build traces ...
+Failed to compile.
 
-Route (app)                         Size  First Load JS
-┌ ○ /                                0 B         115 kB
-├ ○ /_not-found                      0 B         115 kB
-├ ƒ /api/github/callback             0 B            0 B
-├ ○ /create-space                2.89 kB         140 kB
-├ ○ /create-user                 7.39 kB         122 kB
-├ ○ /design-system               1.65 kB         117 kB
-├ ○ /login                       7.37 kB         122 kB
-├ ○ /settings                    6.57 kB         144 kB
-├ ○ /specs                        128 kB         265 kB
-└ ○ /summary                         0 B         137 kB
-+ First Load JS shared by all     122 kB
-  ├ chunks/7f90fcd75c4de1bb.js   17.2 kB
-  ├ chunks/86c28267d62cde8e.js   59.2 kB
-  ├ chunks/b1605f0c00b9b55f.js     13 kB
-  └ other shared chunks (total)  32.1 kB
+./src/components/molecules/RunCard/RunCard.tsx:123:33
+Type error: Type '{ children: string; weight: "medium"; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & BodyProps'.
+  Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'.
 
-
-ƒ Middleware                     39.2 kB
-
-○  (Static)   prerendered as static content
-ƒ  (Dynamic)  server-rendered on demand
-
+[0m [90m 121 |[39m       [33m>[39m
+ [90m 122 |[39m         [33m<[39m[33mdiv[39m style[33m=[39m{{ display[33m:[39m [32m'flex'[39m[33m,[39m alignItems[33m:[39m [32m'center'[39m[33m,[39m gap[33m:[39m [32m'12px'[39m }}[33m>[39m
+[31m[1m>[22m[39m[90m 123 |[39m           [33m<[39m[33mBody[39m weight[33m=[39m[32m"medium"[39m style[33m=[39m{{ color[33m:[39m [32m'var(--color-neutral-700)'[39m }}[33m>[39m
+ [90m     |[39m                                 [31m[1m^[22m[39m
+ [90m 124 |[39m             {run[33m.[39mname}
+ [90m 125 |[39m           [33m<[39m[33m/[39m[33mBody[39m[33m>[39m
+ [90m 126 |[39m           [33m<[39m[33mChip[39m status[33m=[39m{chipStatus}[33m>[39m{chipLabel}[33m<[39m[33m/[39m[33mChip[39m[33m>[39m[0m
+Next.js build worker exited with code: 1 and signal: null
+ ELIFECYCLE  Command failed with exit code 1.

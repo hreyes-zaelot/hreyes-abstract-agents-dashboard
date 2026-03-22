@@ -95,9 +95,9 @@ export const LogViewerModal = ({
           flexShrink: 0,
         }}
       >
-        <Body weight="medium" style={{ color: 'var(--color-neutral-50)' }}>
-          Pipeline Log
-        </Body>
+        <span style={{ color: 'var(--color-neutral-50)' }}>
+          <Body weight="medium">Pipeline Log</Body>
+        </span>
         <Button variant="icon" onClick={onClose} aria-label="Close log viewer">
           <svg
             aria-hidden="true"

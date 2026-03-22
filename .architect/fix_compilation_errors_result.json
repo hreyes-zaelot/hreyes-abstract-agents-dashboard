@@ -1,10 +1,13 @@
 {
   "success": true,
-  "errors_analyzed": 1,
+  "errors_analyzed": 10,
   "ab_files_fixed": [],
   "fixes_applied": [
-    "CreateSpecPanel.tsx:234 \u2014 replaced <Body as=\"span\" style={...}> with <span style={...}> for the 'Found: {path}' label, since the Body design system component does not accept a style prop. Also updated the corresponding .ab file Implementation Notes to prevent recurrence."
+    "RunCard.tsx:123 \u2014 wrapped Body in <span style> since Body does not accept style prop (updated RunCard.ab)",
+    "CreateRunPanel.tsx:117,175,230 \u2014 wrapped Body in <div>/<span> with inline style since Body does not accept style prop (updated CreateRunPanel.ab)",
+    "RunDetailPanel.tsx:190,241,248,309,335,363,432,459 \u2014 wrapped Body/H2 in <span>/<div> with inline style since neither accepts style prop (updated RunDetailPanel.ab)",
+    "LogViewerModal.tsx:98 \u2014 wrapped Body in <span style> since Body does not accept style prop (updated LogViewerModal.ab)"
   ],
-  "notes": "Web build now succeeds. API build was already passing. One trivial direct fix applied to CreateSpecPanel.tsx.",
+  "notes": "All errors were the same root cause: Typography components (Body, H2) do not accept a style prop (unlike Label which uses generic ComponentPropsWithoutRef spreading). Fixed all occurrences by wrapping the typography element in a span/div with the desired inline style, since Typography components inherit color from parent via currentColor. Build now succeeds. Updated all affected .ab files with IMPORTANT notes to prevent recurrence.",
   "next_step": "review_code"
 }

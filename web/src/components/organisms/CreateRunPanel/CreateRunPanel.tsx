@@ -112,12 +112,9 @@ export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
 
         {/* Available specs */}
         <div>
-          <Body
-            weight="medium"
-            style={{ color: 'var(--color-neutral-700)', marginBottom: '8px' }}
-          >
-            Specs
-          </Body>
+          <div style={{ color: 'var(--color-neutral-700)', marginBottom: '8px' }}>
+            <Body weight="medium">Specs</Body>
+          </div>
           <div
             data-testid="create-run-available-specs"
             style={{
@@ -145,9 +142,9 @@ export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
                   }}
                 >
                   <div>
-                    <Body style={{ color: 'var(--color-neutral-700)' }}>
-                      {spec.title}
-                    </Body>
+                    <span style={{ color: 'var(--color-neutral-700)' }}>
+                      <Body>{spec.title}</Body>
+                    </span>
                     <Label
                       style={{
                         color: 'var(--color-neutral-400)',
@@ -173,12 +170,9 @@ export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
         {/* Selected specs */}
         {selectedSpecs.length > 0 && (
           <div>
-            <Body
-              weight="medium"
-              style={{ color: 'var(--color-neutral-700)', marginBottom: '8px' }}
-            >
-              Selected Specs (Execution Order)
-            </Body>
+            <div style={{ color: 'var(--color-neutral-700)', marginBottom: '8px' }}>
+              <Body weight="medium">Selected Specs (Execution Order)</Body>
+            </div>
             <ol
               data-testid="create-run-selected-specs"
               style={{
@@ -230,9 +224,9 @@ export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
                       {idx + 1}.
                     </Label>
                     <div style={{ flex: 1 }}>
-                      <Body style={{ color: 'var(--color-neutral-700)' }}>
-                        {spec.title}
-                      </Body>
+                      <span style={{ color: 'var(--color-neutral-700)' }}>
+                        <Body>{spec.title}</Body>
+                      </span>
                       <Label style={{ color: 'var(--color-neutral-400)' }}>
                         {dependsOn
                           ? `depends on: ${dependsOn.title}`

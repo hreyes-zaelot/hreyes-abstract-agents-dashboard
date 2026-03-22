@@ -185,12 +185,9 @@ export const RunDetailPanel = ({
                     onChange={e => setEditName(e.target.value)}
                   />
                 ) : (
-                  <H2
-                    weight="semibold"
-                    style={{ color: 'var(--color-neutral-700)' }}
-                  >
-                    {run.name}
-                  </H2>
+                  <span style={{ color: 'var(--color-neutral-700)' }}>
+                    <H2 weight="semibold">{run.name}</H2>
+                  </span>
                 )}
                 <div
                   style={{
@@ -238,22 +235,16 @@ export const RunDetailPanel = ({
 
             {/* Queued message */}
             {run.status === 'queued' && (
-              <Body style={{ color: 'var(--color-neutral-500)' }}>
-                Waiting to start...
-              </Body>
+              <span style={{ color: 'var(--color-neutral-500)' }}>
+                <Body>Waiting to start...</Body>
+              </span>
             )}
 
             {/* Specs section */}
             <div>
-              <Body
-                weight="medium"
-                style={{
-                  color: 'var(--color-neutral-700)',
-                  marginBottom: '8px',
-                }}
-              >
-                Specs
-              </Body>
+              <div style={{ color: 'var(--color-neutral-700)', marginBottom: '8px' }}>
+                <Body weight="medium">Specs</Body>
+              </div>
 
               {isEditMode ? (
                 <>
@@ -306,9 +297,9 @@ export const RunDetailPanel = ({
                             {idx + 1}.
                           </Label>
                           <div style={{ flex: 1 }}>
-                            <Body style={{ color: 'var(--color-neutral-700)' }}>
-                              {spec.title}
-                            </Body>
+                            <span style={{ color: 'var(--color-neutral-700)' }}>
+                              <Body>{spec.title}</Body>
+                            </span>
                             <Label
                               style={{ color: 'var(--color-neutral-400)' }}
                             >
@@ -332,15 +323,9 @@ export const RunDetailPanel = ({
                   {/* Add Specs section */}
                   {availableForEdit.length > 0 && (
                     <div style={{ marginTop: '12px' }}>
-                      <Body
-                        weight="medium"
-                        style={{
-                          color: 'var(--color-neutral-600)',
-                          marginBottom: '8px',
-                        }}
-                      >
-                        Add Specs
-                      </Body>
+                      <div style={{ color: 'var(--color-neutral-600)', marginBottom: '8px' }}>
+                        <Body weight="medium">Add Specs</Body>
+                      </div>
                       <div
                         style={{
                           border: '1px solid var(--color-neutral-200)',
@@ -360,9 +345,9 @@ export const RunDetailPanel = ({
                                 '1px solid var(--color-neutral-100)',
                             }}
                           >
-                            <Body style={{ color: 'var(--color-neutral-700)' }}>
-                              {spec.title}
-                            </Body>
+                            <span style={{ color: 'var(--color-neutral-700)' }}>
+                              <Body>{spec.title}</Body>
+                            </span>
                             <Button
                               variant="ghost"
                               onClick={() => handleAddSpec(spec)}
@@ -429,9 +414,9 @@ export const RunDetailPanel = ({
                           {idx + 1}.
                         </Label>
                         <div style={{ flex: 1 }}>
-                          <Body style={{ color: 'var(--color-neutral-700)' }}>
-                            {spec.spec_title}
-                          </Body>
+                          <span style={{ color: 'var(--color-neutral-700)' }}>
+                            <Body>{spec.spec_title}</Body>
+                          </span>
                           <Label style={{ color: 'var(--color-neutral-400)' }}>
                             {spec.depends_on_spec_title
                               ? `depends on: ${spec.depends_on_spec_title}`
@@ -456,9 +441,9 @@ export const RunDetailPanel = ({
           </>
         ) : (
           <div style={{ padding: '24px', textAlign: 'center' }}>
-            <Body style={{ color: 'var(--color-neutral-400)' }}>
-              Loading...
-            </Body>
+            <span style={{ color: 'var(--color-neutral-400)' }}>
+              <Body>Loading...</Body>
+            </span>
           </div>
         )}
       </div>
