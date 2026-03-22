@@ -1,8 +1,8 @@
 {
-  "step": "validate_mapping",
+  "step": "translate_ab_to_code",
   "spec_id": "run-03-runs-dashboard",
   "spec_name": "run-03-runs-dashboard.spec",
-  "iteration": 6,
+  "iteration": 7,
   "status": "in_progress",
   "branch_name": "spec/run-03-runs-dashboard-run-03-runs-dashboard-from-run-02-spec-dashboard-updates"
 }

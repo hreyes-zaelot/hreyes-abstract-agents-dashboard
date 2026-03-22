@@ -5,6 +5,6 @@
   ],
   "e2e_scripts": [],
   "errors": [],
-  "notes": "Migration file already existed and fully implements the .ab spec. Revision ID: 6acdf9813027, down_revision: 3a309b7061ff. Creates runs and run_specs tables with all columns, constraints, and indexes as specified. File passes lint.",
+  "notes": "Migration file already existed and fully implements the .ab spec. The orphan was flagged by validate_mapping due to naming mismatch (ab file lacks the revision ID prefix). No changes needed.",
   "next_step": "validate_mapping"
 }
