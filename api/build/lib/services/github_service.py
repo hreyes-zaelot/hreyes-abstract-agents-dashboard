@@ -1,7 +1,7 @@
 """Service encapsulating all GitHub API interaction.
 
 Covers OAuth, repository listing, pipeline status retrieval, branch commits,
-and branch listing.
+branch listing, and spec file fetching.
 Token and cost metrics are sourced exclusively from .architect/final_report_result.json.
 """
 
@@ -16,6 +16,7 @@ import time
 from typing import Any
 
 import requests
+import yaml
 
 logger = logging.getLogger(__name__)
 
@@ -220,12 +221,88 @@ def get_specs_pipeline_summary(
     return result
 
 
+def get_spec_file_from_branch(
+    owner: str, repo: str, branch_name: str, token: str
+) -> dict[str, Any]:
+    """Fetch and parse a spec file from a given branch.
+
+    Extracts spec_id from branch_name, fetches the file via GitHub Contents API,
+    parses YAML frontmatter, and returns structured data.
+
+    Returns dict with: found, file_path, title, content, figmas
+    """
+    # Extract spec_id from branch name: spec/{spec_id}-{safe_name}
+    match = re.match(r"^spec/(SP-\d+)-", branch_name)
+    if not match:
+        return {"found": False}
+
+    spec_id = match.group(1)
+    file_path = f"specs/{spec_id}.spec"
+    repo_full_name = f"{owner}/{repo}"
+
+    url = f"https://api.github.com/repos/{repo_full_name}/contents/{file_path}"
+    resp = requests.get(
+        url,
+        params={"ref": branch_name},
+        headers=_github_headers(token),
+        timeout=15,
+    )
+
+    if resp.status_code == 404:
+        return {"found": False}
+
+    resp.raise_for_status()
+
+    content_b64 = resp.json().get("content", "")
+    decoded = base64.b64decode(content_b64).decode("utf-8")
+
+    # Parse YAML frontmatter
+    title: str | None = None
+    content_body: str = decoded
+    figmas: list[dict[str, str]] = []
+
+    if decoded.startswith("---"):
+        end_idx = decoded.find("---", 3)
+        if end_idx != -1:
+            frontmatter_str = decoded[3:end_idx].strip()
+            content_body = decoded[end_idx + 3 :].strip()
+            try:
+                frontmatter = yaml.safe_load(frontmatter_str) or {}
+                title = frontmatter.get("title")
+                raw_figmas = frontmatter.get("figma", []) or []
+                figmas = [
+                    {"name": str(f.get("name", "")), "url": str(f.get("url", ""))}
+                    for f in raw_figmas
+                    if isinstance(f, dict)
+                ]
+            except yaml.YAMLError:
+                pass
+
+    # Fall back to first H1 for title
+    if not title:
+        h1_match = re.search(r"^#\s+(.+)$", content_body, re.MULTILINE)
+        if h1_match:
+            title = h1_match.group(1).strip()
+
+    return {
+        "found": True,
+        "file_path": file_path,
+        "title": title,
+        "content": content_body,
+        "figmas": figmas,
+    }
+
+
 def get_branch_commits(
     access_token: str,
     repo_full_name: str,
     branch_name: str,
+    parent_branch: str | None = None,
 ) -> dict[str, Any]:
     """Return branch commits with pipeline metrics for a given branch.
+
+    When parent_branch is provided, uses GitHub Compare API to return only
+    commits diverging from parent_branch.
 
     Token and cost metrics come exclusively from .architect/final_report_result.json.
     Each commit contains file_metrics (files_added, files_modified, files_deleted) only.
@@ -235,14 +312,30 @@ def get_branch_commits(
       - commits: list of commit data
       - summary: aggregated metrics
     """
-    resp = requests.get(
-        f"https://api.github.com/repos/{repo_full_name}/commits",
-        params={"sha": branch_name, "per_page": 100},
-        headers=_github_headers(access_token),
-        timeout=15,
-    )
-    resp.raise_for_status()
-    raw_commits = resp.json()
+    if parent_branch:
+        # Use GitHub Compare API to get only diverging commits
+        compare_url = (
+            f"https://api.github.com/repos/{repo_full_name}/compare/"
+            f"{parent_branch}...{branch_name}"
+        )
+        resp = requests.get(
+            compare_url,
+            headers=_github_headers(access_token),
+            timeout=15,
+        )
+        resp.raise_for_status()
+        raw_commits = resp.json().get("commits", [])
+        # Compare API returns commits in reverse order (oldest first); reverse for consistency
+        raw_commits = list(reversed(raw_commits))
+    else:
+        resp = requests.get(
+            f"https://api.github.com/repos/{repo_full_name}/commits",
+            params={"sha": branch_name, "per_page": 100},
+            headers=_github_headers(access_token),
+            timeout=15,
+        )
+        resp.raise_for_status()
+        raw_commits = resp.json()
 
     pipeline_step_set = set(_PIPELINE_STEPS)
 

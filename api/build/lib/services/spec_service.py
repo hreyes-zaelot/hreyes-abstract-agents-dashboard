@@ -4,12 +4,9 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import re
 from datetime import UTC, datetime
 from pathlib import Path
-
-import yaml
 
 from src.core.config import load_config
 from src.core.errors import ResourceNotFoundError
@@ -29,11 +26,11 @@ def create_spec(
     data: CreateSpecRequest,
     space_id: str | None = None,
 ) -> SpecDetailResponse:
-    """Create a new spec and return its full detail response.
+    """Create a new spec DB record and return its full detail response.
 
+    Does NOT write any .spec file to disk — file creation is deferred to Run execution time.
     Emits an audit log entry after successful creation.
-    Pipeline-derived fields default to None/0/0.0/[] until the pipeline spec
-    is implemented.
+    Pipeline-derived fields default to None/0/0.0 until a pipeline run exists.
     """
     figma_data = [f.model_dump() for f in data.figma] if data.figma else None
 
@@ -43,7 +40,7 @@ def create_spec(
         owner_id=owner_id,
         figma=figma_data,
         sort=data.sort,
-        depends_on=data.depends_on,
+        depends_on=None,
         branch_name=data.branch_name,
         space_id=space_id,
     )
@@ -54,32 +51,6 @@ def create_spec(
         owner_id,
         datetime.now(UTC).isoformat(),
     )
-
-    config = load_config()
-    specs_dir = os.path.abspath(config.specs_dir)
-    try:
-        os.makedirs(specs_dir, exist_ok=True)
-        spec_file = Path(specs_dir) / f"{spec.id}.spec"
-
-        frontmatter: dict = {"id": spec.id, "title": spec.title}
-        if spec.figma:
-            frontmatter["figma"] = [
-                {"name": e["name"], "url": e["url"]} for e in spec.figma
-            ]
-
-        yaml_string = yaml.dump(frontmatter, default_flow_style=False)
-        file_content = f"---\n{yaml_string}---\n\n{spec.content}"
-        spec_file.write_text(file_content)
-        logger.info(
-            "action=write_spec_file spec_id=%s status=success",
-            spec.id,
-        )
-    except Exception as e:
-        logger.warning(
-            "action=write_spec_file spec_id=%s error=%s",
-            spec.id,
-            str(e),
-        )
 
     return SpecDetailResponse(
         id=spec.id,

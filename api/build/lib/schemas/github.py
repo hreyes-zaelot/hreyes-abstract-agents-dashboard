@@ -108,3 +108,20 @@ class BranchCommitsResponse(BaseModel):
 
     commits: list[BranchCommitResponse]
     summary: CommitsSummaryResponse
+
+
+class FigmaRefSchema(BaseModel):
+    """Represents a single Figma file reference attached to a spec."""
+
+    name: str
+    url: str
+
+
+class SpecFileResponse(BaseModel):
+    """Response schema for a spec file fetched from a GitHub branch."""
+
+    found: bool
+    file_path: str | None = None
+    title: str | None = None
+    content: str | None = None
+    figmas: list[FigmaRefSchema] | None = None

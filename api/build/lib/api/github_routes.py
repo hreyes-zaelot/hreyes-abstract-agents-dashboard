@@ -1,6 +1,6 @@
 """Flask blueprint for GitHub integration endpoints.
 
-Covers OAuth flow, repository selection, pipeline status, and branch commits.
+Covers OAuth flow, repository selection, pipeline status, branch commits, and branch listing.
 """
 
 from __future__ import annotations
@@ -20,11 +20,13 @@ from src.models.user import User
 from src.repositories import space_repository, spec_repository
 from src.schemas.github import (
     BranchCommitsResponse,
+    FigmaRefSchema,
     GitHubConnectResponse,
     GitHubRepositoryResponse,
     GitHubStatusResponse,
     SelectRepositoryRequest,
     SelectRepositoryResponse,
+    SpecFileResponse,
 )
 from src.services import github_service
 
@@ -277,10 +279,61 @@ def get_branches() -> tuple[Any, int]:
     return jsonify(branches), 200
 
 
+@github_bp.get("/branches/<path:branch_name>/spec-file")
+@jwt_required()
+def get_branch_spec_file(branch_name: str) -> tuple[Any, int]:
+    """Return the spec file from a given branch (space-scoped)."""
+    user = _get_current_user()
+    if user is None:
+        return jsonify({"message": "User not found"}), 404
+
+    space_id = request.headers.get("X-Space-Id")
+    if not space_id:
+        return jsonify({"message": "X-Space-Id header required"}), 400
+
+    space = space_repository.get_space_by_id(space_id)
+    if space is None or not space.selected_repository:
+        return jsonify({"message": "No repository selected for this space"}), 404
+
+    if not user.github_access_token:
+        return jsonify({"message": "GitHub account not connected"}), 400
+
+    owner, _, repo = space.selected_repository.partition("/")
+
+    try:
+        result = github_service.get_spec_file_from_branch(
+            owner, repo, branch_name, user.github_access_token
+        )
+    except Exception as exc:
+        logger.error(
+            "Failed to fetch spec file from branch %s: %s", branch_name, exc
+        )
+        return jsonify({"message": "Failed to fetch spec file from GitHub"}), 502
+
+    if not result.get("found"):
+        return jsonify(SpecFileResponse(found=False).model_dump()), 200
+
+    figmas = [
+        FigmaRefSchema(**f) for f in (result.get("figmas") or [])
+    ]
+    response = SpecFileResponse(
+        found=True,
+        file_path=result.get("file_path"),
+        title=result.get("title"),
+        content=result.get("content"),
+        figmas=figmas if figmas else None,
+    )
+    return jsonify(response.model_dump()), 200
+
+
 @github_bp.get("/specs/<spec_id>/commits")
 @jwt_required()
 def get_spec_commits(spec_id: str) -> tuple[Any, int]:
-    """Return branch commits — reads selected_repository from Space."""
+    """Return branch commits — reads selected_repository from Space.
+
+    Accepts optional query parameter: parent_branch (string).
+    When provided, only commits diverging from parent_branch are returned.
+    """
     user = _get_current_user()
     if user is None:
         return jsonify({"message": "User not found"}), 404
@@ -302,11 +355,14 @@ def get_spec_commits(spec_id: str) -> tuple[Any, int]:
     if not spec.branch_name:
         return jsonify({"message": "No branch associated with this spec"}), 404
 
+    parent_branch: str | None = request.args.get("parent_branch", None)
+
     try:
         commits_data = github_service.get_branch_commits(
             user.github_access_token,
             space.selected_repository,
             spec.branch_name,
+            parent_branch=parent_branch,
         )
     except Exception as exc:
         logger.error("Failed to fetch branch commits for spec %s: %s", spec_id, exc)
