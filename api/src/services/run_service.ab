@@ -48,11 +48,13 @@ exclusivity), constructs response schemas, and emits audit logs for write operat
 - api/src/repositories/run_repository.ab — run CRUD and spec assignment functions
 - api/src/repositories/spec_repository.ab — spec existence validation
 - api/src/schemas/run.ab — request/response schemas
-- api/src/core/errors.ab — ResourceNotFoundError, ValidationDomainError
+- api/src/core/errors.ab — ResourceNotFoundError, ValidationDomainError, BadRequestError
 
 ## Implementation Notes
 - Audit logging at service layer per Flask conventions
-- Status validation: only draft/failed runs can be edited or deleted
-- Spec exclusivity: a spec assigned to run A cannot be added to run B
+- Status validation: only draft/failed runs can be edited or deleted — raise BadRequestError (400) if violated
+- Spec existence check: raise BadRequestError (400) when a spec_id is not found
+- Spec exclusivity: a spec assigned to run A cannot be added to run B — raise BadRequestError (400)
 - When building RunDetailResponse, compute depends_on_spec_id and depends_on_spec_title from position order
 - list_available_specs returns specs not assigned to any active run in the space
+- Use BadRequestError (not ValidationDomainError) for all business rule violations so they map to HTTP 400

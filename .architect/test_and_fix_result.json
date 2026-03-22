@@ -1,42 +1,37 @@
 {
   "success": true,
-  "total_tests": 438,
-  "passed": 438,
+  "total_tests": 16,
+  "passed": 16,
   "failed": 0,
   "failed_tests": [],
   "ab_files_fixed": [],
   "fixes_applied": [
     {
+      "file": "api/tests/test_runs.py",
       "type": "direct",
-      "file": "web/src/store/auth.test.ts",
-      "ab_file": "web/src/store/auth.test.ab",
-      "description": "Fixed 'isAuthenticated returns false when token is null' test. Replaced generic cookie-clearing loop in beforeEach with explicit deletion of the 3 known auth cookies. Also added a vi.spyOn on document.cookie getter in the specific test to ensure hydrateFromCookies() sees no cookies during fresh module import \u2014 happy-dom's max-age=0 deletion is unreliable across worker file batches."
+      "description": "Fixed seed_specs fixture: removed nested app.app_context() that caused 'Popped wrong app context' errors. Now uses db.session directly within seed_user's already-active context, with a fresh context only for cleanup."
     },
     {
+      "file": "api/src/core/errors.py",
       "type": "direct",
-      "file": "web/src/hooks/queries/useSpecPipeline.ts",
-      "ab_file": "web/src/hooks/queries/useSpecPipeline.ab",
-      "description": "Created missing useSpecPipeline hook. The test file existed but the implementation did not. Added hook that wraps useQuery for /api/github/specs/:specId/pipeline, derives a 14-entry canonical steps array (initialize \u2192 e2e_test_and_fix) with status, token/cost metrics, and isCurrentStep flag per step."
+      "description": "Added BadRequestError class (HTTP 400) for business rule violations, distinct from ValidationDomainError (HTTP 422) for schema validation failures."
     },
     {
+      "file": "api/src/app.py",
       "type": "direct",
-      "file": "web/src/api/github/types.ts",
-      "ab_file": null,
-      "description": "Added PipelineState, PipelineStepResult, and PipelineDetail types required by useSpecPipeline."
+      "description": "Added error handler for BadRequestError that returns HTTP 400."
     },
     {
+      "file": "api/src/services/run_service.py",
       "type": "direct",
-      "file": "web/src/api/github/github.api.ts",
-      "ab_file": null,
-      "description": "Added getSpecPipeline(specId: string) API function calling GET /api/github/specs/:specId/pipeline."
+      "description": "Changed spec-not-found, spec-in-another-run, can't-edit-running-run, and can't-delete-running-run errors from ValidationDomainError to BadRequestError so they return HTTP 400 as the API spec requires."
     },
     {
+      "file": "api/src/services/run_executor_service.py",
       "type": "direct",
-      "file": "web/src/api/github/index.ts",
-      "ab_file": null,
-      "description": "Exported getSpecPipeline function and PipelineDetail, PipelineState, PipelineStepResult types."
+      "description": "Changed can't-execute-non-draft/failed-run and missing-space-config errors from ValidationDomainError to BadRequestError so they return HTTP 400."
     }
   ],
-  "summary": "All 438 web unit tests pass. API tests (77) pass. Fixed 2 issues: (1) auth store test isolation via cookie spy, (2) created missing useSpecPipeline hook with types and API function.",
+  "summary": "All 16 run tests now pass. Fixed two root causes: (1) nested Flask app context in seed_specs fixture that conflicted with test client request contexts; (2) business rule violations raised ValidationDomainError (422) but tests/spec require BadRequestError (400). Added BadRequestError class and updated all service calls accordingly.",
   "next_step": "install_and_start"
 }

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from datetime import UTC, datetime
 
-from src.core.errors import ResourceNotFoundError, ValidationDomainError
+from src.core.errors import BadRequestError, ResourceNotFoundError, ValidationDomainError
 from src.repositories import run_repository, spec_repository
 from src.schemas.run import (
     CreateRunRequest,
@@ -65,7 +65,7 @@ def create_run(owner_id: str, data: CreateRunRequest, space_id: str) -> RunDetai
     for spec_id in data.spec_ids:
         spec = spec_repository.find_by_id(spec_id)
         if spec is None:
-            raise ValidationDomainError(
+            raise BadRequestError(
                 f"Spec {spec_id} not found",
                 details={"spec_id": spec_id},
             )
@@ -74,7 +74,7 @@ def create_run(owner_id: str, data: CreateRunRequest, space_id: str) -> RunDetai
     for spec_id in data.spec_ids:
         assignment = run_repository.find_spec_run_assignment(spec_id)
         if assignment is not None:
-            raise ValidationDomainError(
+            raise BadRequestError(
                 f"Spec {spec_id} is already assigned to another run",
                 details={"spec_id": spec_id},
             )
@@ -129,7 +129,7 @@ def update_run(run_id: str, data: UpdateRunRequest) -> RunDetailResponse:
         raise ResourceNotFoundError(f"Run {run_id} not found")
 
     if run.status not in _EDITABLE_STATUSES:
-        raise ValidationDomainError(
+        raise BadRequestError(
             f"Run cannot be edited in status '{run.status}'."
             " Only draft or failed runs can be edited."
         )
@@ -148,7 +148,7 @@ def update_run(run_id: str, data: UpdateRunRequest) -> RunDetailResponse:
             if spec_id not in existing_spec_ids:
                 assignment = run_repository.find_spec_run_assignment(spec_id)
                 if assignment is not None and assignment.run_id != run_id:
-                    raise ValidationDomainError(
+                    raise BadRequestError(
                         f"Spec {spec_id} is already assigned to another run",
                         details={"spec_id": spec_id},
                     )
@@ -171,7 +171,7 @@ def delete_run(run_id: str) -> None:
         raise ResourceNotFoundError(f"Run {run_id} not found")
 
     if run.status not in _EDITABLE_STATUSES:
-        raise ValidationDomainError(
+        raise BadRequestError(
             f"Run cannot be deleted in status '{run.status}'."
             " Only draft or failed runs can be deleted."
         )

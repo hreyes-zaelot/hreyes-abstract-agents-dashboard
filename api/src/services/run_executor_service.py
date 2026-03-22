@@ -8,7 +8,7 @@ import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
-from src.core.errors import ResourceNotFoundError, ValidationDomainError
+from src.core.errors import BadRequestError, ResourceNotFoundError, ValidationDomainError
 from src.models.space import Space
 from src.repositories import run_repository, spec_repository
 from src.schemas.run import RunLogResponse, RunProgressResponse
@@ -45,7 +45,7 @@ def execute_run(run_id: str) -> None:
         raise ResourceNotFoundError(f"Run {run_id} not found")
 
     if run.status not in {"draft", "failed"}:
-        raise ValidationDomainError(
+        raise BadRequestError(
             f"Run cannot be executed in status '{run.status}'."
             " Only draft or failed runs can be executed."
         )
@@ -66,7 +66,7 @@ def execute_run(run_id: str) -> None:
         missing.append("selected_repository")
 
     if missing:
-        raise ValidationDomainError(
+        raise BadRequestError(
             f"Space is missing required configuration: {', '.join(missing)}"
         )
 

@@ -101,26 +101,31 @@ def space_headers(auth_headers: dict, seed_space) -> dict[str, str]:
 
 @pytest.fixture
 def seed_specs(app, seed_user, seed_space):
-    """Create two test specs in the space. Returns list of specs."""
+    """Create two test specs in the space. Returns list of specs.
+
+    Uses the app context already held open by seed_user to avoid nested
+    context conflicts when the test client makes HTTP requests.
+    """
+    # seed_user's with app.app_context() is still active, so db.session works here.
+    spec1 = Spec(
+        title="Spec Alpha",
+        content="Content alpha",
+        owner_id=seed_user.id,
+        space_id=seed_space.id,
+    )
+    spec2 = Spec(
+        title="Spec Beta",
+        content="Content beta",
+        owner_id=seed_user.id,
+        space_id=seed_space.id,
+    )
+    db.session.add_all([spec1, spec2])
+    db.session.commit()
+    spec1_id = spec1.id
+    spec2_id = spec2.id
+    yield [spec1, spec2]
+    # Cleanup in a fresh context to avoid cross-session conflicts.
     with app.app_context():
-        spec1 = Spec(
-            title="Spec Alpha",
-            content="Content alpha",
-            owner_id=seed_user.id,
-            space_id=seed_space.id,
-        )
-        spec2 = Spec(
-            title="Spec Beta",
-            content="Content beta",
-            owner_id=seed_user.id,
-            space_id=seed_space.id,
-        )
-        db.session.add_all([spec1, spec2])
-        db.session.commit()
-        spec1_id = spec1.id
-        spec2_id = spec2.id
-        yield [spec1, spec2]
-        # Cleanup
         for sid in [spec1_id, spec2_id]:
             s = db.session.get(Spec, sid)
             if s:

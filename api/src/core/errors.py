@@ -51,6 +51,17 @@ class ValidationDomainError(DomainError):
         super().__init__(message=message, code="VALIDATION_ERROR", details=details)
 
 
+class BadRequestError(DomainError):
+    """Raised when a request violates a business rule. Maps to HTTP 400."""
+
+    def __init__(
+        self,
+        message: str = "Bad request",
+        details: dict | None = None,
+    ) -> None:
+        super().__init__(message=message, code="BAD_REQUEST", details=details)
+
+
 class AuthenticationError(DomainError):
     """Raised when authentication fails. Maps to HTTP 401."""
 

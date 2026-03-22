@@ -108,3 +108,6 @@ pytest + Flask test client
 - Use authenticated test client with JWT token
 - Set X-Space-Id header on all requests
 - Create test specs and spaces in fixtures
+- seed_specs fixture must NOT yield inside `with app.app_context():` — use the context already held open
+  by seed_user to avoid nested context conflicts with the Flask test client making HTTP requests
+- seed_space and seed_specs cleanup should use a fresh `with app.app_context():` block

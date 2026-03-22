@@ -26,6 +26,11 @@ status code and produces a consistent JSON error response shape.
   - Default code: "VALIDATION_ERROR"
   - Maps to HTTP 422
 
+### Class: BadRequestError (extends DomainError)
+  - Default code: "BAD_REQUEST"
+  - Maps to HTTP 400
+  - Use for business rule violations (e.g., spec not found, spec already in run, can't edit running run)
+
 ### Class: AuthenticationError (extends DomainError)
   - Default code: "AUTHENTICATION_ERROR"
   - Maps to HTTP 401
