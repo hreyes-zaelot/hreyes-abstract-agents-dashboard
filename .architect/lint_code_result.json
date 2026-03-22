@@ -1,15 +1,16 @@
 {
   "success": false,
   "linters_run": [
-    "ruff",
-    "biome"
+    "ruff (via make lint)",
+    "biome",
+    "tsc"
   ],
   "summary": {
-    "total_files": 173,
-    "total_issues": 7,
+    "total_files": 175,
+    "total_issues": 28,
     "by_severity": {
-      "error": 4,
-      "warning": 3,
+      "error": 24,
+      "warning": 4,
       "info": 0
     }
   },
@@ -40,37 +41,170 @@
       "line": 58,
       "severity": "error",
       "rule": "noNonNullAssertion",
-      "message": "Forbidden non-null assertion."
+      "message": "Forbidden non-null assertion"
     },
     {
       "file": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx",
       "line": 9,
       "severity": "warning",
       "rule": "noBannedTypes",
-      "message": "Don't use '{}' as a type."
+      "message": "Don't use '{}' as a type. Use 'object' or 'Record<keyof any, never>' instead"
     },
     {
       "file": "web/src/components/organisms/Sidebar/Sidebar.tsx",
       "line": 12,
       "severity": "warning",
       "rule": "noBannedTypes",
-      "message": "Don't use '{}' as a type."
+      "message": "Don't use '{}' as a type. Use 'object' or 'Record<keyof any, never>' instead"
+    },
+    {
+      "file": "web/src/hooks/queries/useSpecBranchFile.ts",
+      "line": 9,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
     },
     {
       "file": "web/src/app/(app)/layout.test.tsx",
       "line": 2,
       "severity": "warning",
       "rule": "noUnusedImports",
-      "message": "Several of these imports are unused."
+      "message": "Several of these imports are unused"
+    },
+    {
+      "file": "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx",
+      "line": 234,
+      "severity": "error",
+      "rule": "TS2322",
+      "message": "Type mismatch: Property 'style' does not exist on type 'IntrinsicAttributes & BodyProps'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useBranches.test.ts",
+      "line": 31,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Property 'status' is missing in type but required in 'ApiResponse<string[]>'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useBranches.test.ts",
+      "line": 57,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Property 'status' is missing in type but required in 'ApiResponse<string[]>'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useBranches.test.ts",
+      "line": 73,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Property 'status' is missing in type but required in 'ApiResponse<string[]>'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
+      "line": 90,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Property 'status' is missing in type but required in 'ApiResponse<BranchCommitsResponse>'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
+      "line": 134,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Property 'status' is missing in type but required in 'ApiResponse<BranchCommitsResponse>'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
+      "line": 153,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Property 'status' is missing in type but required in 'ApiResponse<BranchCommitsResponse>'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
+      "line": 177,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Property 'status' is missing in type but required in 'ApiResponse<BranchCommitsResponse>'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
+      "line": 197,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Property 'status' is missing in type but required in 'ApiResponse<BranchCommitsResponse>'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
+      "line": 228,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Property 'status' is missing in type but required in 'ApiResponse<BranchCommitsResponse>'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts",
+      "line": 48,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Property 'status' is missing in type but required in 'ApiResponse<SpecFileFromBranch>'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts",
+      "line": 78,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Property 'status' is missing in type but required in 'ApiResponse<SpecFileFromBranch>'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts",
+      "line": 98,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Property 'status' is missing in type but required in 'ApiResponse<SpecFileFromBranch>'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts",
+      "line": 133,
+      "severity": "error",
+      "rule": "TS2345",
+      "message": "Property 'status' is missing in type but required in 'ApiResponse<SpecFileFromBranch>'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx",
+      "line": 5,
+      "severity": "error",
+      "rule": "TS2307",
+      "message": "Cannot find module '../useSpecPipeline' or its corresponding type declarations"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx",
+      "line": 11,
+      "severity": "error",
+      "rule": "TS2724",
+      "message": "Module '@/api/github' has no exported member 'getSpecPipeline'"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx",
+      "line": 190,
+      "severity": "error",
+      "rule": "TS7006",
+      "message": "Parameter 's' implicitly has an 'any' type"
+    },
+    {
+      "file": "web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx",
+      "line": 194,
+      "severity": "error",
+      "rule": "TS7006",
+      "message": "Parameter 's' implicitly has an 'any' type"
     }
   ],
   "auto_fixes_applied": [],
   "recommendations": [
-    "Fix E402 errors in api/main.py and api/wsgi.py by moving imports to the top of files",
-    "Remove non-null assertion in web/src/app/(app)/layout.test.tsx:58 or use optional chaining",
-    "Replace empty type '{}' with appropriate type in UserAvatarMenu and Sidebar components",
-    "Remove unused imports in layout.test.tsx (beforeEach, vi)"
+    "api/main.py and api/wsgi.py: Move all imports to the top of the file, before any sys.path.insert() or load_dotenv() calls",
+    "web/src/components: Replace empty object types '{}' with proper types or 'Record<keyof any, never>'",
+    "web/src/hooks/queries/__tests__: Add missing 'status' property to test mock objects matching ApiResponse interface",
+    "web/src/hooks/queries/__tests__/useSpecPipeline.test.tsx: Verify that the module exists and exports are correct; add proper type annotations to function parameters"
   ],
-  "notes": "Lint issues found across both active projects \u2014 pipeline will re-translate affected files.",
+  "notes": "Lint issues found \u2014 pipeline will re-translate affected files.",
   "next_step": "fix_compilation_errors"
 }
