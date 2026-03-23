@@ -1,0 +1,8 @@
+{
+  "step": "load_state",
+  "spec_id": "run-05-standards-review-and-fixes",
+  "spec_name": "run-05-standards-review-and-fixes.spec",
+  "iteration": 1,
+  "status": "in_progress",
+  "branch_name": "spec/run-05-standards-review-and-fixes_run-05-standards-review-and-fixes_from_run-04-system-review-and-e2e-update"
+}
