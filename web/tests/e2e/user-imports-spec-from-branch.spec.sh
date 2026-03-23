@@ -64,6 +64,22 @@ scenario_c1() {
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c1-absent-spinner.png"
     return 1
   fi
+
+  # Absent: no error banners
+  ABSENT_ERROR=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-error]')")
+  if echo "$ABSENT_ERROR" | grep -qw 'true'; then
+    echo "[import-spec-from-branch] FAIL: ABSENT - error banner visible on /specs" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c1-absent-error.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ] && ! echo "$CONSOLE_ERRORS" | grep -q '^\[\]$'; then
+    echo "[import-spec-from-branch] FAIL: ABSENT - browser console errors on initial load: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c1-console-errors.png"
+    return 1
+  fi
   return 0
 }
 
@@ -125,6 +141,8 @@ fi
 scenario_c3() {
   pwcli run-code "async page => { await page.click('[aria-label=\"Close panel\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 5000 }); }"
 
+  pwcli_wait_for "!document.querySelector('[data-testid=create-spec-panel]')" 'true' 5 "CreateSpecPanel closed"
+
   PANEL_GONE=$(pwcli eval "!document.querySelector('[data-testid=create-spec-panel]')")
   if ! echo "$PANEL_GONE" | grep -qw 'true'; then
     echo "[import-spec-from-branch] FAIL: C-3 - CreateSpecPanel still visible after close" >&2
@@ -137,6 +155,14 @@ scenario_c3() {
   if echo "$ABSENT_MODAL" | grep -qw 'true'; then
     echo "[import-spec-from-branch] FAIL: C-3 - orphan modal remains after panel close" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c3-orphan-modal.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ] && ! echo "$CONSOLE_ERRORS" | grep -q '^\[\]$'; then
+    echo "[import-spec-from-branch] FAIL: C-3 - browser console errors after panel close: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c3-console-errors.png"
     return 1
   fi
   return 0

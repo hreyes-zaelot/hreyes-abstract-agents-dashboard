@@ -65,6 +65,14 @@ scenario_b() {
     return 1
   fi
 
+  # Absent: no stale toasts or error banners
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=alert]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[branch-commits] FAIL: ABSENT - stale toast visible on specs list" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-toast.png"
+    return 1
+  fi
+
   pwcli run-code "async page => { await page.click('[data-testid=\"spec-card-id\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { timeout: 5000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
   # Wait for spec detail loading to complete
@@ -93,6 +101,14 @@ scenario_b() {
   if ! echo "$HAS_CONTENT" | grep -qw 'true'; then
     echo "[branch-commits] FAIL: AC7 - spec-detail-content not found" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-ac7-content.png"
+    return 1
+  fi
+
+  # Absent: loading spinner not visible after data loads
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid=spec-detail-loading]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[branch-commits] FAIL: ABSENT - loading spinner still visible after data loaded" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-spinner.png"
     return 1
   fi
   return 0
@@ -152,6 +168,23 @@ scenario_d() {
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d-ac10.png"
     return 1
   fi
+
+  # Absent: no orphan panels or modals after close
+  ABSENT_MODAL=$(pwcli eval "!!document.querySelector('[role=dialog], dialog[open]')")
+  if echo "$ABSENT_MODAL" | grep -qw 'true'; then
+    echo "[branch-commits] FAIL: ABSENT - orphan modal visible after panel close" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d-absent-modal.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ] && ! echo "$CONSOLE_ERRORS" | grep -q '^\[\]$'; then
+    echo "[branch-commits] FAIL: ABSENT - browser console errors after panel close: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d-console-errors.png"
+    return 1
+  fi
+
   pwcli snapshot --filename="$SCENARIO_ARTIFACTS/final-state.yaml"
   return 0
 }

@@ -58,10 +58,10 @@ export const CreateSpecPanel = ({
   useEffect(() => {
     if (branchFileData?.found) {
       if (branchFileData.title) setTitle(branchFileData.title);
-      if (branchFileData.content) setContent(branchFileData.content);
+      setContent(branchFileData.content ?? '');
       if (branchFileData.figmas && branchFileData.figmas.length > 0) {
         setFigmaEntries(
-          branchFileData.figmas.map(f => ({
+          branchFileData.figmas.map((f: { name: string; url: string }) => ({
             id: crypto.randomUUID(),
             name: f.name,
             url: f.url,
@@ -109,25 +109,14 @@ export const CreateSpecPanel = ({
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const figmas =
+      figmaEntries.length > 0
+        ? figmaEntries.map(fe => ({ name: fe.name, url: fe.url }))
+        : null;
     const payload =
       creationMode === 'from-branch'
-        ? {
-            title,
-            content,
-            branch_name: selectedBranch,
-            figma:
-              figmaEntries.length > 0
-                ? figmaEntries.map(fe => ({ name: fe.name, url: fe.url }))
-                : null,
-          }
-        : {
-            title,
-            content,
-            figma:
-              figmaEntries.length > 0
-                ? figmaEntries.map(fe => ({ name: fe.name, url: fe.url }))
-                : null,
-          };
+        ? { title, content, branch_name: selectedBranch, figma: figmas }
+        : { title, content, figma: figmas };
 
     mutate(payload, {
       onSuccess: () => {
@@ -141,7 +130,7 @@ export const CreateSpecPanel = ({
     });
   };
 
-  const branchOptions = (branches ?? []).map(name => ({
+  const branchOptions = (branches ?? []).map((name: string) => ({
     value: name,
     label: name,
   }));
@@ -235,7 +224,7 @@ export const CreateSpecPanel = ({
                           fontSize: '12px',
                         }}
                       >
-                        Found: {branchFileData.file_path}
+                        {`Found: ${branchFileData.file_path ?? ''}`}
                       </span>
                     </div>
                   )}
@@ -265,7 +254,6 @@ export const CreateSpecPanel = ({
               type="text"
               value={title}
               onChange={e => setTitle(e.target.value)}
-              data-testid="create-spec-title"
             />
 
             <div
@@ -336,7 +324,7 @@ export const CreateSpecPanel = ({
                       onClick={() => handleRemoveFigma(entry.id)}
                       data-testid={`figma-entry-remove-${entry.id}`}
                     >
-                      ×
+                      &#x00d7;
                     </Button>
                   </div>
                 ))}
@@ -346,8 +334,11 @@ export const CreateSpecPanel = ({
             {error && (
               <p
                 data-testid="create-spec-error"
-                className="text-sm text-red-500"
-                style={{ marginTop: '8px' }}
+                style={{
+                  marginTop: '8px',
+                  color: 'var(--color-danger-600)',
+                  fontSize: '13px',
+                }}
               >
                 {(error as Error).message}
               </p>

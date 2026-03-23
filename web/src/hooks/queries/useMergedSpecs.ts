@@ -16,24 +16,23 @@ export const useMergedSpecs = () => {
         : completedSpecsQuery.data
     );
 
-    const dbIdSet = new Set<string>(
-      specsQuery.data?.pages.flat().map(s => s.id) ?? []
-    );
+    const pages = specsQuery.data?.pages ?? [];
 
-    const dbPages: MergedSpecListItem[][] =
-      specsQuery.data?.pages.map(page =>
-        page.map(spec => ({
-          id: spec.id,
-          title: spec.title,
-          pipeline_status: (completedSet.has(spec.id)
-            ? 'done'
-            : 'backlog') as MergedSpecListItem['pipeline_status'],
-          cost: spec.cost,
-          created_at: spec.created_at,
-          owner_id: spec.owner_id,
-          source: 'db' as const,
-        }))
-      ) ?? [];
+    const dbIdSet = new Set<string>(pages.flat().map(s => s.id));
+
+    const dbPages: MergedSpecListItem[][] = pages.map(page =>
+      page.map(spec => ({
+        id: spec.id,
+        title: spec?.title ?? '',
+        pipeline_status: (completedSet.has(spec.id)
+          ? 'done'
+          : 'backlog') as MergedSpecListItem['pipeline_status'],
+        cost: spec.cost,
+        created_at: spec.created_at,
+        owner_id: spec.owner_id,
+        source: 'db' as const,
+      }))
+    );
 
     const folderSpecs =
       specsFolderQuery.isError || !specsFolderQuery.data
@@ -44,7 +43,7 @@ export const useMergedSpecs = () => {
     const withSort: FolderWithSort[] = folderSpecs.map(spec => ({
       merged: {
         id: spec.id,
-        title: spec.title,
+        title: spec?.title ?? '',
         pipeline_status: (completedSet.has(spec.id)
           ? 'done'
           : 'backlog') as MergedSpecListItem['pipeline_status'],
@@ -53,7 +52,7 @@ export const useMergedSpecs = () => {
         owner_id: null,
         source: 'folder-only' as const,
       },
-      sort: spec.sort,
+      sort: spec?.sort ?? null,
     }));
 
     withSort.sort((a, b) => {

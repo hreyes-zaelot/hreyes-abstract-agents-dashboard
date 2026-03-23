@@ -226,4 +226,121 @@ describe('BranchCommitsSection', () => {
     fireEvent.click(row.firstElementChild as HTMLElement);
     expect(screen.queryByTestId('commit-row-detail')).not.toBeInTheDocument();
   });
+
+  it('works without parentBranch (backward compatibility)', () => {
+    mockUseSpecBranchCommits.mockReturnValue({
+      data: {
+        commits: [makePipelineCommit('sha1')],
+        summary: baseSummary,
+      } as BranchCommitsResponse,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useSpecBranchCommits>);
+
+    render(<BranchCommitsSection specId="sp-01" />);
+
+    expect(mockUseSpecBranchCommits).toHaveBeenCalledWith('sp-01', undefined);
+    expect(screen.getAllByTestId('commit-row')).toHaveLength(1);
+  });
+
+  it('renders correctly with scoped commits when parentBranch is provided', () => {
+    mockUseSpecBranchCommits.mockReturnValue({
+      data: {
+        commits: [makePipelineCommit('sha1'), makeRegularCommit('sha2')],
+        summary: baseSummary,
+      } as BranchCommitsResponse,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useSpecBranchCommits>);
+
+    render(
+      <BranchCommitsSection
+        specId="sp-02"
+        parentBranch="spec/sp-01-auth-flow"
+      />
+    );
+
+    expect(screen.getByTestId('metrics-summary-bar')).toBeInTheDocument();
+    expect(screen.getAllByTestId('commit-row')).toHaveLength(2);
+  });
+
+  it('does not crash when commits data is null', () => {
+    mockUseSpecBranchCommits.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useSpecBranchCommits>);
+
+    render(<BranchCommitsSection specId="sp-01" />);
+
+    expect(screen.getByTestId('branch-commits-section')).toBeInTheDocument();
+  });
+
+  it('handles empty commits array', () => {
+    mockUseSpecBranchCommits.mockReturnValue({
+      data: {
+        commits: [],
+        summary: baseSummary,
+      } as BranchCommitsResponse,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useSpecBranchCommits>);
+
+    render(<BranchCommitsSection specId="sp-01" />);
+
+    expect(screen.getByTestId('metrics-summary-bar')).toBeInTheDocument();
+    expect(screen.queryByTestId('commit-row')).not.toBeInTheDocument();
+  });
+
+  it('handles normal data with commits', () => {
+    const commits = [
+      makePipelineCommit('sha1'),
+      makePipelineCommit('sha2'),
+      makeRegularCommit('sha3'),
+    ];
+
+    mockUseSpecBranchCommits.mockReturnValue({
+      data: {
+        commits,
+        summary: baseSummary,
+      } satisfies BranchCommitsResponse,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useSpecBranchCommits>);
+
+    render(<BranchCommitsSection specId="sp-01" />);
+
+    expect(screen.getByTestId('metrics-summary-bar')).toBeInTheDocument();
+    expect(screen.getAllByTestId('commit-row')).toHaveLength(3);
+  });
+
+  it('metrics handle missing data without crashing', () => {
+    const nullSummary: CommitsSummary = {
+      ...baseSummary,
+      total_tokens: null,
+      input_tokens: null,
+      output_tokens: null,
+      total_cost_usd: null,
+      tokens_by_skill: null,
+    };
+
+    mockUseSpecBranchCommits.mockReturnValue({
+      data: {
+        commits: [makePipelineCommit('sha1')],
+        summary: nullSummary,
+      } satisfies BranchCommitsResponse,
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useSpecBranchCommits>);
+
+    render(<BranchCommitsSection specId="sp-01" />);
+
+    expect(screen.getByTestId('metrics-summary-bar')).toBeInTheDocument();
+  });
 });

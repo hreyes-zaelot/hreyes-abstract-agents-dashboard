@@ -39,7 +39,7 @@ const formatTokensCompact = (n: number): string => {
 
 export const SpecCard = ({ spec, onIdClick, pipelineData }: SpecCardProps) => {
   const isDb = spec.source === 'db';
-  const config = statusConfig[spec.pipeline_status];
+  const config = statusConfig[spec.pipeline_status ?? 'backlog'];
 
   return (
     <div
@@ -100,7 +100,7 @@ export const SpecCard = ({ spec, onIdClick, pipelineData }: SpecCardProps) => {
           color: 'var(--color-neutral-700)',
         }}
       >
-        <Body as="span">{spec.title}</Body>
+        <Body as="span">{spec?.title ?? ''}</Body>
       </div>
 
       {/* Status */}

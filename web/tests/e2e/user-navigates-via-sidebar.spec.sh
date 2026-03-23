@@ -22,11 +22,13 @@ pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'Val
 pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
 # SpaceGuard redirects to /create-space
+pwcli_wait_for "window.location.pathname" '"/create-space"' 10 "redirected to /create-space after registration"
 pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'Nav Test Space'); }"
 pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
 # Navigate to /summary for sidebar tests
 pwcli run-code "async page => { await page.goto('${E2E_BASE_URL}/summary'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+pwcli_wait_for "window.location.pathname" '"/summary"' 10 "navigated to /summary"
 
 SETUP_PATH=$(pwcli eval "window.location.pathname")
 if ! echo "$SETUP_PATH" | grep -q '"/summary"'; then
@@ -40,11 +42,27 @@ fi
 # ---------------------------------------------------------------------------
 
 scenario_a1() {
-  # Absent elements: no SpaceSelector dropdown, no UserAvatarMenu popup
+  # Absent elements: no SpaceSelector dropdown expanded, no UserAvatarMenu popup
   ABSENT_MENU=$(pwcli eval "!!document.querySelector('[data-testid=avatar-menu]')")
   if echo "$ABSENT_MENU" | grep -qw 'true'; then
     echo "[user-navigates-sidebar] FAIL: ABSENT - avatar menu visible on initial load" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-absent-menu.png"
+    return 1
+  fi
+
+  # Absent: no stale toasts
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=status]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[user-navigates-sidebar] FAIL: ABSENT - stale toast visible on initial load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-absent-toast.png"
+    return 1
+  fi
+
+  # Absent: no loading spinners
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[user-navigates-sidebar] FAIL: ABSENT - loading spinner visible after page load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-absent-spinner.png"
     return 1
   fi
 
@@ -99,6 +117,38 @@ scenario_a2() {
     return 1
   fi
 
+  # Absent: no orphan overlays after navigation
+  ABSENT_OVERLAY=$(pwcli eval "!!document.querySelector('[role=dialog], [data-testid*=modal], dialog[open]')")
+  if echo "$ABSENT_OVERLAY" | grep -qw 'true'; then
+    echo "[user-navigates-sidebar] FAIL: ABSENT - orphan overlay after navigation to /specs" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a2-absent-overlay.png"
+    return 1
+  fi
+
+  # Absent: no loading spinners after navigation
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[user-navigates-sidebar] FAIL: ABSENT - loading spinner after navigation to /specs" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a2-absent-spinner.png"
+    return 1
+  fi
+
+  # Absent: no error banners
+  ABSENT_ERROR=$(pwcli eval "!!document.querySelector('[role=alert], .error-banner, [data-testid*=error]')")
+  if echo "$ABSENT_ERROR" | grep -qw 'true'; then
+    echo "[user-navigates-sidebar] FAIL: ABSENT - error banner after navigation to /specs" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a2-absent-error.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ]; then
+    echo "[user-navigates-sidebar] FAIL: ABSENT - browser console errors after navigation: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a2-console-errors.png"
+    return 1
+  fi
+
   SPECS_ACTIVE=$(pwcli eval "document.querySelector('[data-testid=nav-button-specs]').getAttribute('data-active')")
   if ! echo "$SPECS_ACTIVE" | grep -qw '"true"'; then
     echo "[user-navigates-sidebar] FAIL: AC3 - Specs button not active after navigation" >&2
@@ -113,13 +163,6 @@ scenario_a2() {
     return 1
   fi
 
-  # Absent: no orphan overlays after navigation
-  ABSENT_OVERLAY=$(pwcli eval "!!document.querySelector('[role=dialog], [data-testid*=modal], dialog[open]')")
-  if echo "$ABSENT_OVERLAY" | grep -qw 'true'; then
-    echo "[user-navigates-sidebar] FAIL: ABSENT - orphan overlay after navigation to /specs" >&2
-    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a2-absent-overlay.png"
-    return 1
-  fi
   pwcli snapshot --filename="$SCENARIO_ARTIFACTS/after-specs-nav.yaml"
   return 0
 }

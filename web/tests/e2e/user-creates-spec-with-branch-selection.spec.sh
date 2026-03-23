@@ -61,6 +61,22 @@ scenario_b1() {
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b1-absent-spinner.png"
     return 1
   fi
+
+  # Absent: no error banners
+  ABSENT_ERROR=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-error]')")
+  if echo "$ABSENT_ERROR" | grep -qw 'true'; then
+    echo "[branch-selection] FAIL: ABSENT - error banner visible on /specs" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b1-absent-error.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ] && ! echo "$CONSOLE_ERRORS" | grep -q '^\[\]$'; then
+    echo "[branch-selection] FAIL: ABSENT - browser console errors on initial load: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b1-console-errors.png"
+    return 1
+  fi
   return 0
 }
 
@@ -126,6 +142,22 @@ scenario_b3() {
   if ! echo "$PANEL_GONE" | grep -qw 'true'; then
     echo "[branch-selection] FAIL: B-3 - CreateSpecPanel still visible after close" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b3-panel-not-closed.png"
+    return 1
+  fi
+
+  # Absent: no orphan overlays or panels remain
+  ABSENT_MODAL=$(pwcli eval "!!document.querySelector('[role=dialog], dialog[open]')")
+  if echo "$ABSENT_MODAL" | grep -qw 'true'; then
+    echo "[branch-selection] FAIL: B-3 - orphan modal remains after panel close" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b3-orphan-modal.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ] && ! echo "$CONSOLE_ERRORS" | grep -q '^\[\]$'; then
+    echo "[branch-selection] FAIL: B-3 - browser console errors after panel close: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b3-console-errors.png"
     return 1
   fi
   return 0

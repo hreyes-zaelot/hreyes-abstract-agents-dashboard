@@ -59,11 +59,42 @@ scenario_absent_initial() {
     return 1
   fi
 
+  # No orphan modals or dialogs
+  ABSENT_MODAL=$(pwcli eval "!!document.querySelector('[role=dialog], dialog[open]')")
+  if echo "$ABSENT_MODAL" | grep -qw 'true'; then
+    echo "[user-views-specs] FAIL: ABSENT - orphan modal or dialog visible on initial load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-absent-modal.png"
+    return 1
+  fi
+
+  # No stale toast notifications
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=alert]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[user-views-specs] FAIL: ABSENT - stale toast visible on initial load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-absent-toast.png"
+    return 1
+  fi
+
   # No loading spinners or error banners
   ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid=spec-detail-loading]')")
   if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
     echo "[user-views-specs] FAIL: ABSENT - loading spinner visible on initial load" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-absent-spinner.png"
+    return 1
+  fi
+
+  ABSENT_ERROR=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-error]')")
+  if echo "$ABSENT_ERROR" | grep -qw 'true'; then
+    echo "[user-views-specs] FAIL: ABSENT - error banner visible on initial load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-absent-error.png"
+    return 1
+  fi
+
+  # No browser console errors
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ] && ! echo "$CONSOLE_ERRORS" | grep -q '^\[\]$'; then
+    echo "[user-views-specs] FAIL: ABSENT - browser console errors on initial load: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-absent-console-errors.png"
     return 1
   fi
   return 0
@@ -183,12 +214,30 @@ fi
 scenario_c() {
   pwcli run-code "async page => { await page.click('[aria-label=\"Close panel\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 5000 }); }"
 
+  # AC6: side-panel is gone
   PANEL_GONE=$(pwcli eval "!document.querySelector('[data-testid=side-panel]')")
   if ! echo "$PANEL_GONE" | grep -qw 'true'; then
     echo "[user-views-specs] FAIL: AC6 - side-panel still visible after close" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c-ac6.png"
     return 1
   fi
+
+  # Absent: no orphan backdrop after panel close
+  ABSENT_BACKDROP=$(pwcli eval "!!document.querySelector('[data-testid=side-panel-backdrop], .backdrop')")
+  if echo "$ABSENT_BACKDROP" | grep -qw 'true'; then
+    echo "[user-views-specs] FAIL: ABSENT - orphan backdrop visible after panel close" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c-absent-backdrop.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ] && ! echo "$CONSOLE_ERRORS" | grep -q '^\[\]$'; then
+    echo "[user-views-specs] FAIL: ABSENT - browser console errors after panel close: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c-console-errors.png"
+    return 1
+  fi
+
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/after-close.png"
   return 0
 }

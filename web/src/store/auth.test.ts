@@ -20,37 +20,60 @@ const makeUser = () => ({
 });
 
 describe('Auth store', () => {
-  it('initial state has null token, null refresh_token, and null user when no cookies exist', async () => {
+  it('store initializes with all null fields and _hydrated false', async () => {
+    const cookieSpy = vi.spyOn(document, 'cookie', 'get').mockReturnValue('');
     const { useAuthStore } = await import('./auth');
+    cookieSpy.mockRestore();
     const state = useAuthStore.getState();
     expect(state.token).toBeNull();
     expect(state.refresh_token).toBeNull();
     expect(state.user).toBeNull();
+    expect(state._hydrated).toBe(false);
   });
 
-  it('initial state hydrates token from specrun-auth-token cookie', async () => {
+  it('hydrateAuthStore reads specrun-auth-token cookie and populates token', async () => {
     // biome-ignore lint/suspicious/noDocumentCookie: test requires direct cookie manipulation
     document.cookie = 'specrun-auth-token=persisted-token; path=/';
-    const { useAuthStore } = await import('./auth');
-    const state = useAuthStore.getState();
-    expect(state.token).toBe('persisted-token');
+    const { useAuthStore, hydrateAuthStore } = await import('./auth');
+    hydrateAuthStore();
+    expect(useAuthStore.getState().token).toBe('persisted-token');
   });
 
-  it('initial state hydrates refresh_token from specrun-refresh-token cookie', async () => {
+  it('hydrateAuthStore reads specrun-refresh-token cookie and populates refresh_token', async () => {
     // biome-ignore lint/suspicious/noDocumentCookie: test requires direct cookie manipulation
     document.cookie = 'specrun-refresh-token=persisted-refresh; path=/';
-    const { useAuthStore } = await import('./auth');
-    const state = useAuthStore.getState();
-    expect(state.refresh_token).toBe('persisted-refresh');
+    const { useAuthStore, hydrateAuthStore } = await import('./auth');
+    hydrateAuthStore();
+    expect(useAuthStore.getState().refresh_token).toBe('persisted-refresh');
   });
 
-  it('initial state hydrates user from specrun-user cookie (JSON parsed)', async () => {
+  it('hydrateAuthStore reads specrun-user cookie and populates user (JSON parsed)', async () => {
     const user = makeUser();
     // biome-ignore lint/suspicious/noDocumentCookie: test requires direct cookie manipulation
     document.cookie = `specrun-user=${JSON.stringify(user)}; path=/`;
-    const { useAuthStore } = await import('./auth');
+    const { useAuthStore, hydrateAuthStore } = await import('./auth');
+    hydrateAuthStore();
+    expect(useAuthStore.getState().user?.email).toBe('alex@acme.com');
+  });
+
+  it('hydrateAuthStore sets _hydrated to true', async () => {
+    const cookieSpy = vi.spyOn(document, 'cookie', 'get').mockReturnValue('');
+    const { useAuthStore, hydrateAuthStore } = await import('./auth');
+    cookieSpy.mockRestore();
+    hydrateAuthStore();
+    expect(useAuthStore.getState()._hydrated).toBe(true);
+  });
+
+  it('hydrateAuthStore leaves fields null when cookies are missing', async () => {
+    const cookieSpy = vi.spyOn(document, 'cookie', 'get').mockReturnValue('');
+    const { useAuthStore, hydrateAuthStore } = await import('./auth');
+    cookieSpy.mockRestore();
+    hydrateAuthStore();
     const state = useAuthStore.getState();
-    expect(state.user?.email).toBe('alex@acme.com');
+    expect(state.token).toBeNull();
+    expect(state.refresh_token).toBeNull();
+    expect(state.user).toBeNull();
+    expect(state._hydrated).toBe(true);
   });
 
   it('setAuth stores token, refresh_token, and user in state', async () => {
@@ -142,8 +165,8 @@ describe('Auth store', () => {
   });
 
   it('isAuthenticated returns false when token is null', async () => {
-    // Spy on the getter so hydrateFromCookies() sees no cookies regardless of
-    // any prior cookie state (happy-dom's max-age=0 deletion is unreliable across workers)
+    // Spy on the getter so hydrateAuthStore() sees no cookies regardless of
+    // any prior cookie state (happy-dom's max-age=0 deletion is unreliable)
     const cookieSpy = vi.spyOn(document, 'cookie', 'get').mockReturnValue('');
     const { useAuthStore } = await import('./auth');
     cookieSpy.mockRestore();

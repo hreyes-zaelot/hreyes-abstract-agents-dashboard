@@ -52,8 +52,8 @@ scenario_b() {
   # Click GitHub Integration tab
   pwcli run-code "async page => { await page.waitForSelector('[data-testid=settings-nav-github]', { timeout: 10000 }); await page.click('[data-testid=settings-nav-github]'); }"
 
-  # Wait for GitHub integration panel
-  pwcli run-code "async page => { await page.waitForSelector('[data-testid=github-integration]', { timeout: 10000 }); }"
+  # Wait for GitHub integration panel (waits for GitHub status API to resolve)
+  pwcli_wait_for "!!document.querySelector('[data-testid=github-integration]')" 'true' 10 "github-integration panel visible"
 
   # AC1: Settings heading present
   SETTINGS_HEADING=$(pwcli eval "document.querySelector('h1').textContent")
@@ -71,7 +71,39 @@ scenario_b() {
     return 1
   fi
 
-  # Absent: loading skeleton not persisting
+  # Absent: no orphan dialogs or modals
+  ABSENT_MODAL=$(pwcli eval "!!document.querySelector('[role=dialog], dialog[open]')")
+  if echo "$ABSENT_MODAL" | grep -qw 'true'; then
+    echo "[github-integration] FAIL: ABSENT - orphan dialog visible on settings page" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-modal.png"
+    return 1
+  fi
+
+  # Absent: no error banners
+  ABSENT_ERROR=$(pwcli eval "!!document.querySelector('[role=alert], .error-banner, [data-testid*=error]')")
+  if echo "$ABSENT_ERROR" | grep -qw 'true'; then
+    echo "[github-integration] FAIL: ABSENT - error banner visible on settings page" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-error.png"
+    return 1
+  fi
+
+  # Absent: no stale toasts
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=status]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[github-integration] FAIL: ABSENT - stale toast on settings page" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-toast.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ]; then
+    echo "[github-integration] FAIL: ABSENT - browser console errors on settings page: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-console-errors.png"
+    return 1
+  fi
+
+  # Wait for Connect button to render (GitHub status must resolve before button appears)
   pwcli_wait_for "!!document.querySelector('[data-testid=github-integration] button')" 'true' 10 "Connect button rendered"
 
   # AC2: Connect button present

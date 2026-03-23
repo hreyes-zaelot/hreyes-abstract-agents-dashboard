@@ -3,6 +3,7 @@ import type { Space } from '@/api/spaces/types';
 
 interface SpaceState {
   activeSpace: Space | null;
+  _hydrated: boolean;
   setActiveSpace: (space: Space) => void;
   clearActiveSpace: () => void;
 }
@@ -27,18 +28,9 @@ const deleteCookie = (name: string): void => {
   document.cookie = `${name}=; path=/; max-age=0`;
 };
 
-const hydrateFromCookie = (): Space | null => {
-  const raw = getCookie(COOKIE_ACTIVE_SPACE);
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as Space;
-  } catch {
-    return null;
-  }
-};
-
 export const useSpaceStore = create<SpaceState>(() => ({
-  activeSpace: hydrateFromCookie(),
+  activeSpace: null,
+  _hydrated: false,
   setActiveSpace: (space: Space) => {
     useSpaceStore.setState({ activeSpace: space });
     setCookie(COOKIE_ACTIVE_SPACE, JSON.stringify(space));
@@ -48,3 +40,16 @@ export const useSpaceStore = create<SpaceState>(() => ({
     deleteCookie(COOKIE_ACTIVE_SPACE);
   },
 }));
+
+export const hydrateSpaceStore = (): void => {
+  const raw = getCookie(COOKIE_ACTIVE_SPACE);
+  let activeSpace: Space | null = null;
+  if (raw) {
+    try {
+      activeSpace = JSON.parse(raw) as Space;
+    } catch {
+      // Ignore invalid JSON
+    }
+  }
+  useSpaceStore.setState({ activeSpace, _hydrated: true });
+};

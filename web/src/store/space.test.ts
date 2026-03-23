@@ -19,17 +19,40 @@ const makeSpace = () => ({
 });
 
 describe('Space store', () => {
-  it('initial state is null when no cookie exists', async () => {
+  it('store initializes with null activeSpace and _hydrated false', async () => {
+    const cookieSpy = vi.spyOn(document, 'cookie', 'get').mockReturnValue('');
     const { useSpaceStore } = await import('./space');
-    expect(useSpaceStore.getState().activeSpace).toBeNull();
+    cookieSpy.mockRestore();
+    const state = useSpaceStore.getState();
+    expect(state.activeSpace).toBeNull();
+    expect(state._hydrated).toBe(false);
   });
 
-  it('hydrates from cookie when present', async () => {
+  it('hydrateSpaceStore populates activeSpace from cookie', async () => {
     const space = makeSpace();
     // biome-ignore lint/suspicious/noDocumentCookie: test requires direct cookie manipulation
     document.cookie = `specrun-active-space=${encodeURIComponent(JSON.stringify(space))}; path=/`;
-    const { useSpaceStore } = await import('./space');
+    const { useSpaceStore, hydrateSpaceStore } = await import('./space');
+    hydrateSpaceStore();
     expect(useSpaceStore.getState().activeSpace).toEqual(space);
+  });
+
+  it('hydrateSpaceStore sets _hydrated to true', async () => {
+    const cookieSpy = vi.spyOn(document, 'cookie', 'get').mockReturnValue('');
+    const { useSpaceStore, hydrateSpaceStore } = await import('./space');
+    cookieSpy.mockRestore();
+    hydrateSpaceStore();
+    expect(useSpaceStore.getState()._hydrated).toBe(true);
+    expect(useSpaceStore.getState().activeSpace).toBeNull();
+  });
+
+  it('hydrateSpaceStore leaves activeSpace null when cookie is missing', async () => {
+    const cookieSpy = vi.spyOn(document, 'cookie', 'get').mockReturnValue('');
+    const { useSpaceStore, hydrateSpaceStore } = await import('./space');
+    cookieSpy.mockRestore();
+    hydrateSpaceStore();
+    expect(useSpaceStore.getState().activeSpace).toBeNull();
+    expect(useSpaceStore.getState()._hydrated).toBe(true);
   });
 
   it('setActiveSpace updates state and writes cookie', async () => {

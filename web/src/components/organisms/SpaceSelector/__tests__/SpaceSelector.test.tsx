@@ -145,4 +145,30 @@ describe('SpaceSelector', () => {
       screen.queryByTestId('space-selector-dropdown')
     ).not.toBeInTheDocument();
   });
+
+  it('renders without crashing when activeSpace is null', () => {
+    setupStore(null);
+    render(<SpaceSelector />);
+    expect(screen.getByTestId('space-selector-trigger')).toHaveTextContent(
+      'Select Space'
+    );
+  });
+
+  it('renders without crashing when spaces array is empty', async () => {
+    setupSpaces([]);
+    const user = userEvent.setup();
+    render(<SpaceSelector />);
+    await user.click(screen.getByTestId('space-selector-trigger'));
+    expect(screen.getByText('Create new Space')).toBeInTheDocument();
+  });
+
+  it('handles space items with missing fields gracefully', async () => {
+    const partialSpace = { id: 'partial', name: undefined } as unknown as
+      typeof spaceA;
+    setupSpaces([partialSpace]);
+    const user = userEvent.setup();
+    render(<SpaceSelector />);
+    await user.click(screen.getByTestId('space-selector-trigger'));
+    expect(screen.getByTestId('space-selector-dropdown')).toBeInTheDocument();
+  });
 });

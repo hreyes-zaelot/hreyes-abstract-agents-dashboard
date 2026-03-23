@@ -28,6 +28,7 @@ pwcli run-code "async page => { await page.click('[data-testid=\"create-space-su
 
 # Navigate to /settings
 pwcli run-code "async page => { await page.goto('${E2E_BASE_URL}/settings'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+pwcli_wait_for "window.location.pathname" '"/settings"' 10 "navigated to /settings"
 
 SETUP_PATH=$(pwcli eval "window.location.pathname")
 if ! echo "$SETUP_PATH" | grep -q '"/settings"'; then
@@ -54,6 +55,38 @@ scenario_a1() {
   if echo "$ABSENT_MODAL" | grep -qw 'true'; then
     echo "[space-settings] FAIL: ABSENT - orphan modal on settings page" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-absent-modal.png"
+    return 1
+  fi
+
+  # Absent: no stale toasts
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=status]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[space-settings] FAIL: ABSENT - stale toast on settings page load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-absent-toast.png"
+    return 1
+  fi
+
+  # Absent: no loading spinners
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[space-settings] FAIL: ABSENT - loading spinner on settings page" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-absent-spinner.png"
+    return 1
+  fi
+
+  # Absent: no error banners
+  ABSENT_ERROR=$(pwcli eval "!!document.querySelector('[role=alert], .error-banner, [data-testid*=error]')")
+  if echo "$ABSENT_ERROR" | grep -qw 'true'; then
+    echo "[space-settings] FAIL: ABSENT - error banner on settings page" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-absent-error.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ]; then
+    echo "[space-settings] FAIL: ABSENT - browser console errors on settings page: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-console-errors.png"
     return 1
   fi
 
@@ -166,6 +199,15 @@ scenario_c1() {
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c1-ac4.png"
     return 1
   fi
+
+  # Absent: no browser console errors at this checkpoint
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ]; then
+    echo "[space-settings] FAIL: ABSENT - browser console errors on GitHub section: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c1-console-errors.png"
+    return 1
+  fi
+
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/outcome.png"
   return 0
 }

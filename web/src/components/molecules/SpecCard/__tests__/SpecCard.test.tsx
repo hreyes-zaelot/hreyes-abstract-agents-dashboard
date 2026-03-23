@@ -198,4 +198,36 @@ describe('SpecCard', () => {
     const card = screen.getByTestId('spec-card');
     expect(card.getAttribute('data-source')).toBe('folder-only');
   });
+
+  it('renders without crashing when spec has null pipeline_status', () => {
+    const spec = {
+      ...mockDbSpec,
+      pipeline_status: null,
+    } as unknown as MergedSpecListItem;
+    render(<SpecCard spec={spec} onIdClick={vi.fn()} />);
+    expect(screen.getByText('Backlog')).toBeInTheDocument();
+  });
+
+  it('renders without crashing when spec has null branch_name', () => {
+    render(
+      <SpecCard
+        spec={mockDbSpec}
+        onIdClick={vi.fn()}
+        pipelineData={undefined}
+      />
+    );
+    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('\u2014');
+    expect(screen.getByTestId('spec-card-cost').textContent).toBe('\u2014');
+  });
+
+  it('renders without crashing when spec has null optional fields', () => {
+    const spec = {
+      ...mockDbSpec,
+      title: null,
+      created_at: null,
+    } as unknown as MergedSpecListItem;
+    render(<SpecCard spec={spec} onIdClick={vi.fn()} />);
+    expect(screen.getByTestId('spec-card')).toBeInTheDocument();
+    expect(screen.getByTestId('spec-card-date').textContent).toBe('\u2014');
+  });
 });

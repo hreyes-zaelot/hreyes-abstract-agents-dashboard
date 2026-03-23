@@ -108,4 +108,14 @@ describe('SpaceSettingsForm', () => {
       expect(screen.getByText('Settings saved')).toBeInTheDocument()
     );
   });
+
+  it('renders with empty defaults when space prop is null', () => {
+    render(<SpaceSettingsForm space={null} />);
+    expect(screen.getByTestId('space-settings-form')).toBeInTheDocument();
+  });
+
+  it('renders with empty defaults when space prop is undefined', () => {
+    render(<SpaceSettingsForm space={undefined as unknown as null} />);
+    expect(screen.getByTestId('space-settings-form')).toBeInTheDocument();
+  });
 });

@@ -70,6 +70,22 @@ scenario_b() {
     return 1
   fi
 
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=status]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[user-logs-in] FAIL: ABSENT - stale toast on login page initial load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-toast.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  ABSENT_ERROR_BANNER=$(pwcli eval "!!document.querySelector('[role=alert], .error-banner, [data-testid*=error]')")
+  if echo "$ABSENT_ERROR_BANNER" | grep -qw 'true'; then
+    echo "[user-logs-in] FAIL: ABSENT - error banner on login page initial load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-error.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
   # Fill credentials
   pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'testuser@example.com'); }"
   pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
@@ -116,6 +132,40 @@ scenario_b() {
     pwcli close 2>/dev/null || true
     return 1
   fi
+
+  # Absent elements after login: no loading spinners, no stale toasts, no error banners, no console errors
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[user-logs-in] FAIL: ABSENT - loading spinner visible after login redirect to /specs" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-spinner.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  ABSENT_TOAST2=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=status]')")
+  if echo "$ABSENT_TOAST2" | grep -qw 'true'; then
+    echo "[user-logs-in] FAIL: ABSENT - stale toast visible after login" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-toast-after.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  ABSENT_ERROR2=$(pwcli eval "!!document.querySelector('[role=alert], .error-banner, [data-testid*=error]')")
+  if echo "$ABSENT_ERROR2" | grep -qw 'true'; then
+    echo "[user-logs-in] FAIL: ABSENT - error banner visible after login" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-error-after.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ]; then
+    echo "[user-logs-in] FAIL: ABSENT - browser console errors after login: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-console-errors.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/specs-accessible-after-login.png"
   pwcli close 2>/dev/null || true
   return 0
@@ -157,6 +207,16 @@ scenario_c() {
     pwcli close 2>/dev/null || true
     return 1
   fi
+
+  # Absent: no loading spinner after error
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[user-logs-in] FAIL: ABSENT - loading spinner visible after invalid credentials error" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c-absent-spinner.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/login-invalid-credentials-error.png"
   pwcli close 2>/dev/null || true
   return 0

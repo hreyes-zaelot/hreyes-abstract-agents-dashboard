@@ -71,10 +71,11 @@ export const RunCard = ({
   isPlayDisabled,
   disabledTooltip,
 }: RunCardProps) => {
-  const showPlay = run.status === 'draft' || run.status === 'failed';
-  const showActive = run.status === 'running';
-  const chipStatus = STATUS_CHIP_MAP[run.status] ?? 'backlog';
-  const chipLabel = STATUS_LABEL_MAP[run.status] ?? run.status;
+  const status = run?.status ?? 'draft';
+  const showPlay = status === 'draft' || status === 'failed';
+  const showActive = status === 'running';
+  const chipStatus = STATUS_CHIP_MAP[status] ?? 'backlog';
+  const chipLabel = STATUS_LABEL_MAP[status] ?? status;
 
   const handleCardClick = () => onCardClick(run.id);
   const handlePlay = (e: React.MouseEvent) => {
@@ -121,23 +122,24 @@ export const RunCard = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <span style={{ color: 'var(--color-neutral-700)' }}>
-            <Body weight="medium">{run.name}</Body>
+            <Body weight="medium">{run?.name ?? ''}</Body>
           </span>
           <Chip status={chipStatus}>{chipLabel}</Chip>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <Label style={{ color: 'var(--color-neutral-500)' }}>
-            {run.spec_count} {run.spec_count === 1 ? 'spec' : 'specs'}
+            {run?.spec_count ?? 0}{' '}
+            {(run?.spec_count ?? 0) === 1 ? 'spec' : 'specs'}
           </Label>
           <Label style={{ color: 'var(--color-neutral-400)' }}>
-            {formatDate(run.created_at)}
+            {run?.created_at ? formatDate(run.created_at) : ''}
           </Label>
-          {run.started_at && run.status === 'running' && (
+          {run?.started_at && status === 'running' && (
             <LiveDuration startedAt={run.started_at} />
           )}
-          {run.started_at && run.status !== 'running' && (
+          {run?.started_at && status !== 'running' && (
             <Label style={{ color: 'var(--color-neutral-500)' }}>
-              {formatDuration(run.started_at, run.completed_at)}
+              {formatDuration(run.started_at, run?.completed_at ?? null)}
             </Label>
           )}
         </div>

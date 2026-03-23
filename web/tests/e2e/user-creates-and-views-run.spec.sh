@@ -83,6 +83,22 @@ scenario_b1() {
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b1-ac1.png"
     return 1
   fi
+
+  # Absent: no stale toasts
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=alert]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: ABSENT - stale toast visible on runs page" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b1-absent-toast.png"
+    return 1
+  fi
+
+  # Absent: no loading spinners after page loads
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: ABSENT - loading spinner visible on runs page" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b1-absent-spinner.png"
+    return 1
+  fi
   return 0
 }
 
@@ -103,6 +119,14 @@ scenario_b2() {
   if echo "$CREATE_RUN_PANEL" | grep -qw 'true'; then
     echo "[user-creates-views-run] FAIL: AC7 - CreateRunPanel visible before user clicks create button" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b2-ac7.png"
+    return 1
+  fi
+
+  # Absent: no error banners
+  ABSENT_ERROR=$(pwcli eval "!!document.querySelector('[data-testid*=error]')")
+  if echo "$ABSENT_ERROR" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: ABSENT - error banner visible on runs page" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b2-absent-error.png"
     return 1
   fi
   return 0
@@ -211,6 +235,14 @@ scenario_c3() {
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c3-draft.png"
     return 1
   fi
+
+  # Absent: no stale toasts after creation
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=alert]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: ABSENT - stale toast visible after run creation" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c3-absent-toast.png"
+    return 1
+  fi
   return 0
 }
 
@@ -281,6 +313,14 @@ scenario_d2() {
   if echo "$ABSENT_OVERLAY" | grep -qw 'true'; then
     echo "[user-creates-views-run] FAIL: ABSENT - orphan overlay remains after panel close" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d2-absent-overlay.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ] && ! echo "$CONSOLE_ERRORS" | grep -q '^\[\]$'; then
+    echo "[user-creates-views-run] FAIL: ABSENT - browser console errors after panel close: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d2-console-errors.png"
     return 1
   fi
   return 0

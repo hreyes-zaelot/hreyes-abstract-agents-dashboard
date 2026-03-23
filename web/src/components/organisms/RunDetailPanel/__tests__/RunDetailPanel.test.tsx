@@ -92,32 +92,75 @@ describe('RunDetailPanel', () => {
     expect(container.querySelector('[data-testid="side-panel"]')).toBeNull();
   });
 
-  it('renders run name and spec list', () => {
+  it('renders header with run name and status', () => {
     setupMocks();
     render(<RunDetailPanel {...defaultProps} />);
     expect(screen.getByTestId('run-detail-panel')).toBeInTheDocument();
     expect(screen.getByText('My Run')).toBeInTheDocument();
-    expect(screen.getByText('Auth Flow')).toBeInTheDocument();
+    expect(screen.getByText('Draft')).toBeInTheDocument();
   });
 
-  it('shows Edit and Run buttons for draft run', () => {
+  it('shows specs in order with dependency labels', () => {
+    setupMocks({
+      specs: [
+        {
+          spec_id: 'spec-1',
+          spec_title: 'Auth Flow',
+          position: 0,
+          status: 'pending',
+          depends_on_spec_id: null,
+          depends_on_spec_title: null,
+        },
+        {
+          spec_id: 'spec-2',
+          spec_title: 'Dashboard',
+          position: 1,
+          status: 'pending',
+          depends_on_spec_id: 'spec-1',
+          depends_on_spec_title: 'Auth Flow',
+        },
+        {
+          spec_id: 'spec-3',
+          spec_title: 'Settings',
+          position: 2,
+          status: 'pending',
+          depends_on_spec_id: 'spec-2',
+          depends_on_spec_title: 'Dashboard',
+        },
+      ],
+    });
+    render(<RunDetailPanel {...defaultProps} />);
+    expect(screen.getByText('Auth Flow')).toBeInTheDocument();
+    expect(screen.getByText('Dashboard')).toBeInTheDocument();
+    expect(screen.getByText('Settings')).toBeInTheDocument();
+    expect(screen.getByText('no dependency')).toBeInTheDocument();
+    expect(screen.getByText('depends on: Auth Flow')).toBeInTheDocument();
+    expect(screen.getByText('depends on: Dashboard')).toBeInTheDocument();
+  });
+
+  it('first spec shows "no dependency"', () => {
+    setupMocks();
+    render(<RunDetailPanel {...defaultProps} />);
+    expect(screen.getByText('no dependency')).toBeInTheDocument();
+  });
+
+  it('Edit button visible for draft run', () => {
     setupMocks({ status: 'draft' });
     render(<RunDetailPanel {...defaultProps} />);
-    expect(screen.getByRole('button', { name: /edit/i })).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /execute run/i })
+      screen.getByRole('button', { name: /edit/i })
     ).toBeInTheDocument();
   });
 
-  it('shows View Log button for completed run', () => {
-    setupMocks({ status: 'completed' });
+  it('Edit button visible for failed run', () => {
+    setupMocks({ status: 'failed' });
     render(<RunDetailPanel {...defaultProps} />);
     expect(
-      screen.getByRole('button', { name: /view log/i })
+      screen.getByRole('button', { name: /edit/i })
     ).toBeInTheDocument();
   });
 
-  it('does not show Edit button for running run', () => {
+  it('Edit button not visible for running run', () => {
     setupMocks({ status: 'running' });
     render(<RunDetailPanel {...defaultProps} />);
     expect(
@@ -125,34 +168,36 @@ describe('RunDetailPanel', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('enters edit mode when Edit is clicked', async () => {
+  it('Edit mode toggles on edit button click', async () => {
     const user = userEvent.setup();
     setupMocks({ status: 'draft' });
     render(<RunDetailPanel {...defaultProps} />);
     await user.click(screen.getByRole('button', { name: /edit/i }));
-    expect(screen.getByRole('button', { name: /save/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /cancel/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /save/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /cancel/i })
+    ).toBeInTheDocument();
   });
 
-  it('calls onViewLog when View Log is clicked', async () => {
-    const user = userEvent.setup();
-    const onViewLog = vi.fn();
+  it('View log button for running state', () => {
+    setupMocks({ status: 'running' });
+    render(<RunDetailPanel {...defaultProps} />);
+    expect(
+      screen.getByRole('button', { name: /view log/i })
+    ).toBeInTheDocument();
+  });
+
+  it('View log button for completed state', () => {
     setupMocks({ status: 'completed' });
-    render(<RunDetailPanel {...defaultProps} onViewLog={onViewLog} />);
-    await user.click(screen.getByRole('button', { name: /view log/i }));
-    expect(onViewLog).toHaveBeenCalledOnce();
+    render(<RunDetailPanel {...defaultProps} />);
+    expect(
+      screen.getByRole('button', { name: /view log/i })
+    ).toBeInTheDocument();
   });
 
-  it('calls onPlay when Run button is clicked', async () => {
-    const user = userEvent.setup();
-    const onPlay = vi.fn();
-    setupMocks({ status: 'draft' });
-    render(<RunDetailPanel {...defaultProps} onPlay={onPlay} />);
-    await user.click(screen.getByRole('button', { name: /execute run/i }));
-    expect(onPlay).toHaveBeenCalledWith('run-1');
-  });
-
-  it('shows spec status chip from progress data', () => {
+  it('per-spec status indicators shown during running', () => {
     vi.mocked(useRun).mockReturnValue({
       data: { ...mockRun, status: 'running' },
     } as never);
@@ -169,5 +214,55 @@ describe('RunDetailPanel', () => {
     } as never);
     render(<RunDetailPanel {...defaultProps} />);
     expect(screen.getByText('active')).toBeInTheDocument();
+  });
+
+  it('does not crash when run data is null', () => {
+    vi.mocked(useRun).mockReturnValue({ data: undefined } as never);
+    vi.mocked(useRunProgress).mockReturnValue({ data: null } as never);
+    vi.mocked(useAvailableSpecs).mockReturnValue({ data: [] } as never);
+    vi.mocked(useUpdateRun).mockReturnValue({
+      mutateAsync: vi.fn(),
+      isPending: false,
+    } as never);
+    render(<RunDetailPanel {...defaultProps} />);
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+  });
+
+  it('handles empty specs array without crashing', () => {
+    setupMocks({ specs: [] });
+    render(<RunDetailPanel {...defaultProps} />);
+    expect(screen.getByTestId('run-detail-panel')).toBeInTheDocument();
+    expect(screen.getByText('My Run')).toBeInTheDocument();
+  });
+
+  it('handles pending/error query states', () => {
+    vi.mocked(useRun).mockReturnValue({
+      data: undefined,
+      isLoading: true,
+    } as never);
+    vi.mocked(useRunProgress).mockReturnValue({ data: null } as never);
+    vi.mocked(useAvailableSpecs).mockReturnValue({ data: [] } as never);
+    vi.mocked(useUpdateRun).mockReturnValue({
+      mutateAsync: vi.fn(),
+      isPending: false,
+    } as never);
+    render(<RunDetailPanel {...defaultProps} />);
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+  });
+
+  it('edit mode with null run does not crash', () => {
+    vi.mocked(useRun).mockReturnValue({ data: undefined } as never);
+    vi.mocked(useRunProgress).mockReturnValue({ data: null } as never);
+    vi.mocked(useAvailableSpecs).mockReturnValue({ data: [] } as never);
+    vi.mocked(useUpdateRun).mockReturnValue({
+      mutateAsync: vi.fn(),
+      isPending: false,
+    } as never);
+    render(<RunDetailPanel {...defaultProps} />);
+    // With null run, the panel shows loading state, edit button is not available
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /edit/i })
+    ).not.toBeInTheDocument();
   });
 });

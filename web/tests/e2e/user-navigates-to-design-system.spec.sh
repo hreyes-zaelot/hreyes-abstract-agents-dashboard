@@ -16,6 +16,23 @@ FAILED=0
 scenario_a() {
   pwcli open "${E2E_BASE_URL}/design-system" --browser=chromium
   pwcli_wait_for "document.querySelector('h1')?.textContent" '"Design System"' 10 "Design System h1 rendered"
+
+  # Absent: no orphan modals or panels visible on page load
+  ABSENT_MODAL=$(pwcli eval "!!document.querySelector('[role=dialog], [data-testid*=modal], dialog[open], [data-testid=side-panel]')")
+  if echo "$ABSENT_MODAL" | grep -qw 'true'; then
+    echo "[design-system] FAIL: ABSENT - orphan modal or panel visible on page load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-absent-modal.png"
+    return 1
+  fi
+
+  # Absent: no stale toast notifications
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=status]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[design-system] FAIL: ABSENT - stale toast notification visible on page load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-absent-toast.png"
+    return 1
+  fi
+
   pwcli snapshot --filename="$SCENARIO_ARTIFACTS/design-system.yaml"
 
   # AC1: Reachable at /design-system without authentication
@@ -31,14 +48,6 @@ scenario_a() {
   if ! echo "$DS_HEADING" | grep -q "Design System"; then
     echo "[design-system] FAIL: AC2 - Design System h1 heading not found (got: $DS_HEADING)" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-ac2.png"
-    return 1
-  fi
-
-  # Absent: no loading spinners
-  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading]')")
-  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
-    echo "[design-system] FAIL: ABSENT - loading spinner still visible" >&2
-    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-absent-spinner.png"
     return 1
   fi
 
@@ -63,6 +72,30 @@ scenario_a() {
   if ! echo "$BORDERS_HEADING" | grep -q "Borders"; then
     echo "[design-system] FAIL: AC5 - Borders section heading not found" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-ac5.png"
+    return 1
+  fi
+
+  # Absent: no loading spinners remaining after content rendered
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[design-system] FAIL: ABSENT - loading spinner still visible after content rendered" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-absent-spinner.png"
+    return 1
+  fi
+
+  # Absent: no error banners
+  ABSENT_ERROR=$(pwcli eval "!!document.querySelector('[role=alert], .error-banner, [data-testid*=error]')")
+  if echo "$ABSENT_ERROR" | grep -qw 'true'; then
+    echo "[design-system] FAIL: ABSENT - error banner visible on design system page" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-absent-error.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  if [ -n "$CONSOLE_ERRORS" ]; then
+    echo "[design-system] FAIL: ABSENT - browser console errors detected: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-console-errors.png"
     return 1
   fi
   return 0
@@ -108,7 +141,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# Scenario C: Typography section renders all sample texts (AC8–AC12)
+# Scenario C: Typography section renders all sample texts (AC8-AC12)
 # ---------------------------------------------------------------------------
 
 scenario_c() {

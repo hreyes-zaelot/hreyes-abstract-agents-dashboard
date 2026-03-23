@@ -2,13 +2,14 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { Body } from '@/components/atoms/Typography/Body';
 import { useSpaces } from '@/hooks/queries/useSpaces';
 import { useSpaceStore } from '@/store/space';
 
 export const SpaceSelector = () => {
   const router = useRouter();
   const { activeSpace, setActiveSpace } = useSpaceStore();
-  const { data: spaces = [] } = useSpaces();
+  const { data: spaces } = useSpaces();
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -29,6 +30,8 @@ export const SpaceSelector = () => {
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  const safeSpaces = spaces ?? [];
 
   return (
     <div
@@ -55,19 +58,20 @@ export const SpaceSelector = () => {
         }}
         className="hover:bg-neutral-800"
       >
-        <span
-          style={{
-            fontSize: 'var(--font-size-caption)',
-            fontWeight: 600,
-            flex: 1,
-            textAlign: 'left',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {activeSpace?.name ?? 'Select Space'}
-        </span>
+        <Body as="span" weight="semibold" className="text-caption">
+          <span
+            style={{
+              flex: 1,
+              textAlign: 'left',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              display: 'block',
+            }}
+          >
+            {activeSpace?.name ?? 'Select Space'}
+          </span>
+        </Body>
         <svg
           width="12"
           height="12"
@@ -105,9 +109,9 @@ export const SpaceSelector = () => {
             zIndex: 50,
           }}
         >
-          {spaces.map(space => (
+          {safeSpaces.map(space => (
             <button
-              key={space.id}
+              key={space?.id}
               type="button"
               onClick={() => {
                 setActiveSpace(space);
@@ -126,16 +130,17 @@ export const SpaceSelector = () => {
               }}
               className="hover:bg-neutral-800"
             >
-              <span style={{ flex: 1, fontSize: 'var(--font-size-caption)' }}>
-                {space.name}
-              </span>
-              {activeSpace?.id === space.id && (
+              <Body as="span" className="text-caption">
+                <span style={{ flex: 1 }}>{space?.name}</span>
+              </Body>
+              {activeSpace?.id === space?.id && (
                 <svg
                   width="14"
                   height="14"
                   viewBox="0 0 14 14"
                   fill="none"
                   aria-hidden="true"
+                  style={{ marginLeft: 'auto' }}
                 >
                   <path
                     d="M2 7l4 4 6-8"

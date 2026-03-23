@@ -157,9 +157,7 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
           Save
         </Button>
         {showSuccess && (
-          <Body className="text-success-500 text-caption">
-            Settings saved
-          </Body>
+          <Body className="text-success-500 text-caption">Settings saved</Body>
         )}
       </div>
     </div>

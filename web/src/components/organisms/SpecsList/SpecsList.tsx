@@ -25,8 +25,9 @@ export const SpecsList = ({
   pipelineDataMap,
 }: SpecsListProps) => {
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const flatDbSpecs = specs.flat();
-  const isEmpty = flatDbSpecs.length === 0 && folderOnlySpecs.length === 0;
+  const flatDbSpecs = (specs ?? []).flat();
+  const safeFolder = folderOnlySpecs ?? [];
+  const isEmpty = flatDbSpecs.length === 0 && safeFolder.length === 0;
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -105,7 +106,7 @@ export const SpecsList = ({
       <div ref={sentinelRef} data-testid="specs-list-sentinel" />
 
       {/* Folder-only specs */}
-      {folderOnlySpecs.map(spec => (
+      {safeFolder.map(spec => (
         <SpecCard
           key={spec.id}
           spec={spec}

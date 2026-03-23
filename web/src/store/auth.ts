@@ -5,6 +5,7 @@ interface AuthState {
   token: string | null;
   refresh_token: string | null;
   user: UserResponse | null;
+  _hydrated: boolean;
   setAuth: (token: string, refresh_token: string, user: UserResponse) => void;
   clearAuth: () => void;
   isAuthenticated: () => boolean;
@@ -32,26 +33,11 @@ const deleteCookie = (name: string): void => {
   document.cookie = `${name}=; path=/; max-age=0`;
 };
 
-const hydrateFromCookies = (): Pick<
-  AuthState,
-  'token' | 'refresh_token' | 'user'
-> => {
-  const token = getCookie(COOKIE_AUTH_TOKEN);
-  const refresh_token = getCookie(COOKIE_REFRESH_TOKEN);
-  const userCookie = getCookie(COOKIE_USER);
-  let user: UserResponse | null = null;
-  if (userCookie) {
-    try {
-      user = JSON.parse(userCookie) as UserResponse;
-    } catch {
-      // Ignore invalid JSON
-    }
-  }
-  return { token, refresh_token, user };
-};
-
 export const useAuthStore = create<AuthState>((set, get) => ({
-  ...hydrateFromCookies(),
+  token: null,
+  refresh_token: null,
+  user: null,
+  _hydrated: false,
   setAuth: (token, refresh_token, user) => {
     set({ token, refresh_token, user });
     setCookie(COOKIE_AUTH_TOKEN, token);
@@ -66,3 +52,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   isAuthenticated: () => get().token !== null,
 }));
+
+export const hydrateAuthStore = (): void => {
+  const token = getCookie(COOKIE_AUTH_TOKEN);
+  const refresh_token = getCookie(COOKIE_REFRESH_TOKEN);
+  const userCookie = getCookie(COOKIE_USER);
+  let user: UserResponse | null = null;
+  if (userCookie) {
+    try {
+      user = JSON.parse(userCookie) as UserResponse;
+    } catch {
+      // Ignore invalid JSON
+    }
+  }
+  useAuthStore.setState({ token, refresh_token, user, _hydrated: true });
+};

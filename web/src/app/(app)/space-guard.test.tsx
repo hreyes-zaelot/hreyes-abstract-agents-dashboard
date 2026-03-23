@@ -38,12 +38,14 @@ const setupSpaceGuard = ({
   spaces = [] as ReturnType<typeof makeSpace>[],
   isPending = false,
   pathname = '/specs',
+  _hydrated = true,
 } = {}) => {
   vi.mocked(useSpaceStore).mockReturnValue({
     activeSpace,
     setActiveSpace: mockSetActiveSpace,
     clearActiveSpace: vi.fn(),
-  } as ReturnType<typeof useSpaceStore>);
+    _hydrated,
+  } as unknown as ReturnType<typeof useSpaceStore>);
   vi.mocked(useSpaces).mockReturnValue({
     data: spaces,
     isPending,
@@ -56,9 +58,43 @@ describe('SpaceGuard', () => {
     vi.clearAllMocks();
   });
 
-  it('renders children normally when user has spaces', () => {
+  it('returns null before hydration completes', () => {
+    setupSpaceGuard({
+      _hydrated: false,
+      spaces: [],
+      activeSpace: null,
+    });
+    render(
+      <SpaceGuard>
+        <div data-testid="protected-content">Protected</div>
+      </SpaceGuard>
+    );
+    expect(screen.queryByTestId('protected-content')).not.toBeInTheDocument();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('does not redirect before hydration completes even with empty spaces', () => {
+    setupSpaceGuard({
+      _hydrated: false,
+      spaces: [],
+      activeSpace: null,
+      pathname: '/specs',
+    });
+    render(
+      <SpaceGuard>
+        <div>Content</div>
+      </SpaceGuard>
+    );
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('renders children normally when user has spaces and store is hydrated', () => {
     const space = makeSpace();
-    setupSpaceGuard({ activeSpace: space, spaces: [space] });
+    setupSpaceGuard({
+      activeSpace: space,
+      spaces: [space],
+      _hydrated: true,
+    });
     render(
       <SpaceGuard>
         <div data-testid="protected-content">Protected</div>
@@ -68,8 +104,13 @@ describe('SpaceGuard', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('redirects to /create-space when user has no spaces', () => {
-    setupSpaceGuard({ activeSpace: null, spaces: [], pathname: '/specs' });
+  it('redirects to /create-space when user has no spaces after hydration', () => {
+    setupSpaceGuard({
+      activeSpace: null,
+      spaces: [],
+      pathname: '/specs',
+      _hydrated: true,
+    });
     render(
       <SpaceGuard>
         <div>Content</div>
@@ -83,6 +124,7 @@ describe('SpaceGuard', () => {
       activeSpace: null,
       spaces: [],
       pathname: '/create-space',
+      _hydrated: true,
     });
     render(
       <SpaceGuard>
@@ -92,10 +134,14 @@ describe('SpaceGuard', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('auto-selects first space when spaces exist but no active space', () => {
+  it('auto-selects first space when spaces exist but no active space after hydration', () => {
     const spaceA = makeSpace('space-a', 'Space A');
     const spaceB = makeSpace('space-b', 'Space B');
-    setupSpaceGuard({ activeSpace: null, spaces: [spaceA, spaceB] });
+    setupSpaceGuard({
+      activeSpace: null,
+      spaces: [spaceA, spaceB],
+      _hydrated: true,
+    });
     render(
       <SpaceGuard>
         <div>Content</div>
