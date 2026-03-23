@@ -23,6 +23,9 @@
   --color-danger-50: #fef2f2;
   --color-danger-600: #dc2626;
 
+  /* Semantic success colors */
+  --color-success-500: #22c55e;
+
   /* Font family override */
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 

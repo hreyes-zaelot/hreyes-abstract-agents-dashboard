@@ -178,7 +178,7 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
           Save
         </Button>
         {saveSuccess && (
-          <p style={{ color: '#22c55e', fontSize: 'var(--font-size-caption)' }}>
+          <p style={{ color: 'var(--color-success-500)', fontSize: 'var(--font-size-caption)' }}>
             Settings saved
           </p>
         )}
