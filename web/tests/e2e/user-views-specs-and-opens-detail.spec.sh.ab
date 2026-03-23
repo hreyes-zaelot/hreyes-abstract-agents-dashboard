@@ -1,6 +1,6 @@
 # File: web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab
 # Purpose: Authenticated user views the specs list and opens a spec detail panel
-# Dependencies: [web/src/app/(app)/specs/page.ab, web/src/components/organisms/SpecsList/SpecsList.ab, web/src/components/molecules/SpecCard/SpecCard.ab, web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab, web/src/components/molecules/SidePanel/SidePanel.ab, api/src/api/spec_routes.ab, api/src/services/spec_service.ab]
+# Dependencies: [web/src/app/(app)/specs/page.ab, web/src/components/organisms/SpecsList/SpecsList.ab, web/src/components/molecules/SpecCard/SpecCard.ab, web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab, web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab, api/src/api/spec_routes.ab, api/src/services/spec_service.ab]
 
 ## Overview
 Business scenario: an authenticated user reviews the specs in their space and
@@ -10,7 +10,7 @@ index (GET /specs/completed). In the test environment, no completed_specs.json e
 so GET /specs/completed returns [] and all specs display 'Backlog' status.
 
 ## Covers
-web/src/app/(app)/specs/page.tsx, web/src/components/organisms/SpecsList/SpecsList.tsx, web/src/components/molecules/SpecCard/SpecCard.tsx, web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx, web/src/components/molecules/SidePanel/SidePanel.tsx, api/src/api/spec_routes.py, api/src/services/spec_service.py
+web/src/app/(app)/specs/page.tsx, web/src/components/organisms/SpecsList/SpecsList.tsx, web/src/components/molecules/SpecCard/SpecCard.tsx, web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx, web/src/components/molecules/SidePanel/SidePanel.tsx, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx, api/src/api/spec_routes.py, api/src/services/spec_service.py
 
 ## Business Actor
 Self-registered user (registers with unique email and auto-logs in — no dependency on seeded users)
@@ -27,9 +27,9 @@ Review existing specs and inspect the details of a specific spec
 - User with no specs: sees empty state, no cards to click
 
 ## Outcome Branches
-- Branch A → Specs listed: user sees cards with ID, status (always 'Backlog' in test env), iterations, steps, cost, date
-- Branch B → Detail panel opened: user sees full spec content, pipeline summary, inner steps
-- Branch C → Empty state: user sees "no specs" message
+- Branch A -> Specs listed: user sees cards with ID, status (always 'Backlog' in test env), iterations, steps, cost, date
+- Branch B -> Detail panel opened: user sees full spec content, pipeline summary, inner steps
+- Branch C -> Empty state: user sees "no specs" message
 
 ## Business Boundaries
 - 0 specs: empty state message shown, no cards
@@ -44,32 +44,70 @@ Review existing specs and inspect the details of a specific spec
 - AC5: ~~Detail panel shows pipeline execution summary~~ — removed: SpecDetailPanel has no spec-detail-pipeline section; pipeline status is shown via Chip in spec-detail-header
 - AC6: Closing the detail panel returns to the list view
 
+## Absent Elements
+The following overlay and transient elements must NOT be visible at the specified checkpoints:
+- SpecDetailPanel (SidePanel-based): must NOT be visible on initial page load before any spec is clicked
+- CreateSpecPanel (SidePanel-based): must NOT be visible on initial page load or at any point during this test
+- SpecDetailPanel: must NOT be visible after the panel is explicitly closed (AC6)
+- Loading spinners (spec-detail-loading): must NOT be visible after spec detail data has loaded
+- Error banners (create-spec-error): must NOT be visible at any point during this test
+- No orphan modals or dialogs should be present at any checkpoint
+- No dev/debug artifacts (e.g., React DevTools overlays, console error toasts) should be visible
+
+## Preconditions
+
+### Setup (before all scenarios):
+- Register a unique user with email "viewspecs_$(date +%s)@example.com" at $E2E_BASE_URL/create-user
+- Create the required space (new users land on /create-space after registration)
+- Create at least one spec via the UI so the list is populated for subsequent scenarios
+
+### Teardown (after all scenarios):
+- Close the browser session
+- No explicit data cleanup required — each run uses a unique user with isolated data
+
 ## Implementation Notes
-- pwcli eval output includes "### Result\n" prefix — use grep -qw 'true' not direct string comparison
 - spec-detail-panel div is ALWAYS in DOM; check side-panel (from SidePanel component) instead for open/close state
 - User may have no specs; setup step creates a spec first via UI before asserting list content
-- Use run-code with page.fill() for React controlled inputs; pwcli fill doesn't reliably trigger onChange
-- Click + waitForSelector pattern required for async React state updates (panel open/close/submit)
+- Async state transitions (panel open/close/submit) require waiting for the UI to settle
 - Since no completed_specs.json exists in test environment, GET /specs/completed returns []. All specs created via UI will show 'Backlog' status chip. Previous assertions against DB-derived pipeline_status are replaced with 'Backlog' assertions.
 - No folder spec assertions needed — the specs folder may be empty in test environment, so folder-only specs simply don't appear
+- Use pwcli_wait_for where time-dependent waits are needed: after navigation to /specs (API data loading), after clicking spec card (detail panel data loading), and after panel close animation completes
 
 ## Steps
-1. Register unique user: UNIQUE_EMAIL="viewspecs_$(date +%s)@example.com", open $E2E_BASE_URL/create-user, fill name="View Specs User", email=$UNIQUE_EMAIL, password="ValidPassword123" using run-code page.fill, click [data-testid=create-user-submit-button] and waitForLoadState networkidle
-1b. Create the required space (new users land on /create-space after registration): fill input[name="space-name"] with "E2E Test Space", click [data-testid=create-space-submit], waitForLoadState networkidle
-2. Setup: click Create button (waitForSelector create-spec-panel), fill title/content via run-code page.fill, submit and waitForSelector side-panel hidden then spec-card visible
-3. Take initial snapshot → $E2E_ARTIFACTS_DIR/user-views-specs/specs-list.yaml
-4. Assert AC1: page h1 title visible — grep for '"' in eval result
-5. Assert AC2: spec card visible — grep -qw 'true' on eval "!!document.querySelector('[data-testid=spec-card]')"
-6. Assert AC2: card shows chip with 'Backlog' text — grep -qw 'true' on eval "!!document.querySelector('[data-testid=spec-card]')?.textContent?.includes('Backlog')"
-7. Click spec-card-id and wait for side-panel using run-code click+waitForSelector+waitForLoadState networkidle
-8. Take panel snapshot → $E2E_ARTIFACTS_DIR/user-views-specs/detail-panel.yaml
-9. Assert AC3: side-panel open — grep -qw 'true' on eval "!!document.querySelector('[data-testid=side-panel]')"
-10. Assert AC3: spec-detail-header visible — grep -qw 'true'
-11. Assert AC4: spec-detail-content visible — grep -qw 'true'
-13. Close panel: run-code click('[aria-label="Close panel"]')+waitForSelector('[data-testid=side-panel]', hidden)
-14. Assert AC6: side-panel gone — grep -qw 'true' on eval "!document.querySelector('[data-testid=side-panel]')"
-15. Take final screenshot → $E2E_ARTIFACTS_DIR/user-views-specs/after-close.png
-16. Close the browser
+
+### Scenario: Setup — Register user and create initial spec (refs: Preconditions)
+1. Register unique user: UNIQUE_EMAIL="viewspecs_$(date +%s)@example.com", open $E2E_BASE_URL/create-user, fill name="View Specs User", email=$UNIQUE_EMAIL, password="ValidPassword123", submit and wait for navigation to complete (pwcli_wait_for redirect)
+2. Create the required space: if on /create-space, fill space name with "E2E Test Space", submit, wait for navigation (pwcli_wait_for redirect to /specs)
+3. Create a spec via UI: click Create button, wait for create panel to appear, fill title and content, submit and wait for panel to close and spec card to appear (pwcli_wait_for list refresh)
+
+### Scenario: Absent elements on initial load (refs: Absent Elements)
+4. Assert: SpecDetailPanel side-panel is NOT visible on initial specs page load
+5. Assert: CreateSpecPanel is NOT visible on initial specs page load
+6. Assert: no loading spinners or error banners are visible
+
+### Scenario A: Specs list displays correctly (refs: AC1, AC2)
+7. Take initial snapshot -> $E2E_ARTIFACTS_DIR/user-views-specs/specs-list.yaml
+8. Assert AC1: page title visible on /specs
+9. Assert AC2: spec card visible with expected columns
+10. Assert AC2: card shows chip with 'Backlog' text
+
+### Scenario B: Open detail panel (refs: AC3, AC4, Absent Elements)
+11. Click spec-card-id and wait for side-panel to appear (pwcli_wait_for panel data loading)
+12. Take panel snapshot -> $E2E_ARTIFACTS_DIR/user-views-specs/detail-panel.yaml
+13. Assert AC3: side-panel is open
+14. Assert AC3: spec-detail-header is visible
+15. Assert AC4: spec-detail-content is visible
+16. Assert Absent: loading spinner (spec-detail-loading) is NOT visible after data loads
+17. Assert Absent: CreateSpecPanel is NOT visible while detail panel is open
+
+### Scenario C: Close detail panel (refs: AC6, Absent Elements)
+18. Close panel: click close button, wait for side-panel hidden (pwcli_wait_for close animation)
+19. Assert AC6: side-panel is gone
+20. Assert Absent: SpecDetailPanel side-panel is no longer visible after close
+21. Take final screenshot -> $E2E_ARTIFACTS_DIR/user-views-specs/after-close.png
+
+### Teardown
+22. Close the browser
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/user-views-specs/ with explicit filenames.

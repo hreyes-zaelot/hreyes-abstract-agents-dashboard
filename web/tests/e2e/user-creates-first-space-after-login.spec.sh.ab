@@ -18,6 +18,7 @@ Create a first Space and access the dashboard
 ## Business Scenarios
 - Scenario A (happy path): New user is redirected to /create-space, fills in name, creates space, lands on /specs
 - Scenario B (blocked path): User tries to access /specs directly without a space and is redirected to /create-space
+- Scenario C (validation): User cannot submit when Space Name is empty
 
 ## Actor Variants
 - New user: no spaces → redirected to /create-space
@@ -26,32 +27,59 @@ Create a first Space and access the dashboard
 ## Outcome Branches
 - Branch A → Space created: user lands on /specs with new space active in sidebar
 - Branch B → No space created: user stays on /create-space until they create one
+- Branch C → Validation blocked: submit button disabled or form does not submit when name is empty
 
 ## Business Boundaries
 - 0 spaces: user cannot access any dashboard page except /create-space
 - 1 space: user has full dashboard access, space is automatically active
+- Create Space submit button disabled state: button is disabled when the Space Name field is empty; button becomes enabled once the user types a non-empty name
 
 ## Acceptance Criteria
 - AC1: User with no spaces is redirected to /create-space
 - AC2: Create Space form has a Space Name field
 - AC3: Submitting the form creates the space and redirects to /specs
 - AC4: The new space name appears in the sidebar space selector
+- AC5: Create Space submit button is disabled when Space Name is empty
+- AC6: Create Space submit button is enabled when Space Name has a value
+
+## Preconditions
+Setup (before all scenarios):
+- Generate unique email: UNIQUE_EMAIL="firstspace_$(date +%s)@example.com"
+- Open $E2E_BASE_URL/create-user in browser
+- Fill registration form with name "First Space User", email $UNIQUE_EMAIL, password "ValidPassword123"
+- Submit registration; use pwcli_wait_for to confirm auto-login and navigation complete
+
+Teardown (after all scenarios):
+- Close the browser
+- Remove screenshots and snapshots from $E2E_ARTIFACTS_DIR/first-space/ if cleanup is configured
 
 ## Steps
-1. Open $E2E_BASE_URL/create-user — register a fresh user (unique email via date +%s)
-2. Submit registration form; auto-login redirects to /specs; SpaceGuard detects 0 spaces → redirects to /create-space
-3. Wait for URL to be /create-space: pwcli run-code waitForURL('**/create-space')
-4. Assert AC1: URL is /create-space: pwcli eval "window.location.pathname"
-5. Take snapshot → $E2E_ARTIFACTS_DIR/first-space/create-page.yaml
-6. Assert AC2: Space Name input wrapper visible: pwcli eval "!!document.querySelector('[data-testid=input-field-space-name]')"
-   Note: InputField renders data-testid="input-field-{name}" on wrapper div; fill uses input[name="space-name"]
-7. Type "My First Project" into input[name="space-name"]
-8. Click the Create Space button [data-testid="create-space-submit"]
-9. Wait for networkidle
-10. Assert AC3: URL is /specs: pwcli eval "window.location.pathname"
-11. Assert AC4: Space name in sidebar: pwcli eval "document.querySelector('[data-testid=space-selector-trigger]').textContent" contains "My First Project"
-12. Take outcome screenshot → $E2E_ARTIFACTS_DIR/first-space/outcome.png
-13. Close the browser
+
+### Scenario A-1: SpaceGuard redirects new user to /create-space [AC1]
+1. After registration and auto-login, SpaceGuard detects 0 spaces and redirects
+2. Use pwcli_wait_for to wait for URL to be /create-space
+3. Assert URL is /create-space
+4. Take snapshot to $E2E_ARTIFACTS_DIR/first-space/create-page.yaml
+
+### Scenario A-2: Create Space form is visible with Space Name field [AC2, AC5, AC6]
+1. Assert Space Name input field is visible on the create-space page
+2. Assert Create Space submit button is disabled when Space Name is empty
+3. Type "My First Project" into the Space Name input
+4. Assert Create Space submit button is now enabled
+
+### Scenario A-3: Submit form creates space and redirects to /specs [AC3, AC4]
+1. Click the Create Space submit button
+2. Use pwcli_wait_for to wait for navigation to /specs to complete
+3. Assert URL is /specs
+4. Assert the space name "My First Project" appears in the sidebar space selector
+5. Take outcome screenshot to $E2E_ARTIFACTS_DIR/first-space/outcome.png
+
+## Absent Elements
+- No orphan modals or dialogs should appear on the /create-space page
+- No stale toast notifications should be visible after page load
+- No loading spinners should remain after each navigation step completes
+- No error banners should be visible under normal conditions
+- No dev/debug artifacts (console overlays, debug panels) should be visible
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/first-space/ with explicit filenames.

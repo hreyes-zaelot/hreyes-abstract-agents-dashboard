@@ -1,6 +1,6 @@
-# File: web/tests/e2e/user-creates-and-views-run.spec.sh.ab
+# File: web/tests/e2e/user-creates-and-views-run.spec.sh
 # Purpose: An authenticated user creates a run with specs and views the run detail
-# Dependencies: [web/src/app/(app)/runs/page.ab, web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab, web/src/components/molecules/RunCard/RunCard.ab, web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab]
+# Dependencies: [web/src/app/(app)/runs/page.ab, web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab, web/src/components/molecules/RunCard/RunCard.ab, web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab, web/src/components/organisms/LogViewerModal/LogViewerModal.ab]
 
 ## Overview
 Business scenario: an authenticated user creates a Run grouping multiple specs,
@@ -8,30 +8,35 @@ verifies the run appears in the dashboard, and views its detail panel to confirm
 the spec ordering and dependency chain.
 
 ## Covers
-web/src/app/(app)/runs/page.tsx, web/src/components/organisms/CreateRunPanel/CreateRunPanel.tsx, web/src/components/molecules/RunCard/RunCard.tsx, web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx
+web/src/app/(app)/runs/page.tsx, web/src/components/organisms/CreateRunPanel/CreateRunPanel.tsx, web/src/components/molecules/RunCard/RunCard.tsx, web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx, web/src/components/organisms/LogViewerModal/LogViewerModal.tsx
 
 ## Business Actor
-Authenticated user (logged in, member of an active space with specs)
+Self-registered user (registers with unique email and auto-logs in — no dependency on seeded users)
 
 ## Business Goal
 Create a run that groups specs in a chosen order, and verify the run and its spec dependencies are correctly displayed
 
 ## Business Scenarios
-- Scenario A (happy path): User creates a run with multiple specs, sees it in the list, opens detail to verify ordering
+- Scenario A (setup): User creates prerequisite specs needed for the run
 - Scenario B (empty state): User navigates to runs dashboard with no existing runs, sees empty state message
+- Scenario C (happy path): User creates a run with multiple specs, sees it in the list, opens detail to verify ordering
+- Scenario D (detail panel): User opens the run detail panel and inspects the spec dependency chain
 
 ## Actor Variants
 - User with specs available: can create a run and select from available specs
 - User with all specs assigned: available specs list is empty, cannot create a run with new specs
 
 ## Outcome Branches
-- Branch A → Run created: run card appears in list with draft status, spec count matches selection
-- Branch B → Empty state: no runs message displayed with create button
+- Branch A -> Run created: run card appears in list with draft status, spec count matches selection
+- Branch B -> Empty state: no runs message displayed with create button
+- Branch C -> Detail viewed: run detail panel shows ordered specs with correct dependency chain
 
 ## Business Boundaries
-- 0 specs selected: Create button is disabled
-- 1 spec selected: minimum valid run, first spec shows "no dependency"
-- Multiple specs: each subsequent spec shows dependency on previous
+- 0 specs selected: Create Run button is disabled
+- 1 spec selected: Create Run button enabled, minimum valid run, first spec shows "no dependency"
+- Multiple specs selected: Create Run button enabled, each subsequent spec shows dependency on previous
+- Create Run button disabled state: button is disabled when 0 specs are selected; becomes enabled once at least 1 spec is selected
+- Run name empty: Create Run button behavior when name is empty (if name is required, button stays disabled)
 
 ## Acceptance Criteria
 - AC1: Empty state message visible when no runs exist
@@ -39,30 +44,83 @@ Create a run that groups specs in a chosen order, and verify the run and its spe
 - AC3: Selected specs show position numbers and dependency labels
 - AC4: After creation, run card appears with draft status and correct spec count
 - AC5: Run detail panel shows ordered specs with dependency chain
+- AC6: Create Run button is disabled when 0 specs are selected
+- AC7: CreateRunPanel is not visible before user clicks the create run button
+- AC8: RunDetailPanel is not visible before user clicks on a run card
+
+## Implementation Notes
+- Content editor must be focused before typing
+- Submit click: wait for side-panel hidden state, not just networkidle, to ensure panel closed
+- Use pwcli_wait_for for all async state transitions (panel open/close, list refresh after creation)
+
+## Preconditions
+Setup (before all scenarios):
+- Generate unique email: UNIQUE_EMAIL="createrun_$(date +%s)@example.com"
+- Register a fresh user at $E2E_BASE_URL/create-user with name "Create Run User", email $UNIQUE_EMAIL, password "ValidPassword123"
+- Submit registration and wait for auto-login; use pwcli_wait_for to confirm navigation completes
+- Handle first-time user space creation: if redirected to /create-space, fill space name with "E2E Test Space" and submit; use pwcli_wait_for to confirm redirect
+
+Teardown (after all scenarios):
+- Close the browser
+- Remove screenshots from $E2E_ARTIFACTS_DIR/user-creates-views-run/ if cleanup is configured
 
 ## Steps
-1. Register a unique user: open $E2E_BASE_URL/create-user, fill and submit registration, waitForLoadState networkidle
-1b. Create the required space (new users land on /create-space after registration): fill input[name="space-name"] with "E2E Test Space", click [data-testid=create-space-submit], waitForLoadState networkidle
-1c. Navigate to runs via sidebar: click [data-testid=nav-button-runs], waitForSelector [data-testid=runs-page]
-1d. Create a spec first (setup for the run): click [data-testid=specs-create-button], fill title, click [data-testid=markdown-editor-content] then keyboard.type content (NOT page.fill — content field is a div not an input), submit
-2. Take initial snapshot → $E2E_ARTIFACTS_DIR/user-creates-views-run/empty-state.yaml
-3. Assert AC1: empty state message visible: pwcli eval "document.querySelector('[data-testid=runs-empty-state]').textContent"
-4. Click "Create Run" button
-5. Take snapshot → $E2E_ARTIFACTS_DIR/user-creates-views-run/create-panel.yaml
-6. Assert AC2: create panel visible: pwcli eval "!!document.querySelector('[data-testid=create-run-panel]')"
-7. Fill run name: pwcli fill [name-input-ref] "My First Run"
-8. Select first available spec from the list
-9. Select second available spec from the list
-10. Assert AC3: first selected spec shows "no dependency": pwcli eval "document.querySelector('[data-testid=create-run-selected-specs] li:first-child').textContent"
-11. Assert AC3: second selected spec shows dependency label: pwcli eval "document.querySelector('[data-testid=create-run-selected-specs] li:nth-child(2)').textContent"
-12. Click Create button
-13. Take snapshot → $E2E_ARTIFACTS_DIR/user-creates-views-run/after-create.yaml
-14. Assert AC4: run card visible with draft status: pwcli eval "document.querySelector('[data-testid=run-card]').textContent"
-15. Click on the run card to open detail panel
-16. Take snapshot → $E2E_ARTIFACTS_DIR/user-creates-views-run/detail-panel.yaml
-17. Assert AC5: detail panel shows specs with dependency chain: pwcli eval "document.querySelector('[data-testid=run-detail-panel]').textContent"
-18. Take final screenshot → $E2E_ARTIFACTS_DIR/user-creates-views-run/detail-panel.png
-19. Close the browser
+
+### Scenario A-1: Create prerequisite specs for the run [setup]
+1. Navigate to $E2E_BASE_URL/specs; use pwcli_wait_for to confirm page load
+2. Create first spec: click specs create button, use pwcli_wait_for for panel visibility, fill title "Spec Alpha" and content, submit, use pwcli_wait_for for panel close and card appearance
+3. Create second spec: click specs create button, use pwcli_wait_for for panel visibility, fill title "Spec Beta" and content, submit, use pwcli_wait_for for panel close and card appearance
+
+### Scenario B-1: Empty state visible on runs page before any runs [AC1]
+1. Navigate to $E2E_BASE_URL/runs via sidebar; use pwcli_wait_for to confirm runs page loaded
+2. Take snapshot to $E2E_ARTIFACTS_DIR/user-creates-views-run/empty-state.yaml
+3. Assert empty state message is visible on the page
+
+### Scenario B-2: CreateRunPanel not visible on initial page load [AC7]
+1. Assert CreateRunPanel is not visible on the runs page before any interaction
+
+### Scenario C-1: Open Create Run panel and verify disabled state [AC2, AC6]
+1. Click "Create Run" button
+2. Use pwcli_wait_for to confirm CreateRunPanel becomes visible
+3. Take snapshot to $E2E_ARTIFACTS_DIR/user-creates-views-run/create-panel.yaml
+4. Assert Create Run panel is visible with name input and available specs list
+5. Assert Create Run submit button is disabled (0 specs selected)
+
+### Scenario C-2: Select specs and verify enabled state and dependency labels [AC3, AC6]
+1. Fill run name with "My First Run"
+2. Select first available spec from the list
+3. Assert Create Run submit button is now enabled (1 spec selected)
+4. Assert first selected spec shows "no dependency" label
+5. Select second available spec from the list
+6. Assert second selected spec shows dependency on the first spec
+
+### Scenario C-3: Submit run and verify card appears [AC4]
+1. Click Create submit button
+2. Use pwcli_wait_for to confirm CreateRunPanel closes and runs list refreshes
+3. Take snapshot to $E2E_ARTIFACTS_DIR/user-creates-views-run/after-create.yaml
+4. Assert run card is visible with draft status and correct spec count (2)
+
+### Scenario D-1: Open run detail panel and verify dependency chain [AC5, AC8]
+1. Click on the run card to open detail panel
+2. Use pwcli_wait_for to confirm RunDetailPanel becomes visible
+3. Take snapshot to $E2E_ARTIFACTS_DIR/user-creates-views-run/detail-panel.yaml
+4. Assert detail panel shows ordered specs with dependency chain
+5. Take final screenshot to $E2E_ARTIFACTS_DIR/user-creates-views-run/detail-panel.png
+
+### Scenario D-2: Close run detail panel and verify it disappears
+1. Close the RunDetailPanel (click close or click outside)
+2. Use pwcli_wait_for to confirm RunDetailPanel is no longer visible
+3. Assert no orphan overlays remain on the page
+
+## Absent Elements
+- CreateRunPanel (SidePanel-based) must not be visible on initial page load before user clicks the create button
+- RunDetailPanel (SidePanel-based) must not be visible on initial page load before user clicks a run card
+- LogViewerModal must not be visible unless explicitly triggered by viewing logs
+- After closing panels or modals, they must be completely removed from the DOM
+- No stale toast notifications should be visible after page load or after panel interactions
+- No loading spinners should remain after each page or panel finishes loading
+- No error banners should be visible under normal conditions
+- No dev/debug artifacts (console overlays, debug panels) should be visible
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/user-creates-views-run/ with explicit filenames.

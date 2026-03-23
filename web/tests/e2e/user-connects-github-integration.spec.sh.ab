@@ -3,7 +3,12 @@
 # Dependencies: [web/src/app/(app)/settings/page.ab, web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab, web/src/components/organisms/Sidebar/Sidebar.ab, api/src/api/github_routes.ab, web/src/app/api/github/callback/route.ab]
 
 ## Overview
-Business scenario: a user manages their GitHub integration through the Settings page. The E2E test verifies the Settings page is accessible after login, that the Connect GitHub button is rendered in the not-connected state, and that clicking it initiates an OAuth redirect toward GitHub. Full OAuth flow completion, connected-state flows, and disconnect cannot be tested in E2E (requires access to a third-party OAuth provider).
+Business scenario: a user manages their GitHub integration through the Settings page. The E2E
+test verifies the Settings page is accessible after login, that the Connect GitHub button is
+rendered in the not-connected state, and that clicking it initiates an OAuth redirect toward
+GitHub. Full OAuth flow completion, connected-state flows, and disconnect cannot be tested in
+E2E (requires access to a third-party OAuth provider). The ConfirmDialog used for disconnect
+confirmation is an overlay component that must NOT be visible on initial page load.
 
 ## Covers
 web/src/app/(app)/settings/page.tsx, web/src/components/organisms/GitHubIntegration/GitHubIntegration.tsx, web/src/components/molecules/ConfirmDialog/ConfirmDialog.tsx, web/src/app/api/github/callback/route.ts, api/src/api/github_routes.py
@@ -15,44 +20,79 @@ Authenticated user (newly registered, no prior GitHub connection)
 Navigate to the Settings page and confirm the GitHub integration panel renders correctly with a Connect GitHub button, then initiate the OAuth flow and verify the redirect targets GitHub
 
 ## Business Scenarios
-- Scenario A (happy path): A new user registers, is auto-logged in, navigates to Settings, sees Connect GitHub button, clicks it, and the browser initiates a redirect toward the GitHub OAuth authorization URL
+- Scenario A (setup): User registers, creates a space, and navigates to Settings
+- Scenario B (settings page verification): User verifies the Settings page loads with heading and GitHub integration panel in not-connected state
+- Scenario C (OAuth redirect initiation): User clicks Connect GitHub and the browser initiates a redirect toward the GitHub OAuth authorization URL
 
 ## Actor Variants
-- Newly registered user: just created account → auto-logged in → can reach /settings and see the connect button
+- Newly registered user: just created account, auto-logged in, can reach /settings and see the connect button
 
 ## Outcome Branches
-- Branch A → Settings accessible: authenticated user reaches /settings via sidebar nav
-- Branch B → Connect button rendered: not-connected state shows a button inside [data-testid=github-integration]
-- Branch C → OAuth redirect initiated: clicking Connect causes navigation toward github.com/login/oauth/authorize
+- Branch A -> Settings accessible: authenticated user reaches /settings via sidebar nav
+- Branch B -> Connect button rendered: not-connected state shows a Connect button inside the GitHub integration panel
+- Branch C -> OAuth redirect initiated: clicking Connect causes navigation toward github.com/login/oauth/authorize
 
 ## Business Boundaries
 - Unauthenticated user: redirected to /login before reaching settings (not tested here — covered by user-logs-in-with-valid-credentials.spec.sh.ab)
 - OAuth callback, connected state, repository selection, and disconnect: not testable in E2E (requires external GitHub OAuth provider)
+- Connect button disabled state: the Connect button has no conditional disabled logic in the not-connected state — it is always enabled when rendered
 
 ## Acceptance Criteria
 - AC1: After registration (auto-login), the Settings page is reachable via sidebar navigation and shows a Settings heading
-- AC2: The GitHub integration panel shows a 'Connect GitHub' button in the not-connected state
-- AC3: Clicking Connect GitHub initiates navigation toward a GitHub OAuth URL (page navigates to a URL containing github.com)
+- AC2: The GitHub integration panel shows a 'Connect' button in the not-connected state
+- AC3: Clicking Connect initiates navigation toward a GitHub OAuth URL (page navigates to a URL containing github.com)
+- AC4: ConfirmDialog (disconnect confirmation) is NOT visible on the Settings page in not-connected state
+
+## Absent Elements
+- ConfirmDialog (disconnect confirmation): must NOT be visible on initial Settings page load when GitHub is not connected
+- Loading skeleton: must NOT persist after GitHub status API has resolved
+- Error banners: no API error messages should appear when loading settings in normal flow
+- Stale toasts: no leftover toast notifications from prior actions
+- Dev/debug artifacts: no debug overlays or dev-only elements visible
+
+## Preconditions
+
+Setup (before all scenarios):
+- Generate unique email: UNIQUE_EMAIL="github_test_$(date +%s)@example.com"
+- E2E test environment is running at $E2E_BASE_URL
+- No prior GitHub OAuth connection exists for the test user
+
+Teardown (after all scenarios):
+- Close the browser session
+- All artifacts written to $E2E_ARTIFACTS_DIR/github-integration/
+
+## Implementation Notes
+- Use pwcli_wait_for where time-dependent waits are needed for GitHub status API resolution (GET /github/status)
+- React controlled inputs require direct DOM interaction for fills to trigger onChange events
+- Async React state updates require waiting after interactions
+- The Settings page has a tab navigation; after clicking the sidebar nav for Settings, the GitHub Integration tab must be selected explicitly
 
 ## Steps
-1. Generate a unique test email: UNIQUE_EMAIL="github_test_$(date +%s)@example.com"
+
+### Scenario A — Setup: Register user and navigate to Settings (refs: preconditions)
+1. Generate unique email: UNIQUE_EMAIL="github_test_$(date +%s)@example.com"
 2. Open $E2E_BASE_URL/create-user
-3. Fill registration form: pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'GitHub Test User'); await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
-4. Submit registration and wait for auto-login redirect: pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
-5. Assert registration succeeded — redirected to /create-space (first-time space setup): pwcli eval "window.location.pathname" should include "/create-space"
-5b. Create the required space: pwcli run-code fill input[name="space-name"] with "GitHub Test Space", click [data-testid=create-space-submit], waitForLoadState networkidle
-6. Take post-registration snapshot → $E2E_ARTIFACTS_DIR/github-integration/post-registration.png
-7. Click Settings in sidebar navigation: pwcli eval "document.querySelector('[data-testid=nav-button-settings], a[href=\"/settings\"]').click()"
-7b. Click the GitHub Integration tab (settings page defaults to Space Settings tab): pwcli run-code waitForSelector('[data-testid=settings-nav-github]') then click it
-8. Wait for GitHub integration panel to appear (waits for GitHub status API to resolve): pwcli run-code "async page => { await page.waitForSelector('[data-testid=github-integration]', { timeout: 10000 }); }"
-9. Assert AC1: Settings heading present: pwcli eval "document.querySelector('h1').textContent" should include "Settings"
-10. Wait for Connect button to render (GitHub status must resolve before button appears): pwcli run-code "async page => { await page.waitForSelector('[data-testid=github-integration] button', { timeout: 10000 }); }"
-11. Assert AC2: Connect GitHub button present inside [data-testid=github-integration]: pwcli eval "!!document.querySelector('[data-testid=github-integration] button')"
-11. Take not-connected snapshot → $E2E_ARTIFACTS_DIR/github-integration/not-connected.png
-12. Click Connect GitHub and capture resulting URL: pwcli run-code "async page => { await Promise.all([page.waitForNavigation({ waitUntil: 'commit', timeout: 5000 }).catch(() => null), page.click('[data-testid=github-integration] button')]); }"
-13. Assert AC3: Current URL is a GitHub OAuth URL: pwcli eval "window.location.href" should include "github.com"
-14. Take final snapshot → $E2E_ARTIFACTS_DIR/github-integration/oauth-redirect.png
-15. Close the browser
+3. Fill registration form: name "GitHub Test User", email $UNIQUE_EMAIL, password "ValidPassword123"
+4. Submit registration form and wait for navigation
+5. Assert registration succeeded — redirected to /create-space: pathname should include "/create-space"
+6. Create space: fill space name field with "GitHub Test Space", submit the form and wait for navigation
+7. Take post-registration snapshot -> $E2E_ARTIFACTS_DIR/github-integration/post-registration.png
+
+### Scenario B — Settings page verification (refs: AC1, AC2, AC4)
+8. Click Settings in sidebar navigation: click nav-button-settings or a[href="/settings"]
+9. Click the GitHub Integration tab (settings page defaults to Space Settings tab): wait for settings-nav-github then click it
+10. Use pwcli_wait_for to wait for GitHub integration panel to appear (waits for GitHub status API to resolve)
+11. Assert AC1: Settings heading present — page h1 textContent should include "Settings"
+12. Assert AC4: ConfirmDialog is NOT visible on the page — verify disconnect confirmation dialog is absent from the DOM
+13. Wait for Connect button to render (GitHub status must resolve before button appears)
+14. Assert AC2: Connect button present inside the GitHub integration panel
+15. Take not-connected snapshot -> $E2E_ARTIFACTS_DIR/github-integration/not-connected.png
+
+### Scenario C — OAuth redirect initiation (refs: AC3)
+16. Click Connect button and capture resulting navigation: wait for navigation after click
+17. Assert AC3: Current URL contains "github.com" indicating OAuth redirect was initiated
+18. Take final snapshot -> $E2E_ARTIFACTS_DIR/github-integration/oauth-redirect.png
+19. Close the browser
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/github-integration/ with explicit filenames.

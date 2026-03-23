@@ -1,5 +1,5 @@
 {
-  "total_files": 316,
+  "total_files": 318,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -67,6 +67,7 @@
       "file_path": "web/tests/e2e/_lib/playwright-wrapper.sh.ab",
       "dependencies": [],
       "action": "update",
+      "purpose": "Shared library providing the `pwcli` and `pwcli_wait_for` command wrappers for E2E scenario scripts",
       "implementation_file": "web/tests/e2e/_lib/playwright-wrapper.sh"
     },
     {
@@ -75,6 +76,7 @@
         "web/tests/e2e/_lib/playwright-wrapper.sh.ab"
       ],
       "action": "update",
+      "purpose": "E2E test runner that manages app lifecycle and executes playwright-cli scenario scripts",
       "implementation_file": "web/tests/e2e/run-pwcli.sh"
     },
     {
@@ -520,8 +522,15 @@
     },
     {
       "file_path": "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh.ab",
-      "dependencies": [],
+      "dependencies": [
+        "web/src/app/(auth)/create-user/page.ab",
+        "web/src/components/organisms/CreateUserForm/CreateUserForm.ab",
+        "web/src/middleware.ab",
+        "web/src/store/auth.ab",
+        "web/src/api/auth/auth.api.ab"
+      ],
       "action": "update",
+      "purpose": "A new user creates an account and is automatically logged in",
       "implementation_file": "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh"
     },
     {
@@ -591,8 +600,15 @@
     },
     {
       "file_path": "web/tests/e2e/user-logs-in-with-valid-credentials.spec.sh.ab",
-      "dependencies": [],
+      "dependencies": [
+        "web/src/app/(auth)/login/page.ab",
+        "web/src/components/organisms/LoginForm/LoginForm.ab",
+        "web/src/middleware.ab",
+        "web/src/store/auth.ab",
+        "web/src/api/auth/auth.api.ab"
+      ],
       "action": "update",
+      "purpose": "A user authenticates with valid credentials and gains access to the application",
       "implementation_file": "web/tests/e2e/user-logs-in-with-valid-credentials.spec.sh"
     },
     {
@@ -814,7 +830,8 @@
         "web/src/api/fetch/fetch.ab",
         "web/src/store/auth.ab",
         "api/src/api/auth_routes.ab",
-        "api/src/services/auth_service.ab"
+        "api/src/services/auth_service.ab",
+        "web/src/middleware.ab"
       ],
       "action": "update",
       "purpose": "An authenticated user's session renews transparently after access token expiry",
@@ -1056,6 +1073,7 @@
         "web/src/components/molecules/SpecCard/SpecCard.ab",
         "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
         "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
         "api/src/api/spec_routes.ab",
         "api/src/services/spec_service.ab"
       ],
@@ -1168,6 +1186,7 @@
         "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
         "web/src/components/molecules/SidePanel/SidePanel.ab",
         "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
         "api/src/api/spec_routes.ab",
         "api/src/services/spec_service.ab",
         "api/src/repositories/spec_repository.ab"
@@ -1757,7 +1776,10 @@
         "web/src/components/molecules/MetricsSummaryBar/index.ab",
         "web/src/components/molecules/CommitRow/index.ab",
         "web/src/components/molecules/Dropdown/index.ab",
-        "web/src/components/molecules/RunCard/index.ab"
+        "web/src/components/molecules/RunCard/index.ab",
+        "web/src/components/molecules/PipelineSummaryRow/index.ab",
+        "web/src/components/molecules/PipelineStepsTable/index.ab",
+        "web/src/components/molecules/ExecutionReport/index.ab"
       ],
       "action": "update",
       "purpose": "Level-aggregation barrel for all molecule components",
@@ -1779,7 +1801,8 @@
         "web/src/components/organisms/SpaceSettingsForm/index.ab",
         "web/src/components/organisms/RunDetailPanel/index.ab",
         "web/src/components/organisms/CreateRunPanel/index.ab",
-        "web/src/components/organisms/LogViewerModal/index.ab"
+        "web/src/components/organisms/LogViewerModal/index.ab",
+        "web/src/components/organisms/PipelineBreakdown/index.ab"
       ],
       "action": "update",
       "purpose": "Level-aggregation barrel for all organism components",
@@ -2604,7 +2627,8 @@
         "web/src/app/(app)/runs/page.ab",
         "web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab",
         "web/src/components/molecules/RunCard/RunCard.ab",
-        "web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab"
+        "web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab",
+        "web/src/components/organisms/LogViewerModal/LogViewerModal.ab"
       ],
       "action": "update",
       "purpose": "An authenticated user creates a run with specs and views the run detail",
@@ -2798,6 +2822,16 @@
       "action": "update",
       "purpose": "Unit tests for useRunProgress hook",
       "implementation_file": "web/src/hooks/queries/__tests__/useRunProgress.test.ts"
+    },
+    {
+      "file_path": "web/src/app/(auth)/login/page.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "web/src/app/(auth)/create-user/page.ab",
+      "dependencies": [],
+      "action": "unchanged"
     }
   ]
 }

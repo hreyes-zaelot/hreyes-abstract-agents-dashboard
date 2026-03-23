@@ -20,9 +20,9 @@ Exit codes:
 ## Implementation Notes
 
 ### Environment variables
-All have sensible defaults:
-- `E2E_BASE_URL` (default: `http://localhost:3000`) — base URL for the running application
-- `E2E_ARTIFACTS_DIR` (default: `.artifacts/playwright-cli`) — output directory for test artifacts (screenshots, etc.)
+All have sensible defaults and are exported so scenario scripts can reference them:
+- `E2E_BASE_URL` (default: `http://localhost:3000`) — base URL for the running application; exported
+- `E2E_ARTIFACTS_DIR` (default: `.artifacts/playwright-cli`) — output directory for test artifacts (screenshots, etc.); exported
 - `E2E_SCENARIOS` — optional space-separated list of specific scenario filenames to run; if unset, all `*.spec.sh` files are discovered
 - `E2E_APP_START_COMMAND` (default: `pnpm dev`) — command to start the app
 - `E2E_APP_START_TIMEOUT_SECONDS` (default: `60`) — seconds to wait for the app to become ready

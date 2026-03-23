@@ -1,150 +1,139 @@
-#!/usr/bin/env bash
-# E2E Spec: User creates account and auto-logs in
-#
-# Business scenario: A new user creates an account and is automatically logged in.
-#
-# Covers:
-#   - web/src/app/(auth)/create-user/page.tsx
-#   - web/src/components/organisms/CreateUserForm/CreateUserForm.tsx
-#   - web/src/middleware.ts
-#   - web/src/store/auth.ts
-#   - web/src/api/auth/auth.api.ts
-#
-# Acceptance Criteria:
-#   AC5: Create user and auto-login → new user in DB, auto logged in, redirected to /specs
-#   AC6: Duplicate email is rejected → error shown, no duplicate record
-#
-# Business Actor: New user (no account yet)
-# Business Goal: Create an account and gain access to the application
-#
-# NOTE: Use pwcli run-code for all fill/click DOM interactions — pwcli fill/click only
-# work with accessibility snapshot refs (e01, e02 etc), not CSS selectors.
-# Use grep -q to check pwcli eval output (output includes markdown ### Result header).
-# Use pwcli run-code page.goto() to navigate within the same authenticated session.
-# pwcli open always starts a fresh browser with no cookies.
+# File: web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh
+# Purpose: A new user creates an account and is automatically logged in
+# Dependencies: [web/src/app/(auth)/create-user/page.ab, web/src/components/organisms/CreateUserForm/CreateUserForm.ab, web/src/middleware.ab, web/src/store/auth.ab, web/src/api/auth/auth.api.ab]
 
-set -euo pipefail
+## Overview
+Business scenario: a new user creates an account via the registration form, is automatically logged in, redirected to /create-space for initial space setup, creates a space, and lands on /specs. Also validates duplicate email rejection, navigation from login page, and form validation boundaries (name length, password length, disabled submit button states).
 
-# ---------------------------------------------------------------------------
-# Scenario C (navigation from login): User clicks "Create account" link
-# on login page to reach the create-user page
-# ---------------------------------------------------------------------------
+## Covers
+web/src/app/(auth)/create-user/page.tsx, web/src/components/organisms/CreateUserForm/CreateUserForm.tsx, web/src/middleware.ts, web/src/store/auth.ts, web/src/api/auth/auth.api.ts
 
-pwcli open "$E2E_BASE_URL/login" --browser=chromium
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/login-page-before-navigate-create.png"
+## Business Actor
+New user (no existing account)
 
-# Click the "Create account" link using run-code (pwcli click does not support href CSS selectors)
-pwcli run-code "async page => { await page.click('a[href=\"/create-user\"]'); }"
+## Business Goal
+Create an account and gain access to the application via auto-login
 
-NAV_PATH=$(pwcli eval "window.location.pathname")
-# check: echo "$NAV_PATH" | grep -q '"/create-user"'
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-page-via-login-link.png"
+## Business Scenarios
+- Scenario A (navigation from login): User clicks "Create account" link on login page to reach the create-user page
+- Scenario B (happy path): User fills valid name/email/password, submits, is auto-logged in and redirected to /create-space, then creates a space and reaches /specs
+- Scenario C (duplicate email): User tries to register with an already-used email, sees an error message, form remains editable
+- Scenario D (name too short): User enters a name shorter than 2 characters, submit button stays disabled
+- Scenario E (password too short): User enters a password shorter than 8 characters, submit button stays disabled
 
-# ---------------------------------------------------------------------------
-# Scenario A (happy path): User fills valid name/email/password, clicks
-# Create Account, is auto-logged in and redirected to /specs
-# ---------------------------------------------------------------------------
-# Actor: New user with unique email
-# Outcome Branch A → Account created: auto-login, redirect to /specs
+## Actor Variants
+- New user: no prior account, unique email address
+- Returning user (duplicate): attempts registration with an existing email
 
-pwcli open "$E2E_BASE_URL/create-user"
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-page-loaded.png"
+## Outcome Branches
+- Branch A -> Account created: auto-login, redirect to /create-space, then /specs after space creation
+- Branch B -> Duplicate email: error message shown, user stays on /create-user, form remains editable
+- Branch C -> Validation failure: submit button remains disabled when name or password constraints are not met
 
-# Verify we are on the create-user page
-CURRENT_PATH=$(pwcli eval "window.location.pathname")
-# check: echo "$CURRENT_PATH" | grep -q '"/create-user"'
+## Business Boundaries
+- All fields empty on load: Create Account button is disabled
+- All fields valid: Create Account button is enabled
+- Name fewer than 2 characters: Create Account button is disabled
+- Name 2 or more characters: Create Account button is enabled (given other fields valid)
+- Password fewer than 8 characters: Create Account button is disabled
+- Password 8 or more characters: Create Account button is enabled (given other fields valid)
+- During form submission (isPending): Create Account button is disabled until mutation completes
+- Duplicate email submission: error message displayed, user stays on /create-user, form remains editable
 
-# Business Boundary: all fields empty → Create Account button should be disabled
-BUTTON_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
-# check: echo "$BUTTON_DISABLED" | grep -qw 'true'
+## Acceptance Criteria
+- AC1: Create-user page is navigable from the login page via "Create account" link
+- AC2: Create-user page loads at /create-user
+- AC3: Create Account button is disabled when form fields are empty
+- AC4: Create Account button is enabled when all fields contain valid values
+- AC5: Successful registration auto-logs the user in and redirects to /create-space
+- AC6: Auth token is stored in cookie after auto-login
+- AC7: After space creation, user is redirected to /specs
+- AC8: Duplicate email submission shows an error message and stays on /create-user
+- AC9: Form remains editable after a duplicate email error
+- AC10: Name shorter than 2 characters keeps the submit button disabled
+- AC11: Password shorter than 8 characters keeps the submit button disabled
 
-# Fill in valid registration details (use unique email to avoid conflicts across runs)
-# UNIQUE_EMAIL="newuser_$(date +%s)@example.com"
-pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'New User'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'SecurePass123'); }"
+## Absent Elements
+- No SidePanel or ConfirmDialog overlays visible on create-user page load
+- No stale toast notifications present during or after form submission
+- No loading spinner remains visible after form submission completes (success or error)
+- No error banners present on initial page load
+- No console error overlay or debug artifacts visible at any time
 
-# Business Boundary: all fields valid → Create Account button should be enabled
-BUTTON_ENABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
-# check: ! echo "$BUTTON_ENABLED" | grep -qw 'true'
+## Preconditions
+Setup (before all scenarios):
+- Generate a unique email address for the new user (e.g., using a timestamp suffix)
+- No prior authentication session
 
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-form-filled.png"
+Teardown (after all scenarios):
+- Close the browser
+- The created test user and space remain in the database (no automated cleanup; handled by test environment reset)
 
-# Submit the form and wait for navigation
-pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+## Steps
 
-# AC5: Verify auto-login — new users are redirected to /create-space (first-time space setup)
-CREATE_SPACE_PATH=$(pwcli eval "window.location.pathname")
-# check: echo "$CREATE_SPACE_PATH" | grep -q '"/create-space"'
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-redirect-to-create-space.png"
+### Scenario A: Navigation from login page (AC1)
+1. Open $E2E_BASE_URL/login in Chromium
+2. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/login-page-before-navigate-create.png
+3. Click the "Create account" link on the login page
+4. Use pwcli_wait_for to wait until the URL pathname becomes /create-user
+5. Assert AC1: current URL pathname is /create-user
+6. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/create-user-page-via-login-link.png
 
-# Verify auth token is stored after auto-login (cookie name: specrun-auth-token)
-TOKEN_STORED=$(pwcli eval "document.cookie.includes('specrun-auth-token')")
-# check: echo "$TOKEN_STORED" | grep -qw 'true'
+### Scenario B: Happy path registration and auto-login (AC2, AC3, AC4, AC5, AC6, AC7)
+7. Open $E2E_BASE_URL/create-user in a fresh browser
+8. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/create-user-page-loaded.png
+9. Assert AC2: current URL pathname is /create-user
+10. Assert AC3: Create Account button is disabled (all fields are empty on load)
+11. Assert absent elements: no SidePanel, ConfirmDialog, or toast notifications are visible
+12. Fill in name field with "New User"
+13. Fill in email field with the unique generated email
+14. Fill in password field with "SecurePass123"
+15. Assert AC4: Create Account button is now enabled (all fields valid)
+16. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/create-user-form-filled.png
+17. Click the Create Account button to submit the form
+18. Use pwcli_wait_for to wait until the URL pathname becomes /create-space (redirect after auto-login)
+19. Assert AC5: current URL pathname is /create-space
+20. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/create-user-redirect-to-create-space.png
+21. Assert AC6: auth token cookie (specrun-auth-token) is present
+22. Fill in space name field with "E2E Test Space"
+23. Click the create space submit button
+24. Use pwcli_wait_for to wait until the URL pathname becomes /specs
+25. Assert AC7: current URL pathname is /specs
+26. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/specs-accessible-after-create-user.png
 
-# Complete space creation to verify full onboarding flow reaches /specs
-pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'E2E Test Space'); }"
-pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+### Scenario C: Duplicate email rejection (AC8, AC9)
+27. Open $E2E_BASE_URL/create-user in a fresh browser (no auth cookie)
+28. Fill in name field with "Duplicate User"
+29. Fill in email field with the same unique email used in Scenario B
+30. Fill in password field with "AnotherPass123"
+31. Click the Create Account button to submit
+32. Use pwcli_wait_for to wait for the error message element to appear
+33. Assert AC8: current URL pathname is still /create-user and an error message is visible
+34. Assert AC9: Create Account button is not disabled (form remains editable)
+35. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/create-user-duplicate-email-error.png
 
-# Verify specs accessible after space creation
-AFTER_SPECS=$(pwcli eval "window.location.pathname")
-# check: echo "$AFTER_SPECS" | grep -q '"/specs"'
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/specs-accessible-after-create-user.png"
+### Scenario D: Name too short boundary (AC10)
+36. Open $E2E_BASE_URL/create-user in a fresh browser
+37. Fill in name field with "A" (1 character, below minimum of 2)
+38. Fill in email field with "valid@example.com"
+39. Fill in password field with "SecurePass123"
+40. Assert AC10: Create Account button is disabled
+41. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/create-user-name-too-short.png
 
-# ---------------------------------------------------------------------------
-# Scenario B (duplicate email): User tries to register with an existing
-# email, sees error message
-# ---------------------------------------------------------------------------
-# Actor: User with existing email
-# Outcome Branch B → Duplicate email: error message, form remains editable
-# Use pwcli open for fresh browser session (no auth cookie)
+### Scenario E: Password too short boundary (AC11)
+42. Open $E2E_BASE_URL/create-user in a fresh browser
+43. Fill in name field with "Valid Name"
+44. Fill in email field with "valid@example.com"
+45. Fill in password field with "Short1" (6 characters, below minimum of 8)
+46. Assert AC11: Create Account button is disabled
+47. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/create-user-password-too-short.png
+48. Close the browser
 
-pwcli open "$E2E_BASE_URL/create-user"
+## Implementation Notes
+- Use pwcli_wait_for for all navigation waits (redirect to /create-space, redirect to /specs) and for waiting on error message appearance after duplicate email submission
+- Generate a unique email using a timestamp to avoid conflicts across test runs
+- Each scenario that needs a fresh browser (no auth state) should use a new browser context
+- Scenario B creates the user and space that Scenario C depends on (duplicate email test)
 
-# Fill in details using an email that already exists in the database
-pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Duplicate User'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'AnotherPass123'); }"
-
-pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
-
-# AC6: Verify error message about duplicate email
-DUP_PATH=$(pwcli eval "window.location.pathname")
-# check: echo "$DUP_PATH" | grep -q '"/create-user"' (stays on page)
-DUP_ERROR=$(pwcli eval "document.querySelector('[data-testid=\"create-user-error-message\"]')?.textContent")
-# check: ! echo "$DUP_ERROR" | grep -qw 'null\|undefined'
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-duplicate-email-error.png"
-
-# Verify form remains editable (user can correct and retry)
-BUTTON_AFTER_ERROR=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
-# check: ! echo "$BUTTON_AFTER_ERROR" | grep -qw 'true'
-
-# ---------------------------------------------------------------------------
-# Business Boundary: Name < 2 chars → button disabled
-# ---------------------------------------------------------------------------
-
-pwcli open "$E2E_BASE_URL/create-user"
-
-pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'A'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'valid@example.com'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'SecurePass123'); }"
-
-SHORT_NAME_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
-# check: echo "$SHORT_NAME_DISABLED" | grep -qw 'true'
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-name-too-short.png"
-
-# ---------------------------------------------------------------------------
-# Business Boundary: Password < 8 chars → button disabled
-# ---------------------------------------------------------------------------
-
-pwcli open "$E2E_BASE_URL/create-user"
-
-pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Valid Name'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'valid@example.com'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'Short1'); }"
-
-SHORT_PASS_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
-# check: echo "$SHORT_PASS_DISABLED" | grep -qw 'true'
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-password-too-short.png"
-
-pwcli close
+## Artifacts
+All written to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/ with explicit filenames.

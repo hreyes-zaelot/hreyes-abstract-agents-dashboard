@@ -23,10 +23,10 @@ Navigate directly to the Design System page and verify all design system section
 - Any user: no authentication required, all users experience the same flow
 
 ## Outcome Branches
-- Branch A → Page renders and all sections rendered: user sees "Design System" heading and all 5 section headings (Colors, Typography, Borders, Buttons, Chips)
-- Branch B → Page fails to load: page does not render (caught by assertion failure)
-- Branch C → Sections incomplete: page renders but one or more sections are missing (caught by section assertions)
-- Branch D → Typography samples missing: Typography section renders but sample texts are absent (caught by typography assertions)
+- Branch A -> Page renders and all sections rendered: user sees "Design System" heading and all 5 section headings (Colors, Typography, Borders, Buttons, Chips)
+- Branch B -> Page fails to load: page does not render (caught by assertion failure)
+- Branch C -> Sections incomplete: page renders but one or more sections are missing (caught by section assertions)
+- Branch D -> Typography samples missing: Typography section renders but sample texts are absent (caught by typography assertions)
 
 ## Business Boundaries
 - /design-system is publicly accessible without authentication
@@ -48,23 +48,48 @@ Navigate directly to the Design System page and verify all design system section
 - AC11: Typography section displays "The quick brown fox" sample text (Body component)
 - AC12: Typography section displays "SPEC STATUS" sample text (Label component)
 
+## Absent Elements
+- No console error overlay or debug artifacts visible at any time
+- No unexpected loading spinners after page has fully rendered
+- No error banners or toast notifications on the page
+
+## Preconditions
+Setup (before all scenarios):
+- No authentication or session setup needed; the Design System page is public
+
+Teardown (after all scenarios):
+- Close the browser
+- No data cleanup needed (read-only page, no side effects)
+
 ## Steps
-1. Open $E2E_BASE_URL/design-system --browser=chromium
-2. Take initial snapshot → $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system.yaml
-3. Assert AC1: URL is /design-system: pwcli eval "window.location.pathname" — check that eval output contains "/design-system"
-4. Assert AC2: "Design System" heading is visible: pwcli eval "document.querySelector('h1').textContent" — check output is non-empty
-5. Assert AC3: Colors section heading is visible: pwcli eval "document.querySelector('[data-testid=\"colors-section\"] h2').textContent" — check output contains "Colors"
-6. Assert AC4: Typography section is visible: pwcli eval "document.querySelector('[data-testid=\"typography-section\"]').textContent" — check output contains "TYPOGRAPHY"
-7. Assert AC5: Borders section heading is visible: pwcli eval "document.querySelector('[data-testid=\"borders-section\"] h2').textContent" — check output contains "Borders"
-8. Assert AC6: Buttons section contains at least one button: pwcli eval "document.querySelector('[data-testid=\"buttons-section\"] button').textContent" — check output contains "Primary Button"
-9. Assert AC7: Chips section contains at least one chip: pwcli eval "document.querySelector('[data-testid=\"chips-section\"]').textContent" — check output contains "Backlog"
-10. Assert AC8: Typography section contains Display sample: pwcli eval "document.querySelector('[data-testid=\"typography-section\"]').textContent" — check output contains "SpecRun Platform"
-11. Assert AC9: Typography section contains H1 sample: check same output contains "Spec Dashboard"
-12. Assert AC10: Typography section contains H2 sample: check same output contains "Run Dashboard"
-13. Assert AC11: Typography section contains Body sample: check same output contains "The quick brown fox"
-14. Assert AC12: Typography section contains Label sample: check same output contains "SPEC STATUS"
-15. Take final screenshot → $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system-full.png
-16. Close the browser
+
+### Scenario A: Page loads and all sections are visible (AC1, AC2, AC3, AC4, AC5)
+1. Open $E2E_BASE_URL/design-system in Chromium
+2. Use pwcli_wait_for to wait until the page content has fully rendered
+3. Take initial snapshot to $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system.yaml
+4. Assert AC1: current URL pathname is /design-system
+5. Assert AC2: an h1 heading with text "Design System" is visible on the page
+6. Assert AC3: the Colors section heading is visible and contains "Colors"
+7. Assert AC4: the Typography section is visible and contains "TYPOGRAPHY"
+8. Assert AC5: the Borders section heading is visible and contains "Borders"
+
+### Scenario B: Buttons and Chips sections contain component instances (AC6, AC7)
+9. Assert AC6: the Buttons section contains at least one rendered button with text "Primary Button"
+10. Assert AC7: the Chips section contains at least one rendered chip with text "Backlog"
+
+### Scenario C: Typography section renders all sample texts (AC8, AC9, AC10, AC11, AC12)
+11. Assert AC8: the Typography section contains the Display sample text "SpecRun Platform"
+12. Assert AC9: the Typography section contains the H1 sample text "Spec Dashboard"
+13. Assert AC10: the Typography section contains the H2 sample text "Run Dashboard"
+14. Assert AC11: the Typography section contains the Body sample text "The quick brown fox"
+15. Assert AC12: the Typography section contains the Label sample text "SPEC STATUS"
+16. Take final screenshot to $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system-full.png
+17. Close the browser
+
+## Implementation Notes
+- Use pwcli_wait_for after opening the page to ensure content is fully rendered before asserting
+- This is a public page; no authentication flow is needed
+- All artifacts are written to $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/ with explicit filenames.

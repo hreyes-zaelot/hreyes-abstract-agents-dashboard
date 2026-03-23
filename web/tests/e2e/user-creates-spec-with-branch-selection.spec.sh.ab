@@ -35,6 +35,8 @@ Import a spec from an existing branch using the From Branch creation mode
 - Mode selector only visible when GitHub is connected
 - From Branch mode requires a branch with a valid spec file
 - Without GitHub OAuth, only Scenario B is testable
+- Create button disabled state: button is disabled when no branch is selected or when spec file content has not loaded; button becomes enabled once a branch is selected and content is loaded
+- Branch dropdown: opens on click to show branch list, closes after selection or on outside click
 
 ## Acceptance Criteria
 - AC1: Mode selector shows "From Branch" and "From Scratch" options when GitHub is connected (requires OAuth)
@@ -43,22 +45,46 @@ Import a spec from an existing branch using the From Branch creation mode
 - AC4: Title and Content auto-populated from spec file (requires OAuth)
 - AC5: Clicking Create imports the spec and it appears in the list (requires OAuth)
 - AC6: Mode selector not shown when GitHub is not connected
+- AC7: CreateSpecPanel is not visible before user clicks the create button
+- AC8: Branch dropdown opens on click and closes after selection (requires OAuth)
+- AC9: Create button is disabled when no branch is selected or content is not loaded (requires OAuth)
+
+## Preconditions
+Setup (before all scenarios):
+- Generate unique email: UNIQUE_EMAIL="frombranch_$(date +%s)@example.com"
+- Register a fresh user at $E2E_BASE_URL/create-user with name "From Branch User", email $UNIQUE_EMAIL, password "ValidPassword123"
+- Submit registration and wait for auto-login; use pwcli_wait_for to confirm navigation completes
+- Handle first-time user space creation: if redirected to /create-space, fill space name with "E2E Test Space" and submit; use pwcli_wait_for to confirm redirect to /specs
+
+Teardown (after all scenarios):
+- Close the browser
+- Remove screenshots from $E2E_ARTIFACTS_DIR/branch-selection/ if cleanup is configured
 
 ## Steps
-Note: Scenario A requires GitHub OAuth which is not possible in the E2E environment.
-Only Scenario B (no GitHub) is tested below. Scenario A coverage is provided by unit tests.
 
-1. Generate unique email: UNIQUE_EMAIL="frombranch_$(date +%s)@example.com"
-2. Open $E2E_BASE_URL/create-user --browser=chromium
-3. Fill registration form: pwcli run-code fills name "From Branch User", email $UNIQUE_EMAIL, password "ValidPassword123"
-4. Submit registration and wait for auto-login: click create-user-submit-button, wait for networkidle
-5. Handle first-time user space creation: eval pathname — if it includes "/create-space", fill input[name="space-name"] with "E2E Test Space" and click create-space-submit, wait for networkidle
-6. Assert redirect to /specs: pwcli eval "window.location.pathname" should include "/specs"
-7. Open Create panel: click specs-create-button, wait for create-spec-panel visible
-7. Assert AC6: Mode selector not visible (no GitHub connected) — use grep -qw 'false' on eval "!!document.querySelector('[data-testid=create-spec-mode-selector]')"
-8. Assert From Scratch fields visible: title input and markdown editor are present
-9. Take screenshot: $SCENARIO_ARTIFACTS/create-panel-no-github.png
-10. Close the browser
+### Scenario B-1: CreateSpecPanel not visible on initial page load [AC7]
+1. Confirm the user is on /specs after setup
+2. Assert CreateSpecPanel is not visible on the page before any interaction
+
+### Scenario B-2: Open Create panel without GitHub — no mode selector [AC6]
+1. Click the specs create button to open CreateSpecPanel
+2. Use pwcli_wait_for to confirm CreateSpecPanel becomes visible
+3. Assert mode selector is not visible (no GitHub connected)
+4. Assert From Scratch fields are visible: title input and markdown editor are present
+5. Take screenshot to $E2E_ARTIFACTS_DIR/branch-selection/create-panel-no-github.png
+
+### Scenario B-3: Close Create panel and verify it disappears
+1. Close the CreateSpecPanel (click close or cancel)
+2. Assert CreateSpecPanel is no longer visible on the page
+
+## Absent Elements
+- CreateSpecPanel must not be visible before the user clicks the create button
+- Branch selection dropdown must not be open unless the user clicked it
+- No orphan modals or dialogs should appear on the /specs page
+- No stale toast notifications should be visible after page load
+- No loading spinners should remain after the page finishes loading
+- No error banners should be visible on the /specs page under normal conditions
+- No dev/debug artifacts (console overlays, debug panels) should be visible
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/branch-selection/ with explicit filenames.

@@ -8,28 +8,33 @@ branch commits with pipeline metrics. The E2E test verifies the spec detail pane
 Branch Commits section with a metrics summary bar and a timeline of commit rows. Commits shown
 are scoped to the spec — only spec-specific commits are displayed, not inherited commits from
 the parent branch. Metrics come from final_report_result.json on the branch. When the final
-report doesn't exist, metrics show "Pending". Light theme throughout — white backgrounds, dark
-text, semantic error colors.
+report doesn't exist, metrics show "Pending". In the E2E test environment, GitHub OAuth cannot
+be completed, so the test covers the no-branch fallback state (spec with null branch_name) and
+structural rendering of the detail panel. Full branch commits data assertions require GitHub
+OAuth and are not E2E testable.
 
 ## Covers
 web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx, web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.tsx, web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.tsx, web/src/components/molecules/CommitRow/CommitRow.tsx, api/src/api/github_routes.py (GET /github/specs/{specId}/commits)
 
 ## Business Actor
-Authenticated user with GitHub connected and a repository selected
+Self-registered user (registers with unique email and auto-logs in — no dependency on seeded users)
 
 ## Business Goal
 View pipeline execution metrics for a spec through scoped branch commits displayed in the spec detail panel
 
 ## Business Scenarios
-- Scenario A (no branch, E2E testable): User opens a spec with null branch_name, sees a muted empty state message instead of Branch Commits section
-- Scenario B (happy path, requires GitHub OAuth — not E2E testable): User opens a spec that has a branch_name and GitHub connected, sees the Branch Commits section with metrics summary bar (populated from final_report or showing "Pending") and commit rows with step tokens from tokens_by_skill. Commits are scoped to the spec branch only — inherited commits from the parent branch are excluded.
+- Scenario A (setup): User registers, creates a space, and creates a spec to populate the list
+- Scenario B (detail panel structure): User clicks a spec card to open the detail panel and verifies header and content sections render correctly
+- Scenario C (no branch fallback): User verifies that a spec with null branch_name shows the "No branch is associated with this spec." empty state and the branch-commits-section is absent
+- Scenario D (panel close): User closes the detail panel and verifies it is no longer visible
 
 ## Actor Variants
 - Self-registered user: registers with unique email, auto-logs in — self-contained, no dependency on seeded users
 
 ## Outcome Branches
 - Branch A -> No branch fallback: spec with null branch_name shows "No branch is associated with this spec." muted text
-- Branch B -> spec-detail-panel renders: spec header, content, and branch section are all visible with scoped commits
+- Branch B -> Detail panel renders: spec header, content, and branch section are all visible with scoped commits (requires GitHub OAuth — not E2E testable)
+- Branch C -> Panel closed: detail panel is dismissed and no longer visible
 
 ## Business Boundaries
 - GitHub OAuth: E2E environment cannot complete OAuth flows against external providers; branch commits data assertions (AC1-AC5) require a seeded spec with branch_name and are not testable in E2E
@@ -43,23 +48,66 @@ View pipeline execution metrics for a spec through scoped branch commits display
 - AC6: Spec with null branch_name shows "No branch is associated with this spec." empty state text
 - AC7: spec-detail-panel renders with spec-detail-header and spec-detail-content sections
 - AC8: branch-commits-section is absent from DOM when spec has no branch_name
+- AC9: SpecDetailPanel (side-panel) is NOT visible on initial specs list page load before any spec card is clicked
+- AC10: After closing the detail panel, the side-panel is no longer visible
+
+## Absent Elements
+- SpecDetailPanel (side-panel): must NOT be visible on initial specs list page load before any spec card is clicked
+- BranchCommitsSection: must NOT be present in DOM when spec has null branch_name
+- Loading spinner (spec-detail-loading): must NOT persist after spec detail data has loaded
+- Error banners: no API error messages should appear during normal flow
+- Stale toasts: no leftover toast notifications from prior actions
+- Dev/debug artifacts: no debug overlays or dev-only elements visible
+
+## Preconditions
+
+Setup (before all scenarios):
+- Generate unique email: UNIQUE_EMAIL="branchcommits_$(date +%s)@example.com"
+- E2E test environment is running at $E2E_BASE_URL
+- No GitHub OAuth is available (expected — tests account for this limitation)
+
+Teardown (after all scenarios):
+- Close the browser session
+- All artifacts written to $E2E_ARTIFACTS_DIR/branch-commits/
+
+## Implementation Notes
+- spec-detail-panel div is ALWAYS in DOM; check side-panel (from SidePanel component) instead for open/close state
+- Use pwcli_wait_for where time-dependent waits are needed for branch commits API loading (GET /github/specs/{specId}/commits)
+- React controlled inputs require direct DOM interaction for fills to trigger onChange events
+- Async React state updates require waiting after interactions (panel open/close/submit)
+- Content editor must be focused before typing
 
 ## Steps
+
+### Scenario A — Setup: Register user and create spec (refs: preconditions)
 1. Generate unique email: UNIQUE_EMAIL="branchcommits_$(date +%s)@example.com"
-2. Open $E2E_BASE_URL/create-user --browser=chromium
-3. Fill registration form: pwcli run-code fills name "Branch Commits User", email $UNIQUE_EMAIL, password "ValidPassword123"
-4. Submit registration and wait for auto-login: click create-user-submit-button, wait for networkidle
-5. Handle first-time user space creation: eval pathname — if it includes "/create-space", fill input[name="space-name"] with "E2E Test Space" and click create-space-submit, wait for networkidle
-6. Assert redirect to /specs: pwcli eval "window.location.pathname" should include "/specs"
-7. Create a spec: click specs-create-button, fill input[name="title"] "Branch Commits E2E Spec", click into [data-testid="markdown-editor-content"] and keyboard.type "Spec for branch commits E2E test.", click create-spec-submit, wait for side-panel hidden, wait for spec-card
-7. Take specs list snapshot: $SCENARIO_ARTIFACTS/specs-list.yaml
-8. Click spec-card-id to open detail panel: wait for side-panel visible, wait for networkidle
-9. Take spec detail screenshot: $SCENARIO_ARTIFACTS/spec-detail-panel.png
-10. Assert spec-detail-panel is present: pwcli eval "!!document.querySelector('[data-testid=spec-detail-panel]')" should be true
-11. Assert AC6: pwcli eval "document.body.textContent.includes('No branch is associated with this spec')" should be true
-12. Assert AC8: pwcli eval "!!document.querySelector('[data-testid=branch-commits-section]')" should be false
-13. Take final snapshot: $SCENARIO_ARTIFACTS/final-state.yaml
-14. Close the browser
+2. Open $E2E_BASE_URL/create-user
+3. Fill registration form: name "Branch Commits User", email $UNIQUE_EMAIL, password "ValidPassword123"
+4. Submit registration form and wait for navigation
+5. Handle first-time user space creation: if pathname includes "/create-space", fill space name field with "E2E Test Space" and submit the form, wait for navigation
+6. Assert redirect to /specs: pathname should include "/specs"
+7. Create a spec: click specs-create-button, fill title "Branch Commits E2E Spec", click into markdown-editor-content and keyboard.type "Spec for branch commits E2E test.", click create-spec-submit, wait for side-panel hidden then spec-card visible
+8. Take specs list snapshot -> $E2E_ARTIFACTS_DIR/branch-commits/specs-list.yaml
+
+### Scenario B — Detail panel structure (refs: AC7, AC9)
+9. Assert AC9: SpecDetailPanel (side-panel) is NOT visible on the specs list page before clicking any spec
+10. Click spec card ID to open detail panel: wait for side-panel visible, wait for networkidle
+11. Use pwcli_wait_for to wait for spec detail data to load (spec-detail-loading should disappear)
+12. Take spec detail screenshot -> $E2E_ARTIFACTS_DIR/branch-commits/spec-detail-panel.png
+13. Assert AC7: spec-detail-panel is present in the DOM
+14. Assert AC7: spec-detail-header is visible inside the panel
+15. Assert AC7: spec-detail-content is visible inside the panel
+
+### Scenario C — No branch fallback (refs: AC6, AC8)
+16. Assert AC6: page body contains "No branch is associated with this spec." text (spec created via UI has null branch_name)
+17. Assert AC8: branch-commits-section is NOT present in the DOM
+18. Take no-branch state snapshot -> $E2E_ARTIFACTS_DIR/branch-commits/no-branch-fallback.yaml
+
+### Scenario D — Panel close (refs: AC10)
+19. Close the detail panel: click close button, wait for side-panel hidden
+20. Assert AC10: side-panel is no longer visible in the DOM
+21. Take final snapshot -> $E2E_ARTIFACTS_DIR/branch-commits/final-state.yaml
+22. Close the browser
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/branch-commits/ with explicit filenames.

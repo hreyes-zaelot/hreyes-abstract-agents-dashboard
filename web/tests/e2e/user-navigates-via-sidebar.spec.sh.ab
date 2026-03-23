@@ -9,14 +9,15 @@ Business scenario: an authenticated user uses the persistent sidebar navigation 
 web/src/components/organisms/Sidebar/Sidebar.tsx, web/src/components/molecules/NavButton/NavButton.tsx, web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx, web/src/app/(app)/layout.tsx
 
 ## Business Actor
-Authenticated user (logged in with valid session)
+Self-registered user (registers with unique email and auto-logs in — no dependency on seeded users)
 
 ## Business Goal
 Navigate between primary screens using the sidebar and receive correct visual feedback about current location
 
 ## Business Scenarios
 - Scenario A (happy path): User clicks nav buttons to move between screens; active state follows correctly
-- Scenario B (avatar menu): User opens avatar menu and sees profile/logout options
+- Scenario B (avatar menu): User opens avatar menu and sees profile/logout options, then dismisses it
+- Scenario C (initial load): Sidebar renders with correct active state matching the current URL on first load
 
 ## Actor Variants
 - Authenticated user: has valid session, sees full sidebar with avatar and initials
@@ -30,6 +31,9 @@ Navigate between primary screens using the sidebar and receive correct visual fe
 ## Business Boundaries
 - At exactly one active button: only one nav button shows active state at any time
 - At navigation transition: active state transfers from source to destination button
+- Avatar menu disabled state: menu toggle is disabled while navigation is in progress (if applicable); enabled once page settles
+- Nav button enabled state: all nav buttons are clickable when user is authenticated and page is loaded
+- Nav button active state: exactly one button is active (data-active="true"), all others are inactive
 
 ## Acceptance Criteria
 - AC1: Sidebar is visible on authenticated pages with all 5 nav buttons (Summary, Specs, Runs, Board, Space)
@@ -40,31 +44,65 @@ Navigate between primary screens using the sidebar and receive correct visual fe
 - AC6: Clicking outside the menu closes it
 
 ## Implementation Notes
-- NavButton renders as <Link data-testid="nav-button-{label.toLowerCase()}" data-active="true"|undefined>
-  Do NOT use .closest('a') — NavButton IS the <a> element; use getAttribute directly
-- URL assertions: pwcli eval returns JSON-encoded strings (e.g. "/specs" with quotes); use grep -q '"/specs"'
-- Avatar menu closes on mousedown (not click); use pwcli run-code page.mouse.click() not document.body.click()
+- NavButton uses semantic labels for identification and a data attribute to indicate active state
+- Avatar menu dismisses on mousedown rather than click — use appropriate interaction method
 - SpaceGuard redirects users with 0 spaces to /create-space; setup must register + create a space first
 
+## Preconditions
+Setup (before all scenarios):
+- Generate unique email: UNIQUE_EMAIL="sidebar_$(date +%s)@example.com"
+- Register a fresh user at $E2E_BASE_URL/create-user with name "Sidebar User", email $UNIQUE_EMAIL, password "ValidPassword123"
+- Submit registration and wait for auto-login; use pwcli_wait_for to confirm navigation completes
+- Handle first-time user space creation: if redirected to /create-space, fill space name with "E2E Test Space" and submit; use pwcli_wait_for to confirm redirect to /summary
+- Navigate to $E2E_BASE_URL/summary; use pwcli_wait_for to confirm page load
+
+Teardown (after all scenarios):
+- Close the browser
+- Remove screenshots from $E2E_ARTIFACTS_DIR/user-navigates-sidebar/ if cleanup is configured
+
 ## Steps
-1. Open $E2E_BASE_URL/create-user — register a fresh user (unique email via date +%s)
-2. Submit registration form; auto-login → SpaceGuard redirects to /create-space
-3. Create a space via input[name="space-name"] and [data-testid="create-space-submit"]
-4. Navigate to $E2E_BASE_URL/summary; wait networkidle
-5. Take initial snapshot -> $E2E_ARTIFACTS_DIR/user-navigates-sidebar/initial-summary.yaml
-6. Assert AC1: sidebar and all nav buttons present: pwcli eval multi-querySelector
-7. Assert AC2: Summary button is in active state: pwcli eval "document.querySelector('[data-testid=nav-button-summary]').getAttribute('data-active')"
-8. Click the Specs nav button: pwcli eval "document.querySelector('[data-testid=nav-button-specs]').click()"
-9. Assert AC3: URL changed to /specs: pwcli eval "window.location.pathname" (grep for '"/specs"')
-10. Assert AC3: Specs button is now active: getAttribute('data-active') === "true"
-11. Take navigation snapshot -> $E2E_ARTIFACTS_DIR/user-navigates-sidebar/after-specs-nav.yaml
-12. Assert AC4: User avatar is visible with initials: querySelector('[data-testid=user-avatar]').textContent
-13. Click the avatar to open menu: querySelector('[data-testid=user-avatar]').click()
-14. Assert AC5: Menu shows Profile and Logout
-15. Click outside to close menu: pwcli run-code "page.mouse.click(1,1)" (triggers mousedown)
-16. Assert AC6: Menu is closed
-17. Take final screenshot -> $E2E_ARTIFACTS_DIR/user-navigates-sidebar/final-state.png
-18. Close the browser
+
+### Scenario A-1: Sidebar and nav buttons visible on initial load [AC1, AC2]
+1. Confirm the user is on /summary after setup
+2. Take initial snapshot to $E2E_ARTIFACTS_DIR/user-navigates-sidebar/initial-summary.yaml
+3. Assert all 5 nav buttons are present in the sidebar (Summary, Specs, Runs, Board, Space)
+4. Assert Summary button is in active state (data-active="true")
+5. Assert all other nav buttons are not in active state
+
+### Scenario A-2: Navigate to Specs and verify active state transfer [AC3]
+1. Click the Specs nav button
+2. Use pwcli_wait_for to confirm URL changed to /specs and page content loaded
+3. Assert Specs button is now active (data-active="true")
+4. Assert Summary button is no longer active
+5. Take snapshot to $E2E_ARTIFACTS_DIR/user-navigates-sidebar/after-specs-nav.yaml
+
+### Scenario A-3: Navigate to Runs and verify active state transfer [AC3]
+1. Click the Runs nav button
+2. Use pwcli_wait_for to confirm URL changed to /runs and page content loaded
+3. Assert Runs button is now active
+4. Assert Specs button is no longer active
+
+### Scenario B-1: Avatar visible with initials [AC4]
+1. Assert user avatar is visible in the sidebar with the user's initials
+
+### Scenario B-2: Open avatar menu and verify options [AC5]
+1. Click the user avatar to open the menu
+2. Use pwcli_wait_for to confirm menu becomes visible
+3. Assert menu shows Profile and Logout options
+
+### Scenario B-3: Dismiss avatar menu by clicking outside [AC6]
+1. Click outside the avatar menu area (triggers mousedown dismissal)
+2. Assert the avatar menu is no longer visible
+3. Take final screenshot to $E2E_ARTIFACTS_DIR/user-navigates-sidebar/final-state.png
+
+## Absent Elements
+- SpaceSelector dropdown must not be expanded on initial page load
+- UserAvatarMenu popup must not be visible until the user clicks the avatar
+- After navigating between pages, no orphan overlays from previous pages should remain
+- No stale toast notifications should be visible after page load or navigation
+- No loading spinners should remain after each page finishes loading
+- No error banners should be visible under normal conditions
+- No dev/debug artifacts (console overlays, debug panels) should be visible
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/user-navigates-sidebar/ with explicit filenames.

@@ -18,6 +18,7 @@ Configure the active space settings (solution directory, pipeline entry point, e
 ## Business Scenarios
 - Scenario A (happy path): User updates solution directory, saves, sees success indicator
 - Scenario B (validation): User clears required Space Name, cannot save
+- Scenario C (GitHub section): User views GitHub integration card below space settings
 
 ## Actor Variants
 - Space owner: can edit all settings
@@ -26,35 +27,68 @@ Configure the active space settings (solution directory, pipeline entry point, e
 ## Outcome Branches
 - Branch A → Settings saved: success indicator shown, values persisted
 - Branch B → Validation failure: error shown, form not submitted
+- Branch C → GitHub section visible: integration card displayed with connect/disconnect state
 
 ## Business Boundaries
 - Empty Space Name: Save is blocked or shows validation error
 - Valid configuration: all fields editable and persistable
+- Save button disabled state: button is disabled during save mutation (while request is in-flight); button becomes enabled once the mutation completes or if the user has unsaved changes
+- Save button disabled when form has validation errors (e.g., empty Space Name)
 
 ## Acceptance Criteria
 - AC1: Settings page shows "Space Settings" section label (not "GitHub Integration")
 - AC2: Four space configuration fields are visible with current values
 - AC3: After updating and saving, success indicator appears
 - AC4: GitHub connection card is visible below the space fields
+- AC5: ConfirmDialog for GitHub disconnect is not visible on settings page load
+- AC6: Save button is disabled during save mutation
+- AC7: Save button is disabled when Space Name is empty
+
+## Preconditions
+Setup (before all scenarios):
+- Generate unique email: UNIQUE_EMAIL="settings_$(date +%s)@example.com"
+- Register a fresh user at $E2E_BASE_URL/create-user with name "Settings User", email $UNIQUE_EMAIL, password "ValidPassword123"
+- Submit registration; use pwcli_wait_for to confirm auto-login and navigation
+- Handle SpaceGuard redirect: create a space via /create-space with name "Settings Test Space"; use pwcli_wait_for to confirm redirect to /specs
+- Navigate to $E2E_BASE_URL/settings; use pwcli_wait_for to confirm settings page loads
+
+Teardown (after all scenarios):
+- Close the browser
+- Remove screenshots and snapshots from $E2E_ARTIFACTS_DIR/space-settings/ if cleanup is configured
 
 ## Steps
-1. Open $E2E_BASE_URL/create-user — register a fresh user (unique email via date +%s)
-2. Submit registration form; auto-login → SpaceGuard redirects to /create-space
-3. Create a space via input[name="space-name"] and [data-testid="create-space-submit"]
-4. Navigate to $E2E_BASE_URL/settings; wait networkidle
-5. Take initial snapshot → $E2E_ARTIFACTS_DIR/space-settings/settings-page.yaml
-6. Assert AC1: section label: pwcli eval "document.querySelector('[data-testid=settings-nav-space]').textContent"
-   Note: data-testid is "settings-nav-space" (not "settings-nav-item")
-7. Assert AC2: space name input wrapper visible: pwcli eval "!!document.querySelector('[data-testid=input-field-space-name]')"
-   Note: InputField renders data-testid="input-field-{name}" on wrapper; no custom data-testid prop support
-8. Assert AC2: solution dir input wrapper visible: pwcli eval "!!document.querySelector('[data-testid=input-field-solution-directory]')"
-9. Clear and fill input[name="solution-directory"] with "/updated/project/path"
-10. Click [data-testid="space-settings-save"]
-11. Assert AC3: success indicator: pwcli eval "document.querySelector('[data-testid=space-settings-form]').textContent.includes('Settings saved')"
-12. Click [data-testid="settings-nav-github"] to switch to GitHub section
-13. Assert AC4: GitHub integration visible: pwcli eval "!!document.querySelector('[data-testid=github-integration]')"
-14. Take outcome screenshot → $E2E_ARTIFACTS_DIR/space-settings/outcome.png
-15. Close the browser
+
+### Scenario A-1: Settings page loads with Space Settings section [AC1, AC2, AC5]
+1. Assert the settings page shows "Space Settings" section label
+2. Assert four space configuration input fields are visible with current values (space name, solution directory, etc.)
+3. Assert ConfirmDialog for GitHub disconnect is not visible on initial page load
+4. Take initial snapshot to $E2E_ARTIFACTS_DIR/space-settings/settings-page.yaml
+
+### Scenario A-2: Update solution directory and save [AC3, AC6]
+1. Clear the solution directory input and type "/updated/project/path"
+2. Click the Save button
+3. Assert Save button enters disabled state during the mutation; use pwcli_wait_for to observe the in-flight state
+4. Use pwcli_wait_for to wait for the save operation to complete
+5. Assert success indicator appears (e.g., "Settings saved" message)
+6. Assert Save button returns to its normal state after mutation completes
+
+### Scenario B-1: Validation prevents saving with empty Space Name [AC7]
+1. Clear the Space Name input field so it is empty
+2. Assert the Save button is disabled or validation error is shown
+3. Restore the Space Name to a valid value to leave the form in a clean state
+
+### Scenario C-1: GitHub integration section is visible [AC4]
+1. Click the GitHub section navigation item to switch to GitHub settings
+2. Assert the GitHub integration card is visible
+3. Take outcome screenshot to $E2E_ARTIFACTS_DIR/space-settings/outcome.png
+
+## Absent Elements
+- ConfirmDialog for GitHub disconnect must not be visible on settings page load
+- No orphan modals or dialogs should appear on the settings page
+- No stale toast notifications should be visible after page load or after save
+- No loading spinners should remain after the settings page finishes loading
+- No error banners should be visible under normal conditions
+- No dev/debug artifacts (console overlays, debug panels) should be visible
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/space-settings/ with explicit filenames.

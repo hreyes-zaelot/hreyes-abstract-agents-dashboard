@@ -1,13 +1,19 @@
 # File: web/tests/e2e/_lib/playwright-wrapper.sh
-# Purpose: Shared library providing the `pwcli` command wrapper for E2E scenario scripts
+# Purpose: Shared library providing the `pwcli` and `pwcli_wait_for` command wrappers for E2E scenario scripts
 # Dependencies: []
 
 ## Overview
-Thin wrapper script sourced at the top of every `*.spec.sh` E2E scenario file. Resolves the correct `playwright-cli` binary (either globally installed or via `npx @playwright/cli`) and exposes a `pwcli` function that delegates all arguments to it. Scenarios use `pwcli` instead of calling `playwright-cli` directly to ensure portability.
+Thin wrapper script sourced at the top of every `*.spec.sh` E2E scenario file. Resolves the correct `playwright-cli` binary (either globally installed or via `npx @playwright/cli`) and exposes two functions: `pwcli` for direct playwright-cli invocation and `pwcli_wait_for` for polling assertions with timeout. Scenarios use these functions instead of calling `playwright-cli` directly to ensure portability and consistent wait/retry patterns.
 
 ## Interface
-Exported bash function:
+Exported bash functions:
 - `pwcli [args...]` — invokes `playwright-cli` (or `npx @playwright/cli`) with all provided arguments
+- `pwcli_wait_for <js_expression> <grep_pattern> <timeout_seconds> <description>` — evaluates `<js_expression>` via `pwcli eval` every 1 second; returns 0 if the output matches `<grep_pattern>` (via `grep -q`), or returns 1 with a `WAIT_FOR TIMEOUT` message to stderr after `<timeout_seconds>` elapses without a match
+
+### pwcli_wait_for usage examples
+- Wait for a URL redirect: `pwcli_wait_for "window.location.pathname" '"/dashboard"' 10 "redirect to dashboard"`
+- Wait for an element to appear: `pwcli_wait_for "!!document.querySelector('[data-testid=modal]')" 'true' 5 "modal visible"`
+- Wait for text content: `pwcli_wait_for "document.querySelector('h1')?.textContent" '"Welcome"' 10 "heading rendered"`
 
 ## Dependencies
 - External: `playwright-cli` global binary (optional — falls back to `npx @playwright/cli`)
@@ -20,5 +26,6 @@ Exported bash function:
   1. Checks for a globally installed `playwright-cli` command via `command -v`
   2. Falls back to `npx --yes @playwright/cli` if the global binary is not found
   3. Exits with error code `1` and an installation message if neither is available
-- `pwcli` is exported with `export -f pwcli` so sub-shells started by scenario scripts inherit it
+- Both `pwcli` and `pwcli_wait_for` are exported with `export -f` so sub-shells started by scenario scripts inherit them
 - `set -euo pipefail` ensures any resolution failure causes an immediate exit
+- `pwcli_wait_for` polls every 1 second and makes one final attempt after the timeout loop before failing

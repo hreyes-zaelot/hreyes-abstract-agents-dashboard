@@ -1,6 +1,6 @@
 # File: web/tests/e2e/user-session-renews-after-token-expiry.spec.sh.ab
 # Purpose: An authenticated user's session renews transparently after access token expiry
-# Dependencies: [web/src/api/fetch/fetch.ab, web/src/store/auth.ab, api/src/api/auth_routes.ab, api/src/services/auth_service.ab]
+# Dependencies: [web/src/api/fetch/fetch.ab, web/src/store/auth.ab, api/src/api/auth_routes.ab, api/src/services/auth_service.ab, web/src/middleware.ab]
 
 ## Overview
 Business scenario: an authenticated user continues working after their short-lived
@@ -8,7 +8,7 @@ access token expires. The system silently renews the session using a refresh tok
 and only redirects to login when the refresh token itself is no longer valid.
 
 ## Covers
-api/src/api/auth_routes.py, api/src/services/auth_service.py, web/src/api/fetch/fetch.ts, web/src/store/auth.ts, web/src/middleware.ts
+web/src/api/fetch/fetch.ts, web/src/store/auth.ts, web/src/middleware.ts, api/src/api/auth_routes.py, api/src/services/auth_service.py
 
 ## Business Actor
 Authenticated user (has a valid session with both access and refresh tokens)
@@ -26,40 +26,73 @@ Continue using the application without interruption after access token expiry
 - User with expired refresh token: session cannot be renewed, redirected to login
 
 ## Outcome Branches
-- Branch A → Session renewed: user continues on the protected page, no redirect
-- Branch B → Session expired: user is redirected to /login, protected content is not visible
+- Branch A -> Session renewed: user continues on the protected page, no redirect
+- Branch B -> Session expired: user is redirected to /login, protected content is not visible
 
 ## Business Boundaries
 - Access token at expiry threshold: the next API request triggers a 401, which triggers the refresh flow
 - Refresh token at expiry threshold: the refresh endpoint returns 401, causing full session clear and redirect
+- Concurrent 401s: multiple simultaneous API calls that trigger 401 share a single refresh promise (deduplication in fetch wrapper)
 
 ## Acceptance Criteria
 - AC1: After access token expiry, navigating to a protected page succeeds without redirect to /login (session renewed transparently)
 - AC2: When the session can no longer be renewed (refresh token invalid), the user is redirected to /login
 
+## Absent Elements
+The following overlay and transient elements must NOT be visible at the specified checkpoints:
+- After silent token renewal (AC1): no error banners, login redirects, or authentication prompts should appear
+- After successful renewal: no loading spinners should persist — the page should fully render protected content
+- No orphan modals or dialogs should be present at any checkpoint
+- No stale toast notifications about session expiry should appear during silent renewal
+- No dev/debug artifacts (e.g., React DevTools overlays, console error toasts) should be visible
+
+## Preconditions
+
+### Setup (before all scenarios):
+- Register a test user (idempotent) at $E2E_BASE_URL/create-user with a space
+- Log in with the test user credentials to establish a session with both access and refresh tokens
+
+### Teardown (after all scenarios):
+- Close the browser session
+- No explicit data cleanup required — session tokens expire naturally
+
+## Implementation Notes
+- Cookie names: specrun-auth-token (access), specrun-refresh-token (refresh), specrun-user (user data)
+- The fetch wrapper (apiFetch) intercepts 401 responses and attempts silent refresh using the refresh token
+- Concurrent 401s are deduplicated via a module-scoped refreshPromise in the fetch wrapper
+- On successful refresh: setAuth updates both Zustand state and cookies, then retries the original request
+- On failed refresh: clearAuth wipes Zustand state and cookies, then redirects to /login
+- Use pwcli_wait_for where time-dependent waits are needed: after login form submission (redirect to protected page), after token expiry and page reload (wait for renewed session to load protected content), after cookie deletion and reload (wait for redirect to /login)
+
 ## Steps
 
-### Setup
-1. Create testuser@example.com with a space (idempotent): open $E2E_BASE_URL/create-user, fill name="Test User" / email="testuser@example.com" / password="ValidPassword123", submit, if redirected to /create-space fill space-name="Test Space" and submit, then close browser
+### Scenario: Setup — Register user and establish session (refs: Preconditions)
+1. Create test user (idempotent): open $E2E_BASE_URL/create-user, fill name="Test User", email="testuser@example.com", password="ValidPassword123", submit. If redirected to /create-space fill space-name="Test Space" and submit. Then close browser.
 2. Open $E2E_BASE_URL/login
-3. Take initial snapshot → $E2E_ARTIFACTS_DIR/session-renewal/login-page.yaml
+3. Take initial snapshot -> $E2E_ARTIFACTS_DIR/session-renewal/login-page.yaml
 
-### AC1 — Session persists after credential expiry
+### Scenario A: Session persists after access token expiry (refs: AC1, Absent Elements)
 4. Fill login form with valid test credentials and submit
-5. Assert: user is on a protected page (not /login): pwcli eval "window.location.pathname"
-6. Take snapshot after login → $E2E_ARTIFACTS_DIR/session-renewal/after-login.yaml
+5. Assert: user is on a protected page (not /login) — pwcli_wait_for redirect away from /login
+6. Take snapshot after login -> $E2E_ARTIFACTS_DIR/session-renewal/after-login.yaml
 7. Wait for access token to expire (sleep based on configured short expiry, e.g., 5 seconds)
 8. Navigate to a protected page or trigger an API-dependent action (e.g., reload current page)
-9. Assert AC1: user is still on the protected page (not redirected to /login): pwcli eval "window.location.pathname"
-10. Take snapshot after renewal → $E2E_ARTIFACTS_DIR/session-renewal/after-renewal.yaml
+9. Assert AC1: user is still on the protected page (not redirected to /login) — pwcli_wait_for page load to confirm protected content is visible
+10. Assert Absent: no error banners or authentication prompts visible after renewal
+11. Assert Absent: no loading spinners persisting after page has loaded
+12. Take snapshot after renewal -> $E2E_ARTIFACTS_DIR/session-renewal/after-renewal.yaml
 
-### AC2 — Redirect to login when session cannot be renewed
-11. Clear the specrun-auth-token cookie to simulate access token removal: pwcli cookie-delete specrun-auth-token
-12. Manipulate the refresh token to be invalid by clearing browser state that holds it (clear all storage): pwcli localstorage-clear
-13. Reload the page to trigger a fresh request cycle
-14. Assert AC2: user is redirected to /login: pwcli eval "window.location.pathname"
-15. Take outcome screenshot → $E2E_ARTIFACTS_DIR/session-renewal/redirected-to-login.png
-16. Close the browser
+### Scenario B: Redirect to login when session cannot be renewed (refs: AC2, Absent Elements)
+13. Delete the specrun-auth-token cookie to simulate access token removal
+14. Delete the specrun-refresh-token cookie to invalidate the refresh token
+15. Clear localStorage to remove any cached auth state
+16. Reload the page to trigger a fresh request cycle
+17. Assert AC2: user is redirected to /login — pwcli_wait_for redirect to /login
+18. Assert Absent: no orphan modals, dialogs, or stale overlay elements visible on the login page
+19. Take outcome screenshot -> $E2E_ARTIFACTS_DIR/session-renewal/redirected-to-login.png
+
+### Teardown
+20. Close the browser
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/session-renewal/ with explicit filenames.

@@ -1,4 +1,4 @@
-# File: web/tests/e2e/user-imports-spec-from-branch.spec.sh.ab
+# File: web/tests/e2e/user-imports-spec-from-branch.spec.sh
 # Purpose: E2E scenario for importing a spec from an existing GitHub branch
 # Dependencies: [web/src/app/(app)/specs/page.ab, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab, web/src/hooks/queries/useSpecBranchFile.ab, web/src/hooks/queries/useBranches.ab, api/src/api/github_routes.ab, api/src/api/spec_routes.ab]
 
@@ -8,14 +8,19 @@ GitHub branch into the dashboard. The Create panel's mode selector allows choosi
 which presents a branch dropdown, fetches the spec file from the selected branch, previews it,
 and auto-populates the Title and Content fields for creation.
 
+Note: This spec focuses on the import workflow (selecting a branch, previewing, and importing).
+The related user-creates-spec-with-branch-selection spec focuses on the branch creation mode
+selection UX and fallback behavior. This spec's distinct business goal is end-to-end import
+verification including content population and the resulting spec card.
+
 ## Covers
 web/src/app/(app)/specs/page.tsx, web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx, web/src/hooks/queries/useSpecBranchFile.ts, web/src/hooks/queries/useBranches.ts, api/src/api/github_routes.py, api/src/api/spec_routes.py
 
 ## Business Actor
-Authenticated user with GitHub connected and a repository selected
+Self-registered user (registers with unique email and auto-logs in — no dependency on seeded users)
 
 ## Business Goal
-Import a spec from an existing GitHub branch into the dashboard
+Import a spec from an existing GitHub branch into the dashboard, verifying content preview and auto-population
 
 ## Business Scenarios
 - Scenario A (requires GitHub OAuth — not E2E testable): User navigates to /specs, clicks Create, sees mode selector, selects "From Branch", selects branch from dropdown, sees loading indicator, sees spec file preview with markdown content and file path label, Title and Content auto-populated, edits Title, clicks Create, new spec card appears
@@ -32,15 +37,17 @@ Import a spec from an existing GitHub branch into the dashboard
 - Branch C -> No GitHub: mode selector absent, only From Scratch fields available
 
 ## Business Boundaries
-- GitHub OAuth required for From Branch mode
+- GitHub OAuth required for From Branch mode — E2E environment cannot complete OAuth flows
 - Branch must contain a .spec file matching naming convention
 - Without GitHub, only From Scratch mode is available
 - Mode selector only rendered when GitHub connection is active
+- Create button disabled state: button is disabled when no branch is selected, when spec file content has not loaded, or when "No spec file found" is shown; button becomes enabled once a branch with valid content is selected and content is loaded
+- Branch dropdown disabled state: dropdown is disabled while branch list is loading; enabled once branches are fetched
 
 ## Acceptance Criteria
 - AC1: Mode selector shows "From Branch" and "From Scratch" when GitHub connected
 - AC2: Branch dropdown populated with repository branches
-- AC3: Loading indicator shown while fetching spec file
+- AC3: Loading indicator shown while fetching spec file; use pwcli_wait_for for content load
 - AC4: Spec file preview shows rendered markdown content and file path
 - AC5: Title and Content auto-populated from spec file
 - AC6: Edited title is used when creating the spec
@@ -48,24 +55,51 @@ Import a spec from an existing GitHub branch into the dashboard
 - AC8: "No spec file found" message shown for branches without .spec files
 - AC9: Create button disabled when no spec file found
 - AC10: Mode selector not shown when GitHub not connected
+- AC11: CreateSpecPanel is not visible before user clicks the create button
+
+## Implementation Notes
+- Branch dropdown loads asynchronously; use pwcli_wait_for to confirm branches are populated before selecting
+- Spec file content fetches asynchronously after branch selection; use pwcli_wait_for to confirm content loaded
+
+## Preconditions
+Setup (before all scenarios):
+- Generate unique email: UNIQUE_EMAIL="importbranch_$(date +%s)@example.com"
+- Register a fresh user at $E2E_BASE_URL/create-user with name "Import Branch User", email $UNIQUE_EMAIL, password "ValidPassword123"
+- Submit registration and wait for auto-login; use pwcli_wait_for to confirm navigation completes
+- Handle first-time user space creation: if redirected to /create-space, fill space name with "E2E Test Space" and submit; use pwcli_wait_for to confirm redirect to /specs
+
+Teardown (after all scenarios):
+- Close the browser
+- Remove screenshots from $E2E_ARTIFACTS_DIR/import-spec-from-branch/ if cleanup is configured
 
 ## Steps
 Note: Scenarios A and B require GitHub OAuth which is not possible in the E2E environment.
-Only Scenario C (no GitHub) is tested below. Scenarios A and B coverage is provided by unit tests.
+Only Scenario C is tested below. Scenarios A and B coverage is provided by unit tests.
 
-1. Generate unique email: UNIQUE_EMAIL="importbranch_$(date +%s)@example.com"
-2. Open $E2E_BASE_URL/create-user --browser=chromium
-3. Fill registration form: pwcli run-code fills name "Import Branch User", email $UNIQUE_EMAIL, password "ValidPassword123"
-4. Submit registration and wait for auto-login: click create-user-submit-button, wait for networkidle
-5. Handle first-time user space creation: eval pathname — if it includes "/create-space", fill input[name="space-name"] with "E2E Test Space" and click create-space-submit, wait for networkidle
-6. Assert redirect to /specs: pwcli eval "window.location.pathname" should include "/specs"
-7. Navigate to $E2E_BASE_URL/specs
-7. Click Create button: click specs-create-button, wait for create-spec-panel visible
-8. Assert AC10: Mode selector not visible (no GitHub connected) — use grep -qw 'false' on eval "!!document.querySelector('[data-testid=create-spec-mode-selector]')"
-9. Assert From Scratch fields visible: title input and markdown editor are present
-10. Close panel
-11. Take screenshot: $SCENARIO_ARTIFACTS/no-github-fallback.png
-12. Close the browser
+### Scenario C-1: CreateSpecPanel not visible on initial page load [AC11]
+1. Confirm the user is on /specs after setup
+2. Assert CreateSpecPanel is not visible on the page before any interaction
+
+### Scenario C-2: Open Create panel without GitHub — no mode selector [AC10]
+1. Click the specs create button to open CreateSpecPanel
+2. Use pwcli_wait_for to confirm CreateSpecPanel becomes visible
+3. Assert mode selector is not visible (no GitHub connected)
+4. Assert From Scratch fields are visible: title input and markdown editor are present
+5. Take screenshot to $E2E_ARTIFACTS_DIR/import-spec-from-branch/no-github-fallback.png
+
+### Scenario C-3: Close Create panel and verify it disappears
+1. Close the CreateSpecPanel (click close or cancel)
+2. Use pwcli_wait_for to confirm CreateSpecPanel is no longer visible
+3. Assert no orphan overlays remain on the page
+
+## Absent Elements
+- CreateSpecPanel must not be visible before the user clicks the create button
+- Branch selection dropdown must not be open unless the user clicked it
+- No orphan modals or dialogs should appear on the /specs page
+- No stale toast notifications should be visible after page load
+- No loading spinners should remain after the page finishes loading
+- No error banners should be visible on the /specs page under normal conditions
+- No dev/debug artifacts (console overlays, debug panels) should be visible
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/import-spec-from-branch/ with explicit filenames.

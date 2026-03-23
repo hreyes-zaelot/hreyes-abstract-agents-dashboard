@@ -1,0 +1,111 @@
+# File: web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh.ab
+# Purpose: A user with GitHub connected views pipeline status on specs list and opens detail panel for full breakdown
+# Dependencies: [web/src/app/(app)/specs/page.ab, web/src/components/organisms/SpecsList/SpecsList.ab, web/src/components/molecules/SpecCard/SpecCard.ab, web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab, web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab, api/src/api/github_routes.ab]
+
+## Overview
+Business scenario: an authenticated user views the specs list where pipeline status is displayed
+per spec card, then opens a spec detail panel to see the full pipeline breakdown. The pipeline
+breakdown section inside the detail panel shows summary row, steps table, and execution report.
+In the E2E test environment, GitHub OAuth cannot be completed, so pipeline data is not available
+from the API. The test verifies structural rendering: specs list loads, a spec card can be clicked,
+the detail panel opens with header and content sections, and the pipeline breakdown section shows
+an appropriate empty/fallback state. Full pipeline data assertions require GitHub OAuth and are
+not E2E testable.
+
+## Covers
+web/src/app/(app)/specs/page.tsx, web/src/components/organisms/SpecsList/SpecsList.tsx, web/src/components/molecules/SpecCard/SpecCard.tsx, web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx, web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.tsx, api/src/api/github_routes.py
+
+## Business Actor
+Self-registered user (registers with unique email and auto-logs in — no dependency on seeded users)
+
+## Business Goal
+View pipeline status on the specs list and open the detail panel to inspect the full pipeline breakdown for a spec
+
+## Business Scenarios
+- Scenario A (setup): User registers, creates a space, and creates a spec to populate the list
+- Scenario B (specs list with pipeline status): User views specs list and verifies spec cards render with pipeline status chips (Backlog in test environment since no completed_specs.json exists)
+- Scenario C (detail panel and pipeline breakdown): User clicks a spec card to open the detail panel, verifies the panel structure, and checks for the pipeline breakdown section state
+- Scenario D (panel close): User closes the detail panel and verifies it is no longer visible
+
+## Actor Variants
+- Self-registered user with no GitHub connection: sees Backlog status on all specs, pipeline breakdown section shows fallback state in detail panel
+
+## Outcome Branches
+- Branch A -> Spec created: spec card appears in list after creation
+- Branch B -> Pipeline status visible: spec card displays pipeline status chip (Backlog)
+- Branch C -> Detail panel opens: spec detail panel renders with header, content, and pipeline breakdown section
+- Branch D -> Panel closed: detail panel is dismissed and no longer visible in the DOM
+
+## Business Boundaries
+- No GitHub connection: pipeline status defaults to Backlog for all specs; pipeline breakdown section shows empty/not-connected state
+- No completed_specs.json in test environment: GET /specs/completed returns [] so all specs are Backlog
+- GitHub OAuth required for real pipeline data: full pipeline breakdown with summary row, steps table, and execution report requires OAuth (not E2E testable)
+
+## Acceptance Criteria
+- AC1: Specs list page loads at /specs with page title visible
+- AC2: Spec card displays pipeline status chip showing 'Backlog' text
+- AC3: Clicking a spec card opens the detail panel with spec-detail-header and spec-detail-content sections
+- AC4: Pipeline breakdown section is present inside the detail panel (rendered in fallback/empty state without GitHub)
+- AC5: Closing the detail panel removes it from the visible DOM
+- AC6: SpecDetailPanel is NOT visible on initial page load before any spec is clicked
+
+## Absent Elements
+- SpecDetailPanel (side-panel): must NOT be visible on initial specs list page load before any spec card is clicked
+- Loading spinner (spec-detail-loading): must NOT persist after spec detail data has loaded
+- Error banners: no API error banners should appear during normal flow
+- Stale toasts: no leftover toast notifications from prior actions
+- Dev/debug artifacts: no debug overlays or dev-only elements visible
+
+## Preconditions
+
+Setup (before all scenarios):
+- Generate unique email: UNIQUE_EMAIL="pipeline_breakdown_$(date +%s)@example.com"
+- E2E test environment is running at $E2E_BASE_URL
+- No GitHub OAuth is available (expected — tests account for this limitation)
+
+Teardown (after all scenarios):
+- Close the browser session
+- All artifacts written to $E2E_ARTIFACTS_DIR/pipeline-breakdown/
+
+## Implementation Notes
+- spec-detail-panel div is ALWAYS in DOM; check side-panel (from SidePanel component) for open/close state
+- Pipeline status polling uses GET /github/pipeline/specs — use pwcli_wait_for where time-dependent waits are needed for API resolution
+- React controlled inputs require direct DOM interaction for fills to trigger onChange events
+- Async React state updates require waiting after interactions (panel open/close)
+
+## Steps
+
+### Scenario A — Setup: Register user and create spec (refs: preconditions)
+1. Generate unique email: UNIQUE_EMAIL="pipeline_breakdown_$(date +%s)@example.com"
+2. Open $E2E_BASE_URL/create-user
+3. Fill registration form: name "Pipeline Breakdown User", email $UNIQUE_EMAIL, password "ValidPassword123"
+4. Submit registration form and wait for navigation
+5. Create space: fill space name field with "E2E Test Space", submit the form and wait for navigation
+6. Assert redirect to /specs: pathname should include "/specs"
+7. Create a spec: click specs-create-button, wait for create-spec-panel, fill title "Pipeline Breakdown E2E Spec", click into markdown-editor-content and keyboard.type content, click create-spec-submit, wait for side-panel hidden then spec-card visible
+8. Take setup snapshot -> $E2E_ARTIFACTS_DIR/pipeline-breakdown/setup-complete.yaml
+
+### Scenario B — Specs list with pipeline status (refs: AC1, AC2, AC6)
+9. Assert AC6: SpecDetailPanel (side-panel) is NOT visible on the specs list page — verify side-panel is absent from DOM
+10. Assert AC1: page heading is visible on /specs
+11. Assert AC2: spec card has a pipeline status chip — verify spec-card contains text 'Backlog'
+12. Use pwcli_wait_for if pipeline status API needs time to resolve (GET /github/pipeline/specs)
+13. Take specs list snapshot -> $E2E_ARTIFACTS_DIR/pipeline-breakdown/specs-list.yaml
+
+### Scenario C — Detail panel and pipeline breakdown (refs: AC3, AC4)
+14. Click spec card ID to open detail panel: wait for side-panel visible, wait for networkidle
+15. Use pwcli_wait_for to wait for spec detail data to load (spec-detail-loading should disappear)
+16. Assert AC3: spec-detail-header is visible inside the panel
+17. Assert AC3: spec-detail-content is visible inside the panel
+18. Assert AC4: pipeline breakdown section state is present inside the detail panel (may show fallback without GitHub connection)
+19. Take detail panel snapshot -> $E2E_ARTIFACTS_DIR/pipeline-breakdown/detail-panel.yaml
+20. Take detail panel screenshot -> $E2E_ARTIFACTS_DIR/pipeline-breakdown/detail-panel.png
+
+### Scenario D — Panel close (refs: AC5)
+21. Close the detail panel: click close button, wait for side-panel hidden
+22. Assert AC5: side-panel is no longer visible in the DOM
+23. Take final snapshot -> $E2E_ARTIFACTS_DIR/pipeline-breakdown/after-close.yaml
+24. Close the browser
+
+## Artifacts
+All written to $E2E_ARTIFACTS_DIR/pipeline-breakdown/ with explicit filenames.

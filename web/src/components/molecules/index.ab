@@ -1,6 +1,6 @@
 # File: web/src/components/molecules/index.ab
 # Purpose: Level-aggregation barrel for all molecule components
-# Dependencies: [web/src/components/molecules/InputField/index.ab, web/src/components/molecules/SpecCard/index.ab, web/src/components/molecules/SidePanel/index.ab, web/src/components/molecules/NavButton/index.ab, web/src/components/molecules/UserAvatarMenu/index.ab, web/src/components/molecules/ConfirmDialog/index.ab, web/src/components/molecules/MarkdownEditor/index.ab, web/src/components/molecules/MetricsSummaryBar/index.ab, web/src/components/molecules/CommitRow/index.ab, web/src/components/molecules/Dropdown/index.ab, web/src/components/molecules/RunCard/index.ab]
+# Dependencies: [web/src/components/molecules/InputField/index.ab, web/src/components/molecules/SpecCard/index.ab, web/src/components/molecules/SidePanel/index.ab, web/src/components/molecules/NavButton/index.ab, web/src/components/molecules/UserAvatarMenu/index.ab, web/src/components/molecules/ConfirmDialog/index.ab, web/src/components/molecules/MarkdownEditor/index.ab, web/src/components/molecules/MetricsSummaryBar/index.ab, web/src/components/molecules/CommitRow/index.ab, web/src/components/molecules/Dropdown/index.ab, web/src/components/molecules/RunCard/index.ab, web/src/components/molecules/PipelineSummaryRow/index.ab, web/src/components/molecules/PipelineStepsTable/index.ab, web/src/components/molecules/ExecutionReport/index.ab]
 
 ## Overview
 Re-exports all molecule components and their prop types from a single entry point.
@@ -21,6 +21,9 @@ into individual component directories.
 - CommitRow, CommitRowProps (from CommitRow/index)
 - Dropdown, DropdownProps (from Dropdown/index)
 - RunCard, RunCardProps (from RunCard/index)
+- PipelineSummaryRow, PipelineSummaryRowProps (from PipelineSummaryRow/index)
+- PipelineStepsTable, PipelineStepsTableProps (from PipelineStepsTable/index)
+- ExecutionReport, ExecutionReportProps (from ExecutionReport/index)
 
 ## Dependencies
 - web/src/components/molecules/InputField/index.ab
@@ -34,6 +37,9 @@ into individual component directories.
 - web/src/components/molecules/CommitRow/index.ab
 - web/src/components/molecules/Dropdown/index.ab
 - web/src/components/molecules/RunCard/index.ab
+- web/src/components/molecules/PipelineSummaryRow/index.ab
+- web/src/components/molecules/PipelineStepsTable/index.ab
+- web/src/components/molecules/ExecutionReport/index.ab
 
 ## Implementation Notes
 - Pure re-export file — no logic, no side effects
