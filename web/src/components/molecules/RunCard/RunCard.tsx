@@ -84,10 +84,12 @@ export const RunCard = ({
   };
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       data-testid="run-card"
       onClick={handleCardClick}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleCardClick(); }}
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -102,11 +104,11 @@ export const RunCard = ({
         textAlign: 'left',
       }}
       onMouseEnter={e =>
-        ((e.currentTarget as HTMLButtonElement).style.borderColor =
+        ((e.currentTarget as HTMLDivElement).style.borderColor =
           'var(--color-neutral-300)')
       }
       onMouseLeave={e =>
-        ((e.currentTarget as HTMLButtonElement).style.borderColor =
+        ((e.currentTarget as HTMLDivElement).style.borderColor =
           'var(--color-neutral-200)')
       }
     >
@@ -181,6 +183,6 @@ export const RunCard = ({
           />
         )}
       </div>
-    </button>
+    </div>
   );
 };

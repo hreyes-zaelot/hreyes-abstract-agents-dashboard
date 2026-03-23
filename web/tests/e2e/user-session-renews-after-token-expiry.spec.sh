@@ -110,7 +110,9 @@ scenario_a() {
   fi
 
   # Absent: no browser console errors
-  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
   if [ -n "$CONSOLE_ERRORS" ]; then
     echo "[session-renewal] FAIL: ABSENT - browser console errors after renewal: $CONSOLE_ERRORS" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-console-errors.png"

@@ -1,0 +1,10 @@
+{
+  "files_to_translate": [
+    "web/src/app/(app)/settings/page.ab",
+    "web/src/components/molecules/RunCard/RunCard.ab",
+    "web/tests/e2e/user-configures-space-settings.spec.sh.ab",
+    "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
+    "web/tests/e2e/user-creates-and-views-run.spec.sh.ab"
+  ],
+  "source_step": "e2e_test_and_fix"
+}

@@ -91,8 +91,10 @@ scenario_absent_initial() {
   fi
 
   # No browser console errors
-  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
-  if [ -n "$CONSOLE_ERRORS" ] && ! echo "$CONSOLE_ERRORS" | grep -q '^\[\]$'; then
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
+  if [ -n "$CONSOLE_ERRORS" ]; then
     echo "[user-views-specs] FAIL: ABSENT - browser console errors on initial load: $CONSOLE_ERRORS" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-absent-console-errors.png"
     return 1
@@ -231,8 +233,10 @@ scenario_c() {
   fi
 
   # Absent: no browser console errors
-  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
-  if [ -n "$CONSOLE_ERRORS" ] && ! echo "$CONSOLE_ERRORS" | grep -q '^\[\]$'; then
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
+  if [ -n "$CONSOLE_ERRORS" ]; then
     echo "[user-views-specs] FAIL: ABSENT - browser console errors after panel close: $CONSOLE_ERRORS" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c-console-errors.png"
     return 1

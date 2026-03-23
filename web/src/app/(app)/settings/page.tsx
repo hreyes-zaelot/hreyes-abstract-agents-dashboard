@@ -32,7 +32,7 @@ const SettingsPage = () => {
               <button
                 key={section.value}
                 type="button"
-                data-testid="settings-nav-item"
+                data-testid={`settings-nav-${section.value}`}
                 style={{
                   width: '100%',
                   textAlign: 'left',

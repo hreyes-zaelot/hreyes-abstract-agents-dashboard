@@ -45,7 +45,7 @@ Client component under the (app) route group.
 - Padding on each item: `--spacing-3` vertical, `--spacing-4` horizontal
 - Active item styling: `--color-neutral-100` background, 3px left border accent in `--color-primary-400`, `--color-neutral-700` text with `--font-weight-semibold`
 - Inactive item styling: `--color-neutral-500` text color, on hover `--color-neutral-100` background at 50% opacity
-- data-testid="settings-nav-item" on each nav item
+- data-testid="settings-nav-{section.value}" on each nav item (e.g., data-testid="settings-nav-space" for the Space Settings item)
 - Currently one nav item: label "Space Settings", maps to activeSection value 'space'
 - Clicking a nav item sets activeSection
 

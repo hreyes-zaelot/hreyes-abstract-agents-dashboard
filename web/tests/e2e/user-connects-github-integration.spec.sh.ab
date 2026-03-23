@@ -70,7 +70,7 @@ Teardown (after all scenarios):
 - Check browser console for errors (hydration warnings, runtime exceptions) as a standard verification step
 - React controlled inputs require direct DOM interaction for fills to trigger onChange events
 - Async React state updates require waiting after interactions
-- The Settings page has a tab navigation; after clicking the sidebar nav for Settings, the GitHub Integration tab must be selected explicitly
+- The Settings page has a single section (Space Settings) that renders both SpaceSettingsForm and GitHubIntegration — there is no separate GitHub tab; navigate to /settings and the GitHub integration panel is directly visible
 
 ## Steps
 
@@ -84,9 +84,8 @@ Teardown (after all scenarios):
 7. Take post-registration snapshot -> $E2E_ARTIFACTS_DIR/github-integration/post-registration.png
 
 ### Scenario B — Settings page verification (refs: AC1, AC2, AC4)
-8. Click the Settings nav button in the sidebar to navigate to the Settings page
-9. Click the GitHub Integration tab (settings page defaults to Space Settings tab); wait for the tab content to load
-10. Use pwcli_wait_for to wait for GitHub integration panel to appear (waits for GitHub status API to resolve)
+8. Click the Settings nav button in the sidebar to navigate to the Settings page; wait for URL to be /settings and networkidle
+9. Use pwcli_wait_for to wait for GitHub integration panel to appear (waits for GitHub status API to resolve) — no tab click needed, GitHubIntegration is directly on the Space Settings page
 11. Assert AC1: Settings heading present — page h1 textContent should include "Settings"
 12. Assert AC4: ConfirmDialog is NOT visible on the page — verify disconnect confirmation dialog is absent from the DOM
 13. Wait for Connect button to render (GitHub status must resolve before button appears)

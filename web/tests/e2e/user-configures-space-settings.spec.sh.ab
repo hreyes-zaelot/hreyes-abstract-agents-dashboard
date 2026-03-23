@@ -81,7 +81,7 @@ Teardown (after all scenarios):
 3. Restore the Space Name to a valid value to leave the form in a clean state
 
 ### Scenario C-1: GitHub integration section is visible [AC4]
-1. Click the GitHub section navigation item to switch to GitHub settings
+1. Use pwcli_wait_for to assert the GitHub integration card is visible — no nav click needed, GitHubIntegration is rendered directly on the Space Settings page below SpaceSettingsForm
 2. Assert the GitHub integration card is visible
 3. Assert absent elements: no browser console errors at this checkpoint
 4. Take outcome screenshot to $E2E_ARTIFACTS_DIR/space-settings/outcome.png

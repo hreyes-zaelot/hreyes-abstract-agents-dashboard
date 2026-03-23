@@ -127,7 +127,9 @@ scenario_b() {
   fi
 
   # Absent: no browser console errors after auth store change
-  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
   if [ -n "$CONSOLE_ERRORS" ]; then
     echo "[create-user] FAIL: ABSENT - browser console errors after auto-login: $CONSOLE_ERRORS" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-console-errors.png"
@@ -177,7 +179,9 @@ scenario_b() {
     return 1
   fi
 
-  CONSOLE_ERRORS2=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_OUT2=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG2=$(echo "$_CONSOLE_OUT2" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS2=$( { [ -n "$_CONSOLE_LOG2" ] && grep '\[ERROR\]' "$_CONSOLE_LOG2" 2>/dev/null; } || echo "" )
   if [ -n "$CONSOLE_ERRORS2" ]; then
     echo "[create-user] FAIL: ABSENT - browser console errors after space creation: $CONSOLE_ERRORS2" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-console-errors-specs.png"

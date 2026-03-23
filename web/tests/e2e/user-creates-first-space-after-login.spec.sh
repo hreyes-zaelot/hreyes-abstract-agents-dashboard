@@ -68,7 +68,9 @@ scenario_a1() {
   fi
 
   # Absent: no browser console errors (especially after SpaceGuard redirect depending on store hydration)
-  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
   if [ -n "$CONSOLE_ERRORS" ]; then
     echo "[first-space] FAIL: ABSENT - browser console errors on /create-space: $CONSOLE_ERRORS" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-console-errors.png"
@@ -174,7 +176,9 @@ scenario_a3() {
   fi
 
   # Absent: no browser console errors
-  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
   if [ -n "$CONSOLE_ERRORS" ]; then
     echo "[first-space] FAIL: ABSENT - browser console errors after space creation: $CONSOLE_ERRORS" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a3-console-errors.png"

@@ -1,0 +1,107 @@
+{
+  "status": "success",
+  "summary": "All 15 E2E scenarios passing after fixing 7 bugs (5 app bugs, 2 test design bugs) and 1 infrastructure issue.",
+  "scenarios": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0
+  },
+  "fixes": [
+    {
+      "type": "infrastructure",
+      "description": "Missing favicon.ico caused browser console 404 errors across all scenarios",
+      "files_changed": [
+        "web/public/favicon.ico"
+      ],
+      "ab_files_fixed": []
+    },
+    {
+      "type": "app_bug",
+      "description": "Create Space submit button not disabled when name is empty \u2014 translation error; .ab file specified `disabled={isPending || !name.trim()}` but .tsx had only `disabled={isPending}`",
+      "files_changed": [
+        "web/src/app/(app)/create-space/page.tsx"
+      ],
+      "ab_files_fixed": []
+    },
+    {
+      "type": "app_bug",
+      "description": "Settings page nav items used generic data-testid='settings-nav-item' instead of dynamic data-testid='settings-nav-{section.value}' per .ab spec",
+      "files_changed": [
+        "web/src/app/(app)/settings/page.tsx"
+      ],
+      "ab_files_fixed": [
+        "web/src/app/(app)/settings/page.ab"
+      ]
+    },
+    {
+      "type": "app_bug",
+      "description": "RunCard used <button> as outer container with a nested Button (play button) inside, producing invalid HTML (nested buttons forbidden). Changed outer container to <div role='button' tabIndex={0}>.",
+      "files_changed": [
+        "web/src/components/molecules/RunCard/RunCard.tsx"
+      ],
+      "ab_files_fixed": [
+        "web/src/components/molecules/RunCard/RunCard.ab"
+      ]
+    },
+    {
+      "type": "test_design_bug",
+      "description": "user-configures-space-settings Scenario C-1 clicked non-existent 'settings-nav-github' nav item. GitHub Integration is rendered directly on the Space Settings page without a separate nav tab.",
+      "files_changed": [
+        "web/tests/e2e/user-configures-space-settings.spec.sh"
+      ],
+      "ab_files_fixed": [
+        "web/tests/e2e/user-configures-space-settings.spec.sh.ab"
+      ]
+    },
+    {
+      "type": "test_design_bug",
+      "description": "user-connects-github-integration Scenario B waited for non-existent 'settings-nav-github' tab. Fixed to wait for URL and networkidle instead.",
+      "files_changed": [
+        "web/tests/e2e/user-connects-github-integration.spec.sh"
+      ],
+      "ab_files_fixed": [
+        "web/tests/e2e/user-connects-github-integration.spec.sh.ab"
+      ]
+    },
+    {
+      "type": "test_design_bug",
+      "description": "user-creates-and-views-run Scenario C-2 used selector '[data-testid^=spec-option]' which does not exist in CreateRunPanel. Fixed to use '[data-testid=create-run-available-specs] button'.",
+      "files_changed": [
+        "web/tests/e2e/user-creates-and-views-run.spec.sh"
+      ],
+      "ab_files_fixed": [
+        "web/tests/e2e/user-creates-and-views-run.spec.sh.ab"
+      ]
+    },
+    {
+      "type": "test_infrastructure_bug",
+      "description": "All 15 spec files used `if [ -n \"$CONSOLE_ERRORS\" ]` to check for browser console errors, but `pwcli console error` always outputs a non-empty markdown reference to a log file even when there are 0 errors. Fixed all 15 spec files to extract the log file path from pwcli output and check the log file for actual [ERROR] lines.",
+      "files_changed": [
+        "web/tests/e2e/user-configures-space-settings.spec.sh",
+        "web/tests/e2e/user-connects-github-integration.spec.sh",
+        "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh",
+        "web/tests/e2e/user-creates-and-views-run.spec.sh",
+        "web/tests/e2e/user-creates-first-space-after-login.spec.sh",
+        "web/tests/e2e/user-creates-new-spec.spec.sh",
+        "web/tests/e2e/user-creates-spec-with-branch-selection.spec.sh",
+        "web/tests/e2e/user-imports-spec-from-branch.spec.sh",
+        "web/tests/e2e/user-logs-in-with-valid-credentials.spec.sh",
+        "web/tests/e2e/user-navigates-to-design-system.spec.sh",
+        "web/tests/e2e/user-navigates-via-sidebar.spec.sh",
+        "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh",
+        "web/tests/e2e/user-views-spec-branch-commits.spec.sh",
+        "web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh",
+        "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh"
+      ],
+      "ab_files_fixed": []
+    }
+  ],
+  "ab_files_fixed": [
+    "web/src/app/(app)/settings/page.ab",
+    "web/src/components/molecules/RunCard/RunCard.ab",
+    "web/tests/e2e/user-configures-space-settings.spec.sh.ab",
+    "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
+    "web/tests/e2e/user-creates-and-views-run.spec.sh.ab"
+  ],
+  "next_step": "translate_ab_to_code"
+}

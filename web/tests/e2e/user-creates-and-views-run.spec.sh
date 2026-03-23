@@ -189,8 +189,8 @@ scenario_c2() {
   # Fill run name
   pwcli run-code "async page => { await page.fill('input[name=\"run-name\"]', 'My First Run'); }"
 
-  # Select first available spec
-  pwcli run-code "async page => { const firstSpec = await page.\$('[data-testid=create-run-available-specs] [data-testid^=\"spec-option\"]'); if (firstSpec) await firstSpec.click(); }"
+  # Select first available spec by clicking its add button
+  pwcli run-code "async page => { const firstBtn = await page.\$('[data-testid=create-run-available-specs] button'); if (firstBtn) await firstBtn.click(); }"
 
   # AC6: Submit button enabled after 1 spec selected
   SUBMIT_ENABLED=$(pwcli eval "!document.querySelector('[data-testid=create-run-submit]')?.disabled")
@@ -200,8 +200,8 @@ scenario_c2() {
     return 1
   fi
 
-  # Select second available spec
-  pwcli run-code "async page => { const specs = await page.\$\$('[data-testid=create-run-available-specs] [data-testid^=\"spec-option\"]'); if (specs.length > 1) await specs[1].click(); }"
+  # Select second available spec (first spec moved to selected list, so click first button again)
+  pwcli run-code "async page => { const firstBtn = await page.\$('[data-testid=create-run-available-specs] button'); if (firstBtn) await firstBtn.click(); }"
   return 0
 }
 
@@ -317,8 +317,10 @@ scenario_d2() {
   fi
 
   # Absent: no browser console errors
-  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
-  if [ -n "$CONSOLE_ERRORS" ] && ! echo "$CONSOLE_ERRORS" | grep -q '^\[\]$'; then
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
+  if [ -n "$CONSOLE_ERRORS" ]; then
     echo "[user-creates-views-run] FAIL: ABSENT - browser console errors after panel close: $CONSOLE_ERRORS" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d2-console-errors.png"
     return 1

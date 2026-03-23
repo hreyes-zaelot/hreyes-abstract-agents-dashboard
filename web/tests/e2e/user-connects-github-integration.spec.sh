@@ -48,11 +48,10 @@ fi
 scenario_b() {
   # Navigate to settings via sidebar
   pwcli eval "document.querySelector('[data-testid=nav-button-settings], a[href=\"/settings\"]').click()"
-
-  # Click GitHub Integration tab
-  pwcli run-code "async page => { await page.waitForSelector('[data-testid=settings-nav-github]', { timeout: 10000 }); await page.click('[data-testid=settings-nav-github]'); }"
+  pwcli run-code "async page => { await page.waitForURL('**/settings', { timeout: 10000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
   # Wait for GitHub integration panel (waits for GitHub status API to resolve)
+  # Note: GitHub Integration is rendered on the Space Settings section (no separate tab)
   pwcli_wait_for "!!document.querySelector('[data-testid=github-integration]')" 'true' 10 "github-integration panel visible"
 
   # AC1: Settings heading present
@@ -96,7 +95,9 @@ scenario_b() {
   fi
 
   # Absent: no browser console errors
-  CONSOLE_ERRORS=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
   if [ -n "$CONSOLE_ERRORS" ]; then
     echo "[github-integration] FAIL: ABSENT - browser console errors on settings page: $CONSOLE_ERRORS" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-console-errors.png"

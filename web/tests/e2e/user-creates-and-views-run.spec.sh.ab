@@ -91,10 +91,10 @@ Teardown (after all scenarios):
 
 ### Scenario C-2: Select specs and verify enabled state and dependency labels [AC3, AC6]
 1. Fill run name with "My First Run"
-2. Select first available spec from the list
+2. Select first available spec by clicking the "+" add button in the available specs list (selector: [data-testid=create-run-available-specs] button)
 3. Assert Create Run submit button is now enabled (1 spec selected)
 4. Assert first selected spec shows "no dependency" label
-5. Select second available spec from the list
+5. Select second available spec by clicking the first "+" button again (first spec moved to selected, so the next spec is now first in available)
 6. Assert second selected spec shows dependency on the first spec
 
 ### Scenario C-3: Submit run and verify card appears [AC4]
