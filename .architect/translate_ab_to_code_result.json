@@ -1,90 +1,13 @@
 {
   "success": true,
   "translated_files": [
-    "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
-    "web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh.ab",
-    "web/tests/e2e/user-views-spec-branch-commits.spec.sh.ab",
-    "web/src/components/organisms/RunDetailPanel/__tests__/RunDetailPanel.test.ab",
-    "web/src/components/organisms/CreateSpecPanel/__tests__/CreateSpecPanel.test.ab",
-    "web/src/app/(app)/settings/page.test.ab",
-    "web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab",
-    "web/src/components/organisms/SpecsList/SpecsList.ab",
-    "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab",
-    "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.ab",
-    "web/src/hooks/queries/__tests__/useMergedSpecs.test.ab",
-    "web/src/store/space.ab",
-    "web/src/components/organisms/GitHubIntegration/__tests__/GitHubIntegration.test.ab",
-    "web/tests/e2e/user-creates-spec-with-branch-selection.spec.sh.ab",
-    "web/tests/e2e/user-imports-spec-from-branch.spec.sh.ab",
-    "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
-    "web/src/app/(app)/space-guard.ab",
-    "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
-    "web/src/app/(app)/specs/page.test.ab",
-    "web/src/components/organisms/SpecsList/__tests__/SpecsList.test.ab",
-    "web/src/components/organisms/LogViewerModal/LogViewerModal.ab",
-    "web/src/components/organisms/SpaceSettingsForm/__tests__/SpaceSettingsForm.test.ab",
-    "web/src/app/(app)/runs/page.ab",
-    "web/src/components/molecules/SpecCard/__tests__/SpecCard.test.ab",
-    "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh.ab",
-    "web/src/components/molecules/ConfirmDialog/ConfirmDialog.ab",
-    "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
-    "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
-    "web/tests/e2e/user-creates-and-views-run.spec.sh.ab",
-    "web/tests/e2e/user-logs-in-with-valid-credentials.spec.sh.ab",
-    "web/src/app/(app)/space-guard.test.ab",
-    "web/src/app/(app)/settings/page.ab",
     "web/src/components/molecules/RunCard/RunCard.ab",
+    "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
+    "web/tests/e2e/user-creates-and-views-run.spec.sh.ab",
     "web/tests/e2e/user-configures-space-settings.spec.sh.ab",
-    "web/src/components/organisms/SpaceSelector/__tests__/SpaceSelector.test.ab",
-    "web/src/app/(app)/specs/page.ab",
-    "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab",
-    "web/src/store/auth.test.ab",
-    "web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab",
-    "web/src/hooks/queries/useMergedSpecs.ab",
-    "web/src/components/organisms/CreateRunPanel/__tests__/CreateRunPanel.test.ab",
-    "web/tests/e2e/user-navigates-via-sidebar.spec.sh.ab",
-    "web/src/store/auth.ab",
-    "web/src/store/space.test.ab",
-    "web/src/app/(app)/runs/page.test.ab",
-    "web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab",
-    "web/src/components/organisms/PipelineBreakdown/__tests__/PipelineBreakdown.test.ab",
-    "web/tests/e2e/user-creates-first-space-after-login.spec.sh.ab",
-    "web/src/components/molecules/RunCard/__tests__/RunCard.test.ab",
-    "web/src/components/organisms/SpaceSelector/SpaceSelector.ab",
-    "web/src/components/organisms/BranchCommitsSection/__tests__/BranchCommitsSection.test.ab",
-    "web/src/app/(app)/providers.ab",
-    "web/src/components/molecules/ConfirmDialog/__tests__/ConfirmDialog.test.ab",
-    "web/src/components/organisms/SpecDetailPanel/__tests__/SpecDetailPanel.test.ab",
-    "web/src/components/molecules/SpecCard/SpecCard.ab",
-    "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
-    "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
-    "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh.ab"
+    "web/src/app/(app)/settings/page.ab"
   ],
   "e2e_scripts": [
-    {
-      "ab_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh"
-    },
-    {
-      "ab_file": "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh"
-    },
-    {
-      "ab_file": "web/tests/e2e/user-logs-in-with-valid-credentials.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-logs-in-with-valid-credentials.spec.sh"
-    },
-    {
-      "ab_file": "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh"
-    },
-    {
-      "ab_file": "web/tests/e2e/user-navigates-via-sidebar.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-navigates-via-sidebar.spec.sh"
-    },
-    {
-      "ab_file": "web/tests/e2e/user-creates-first-space-after-login.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-creates-first-space-after-login.spec.sh"
-    },
     {
       "ab_file": "web/tests/e2e/user-configures-space-settings.spec.sh.ab",
       "script_file": "web/tests/e2e/user-configures-space-settings.spec.sh"
@@ -94,35 +17,11 @@
       "script_file": "web/tests/e2e/user-connects-github-integration.spec.sh"
     },
     {
-      "ab_file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh"
-    },
-    {
-      "ab_file": "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-creates-new-spec.spec.sh"
-    },
-    {
-      "ab_file": "web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh"
-    },
-    {
-      "ab_file": "web/tests/e2e/user-views-spec-branch-commits.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-views-spec-branch-commits.spec.sh"
-    },
-    {
-      "ab_file": "web/tests/e2e/user-creates-spec-with-branch-selection.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-creates-spec-with-branch-selection.spec.sh"
-    },
-    {
-      "ab_file": "web/tests/e2e/user-imports-spec-from-branch.spec.sh.ab",
-      "script_file": "web/tests/e2e/user-imports-spec-from-branch.spec.sh"
-    },
-    {
       "ab_file": "web/tests/e2e/user-creates-and-views-run.spec.sh.ab",
       "script_file": "web/tests/e2e/user-creates-and-views-run.spec.sh"
     }
   ],
   "errors": [],
-  "notes": "Translation completed successfully. All 62 .ab files translated: 22 source/test pairs in translated_files (44 .ab files covering stores, hooks, molecules, organisms, and pages) and 15 E2E scripts. Biome lint passes with 0 errors (8 pre-existing warnings in files outside translation scope). TypeScript compilation shows 0 errors in translated source files (17 pre-existing errors in test files from prior translation steps, all outside this batch). Standards review updates applied: SSR-safe Zustand hydration, defensive data access, conditional rendering for modals, comprehensive E2E absent-element checks.",
+  "notes": "Re-translation after e2e_test_and_fix. The e2e step had already fixed all 5 files (2 app code + 3 E2E scripts) and updated the .ab files to match. Changes in this translation: (1) RunCard.tsx \u2014 replaced hardcoded pixel values with CSS variable tokens (--spacing-4, --spacing-2, --spacing-3, --radius-lg) per .ab spec and design-system conventions. (2) settings/page.tsx \u2014 already in sync with .ab, no changes needed. (3) All 3 E2E scripts \u2014 already in sync with updated .ab files (fixes for missing nav tabs, correct selectors, pwcli console error log-file parsing), no changes needed. Lint: useSemanticElements warning on RunCard div[role=button] is intentional (nested button prevention per .ab spec). Pre-existing lint/TS errors in unrelated files not addressed.",
   "next_step": "validate_mapping"
 }

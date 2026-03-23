@@ -89,15 +89,17 @@ export const RunCard = ({
       tabIndex={0}
       data-testid="run-card"
       onClick={handleCardClick}
-      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleCardClick(); }}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') handleCardClick();
+      }}
       style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '16px',
+        padding: 'var(--spacing-4)',
         backgroundColor: '#ffffff',
         border: '1px solid var(--color-neutral-200)',
-        borderRadius: '8px',
+        borderRadius: 'var(--radius-lg)',
         cursor: 'pointer',
         transition: 'border-color 0.15s',
         width: '100%',
@@ -117,18 +119,30 @@ export const RunCard = ({
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: '8px',
+          gap: 'var(--spacing-2)',
           flex: 1,
           minWidth: 0,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--spacing-3)',
+          }}
+        >
           <span style={{ color: 'var(--color-neutral-700)' }}>
             <Body weight="medium">{run?.name ?? ''}</Body>
           </span>
           <Chip status={chipStatus}>{chipLabel}</Chip>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--spacing-3)',
+          }}
+        >
           <Label style={{ color: 'var(--color-neutral-500)' }}>
             {run?.spec_count ?? 0}{' '}
             {(run?.spec_count ?? 0) === 1 ? 'spec' : 'specs'}
@@ -148,7 +162,7 @@ export const RunCard = ({
       </div>
 
       {/* Right section */}
-      <div style={{ marginLeft: '16px', flexShrink: 0 }}>
+      <div style={{ marginLeft: 'var(--spacing-4)', flexShrink: 0 }}>
         {showPlay && (
           <div title={isPlayDisabled ? disabledTooltip : undefined}>
             <Button
