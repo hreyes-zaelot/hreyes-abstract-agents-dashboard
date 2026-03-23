@@ -3,6 +3,6 @@
   "errors_analyzed": 0,
   "ab_files_fixed": [],
   "fixes_applied": [],
-  "notes": "Build succeeded. No compilation errors. Both web/ (Next.js) and api/ (Python/Flask) builds passed cleanly.",
+  "notes": "Build succeeded. No compilation errors.",
   "next_step": "review_code"
 }
