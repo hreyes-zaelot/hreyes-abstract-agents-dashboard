@@ -1,0 +1,272 @@
+{
+  "total_files": 19,
+  "files": [
+    {
+      "file_path": "web/tests/e2e/user-creates-spec-with-branch-selection.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/hooks/queries/useSpecBranchFile.ab",
+        "web/src/hooks/queries/useBranches.ab",
+        "api/src/api/github_routes.ab",
+        "api/src/api/spec_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "E2E scenario for creating a spec using the From Branch creation mode",
+      "implementation_file": "web/tests/e2e/user-creates-spec-with-branch-selection.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-navigates-via-sidebar.spec.sh.ab",
+      "dependencies": [
+        "web/src/components/organisms/Sidebar/Sidebar.ab",
+        "web/src/components/molecules/NavButton/NavButton.ab",
+        "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.ab",
+        "web/src/app/(app)/layout.ab"
+      ],
+      "action": "update",
+      "purpose": "Authenticated user navigates between screens via the sidebar and observes active state",
+      "implementation_file": "web/tests/e2e/user-navigates-via-sidebar.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-imports-spec-from-branch.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/hooks/queries/useSpecBranchFile.ab",
+        "web/src/hooks/queries/useBranches.ab",
+        "api/src/api/github_routes.ab",
+        "api/src/api/spec_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "E2E scenario for importing a spec from an existing GitHub branch",
+      "implementation_file": "web/tests/e2e/user-imports-spec-from-branch.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/_lib/playwright-wrapper.sh.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Shared library providing the `pwcli` and `pwcli_wait_for` command wrappers for E2E scenario scripts",
+      "implementation_file": "web/tests/e2e/_lib/playwright-wrapper.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-creates-and-views-run.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/runs/page.ab",
+        "web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab",
+        "web/src/components/molecules/RunCard/RunCard.ab",
+        "web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab",
+        "web/src/components/organisms/LogViewerModal/LogViewerModal.ab"
+      ],
+      "action": "update",
+      "purpose": "An authenticated user creates a run with specs and views the run detail",
+      "implementation_file": "web/tests/e2e/user-creates-and-views-run.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-logs-in-with-valid-credentials.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(auth)/login/page.ab",
+        "web/src/components/organisms/LoginForm/LoginForm.ab",
+        "web/src/middleware.ab",
+        "web/src/store/auth.ab",
+        "web/src/api/auth/auth.api.ab"
+      ],
+      "action": "update",
+      "purpose": "A user authenticates with valid credentials and gains access to the application",
+      "implementation_file": "web/tests/e2e/user-logs-in-with-valid-credentials.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh.ab",
+      "dependencies": [
+        "web/src/api/fetch/fetch.ab",
+        "web/src/store/auth.ab",
+        "api/src/api/auth_routes.ab",
+        "api/src/services/auth_service.ab",
+        "web/src/middleware.ab"
+      ],
+      "action": "update",
+      "purpose": "An authenticated user's session renews transparently after access token expiry",
+      "implementation_file": "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/SpecsList/SpecsList.ab",
+        "web/src/components/molecules/SpecCard/SpecCard.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab",
+        "api/src/api/github_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "A user with GitHub connected views pipeline status on specs list and opens detail panel for full breakdown",
+      "implementation_file": "web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/run-pwcli.sh.ab",
+      "dependencies": [
+        "web/tests/e2e/_lib/playwright-wrapper.sh.ab"
+      ],
+      "action": "update",
+      "purpose": "E2E test runner that manages app lifecycle and executes playwright-cli scenario scripts",
+      "implementation_file": "web/tests/e2e/run-pwcli.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-navigates-to-design-system.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/page.ab",
+        "web/src/app/design-system/page.ab",
+        "web/src/app/layout.ab",
+        "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Display.ab",
+        "web/src/components/atoms/Typography/H1.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab"
+      ],
+      "action": "update",
+      "purpose": "A user navigates from the home page to the Design System page and verifies all sections are rendered",
+      "implementation_file": "web/tests/e2e/user-navigates-to-design-system.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-creates-first-space-after-login.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/layout.ab",
+        "web/src/app/(app)/create-space/page.ab",
+        "web/src/components/organisms/SpaceSelector/SpaceSelector.ab",
+        "api/src/api/space_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "A new user logs in and is redirected to create their first space",
+      "implementation_file": "web/tests/e2e/user-creates-first-space-after-login.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/SpecsList/SpecsList.ab",
+        "web/src/components/molecules/SpecCard/SpecCard.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab"
+      ],
+      "action": "update",
+      "purpose": "Authenticated user views the specs list and opens a spec detail panel",
+      "implementation_file": "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(auth)/create-user/page.ab",
+        "web/src/components/organisms/CreateUserForm/CreateUserForm.ab",
+        "web/src/middleware.ab",
+        "web/src/store/auth.ab",
+        "web/src/api/auth/auth.api.ab"
+      ],
+      "action": "update",
+      "purpose": "A new user creates an account and is automatically logged in",
+      "implementation_file": "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh"
+    },
+    {
+      "file_path": "web/src/components/organisms/index.ab",
+      "dependencies": [
+        "web/src/components/organisms/LoginForm/index.ab",
+        "web/src/components/organisms/BrandPanel/index.ab",
+        "web/src/components/organisms/CreateUserForm/index.ab",
+        "web/src/components/organisms/SpecsList/index.ab",
+        "web/src/components/organisms/SpecDetailPanel/index.ab",
+        "web/src/components/organisms/CreateSpecPanel/index.ab",
+        "web/src/components/organisms/Sidebar/index.ab",
+        "web/src/components/organisms/GitHubIntegration/index.ab",
+        "web/src/components/organisms/BranchCommitsSection/index.ab",
+        "web/src/components/organisms/SpaceSelector/index.ab",
+        "web/src/components/organisms/SpaceSettingsForm/index.ab",
+        "web/src/components/organisms/RunDetailPanel/index.ab",
+        "web/src/components/organisms/CreateRunPanel/index.ab",
+        "web/src/components/organisms/LogViewerModal/index.ab",
+        "web/src/components/organisms/PipelineBreakdown/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Level-aggregation barrel for all organism components",
+      "implementation_file": "web/src/components/organisms/index.ts"
+    },
+    {
+      "file_path": "web/src/components/molecules/index.ab",
+      "dependencies": [
+        "web/src/components/molecules/InputField/index.ab",
+        "web/src/components/molecules/SpecCard/index.ab",
+        "web/src/components/molecules/SidePanel/index.ab",
+        "web/src/components/molecules/NavButton/index.ab",
+        "web/src/components/molecules/UserAvatarMenu/index.ab",
+        "web/src/components/molecules/ConfirmDialog/index.ab",
+        "web/src/components/molecules/MarkdownEditor/index.ab",
+        "web/src/components/molecules/MetricsSummaryBar/index.ab",
+        "web/src/components/molecules/CommitRow/index.ab",
+        "web/src/components/molecules/Dropdown/index.ab",
+        "web/src/components/molecules/RunCard/index.ab",
+        "web/src/components/molecules/PipelineSummaryRow/index.ab",
+        "web/src/components/molecules/PipelineStepsTable/index.ab",
+        "web/src/components/molecules/ExecutionReport/index.ab"
+      ],
+      "action": "update",
+      "purpose": "Level-aggregation barrel for all molecule components",
+      "implementation_file": "web/src/components/molecules/index.ts"
+    },
+    {
+      "file_path": "web/tests/e2e/user-views-spec-branch-commits.spec.sh.ab",
+      "dependencies": [
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "web/src/components/organisms/BranchCommitsSection/BranchCommitsSection.ab",
+        "web/src/components/molecules/MetricsSummaryBar/MetricsSummaryBar.ab",
+        "web/src/components/molecules/CommitRow/CommitRow.ab",
+        "api/src/api/github_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "E2E scenario for viewing scoped branch commits with pipeline metrics on spec detail",
+      "implementation_file": "web/tests/e2e/user-views-spec-branch-commits.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-configures-space-settings.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/settings/page.ab",
+        "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab",
+        "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
+        "api/src/api/space_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "An authenticated user configures space settings",
+      "implementation_file": "web/tests/e2e/user-configures-space-settings.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-creates-new-spec.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/specs/page.ab",
+        "web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.ab",
+        "web/src/components/molecules/SidePanel/SidePanel.ab",
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab"
+      ],
+      "action": "update",
+      "purpose": "Authenticated user creates a new spec via the From Scratch creation mode",
+      "implementation_file": "web/tests/e2e/user-creates-new-spec.spec.sh"
+    },
+    {
+      "file_path": "web/tests/e2e/user-connects-github-integration.spec.sh.ab",
+      "dependencies": [
+        "web/src/app/(app)/settings/page.ab",
+        "web/src/components/organisms/GitHubIntegration/GitHubIntegration.ab",
+        "web/src/components/organisms/Sidebar/Sidebar.ab",
+        "api/src/api/github_routes.ab",
+        "web/src/app/api/github/callback/route.ab"
+      ],
+      "action": "update",
+      "purpose": "A user navigates to Settings and initiates GitHub connection via OAuth",
+      "implementation_file": "web/tests/e2e/user-connects-github-integration.spec.sh"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ export * from './CreateUserForm';
 export * from './GitHubIntegration';
 export * from './LoginForm';
 export * from './LogViewerModal';
+export * from './PipelineBreakdown';
 export * from './RunDetailPanel';
 export * from './Sidebar';
 export * from './SpaceSelector';

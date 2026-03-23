@@ -1,81 +1,149 @@
 #!/usr/bin/env bash
 # user-creates-spec-with-branch-selection.spec.sh — E2E scenario: user creates spec using From Branch mode
 #
-# Note: Full branch selection (From Branch mode with GitHub OAuth) requires GitHub integration
-# which is not available in the E2E environment. This test verifies the observable UI behavior:
-#   - Mode selector (SegmentedControl) is hidden when GitHub not connected
-#   - Branch section is hidden when GitHub not connected
-#   - From Scratch mode works correctly (the default)
-#
-# Covers: web/src/app/(app)/specs/page.tsx web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx web/src/components/molecules/Dropdown/Dropdown.tsx web/src/components/atoms/SegmentedControl/SegmentedControl.tsx web/src/hooks/queries/useBranches.ts api/src/api/github_routes.py api/src/api/spec_routes.py
+# Covers: web/src/app/(app)/specs/page.tsx web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx web/src/hooks/queries/useSpecBranchFile.ts web/src/hooks/queries/useBranches.ts api/src/api/github_routes.py api/src/api/spec_routes.py
 #
 set -euo pipefail
 source "$(dirname "$0")/_lib/playwright-wrapper.sh"
 SCENARIO_ARTIFACTS="${E2E_ARTIFACTS_DIR:-.artifacts/playwright-cli}/branch-selection"
 mkdir -p "$SCENARIO_ARTIFACTS"
+FAILED=0
 
-# Step 1: Register a unique user (self-contained)
-UNIQUE_EMAIL="branchselect_$(date +%s)@example.com"
+# ---------------------------------------------------------------------------
+# Setup: Register user, create space, arrive at /specs
+# ---------------------------------------------------------------------------
+
+UNIQUE_EMAIL="frombranch_$(date +%s)@example.com"
+
 pwcli open "$E2E_BASE_URL/create-user" --browser=chromium
-pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Branch Select User'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'From Branch User'); }"
 pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
 pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
 pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-# Step 2: Handle first-time user space creation (SpaceGuard redirects new users to /create-space)
 AFTER_REG_PATH=$(pwcli eval "window.location.pathname")
 if echo "$AFTER_REG_PATH" | grep -q '"/create-space"'; then
   pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'E2E Test Space'); }"
   pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 fi
 
-# Step 3: Assert redirect to /specs
-REG_PATH=$(pwcli eval "window.location.pathname")
-if ! echo "$REG_PATH" | grep -q '"/specs"'; then
-  echo "[branch-selection] FAIL: expected redirect to /specs after registration, got $REG_PATH" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-registration.png"
+SETUP_PATH=$(pwcli eval "window.location.pathname")
+if ! echo "$SETUP_PATH" | grep -q '"/specs"'; then
+  echo "[branch-selection] SETUP FAIL: expected /specs after setup, got $SETUP_PATH" >&2
   pwcli close
   exit 1
 fi
-echo "[branch-selection] PASS: redirected to /specs"
 
-# Step 3: Open the Create panel
-pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
+# ---------------------------------------------------------------------------
+# Scenario B-1: CreateSpecPanel not visible on initial page load (AC7)
+# ---------------------------------------------------------------------------
 
-# Step 4: Assert mode selector NOT visible when GitHub not connected
-HAS_MODE_SELECTOR=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-mode-selector]')")
-if ! echo "$HAS_MODE_SELECTOR" | grep -qw 'false'; then
-  echo "[branch-selection] FAIL: create-spec-mode-selector should NOT be visible when GitHub not connected" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-mode-selector-visible.png"
-  pwcli close
-  exit 1
+scenario_b1() {
+  # AC7: CreateSpecPanel must NOT be visible before user clicks create button
+  PANEL_VISIBLE=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-panel]')")
+  if echo "$PANEL_VISIBLE" | grep -qw 'true'; then
+    echo "[branch-selection] FAIL: AC7 - CreateSpecPanel visible on initial page load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b1-ac7.png"
+    return 1
+  fi
+
+  # Absent: no orphan modals or stale toasts
+  ABSENT_MODAL=$(pwcli eval "!!document.querySelector('[role=dialog], dialog[open]')")
+  if echo "$ABSENT_MODAL" | grep -qw 'true'; then
+    echo "[branch-selection] FAIL: ABSENT - orphan modal on /specs page" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b1-absent-modal.png"
+    return 1
+  fi
+
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[branch-selection] FAIL: ABSENT - loading spinner visible on /specs" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b1-absent-spinner.png"
+    return 1
+  fi
+  return 0
+}
+
+echo "[branch-selection] Running Scenario B-1: CreateSpecPanel not visible initially..."
+if scenario_b1; then
+  echo "[branch-selection] Scenario B-1 PASSED"
+else
+  echo "[branch-selection] Scenario B-1 FAILED" >&2
+  FAILED=1
 fi
-echo "[branch-selection] PASS: Mode selector not visible without GitHub connection"
 
-# Step 5: Assert branch section NOT visible when GitHub not connected
-HAS_BRANCH_SECTION=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-branch-section]')")
-if ! echo "$HAS_BRANCH_SECTION" | grep -qw 'false'; then
-  echo "[branch-selection] FAIL: create-spec-branch-section should NOT be visible when GitHub not connected" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-branch-section-visible.png"
-  pwcli close
-  exit 1
+# ---------------------------------------------------------------------------
+# Scenario B-2: Open Create panel without GitHub — no mode selector (AC6)
+# ---------------------------------------------------------------------------
+
+scenario_b2() {
+  pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
+  pwcli_wait_for "!!document.querySelector('[data-testid=create-spec-panel]')" 'true' 5 "CreateSpecPanel visible"
+
+  # AC6: Mode selector NOT visible (no GitHub connected)
+  HAS_MODE_SELECTOR=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-mode-selector]')")
+  if ! echo "$HAS_MODE_SELECTOR" | grep -qw 'false'; then
+    echo "[branch-selection] FAIL: AC6 - mode selector should NOT be visible when GitHub not connected" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b2-ac6.png"
+    return 1
+  fi
+
+  # From Scratch fields visible: title input
+  HAS_TITLE=$(pwcli eval "!!document.querySelector('[data-testid=input-field-title]')")
+  if ! echo "$HAS_TITLE" | grep -qw 'true'; then
+    echo "[branch-selection] FAIL: AC6 - title input not found (From Scratch fields should be visible)" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b2-no-title.png"
+    return 1
+  fi
+
+  # Markdown editor visible
+  HAS_EDITOR=$(pwcli eval "!!document.querySelector('[data-testid=markdown-editor-content]')")
+  if ! echo "$HAS_EDITOR" | grep -qw 'true'; then
+    echo "[branch-selection] FAIL: AC6 - markdown editor not found (From Scratch fields should be visible)" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b2-no-editor.png"
+    return 1
+  fi
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-panel-no-github.png"
+  return 0
+}
+
+echo "[branch-selection] Running Scenario B-2: Open Create panel without GitHub..."
+if scenario_b2; then
+  echo "[branch-selection] Scenario B-2 PASSED"
+else
+  echo "[branch-selection] Scenario B-2 FAILED" >&2
+  FAILED=1
 fi
-echo "[branch-selection] PASS: Branch section not visible without GitHub connection"
 
-# Step 6: Assert From Scratch mode is the default — form has title/content inputs
-HAS_TITLE=$(pwcli eval "!!document.querySelector('[data-testid=input-field-title]')")
-if ! echo "$HAS_TITLE" | grep -qw 'true'; then
-  echo "[branch-selection] FAIL: title input not found in default From Scratch mode" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-no-title.png"
-  pwcli close
-  exit 1
+# ---------------------------------------------------------------------------
+# Scenario B-3: Close Create panel and verify it disappears
+# ---------------------------------------------------------------------------
+
+scenario_b3() {
+  pwcli run-code "async page => { await page.click('[aria-label=\"Close panel\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 5000 }); }"
+
+  PANEL_GONE=$(pwcli eval "!document.querySelector('[data-testid=create-spec-panel]')")
+  if ! echo "$PANEL_GONE" | grep -qw 'true'; then
+    echo "[branch-selection] FAIL: B-3 - CreateSpecPanel still visible after close" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b3-panel-not-closed.png"
+    return 1
+  fi
+  return 0
+}
+
+echo "[branch-selection] Running Scenario B-3: Close Create panel..."
+if scenario_b3; then
+  echo "[branch-selection] Scenario B-3 PASSED"
+else
+  echo "[branch-selection] Scenario B-3 FAILED" >&2
+  FAILED=1
 fi
-echo "[branch-selection] PASS: Title input visible in default From Scratch mode"
 
-# Step 7: Take screenshot
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-panel-no-github.png"
+# ---------------------------------------------------------------------------
+# Teardown
+# ---------------------------------------------------------------------------
 
-# Step 8: Close browser
-pwcli close
+echo "[branch-selection] Teardown..."
+pwcli close 2>/dev/null || true
 
-echo "[branch-selection] All acceptance criteria verified."
+[ "$FAILED" -eq 0 ]

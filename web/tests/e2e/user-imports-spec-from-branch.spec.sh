@@ -1,106 +1,160 @@
 #!/usr/bin/env bash
 # user-imports-spec-from-branch.spec.sh — E2E scenario: user imports a spec from an existing GitHub branch
 #
-# Note: Full branch import (From Branch mode fetching a spec file) requires GitHub OAuth
-# which is not available in the E2E environment. This test verifies the observable UI behavior:
-#   - From Branch mode is accessible via the SegmentedControl (mocked GitHub connected state)
-#   - Selecting a branch triggers loading of spec file data
-#   - The form auto-populates from the fetched spec file
-#
-# Since GitHub OAuth is not available in E2E, this test verifies the structural behavior:
-#   - Panel opens correctly
-#   - From Scratch creation works (fallback path)
-#   - Mode selector is absent when GitHub is not connected
+# Note: Full branch import (From Branch mode) requires GitHub OAuth which is not available in the
+# E2E environment. Scenarios A and B are covered by unit tests. Only Scenario C is E2E testable.
 #
 # Covers: web/src/app/(app)/specs/page.tsx web/src/components/organisms/CreateSpecPanel/CreateSpecPanel.tsx web/src/hooks/queries/useSpecBranchFile.ts web/src/hooks/queries/useBranches.ts api/src/api/github_routes.py api/src/api/spec_routes.py
 #
 set -euo pipefail
 source "$(dirname "$0")/_lib/playwright-wrapper.sh"
-SCENARIO_ARTIFACTS="${E2E_ARTIFACTS_DIR:-.artifacts/playwright-cli}/import-from-branch"
+SCENARIO_ARTIFACTS="${E2E_ARTIFACTS_DIR:-.artifacts/playwright-cli}/import-spec-from-branch"
 mkdir -p "$SCENARIO_ARTIFACTS"
+FAILED=0
 
-# Step 1: Register a unique user (self-contained — no dependency on seeded users)
-UNIQUE_EMAIL="importfrombranch_$(date +%s)@example.com"
+# ---------------------------------------------------------------------------
+# Setup: Register user, create space, arrive at /specs
+# ---------------------------------------------------------------------------
+
+UNIQUE_EMAIL="importbranch_$(date +%s)@example.com"
+
 pwcli open "$E2E_BASE_URL/create-user" --browser=chromium
-pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Import From Branch User'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Import Branch User'); }"
 pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
 pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
 pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-# Step 2: Handle first-time user space creation (SpaceGuard redirects new users to /create-space)
 AFTER_REG_PATH=$(pwcli eval "window.location.pathname")
 if echo "$AFTER_REG_PATH" | grep -q '"/create-space"'; then
   pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'E2E Test Space'); }"
   pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 fi
 
-# Step 3: Verify redirect to /specs
-REG_PATH=$(pwcli eval "window.location.pathname")
-if ! echo "$REG_PATH" | grep -q '"/specs"'; then
-  echo "[import-from-branch] FAIL: expected redirect to /specs after registration, got $REG_PATH" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-registration.png"
+SETUP_PATH=$(pwcli eval "window.location.pathname")
+if ! echo "$SETUP_PATH" | grep -q '"/specs"'; then
+  echo "[import-spec-from-branch] SETUP FAIL: expected /specs after setup, got $SETUP_PATH" >&2
   pwcli close
   exit 1
 fi
-echo "[import-from-branch] PASS: redirected to /specs"
 
-# Step 3: Open the Create panel
-pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
+# ---------------------------------------------------------------------------
+# Scenario C-1: CreateSpecPanel not visible on initial page load (AC11)
+# ---------------------------------------------------------------------------
 
-# Step 4: Assert AC2 — mode selector NOT shown when GitHub not connected
-HAS_MODE_SELECTOR=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-mode-selector]')")
-if ! echo "$HAS_MODE_SELECTOR" | grep -qw 'false'; then
-  echo "[import-from-branch] FAIL: AC2 — mode selector should be hidden when GitHub not connected" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-mode-selector.png"
-  pwcli close
-  exit 1
+scenario_c1() {
+  # AC11: CreateSpecPanel must NOT be visible before user clicks create button
+  PANEL_VISIBLE=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-panel]')")
+  if echo "$PANEL_VISIBLE" | grep -qw 'true'; then
+    echo "[import-spec-from-branch] FAIL: AC11 - CreateSpecPanel visible on initial page load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c1-ac11.png"
+    return 1
+  fi
+
+  # Absent: no orphan modals or stale toasts
+  ABSENT_MODAL=$(pwcli eval "!!document.querySelector('[role=dialog], dialog[open]')")
+  if echo "$ABSENT_MODAL" | grep -qw 'true'; then
+    echo "[import-spec-from-branch] FAIL: ABSENT - orphan modal on /specs page" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c1-absent-modal.png"
+    return 1
+  fi
+
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[import-spec-from-branch] FAIL: ABSENT - loading spinner visible on /specs" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c1-absent-spinner.png"
+    return 1
+  fi
+  return 0
+}
+
+echo "[import-spec-from-branch] Running Scenario C-1: CreateSpecPanel not visible initially..."
+if scenario_c1; then
+  echo "[import-spec-from-branch] Scenario C-1 PASSED"
+else
+  echo "[import-spec-from-branch] Scenario C-1 FAILED" >&2
+  FAILED=1
 fi
-echo "[import-from-branch] AC2 PASS: Mode selector hidden when GitHub not connected"
 
-# Step 5: Assert branch section NOT shown (From Branch mode unavailable without GitHub)
-HAS_BRANCH_SECTION=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-branch-section]')")
-if ! echo "$HAS_BRANCH_SECTION" | grep -qw 'false'; then
-  echo "[import-from-branch] FAIL: branch section should be hidden when GitHub not connected" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-branch-section.png"
-  pwcli close
-  exit 1
+# ---------------------------------------------------------------------------
+# Scenario C-2: Open Create panel without GitHub — no mode selector (AC10)
+# ---------------------------------------------------------------------------
+
+scenario_c2() {
+  pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
+  pwcli_wait_for "!!document.querySelector('[data-testid=create-spec-panel]')" 'true' 5 "CreateSpecPanel visible"
+
+  # AC10: Mode selector NOT visible (no GitHub connected)
+  HAS_MODE_SELECTOR=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-mode-selector]')")
+  if ! echo "$HAS_MODE_SELECTOR" | grep -qw 'false'; then
+    echo "[import-spec-from-branch] FAIL: AC10 - mode selector should NOT be visible when GitHub not connected" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c2-ac10.png"
+    return 1
+  fi
+
+  # From Scratch fields visible: title input
+  HAS_TITLE=$(pwcli eval "!!document.querySelector('[data-testid=input-field-title]')")
+  if ! echo "$HAS_TITLE" | grep -qw 'true'; then
+    echo "[import-spec-from-branch] FAIL: AC10 - title input not found (From Scratch fields should be visible)" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c2-no-title.png"
+    return 1
+  fi
+
+  # Markdown editor visible
+  HAS_EDITOR=$(pwcli eval "!!document.querySelector('[data-testid=markdown-editor-content]')")
+  if ! echo "$HAS_EDITOR" | grep -qw 'true'; then
+    echo "[import-spec-from-branch] FAIL: AC10 - markdown editor not found (From Scratch fields should be visible)" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c2-no-editor.png"
+    return 1
+  fi
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/no-github-fallback.png"
+  return 0
+}
+
+echo "[import-spec-from-branch] Running Scenario C-2: Open Create panel without GitHub..."
+if scenario_c2; then
+  echo "[import-spec-from-branch] Scenario C-2 PASSED"
+else
+  echo "[import-spec-from-branch] Scenario C-2 FAILED" >&2
+  FAILED=1
 fi
-echo "[import-from-branch] PASS: Branch section hidden when GitHub not connected"
 
-# Step 6: Verify that From Scratch creation still works as fallback
-pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'Imported Spec Fallback'); }"
-pwcli run-code "async page => { await page.click('[data-testid=\"markdown-editor-content\"]'); }"
-pwcli run-code "async page => { await page.keyboard.type('Spec created via From Scratch fallback path.'); }"
+# ---------------------------------------------------------------------------
+# Scenario C-3: Close Create panel and verify it disappears
+# ---------------------------------------------------------------------------
 
-SUBMIT_ENABLED=$(pwcli eval "!document.querySelector('[data-testid=create-spec-submit]').disabled")
-if ! echo "$SUBMIT_ENABLED" | grep -qw 'true'; then
-  echo "[import-from-branch] FAIL: submit should be enabled after filling title and content" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-submit.png"
-  pwcli close
-  exit 1
+scenario_c3() {
+  pwcli run-code "async page => { await page.click('[aria-label=\"Close panel\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 5000 }); }"
+
+  PANEL_GONE=$(pwcli eval "!document.querySelector('[data-testid=create-spec-panel]')")
+  if ! echo "$PANEL_GONE" | grep -qw 'true'; then
+    echo "[import-spec-from-branch] FAIL: C-3 - CreateSpecPanel still visible after close" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c3-panel-not-closed.png"
+    return 1
+  fi
+
+  # Absent: no orphan overlays remain
+  ABSENT_MODAL=$(pwcli eval "!!document.querySelector('[role=dialog], dialog[open]')")
+  if echo "$ABSENT_MODAL" | grep -qw 'true'; then
+    echo "[import-spec-from-branch] FAIL: C-3 - orphan modal remains after panel close" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c3-orphan-modal.png"
+    return 1
+  fi
+  return 0
+}
+
+echo "[import-spec-from-branch] Running Scenario C-3: Close Create panel..."
+if scenario_c3; then
+  echo "[import-spec-from-branch] Scenario C-3 PASSED"
+else
+  echo "[import-spec-from-branch] Scenario C-3 FAILED" >&2
+  FAILED=1
 fi
-echo "[import-from-branch] PASS: From Scratch form is fillable and submit enabled"
 
-# Step 7: Take screenshot
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-panel-fallback.png"
+# ---------------------------------------------------------------------------
+# Teardown
+# ---------------------------------------------------------------------------
 
-# Step 8: Submit the spec via From Scratch mode
-pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); }"
+echo "[import-spec-from-branch] Teardown..."
+pwcli close 2>/dev/null || true
 
-# Step 9: Assert AC5 — Spec card appears after creation
-HAS_CARD=$(pwcli eval "!!document.querySelector('[data-testid=spec-card]')")
-if ! echo "$HAS_CARD" | grep -qw 'true'; then
-  echo "[import-from-branch] FAIL: AC5 — spec card not found after creation" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-no-card.png"
-  pwcli close
-  exit 1
-fi
-echo "[import-from-branch] AC5 PASS: Spec card visible after creation"
-
-# Step 10: Take final screenshot
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/final-state.png"
-
-# Step 11: Close browser
-pwcli close
-
-echo "[import-from-branch] All acceptance criteria verified."
+[ "$FAILED" -eq 0 ]

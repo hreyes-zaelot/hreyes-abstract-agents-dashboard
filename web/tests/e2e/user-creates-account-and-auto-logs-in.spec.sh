@@ -7,171 +7,249 @@ set -euo pipefail
 source "$(dirname "$0")/_lib/playwright-wrapper.sh"
 SCENARIO_ARTIFACTS="${E2E_ARTIFACTS_DIR:-.artifacts/playwright-cli}/user-creates-account-and-auto-logs-in"
 mkdir -p "$SCENARIO_ARTIFACTS"
+FAILED=0
 
-# ---------------------------------------------------------------------------
-# Scenario C (navigation from login): User clicks "Create account" link
-# ---------------------------------------------------------------------------
-
-pwcli open "$E2E_BASE_URL/login" --browser=chromium
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/login-page-before-navigate-create.png"
-
-pwcli run-code "async page => { await page.click('a[href=\"/create-user\"]'); }"
-
-NAV_PATH=$(pwcli eval "window.location.pathname")
-if ! echo "$NAV_PATH" | grep -q '"/create-user"'; then
-  echo "[create-user] FAIL: expected /create-user after clicking link, got $NAV_PATH" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-navigation-failed.png"
-  pwcli close
-  exit 1
-fi
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-page-via-login-link.png"
-
-# ---------------------------------------------------------------------------
-# Scenario A (happy path): New user creates account and auto-logs in
-# ---------------------------------------------------------------------------
-
-pwcli open "$E2E_BASE_URL/create-user"
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-page-loaded.png"
-
-CURRENT_PATH=$(pwcli eval "window.location.pathname")
-if ! echo "$CURRENT_PATH" | grep -q '"/create-user"'; then
-  echo "[create-user] FAIL: expected /create-user, got $CURRENT_PATH" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-not-on-create-user.png"
-  pwcli close
-  exit 1
-fi
-
-# AC5 pre-check: empty fields → Create Account button disabled
-BUTTON_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
-if ! echo "$BUTTON_DISABLED" | grep -qw 'true'; then
-  echo "[create-user] FAIL: submit button should be disabled when fields empty" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-button-not-disabled-empty.png"
-  pwcli close
-  exit 1
-fi
-
-# Use a unique email to avoid conflicts across runs
+# Unique email shared between Scenario B (registration) and Scenario C (duplicate test)
 UNIQUE_EMAIL="newuser_$(date +%s)@example.com"
 
-pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'New User'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'SecurePass123'); }"
-
-# All fields valid → button should be enabled
-BUTTON_ENABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
-if echo "$BUTTON_ENABLED" | grep -qw 'true'; then
-  echo "[create-user] FAIL: submit button should be enabled when all fields valid" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-button-still-disabled.png"
-  pwcli close
-  exit 1
-fi
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-form-filled.png"
-
-pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
-
-# AC5: Verify auto-login — new users are redirected to /create-space (first-time space setup)
-CREATE_SPACE_PATH=$(pwcli eval "window.location.pathname")
-if ! echo "$CREATE_SPACE_PATH" | grep -q '"/create-space"'; then
-  echo "[create-user] FAIL: expected redirect to /create-space after account creation, got $CREATE_SPACE_PATH" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-no-redirect-to-create-space.png"
-  pwcli close
-  exit 1
-fi
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-redirect-to-create-space.png"
-
-TOKEN_STORED=$(pwcli eval "document.cookie.includes('specrun-auth-token')")
-if ! echo "$TOKEN_STORED" | grep -qw 'true'; then
-  echo "[create-user] FAIL: auth token not stored after account creation" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-no-token-stored.png"
-  pwcli close
-  exit 1
-fi
-
-# Complete space creation to verify full onboarding flow reaches /specs
-pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'E2E Test Space'); }"
-pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
-
-# Verify specs accessible after space creation
-AFTER_SPECS=$(pwcli eval "window.location.pathname")
-if ! echo "$AFTER_SPECS" | grep -q '"/specs"'; then
-  echo "[create-user] FAIL: /specs not accessible after space creation, got $AFTER_SPECS" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-specs-not-accessible.png"
-  pwcli close
-  exit 1
-fi
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/specs-accessible-after-create-user.png"
-
 # ---------------------------------------------------------------------------
-# Scenario B (duplicate email): Error shown, form remains editable
+# Scenario A: Navigation from login page to create-user (AC1)
 # ---------------------------------------------------------------------------
 
-# Open fresh browser (no cookies) for duplicate email test
-pwcli open "$E2E_BASE_URL/create-user"
-pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Duplicate User'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'AnotherPass123'); }"
-pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+scenario_a() {
+  pwcli open "$E2E_BASE_URL/login" --browser=chromium
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/login-page-before-navigate-create.png"
+  pwcli run-code "async page => { await page.click('a[href=\"/create-user\"]'); }"
+  pwcli_wait_for "window.location.pathname" '"/create-user"' 10 "navigate to /create-user"
+  NAV_PATH=$(pwcli eval "window.location.pathname")
+  if ! echo "$NAV_PATH" | grep -q '"/create-user"'; then
+    echo "[create-user] FAIL: AC1 - expected /create-user after clicking link, got $NAV_PATH" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-navigation.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-page-via-login-link.png"
+  pwcli close 2>/dev/null || true
+  return 0
+}
 
-DUP_PATH=$(pwcli eval "window.location.pathname")
-if ! echo "$DUP_PATH" | grep -q '"/create-user"'; then
-  echo "[create-user] FAIL: should stay on /create-user after duplicate email error, got $DUP_PATH" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-wrong-redirect-on-duplicate.png"
-  pwcli close
-  exit 1
-fi
-
-DUP_ERROR=$(pwcli eval "document.querySelector('[data-testid=\"create-user-error-message\"]')?.textContent")
-if echo "$DUP_ERROR" | grep -qw 'null\|undefined'; then
-  echo "[create-user] FAIL: error message not shown after duplicate email" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-no-duplicate-error.png"
-  pwcli close
-  exit 1
-fi
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-duplicate-email-error.png"
-
-# Form should still be submittable (button not disabled)
-BUTTON_AFTER_ERROR=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
-if echo "$BUTTON_AFTER_ERROR" | grep -qw 'true'; then
-  echo "[create-user] FAIL: submit button should not be disabled after error" >&2
-  pwcli close
-  exit 1
+echo "[create-user] Running Scenario A: Navigation from login page..."
+if scenario_a; then
+  echo "[create-user] Scenario A PASSED"
+else
+  echo "[create-user] Scenario A FAILED" >&2
+  FAILED=1
 fi
 
 # ---------------------------------------------------------------------------
-# Business Boundary: Name < 2 chars → button disabled
+# Scenario B: Happy path registration and auto-login (AC2–AC7)
 # ---------------------------------------------------------------------------
 
-pwcli open "$E2E_BASE_URL/create-user"
-pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'A'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'valid@example.com'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'SecurePass123'); }"
+scenario_b() {
+  pwcli open "$E2E_BASE_URL/create-user" --browser=chromium
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-page-loaded.png"
 
-SHORT_NAME_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
-if ! echo "$SHORT_NAME_DISABLED" | grep -qw 'true'; then
-  echo "[create-user] FAIL: button should be disabled with name < 2 chars" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-short-name-not-disabled.png"
-  pwcli close
-  exit 1
+  CURRENT_PATH=$(pwcli eval "window.location.pathname")
+  if ! echo "$CURRENT_PATH" | grep -q '"/create-user"'; then
+    echo "[create-user] FAIL: AC2 - expected /create-user, got $CURRENT_PATH" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-not-on-create-user.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  # AC3: Create Account button disabled when fields empty
+  BUTTON_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
+  if ! echo "$BUTTON_DISABLED" | grep -qw 'true'; then
+    echo "[create-user] FAIL: AC3 - submit button should be disabled when fields empty" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-ac3-not-disabled.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  # Absent elements check
+  ABSENT_SIDEPANEL=$(pwcli eval "!!document.querySelector('[data-testid=side-panel], [role=dialog]')")
+  if echo "$ABSENT_SIDEPANEL" | grep -qw 'true'; then
+    echo "[create-user] FAIL: ABSENT - SidePanel or dialog visible on create-user load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-overlay.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'New User'); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'SecurePass123'); }"
+
+  # AC4: Create Account button enabled when all fields valid
+  BUTTON_ENABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
+  if echo "$BUTTON_ENABLED" | grep -qw 'true'; then
+    echo "[create-user] FAIL: AC4 - submit button should be enabled when all fields valid" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-ac4-still-disabled.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-form-filled.png"
+
+  pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+
+  # AC5: Redirected to /create-space
+  pwcli_wait_for "window.location.pathname" '"/create-space"' 10 "redirect to /create-space"
+  CREATE_SPACE_PATH=$(pwcli eval "window.location.pathname")
+  if ! echo "$CREATE_SPACE_PATH" | grep -q '"/create-space"'; then
+    echo "[create-user] FAIL: AC5 - expected redirect to /create-space, got $CREATE_SPACE_PATH" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-ac5-no-redirect.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-redirect-to-create-space.png"
+
+  # AC6: Auth token present
+  TOKEN_STORED=$(pwcli eval "document.cookie.includes('specrun-auth-token')")
+  if ! echo "$TOKEN_STORED" | grep -qw 'true'; then
+    echo "[create-user] FAIL: AC6 - auth token not stored after account creation" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-ac6-no-token.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  # Complete space creation
+  pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'E2E Test Space'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+
+  # AC7: Redirected to /specs
+  pwcli_wait_for "window.location.pathname" '"/specs"' 10 "redirect to /specs after space creation"
+  AFTER_SPECS=$(pwcli eval "window.location.pathname")
+  if ! echo "$AFTER_SPECS" | grep -q '"/specs"'; then
+    echo "[create-user] FAIL: AC7 - /specs not accessible after space creation, got $AFTER_SPECS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-ac7-not-specs.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/specs-accessible-after-create-user.png"
+  pwcli close 2>/dev/null || true
+  return 0
+}
+
+echo "[create-user] Running Scenario B: Happy path registration..."
+if scenario_b; then
+  echo "[create-user] Scenario B PASSED"
+else
+  echo "[create-user] Scenario B FAILED" >&2
+  FAILED=1
 fi
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-name-too-short.png"
 
 # ---------------------------------------------------------------------------
-# Business Boundary: Password < 8 chars → button disabled
+# Scenario C: Duplicate email rejection (AC8, AC9)
 # ---------------------------------------------------------------------------
 
-pwcli open "$E2E_BASE_URL/create-user"
-pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Valid Name'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'valid@example.com'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'Short1'); }"
+scenario_c() {
+  pwcli open "$E2E_BASE_URL/create-user" --browser=chromium
+  pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Duplicate User'); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'AnotherPass123'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-SHORT_PASS_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
-if ! echo "$SHORT_PASS_DISABLED" | grep -qw 'true'; then
-  echo "[create-user] FAIL: button should be disabled with password < 8 chars" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-short-password-not-disabled.png"
-  pwcli close
-  exit 1
+  # AC8: Should stay on /create-user
+  DUP_PATH=$(pwcli eval "window.location.pathname")
+  if ! echo "$DUP_PATH" | grep -q '"/create-user"'; then
+    echo "[create-user] FAIL: AC8 - should stay on /create-user after duplicate email, got $DUP_PATH" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c-wrong-redirect.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  # AC8: Error message visible
+  pwcli_wait_for "!!document.querySelector('[data-testid=\"create-user-error-message\"]')" 'true' 5 "duplicate error visible"
+  DUP_ERROR=$(pwcli eval "document.querySelector('[data-testid=\"create-user-error-message\"]')?.textContent")
+  if echo "$DUP_ERROR" | grep -qw 'null\|undefined\|""'; then
+    echo "[create-user] FAIL: AC8 - error message not shown after duplicate email" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c-no-error-msg.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  # AC9: Form still editable (button not disabled)
+  BUTTON_AFTER_ERROR=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
+  if echo "$BUTTON_AFTER_ERROR" | grep -qw 'true'; then
+    echo "[create-user] FAIL: AC9 - submit button should not be disabled after error" >&2
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-duplicate-email-error.png"
+  pwcli close 2>/dev/null || true
+  return 0
+}
+
+echo "[create-user] Running Scenario C: Duplicate email rejection..."
+if scenario_c; then
+  echo "[create-user] Scenario C PASSED"
+else
+  echo "[create-user] Scenario C FAILED" >&2
+  FAILED=1
 fi
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-password-too-short.png"
 
-pwcli close
-echo "[create-user] PASS: all acceptance criteria verified"
+# ---------------------------------------------------------------------------
+# Scenario D: Name too short boundary (AC10)
+# ---------------------------------------------------------------------------
+
+scenario_d() {
+  pwcli open "$E2E_BASE_URL/create-user" --browser=chromium
+  pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'A'); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'valid@example.com'); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'SecurePass123'); }"
+  SHORT_NAME_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
+  if ! echo "$SHORT_NAME_DISABLED" | grep -qw 'true'; then
+    echo "[create-user] FAIL: AC10 - button should be disabled with name < 2 chars" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d-short-name.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-name-too-short.png"
+  pwcli close 2>/dev/null || true
+  return 0
+}
+
+echo "[create-user] Running Scenario D: Name too short boundary..."
+if scenario_d; then
+  echo "[create-user] Scenario D PASSED"
+else
+  echo "[create-user] Scenario D FAILED" >&2
+  FAILED=1
+fi
+
+# ---------------------------------------------------------------------------
+# Scenario E: Password too short boundary (AC11)
+# ---------------------------------------------------------------------------
+
+scenario_e() {
+  pwcli open "$E2E_BASE_URL/create-user" --browser=chromium
+  pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Valid Name'); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"email\"]', 'valid@example.com'); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'Short1'); }"
+  SHORT_PASS_DISABLED=$(pwcli eval "document.querySelector('[data-testid=\"create-user-submit-button\"]')?.disabled")
+  if ! echo "$SHORT_PASS_DISABLED" | grep -qw 'true'; then
+    echo "[create-user] FAIL: AC11 - button should be disabled with password < 8 chars" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-e-short-pass.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-password-too-short.png"
+  pwcli close 2>/dev/null || true
+  return 0
+}
+
+echo "[create-user] Running Scenario E: Password too short boundary..."
+if scenario_e; then
+  echo "[create-user] Scenario E PASSED"
+else
+  echo "[create-user] Scenario E FAILED" >&2
+  FAILED=1
+fi
+
+# ---------------------------------------------------------------------------
+# Teardown
+# ---------------------------------------------------------------------------
+
+echo "[create-user] Teardown..."
+pwcli close 2>/dev/null || true
+
+[ "$FAILED" -eq 0 ]

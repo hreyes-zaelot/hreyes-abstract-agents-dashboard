@@ -7,81 +7,168 @@ set -euo pipefail
 source "$(dirname "$0")/_lib/playwright-wrapper.sh"
 SCENARIO_ARTIFACTS="${E2E_ARTIFACTS_DIR:-.artifacts/playwright-cli}/branch-commits"
 mkdir -p "$SCENARIO_ARTIFACTS"
+FAILED=0
 
-# Step 1: Register a unique user (self-contained — no dependency on seeded users)
-UNIQUE_EMAIL="branchcommits_$(date +%s)@example.com"
-pwcli open "$E2E_BASE_URL/create-user" --browser=chromium
-pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Branch Commits User'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
-pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
-pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+# ---------------------------------------------------------------------------
+# Scenario A: Setup — Register user and create spec
+# ---------------------------------------------------------------------------
 
-# Step 2: Handle first-time user space creation (SpaceGuard redirects new users to /create-space)
-AFTER_REG_PATH=$(pwcli eval "window.location.pathname")
-if echo "$AFTER_REG_PATH" | grep -q '"/create-space"'; then
-  pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'E2E Test Space'); }"
-  pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
-fi
+scenario_a() {
+  UNIQUE_EMAIL="branchcommits_$(date +%s)@example.com"
+  pwcli open "$E2E_BASE_URL/create-user" --browser=chromium
+  pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Branch Commits User'); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-# Step 3: Verify auto-login redirect to /specs
-REG_PATH=$(pwcli eval "window.location.pathname")
-if ! echo "$REG_PATH" | grep -q '"/specs"'; then
-  echo "[branch-commits] FAIL: expected redirect to /specs after registration, got $REG_PATH" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-registration.png"
-  pwcli close
+  AFTER_REG_PATH=$(pwcli eval "window.location.pathname")
+  if echo "$AFTER_REG_PATH" | grep -q '"/create-space"'; then
+    pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'E2E Test Space'); }"
+    pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+  fi
+
+  REG_PATH=$(pwcli eval "window.location.pathname")
+  if ! echo "$REG_PATH" | grep -q '"/specs"'; then
+    echo "[branch-commits] FAIL: A - expected /specs after registration, got $REG_PATH" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-registration.png"
+    return 1
+  fi
+
+  pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'Branch Commits E2E Spec'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"markdown-editor-content\"]'); }"
+  pwcli run-code "async page => { await page.keyboard.type('Spec for branch commits E2E test.'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); await page.waitForSelector('[data-testid=\"spec-card\"]', { timeout: 10000 }); }"
+  pwcli snapshot --filename="$SCENARIO_ARTIFACTS/specs-list.yaml"
+  return 0
+}
+
+echo "[branch-commits] Running Scenario A: Setup..."
+if scenario_a; then
+  echo "[branch-commits] Scenario A PASSED"
+else
+  echo "[branch-commits] Scenario A FAILED — cannot continue" >&2
+  pwcli close 2>/dev/null || true
   exit 1
 fi
 
-# Step 3: Create a spec so the list is non-empty
-pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
-pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'Branch Commits E2E Spec'); }"
-pwcli run-code "async page => { await page.click('[data-testid=\"markdown-editor-content\"]'); }"
-pwcli run-code "async page => { await page.keyboard.type('Spec for branch commits E2E test.'); }"
-pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); await page.waitForSelector('[data-testid=\"spec-card\"]', { timeout: 10000 }); }"
+# ---------------------------------------------------------------------------
+# Scenario B: Detail panel structure (AC7, AC9)
+# ---------------------------------------------------------------------------
 
-# Step 4: Take specs list snapshot
-pwcli snapshot --filename="$SCENARIO_ARTIFACTS/specs-list.yaml"
+scenario_b() {
+  # AC9: SpecDetailPanel (side-panel) NOT visible before clicking any spec
+  ABSENT_PANEL=$(pwcli eval "!!document.querySelector('[data-testid=side-panel]')")
+  if echo "$ABSENT_PANEL" | grep -qw 'true'; then
+    echo "[branch-commits] FAIL: AC9 - side-panel visible before clicking spec card" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-ac9.png"
+    return 1
+  fi
 
-# Step 5: Click spec card ID link to open detail panel
-pwcli run-code "async page => { await page.click('[data-testid=\"spec-card-id\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { timeout: 5000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"spec-card-id\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { timeout: 5000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-# Step 6: Take spec detail screenshot
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/spec-detail-panel.png"
+  # Wait for spec detail loading to complete
+  pwcli_wait_for "!document.querySelector('[data-testid=spec-detail-loading]')" 'true' 10 "spec detail loaded"
 
-# Step 7: Assert spec-detail-panel is present
-HAS_PANEL=$(pwcli eval "!!document.querySelector('[data-testid=spec-detail-panel]')")
-if ! echo "$HAS_PANEL" | grep -qw 'true'; then
-  echo "[branch-commits] FAIL: spec-detail-panel not found" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-no-panel.png"
-  pwcli close
-  exit 1
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/spec-detail-panel.png"
+
+  # AC7: spec-detail-panel present
+  HAS_PANEL=$(pwcli eval "!!document.querySelector('[data-testid=spec-detail-panel]')")
+  if ! echo "$HAS_PANEL" | grep -qw 'true'; then
+    echo "[branch-commits] FAIL: AC7 - spec-detail-panel not found" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-ac7-panel.png"
+    return 1
+  fi
+
+  # AC7: spec-detail-header visible
+  HAS_HEADER=$(pwcli eval "!!document.querySelector('[data-testid=spec-detail-header]')")
+  if ! echo "$HAS_HEADER" | grep -qw 'true'; then
+    echo "[branch-commits] FAIL: AC7 - spec-detail-header not found" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-ac7-header.png"
+    return 1
+  fi
+
+  # AC7: spec-detail-content visible
+  HAS_CONTENT=$(pwcli eval "!!document.querySelector('[data-testid=spec-detail-content]')")
+  if ! echo "$HAS_CONTENT" | grep -qw 'true'; then
+    echo "[branch-commits] FAIL: AC7 - spec-detail-content not found" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-ac7-content.png"
+    return 1
+  fi
+  return 0
+}
+
+echo "[branch-commits] Running Scenario B: Detail panel structure..."
+if scenario_b; then
+  echo "[branch-commits] Scenario B PASSED"
+else
+  echo "[branch-commits] Scenario B FAILED" >&2
+  FAILED=1
 fi
-echo "[branch-commits] PASS: spec-detail-panel visible"
 
-# Step 8: Assert AC6 — spec with no branch_name shows empty state text
-HAS_NO_BRANCH_MSG=$(pwcli eval "document.body.textContent.includes('No branch is associated with this spec')")
-if ! echo "$HAS_NO_BRANCH_MSG" | grep -qw 'true'; then
-  echo "[branch-commits] FAIL: AC6 — expected 'No branch is associated with this spec' message" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac6.png"
-  pwcli close
-  exit 1
+# ---------------------------------------------------------------------------
+# Scenario C: No branch fallback (AC6, AC8)
+# ---------------------------------------------------------------------------
+
+scenario_c() {
+  # AC6: "No branch is associated with this spec." text visible
+  HAS_NO_BRANCH_MSG=$(pwcli eval "document.body.textContent.includes('No branch is associated with this spec')")
+  if ! echo "$HAS_NO_BRANCH_MSG" | grep -qw 'true'; then
+    echo "[branch-commits] FAIL: AC6 - expected 'No branch is associated with this spec.' message" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c-ac6.png"
+    return 1
+  fi
+
+  # AC8: branch-commits-section NOT present
+  HAS_BRANCH_SECTION=$(pwcli eval "!!document.querySelector('[data-testid=branch-commits-section]')")
+  if ! echo "$HAS_BRANCH_SECTION" | grep -qw 'false'; then
+    echo "[branch-commits] FAIL: AC8 - branch-commits-section should not be present for spec with no branch_name" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c-ac8.png"
+    return 1
+  fi
+  pwcli snapshot --filename="$SCENARIO_ARTIFACTS/no-branch-fallback.yaml"
+  return 0
+}
+
+echo "[branch-commits] Running Scenario C: No branch fallback..."
+if scenario_c; then
+  echo "[branch-commits] Scenario C PASSED"
+else
+  echo "[branch-commits] Scenario C FAILED" >&2
+  FAILED=1
 fi
-echo "[branch-commits] AC6 PASS: no-branch empty state shown"
 
-# Step 9: Assert branch-commits-section NOT present (no branch_name on spec)
-HAS_BRANCH_SECTION=$(pwcli eval "!!document.querySelector('[data-testid=branch-commits-section]')")
-if ! echo "$HAS_BRANCH_SECTION" | grep -qw 'false'; then
-  echo "[branch-commits] FAIL: branch-commits-section should not be present when spec has no branch_name" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-unexpected-branch-section.png"
-  pwcli close
-  exit 1
+# ---------------------------------------------------------------------------
+# Scenario D: Panel close (AC10)
+# ---------------------------------------------------------------------------
+
+scenario_d() {
+  pwcli run-code "async page => { await page.click('[aria-label=\"Close panel\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 5000 }); }"
+
+  # AC10: side-panel no longer visible
+  PANEL_GONE=$(pwcli eval "!document.querySelector('[data-testid=side-panel]')")
+  if ! echo "$PANEL_GONE" | grep -qw 'true'; then
+    echo "[branch-commits] FAIL: AC10 - side-panel still visible after close" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d-ac10.png"
+    return 1
+  fi
+  pwcli snapshot --filename="$SCENARIO_ARTIFACTS/final-state.yaml"
+  return 0
+}
+
+echo "[branch-commits] Running Scenario D: Panel close..."
+if scenario_d; then
+  echo "[branch-commits] Scenario D PASSED"
+else
+  echo "[branch-commits] Scenario D FAILED" >&2
+  FAILED=1
 fi
-echo "[branch-commits] PASS: branch-commits-section absent for spec with no branch_name"
 
-# Step 10: Take final snapshot
-pwcli snapshot --filename="$SCENARIO_ARTIFACTS/final-state.yaml"
+# ---------------------------------------------------------------------------
+# Teardown
+# ---------------------------------------------------------------------------
 
-# Step 11: Close browser
-pwcli close
+echo "[branch-commits] Teardown..."
+pwcli close 2>/dev/null || true
 
-echo "[branch-commits] PASS: all acceptance criteria verified"
+[ "$FAILED" -eq 0 ]

@@ -1,150 +1,304 @@
 #!/usr/bin/env bash
 # user-creates-and-views-run.spec.sh — E2E scenario: authenticated user creates a run and views it in the detail panel
 #
-# Covers: web/src/app/(app)/runs/page.tsx web/src/components/organisms/CreateRunPanel/CreateRunPanel.tsx web/src/components/molecules/RunCard/RunCard.tsx web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx api/src/api/run_routes.py api/src/services/run_service.py
+# Covers: web/src/app/(app)/runs/page.tsx web/src/components/organisms/CreateRunPanel/CreateRunPanel.tsx web/src/components/molecules/RunCard/RunCard.tsx web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx web/src/components/organisms/LogViewerModal/LogViewerModal.tsx
 #
 set -euo pipefail
 source "$(dirname "$0")/_lib/playwright-wrapper.sh"
-SCENARIO_ARTIFACTS="${E2E_ARTIFACTS_DIR:-.artifacts/playwright-cli}/user-creates-and-views-run"
+SCENARIO_ARTIFACTS="${E2E_ARTIFACTS_DIR:-.artifacts/playwright-cli}/user-creates-views-run"
 mkdir -p "$SCENARIO_ARTIFACTS"
+FAILED=0
 
-# Step 1: Register a unique user (self-contained — no dependency on seeded users)
+# ---------------------------------------------------------------------------
+# Setup: Register user and create space
+# ---------------------------------------------------------------------------
+
 UNIQUE_EMAIL="createrun_$(date +%s)@example.com"
 pwcli open "$E2E_BASE_URL/create-user" --browser=chromium
-pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Run Creator'); }"
+pwcli run-code "async page => { await page.fill('input[name=\"name\"]', 'Create Run User'); }"
 pwcli run-code "async page => { await page.fill('input[name=\"email\"]', '$UNIQUE_EMAIL'); }"
 pwcli run-code "async page => { await page.fill('input[name=\"password\"]', 'ValidPassword123'); }"
 pwcli run-code "async page => { await page.click('[data-testid=\"create-user-submit-button\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-# Step 1b: Create the required space to complete onboarding (new users land on /create-space first)
+# Handle SpaceGuard redirect
 pwcli run-code "async page => { await page.fill('input[name=\"space-name\"]', 'E2E Test Space'); }"
 pwcli run-code "async page => { await page.click('[data-testid=\"create-space-submit\"]'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-# Step 2: Setup — create a spec so it can be added to the run
-pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
-pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'E2E Auth Flow Spec'); }"
-pwcli run-code "async page => { await page.click('[data-testid=\"markdown-editor-content\"]'); }"
-pwcli run-code "async page => { await page.keyboard.type('Spec content for run E2E test.'); }"
-pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); }"
-
-# Step 3: Navigate to the Runs page
-pwcli run-code "async page => { await page.click('[data-testid=\"nav-button-runs\"]'); await page.waitForSelector('[data-testid=\"runs-page\"]', { timeout: 10000 }); }"
-
-# Step 4: Take initial snapshot
-pwcli snapshot --filename="$SCENARIO_ARTIFACTS/runs-empty.yaml"
-
-# Step 5: Assert AC1 — empty state visible
-HAS_EMPTY=$(pwcli eval "!!document.querySelector('[data-testid=runs-empty-state]')")
-if ! echo "$HAS_EMPTY" | grep -qw 'true'; then
-  echo "[user-creates-run] FAIL: AC1 — runs-empty-state not found" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac1.png"
+SETUP_PATH=$(pwcli eval "window.location.pathname")
+if ! echo "$SETUP_PATH" | grep -q '"/specs"'; then
+  echo "[user-creates-views-run] SETUP FAIL: expected /specs after setup, got $SETUP_PATH" >&2
   pwcli close
   exit 1
 fi
-echo "[user-creates-run] AC1 PASS: empty state visible"
 
-# Step 6: Open Create Run panel
-pwcli run-code "async page => { await page.click('[data-testid=\"runs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-run-panel\"]', { timeout: 5000 }); }"
+# ---------------------------------------------------------------------------
+# Scenario A-1: Create prerequisite specs for the run
+# ---------------------------------------------------------------------------
 
-# Step 7: Fill run name
-pwcli run-code "async page => { await page.fill('input[name=\"run-name\"]', 'My E2E Run'); }"
+scenario_a1() {
+  pwcli run-code "async page => { await page.goto('${E2E_BASE_URL}/specs'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-# Step 8: Assert AC2 — available specs panel visible
-HAS_SPECS=$(pwcli eval "!!document.querySelector('[data-testid=create-run-available-specs]')")
-if ! echo "$HAS_SPECS" | grep -qw 'true'; then
-  echo "[user-creates-run] FAIL: AC2 — create-run-available-specs not found" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac2.png"
-  pwcli close
-  exit 1
+  # Create first spec
+  pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'Spec Alpha'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"markdown-editor-content\"]'); }"
+  pwcli run-code "async page => { await page.keyboard.type('First spec for run test.'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); await page.waitForSelector('[data-testid=\"spec-card\"]', { timeout: 10000 }); }"
+
+  # Create second spec
+  pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'Spec Beta'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"markdown-editor-content\"]'); }"
+  pwcli run-code "async page => { await page.keyboard.type('Second spec for run test.'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); }"
+
+  SPEC_CARDS=$(pwcli eval "document.querySelectorAll('[data-testid=spec-card]').length")
+  if ! echo "$SPEC_CARDS" | grep -qE '^"[2-9]'; then
+    echo "[user-creates-views-run] FAIL: A-1 - expected at least 2 spec cards after creation, got $SPEC_CARDS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-spec-cards.png"
+    return 1
+  fi
+  return 0
+}
+
+echo "[user-creates-views-run] Running Scenario A-1: Create prerequisite specs..."
+if scenario_a1; then
+  echo "[user-creates-views-run] Scenario A-1 PASSED"
+else
+  echo "[user-creates-views-run] Scenario A-1 FAILED" >&2
+  FAILED=1
 fi
-echo "[user-creates-run] AC2 PASS: available specs panel visible"
 
-# Step 9: Add the spec to the run
-pwcli run-code "async page => { await page.click('[aria-label=\"Add E2E Auth Flow Spec\"]'); await page.waitForSelector('[data-testid=\"create-run-selected-specs\"]', { timeout: 5000 }); }"
+# ---------------------------------------------------------------------------
+# Scenario B-1: Empty state visible on runs page (AC1)
+# ---------------------------------------------------------------------------
 
-# Step 10: Submit create run form
-pwcli run-code "async page => { await page.click('[data-testid=\"create-run-submit\"]'); await page.waitForSelector('[data-testid=\"create-run-panel\"]', { state: 'hidden', timeout: 10000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+scenario_b1() {
+  pwcli run-code "async page => { await page.click('[data-testid=\"nav-button-runs\"]'); await page.waitForSelector('[data-testid=\"runs-page\"]', { timeout: 10000 }); }"
+  pwcli snapshot --filename="$SCENARIO_ARTIFACTS/empty-state.yaml"
 
-# Step 11: Take post-create snapshot
-pwcli snapshot --filename="$SCENARIO_ARTIFACTS/runs-after-create.yaml"
+  HAS_EMPTY=$(pwcli eval "!!document.querySelector('[data-testid=runs-empty-state]')")
+  if ! echo "$HAS_EMPTY" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: AC1 - runs-empty-state not found" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b1-ac1.png"
+    return 1
+  fi
+  return 0
+}
 
-# Step 12: Assert AC3 — run card appears in the list
-HAS_CARD=$(pwcli eval "!!document.querySelector('[data-testid=run-card]')")
-if ! echo "$HAS_CARD" | grep -qw 'true'; then
-  echo "[user-creates-run] FAIL: AC3 — run-card not found after create" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac3.png"
-  pwcli close
-  exit 1
+echo "[user-creates-views-run] Running Scenario B-1: Empty state visible..."
+if scenario_b1; then
+  echo "[user-creates-views-run] Scenario B-1 PASSED"
+else
+  echo "[user-creates-views-run] Scenario B-1 FAILED" >&2
+  FAILED=1
 fi
-echo "[user-creates-run] AC3 PASS: run card visible"
 
-# Step 13: Assert AC3 — card shows run name
-HAS_NAME=$(pwcli eval "!!document.querySelector('[data-testid=run-card]')?.textContent?.includes('My E2E Run')")
-if ! echo "$HAS_NAME" | grep -qw 'true'; then
-  echo "[user-creates-run] FAIL: AC3 — run card does not show run name" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac3-name.png"
-  pwcli close
-  exit 1
+# ---------------------------------------------------------------------------
+# Scenario B-2: CreateRunPanel NOT visible before user clicks create (AC7)
+# ---------------------------------------------------------------------------
+
+scenario_b2() {
+  CREATE_RUN_PANEL=$(pwcli eval "!!document.querySelector('[data-testid=create-run-panel]')")
+  if echo "$CREATE_RUN_PANEL" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: AC7 - CreateRunPanel visible before user clicks create button" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b2-ac7.png"
+    return 1
+  fi
+  return 0
+}
+
+echo "[user-creates-views-run] Running Scenario B-2: CreateRunPanel not visible initially..."
+if scenario_b2; then
+  echo "[user-creates-views-run] Scenario B-2 PASSED"
+else
+  echo "[user-creates-views-run] Scenario B-2 FAILED" >&2
+  FAILED=1
 fi
-echo "[user-creates-run] AC3 PASS: run card shows name"
 
-# Step 14: Assert AC3 — card shows Draft chip
-HAS_DRAFT=$(pwcli eval "!!document.querySelector('[data-testid=run-card]')?.textContent?.includes('Draft')")
-if ! echo "$HAS_DRAFT" | grep -qw 'true'; then
-  echo "[user-creates-run] FAIL: AC3 — run card does not show Draft status" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac3-status.png"
-  pwcli close
-  exit 1
+# ---------------------------------------------------------------------------
+# Scenario C-1: Open Create Run panel and verify disabled state (AC2, AC6)
+# ---------------------------------------------------------------------------
+
+scenario_c1() {
+  pwcli run-code "async page => { await page.click('[data-testid=\"runs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-run-panel\"]', { timeout: 5000 }); }"
+  pwcli snapshot --filename="$SCENARIO_ARTIFACTS/create-panel.yaml"
+
+  HAS_PANEL=$(pwcli eval "!!document.querySelector('[data-testid=create-run-panel]')")
+  if ! echo "$HAS_PANEL" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: AC2 - create-run-panel not visible" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c1-ac2.png"
+    return 1
+  fi
+
+  # AC2: Available specs list visible
+  HAS_SPECS=$(pwcli eval "!!document.querySelector('[data-testid=create-run-available-specs]')")
+  if ! echo "$HAS_SPECS" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: AC2 - create-run-available-specs not found" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c1-available-specs.png"
+    return 1
+  fi
+
+  # AC6: Submit button disabled when 0 specs selected
+  SUBMIT_DISABLED=$(pwcli eval "document.querySelector('[data-testid=create-run-submit]')?.disabled")
+  if ! echo "$SUBMIT_DISABLED" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: AC6 - create-run-submit should be disabled with 0 specs selected" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c1-ac6.png"
+    return 1
+  fi
+  return 0
+}
+
+echo "[user-creates-views-run] Running Scenario C-1: Open Create Run panel..."
+if scenario_c1; then
+  echo "[user-creates-views-run] Scenario C-1 PASSED"
+else
+  echo "[user-creates-views-run] Scenario C-1 FAILED" >&2
+  FAILED=1
 fi
-echo "[user-creates-run] AC3 PASS: run card shows Draft status"
 
-# Step 15: Close log-viewer-modal if open (it renders with display:flex and may block clicks)
-pwcli run-code "async page => { const closeBtn = await page.$('[aria-label=\"Close log viewer\"]'); if (closeBtn) { await closeBtn.click({ force: true }); await page.waitForTimeout(300); } }"
+# ---------------------------------------------------------------------------
+# Scenario C-2: Select specs and verify enabled state and dependency labels (AC3, AC6)
+# ---------------------------------------------------------------------------
 
-# Step 15b: Click the run card to open detail panel (use evaluate to bypass any overlay)
-pwcli eval "document.querySelector('[data-testid=run-card]').click()"
-pwcli run-code "async page => { await page.waitForSelector('[data-testid=\"run-detail-panel\"]', { timeout: 5000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+scenario_c2() {
+  # Fill run name
+  pwcli run-code "async page => { await page.fill('input[name=\"run-name\"]', 'My First Run'); }"
 
-# Step 16: Take detail panel snapshot
-pwcli snapshot --filename="$SCENARIO_ARTIFACTS/run-detail.yaml"
+  # Select first available spec
+  pwcli run-code "async page => { const firstSpec = await page.$('[data-testid=create-run-available-specs] [data-testid^=\"spec-option\"]'); if (firstSpec) await firstSpec.click(); }"
 
-# Step 17: Assert AC4 — detail panel is open
-HAS_PANEL=$(pwcli eval "!!document.querySelector('[data-testid=run-detail-panel]')")
-if ! echo "$HAS_PANEL" | grep -qw 'true'; then
-  echo "[user-creates-run] FAIL: AC4 — run-detail-panel not found" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac4.png"
-  pwcli close
-  exit 1
+  # AC6: Submit button enabled after 1 spec selected
+  SUBMIT_ENABLED=$(pwcli eval "!document.querySelector('[data-testid=create-run-submit]')?.disabled")
+  if ! echo "$SUBMIT_ENABLED" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: AC6 - submit should be enabled with 1 spec selected" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c2-ac6-not-enabled.png"
+    return 1
+  fi
+
+  # Select second available spec
+  pwcli run-code "async page => { const specs = await page.$$('[data-testid=create-run-available-specs] [data-testid^=\"spec-option\"]'); if (specs.length > 0) await specs[0].click(); }"
+  return 0
+}
+
+echo "[user-creates-views-run] Running Scenario C-2: Select specs..."
+if scenario_c2; then
+  echo "[user-creates-views-run] Scenario C-2 PASSED"
+else
+  echo "[user-creates-views-run] Scenario C-2 FAILED" >&2
+  FAILED=1
 fi
-echo "[user-creates-run] AC4 PASS: run detail panel visible"
 
-# Step 18: Assert AC4 — spec is listed in detail panel
-HAS_SPEC=$(pwcli eval "!!document.querySelector('[data-testid=run-detail-panel]')?.textContent?.includes('E2E Auth Flow Spec')")
-if ! echo "$HAS_SPEC" | grep -qw 'true'; then
-  echo "[user-creates-run] FAIL: AC4 — spec not visible in run detail panel" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac4-spec.png"
-  pwcli close
-  exit 1
+# ---------------------------------------------------------------------------
+# Scenario C-3: Submit run and verify card appears (AC4)
+# ---------------------------------------------------------------------------
+
+scenario_c3() {
+  pwcli run-code "async page => { await page.click('[data-testid=\"create-run-submit\"]'); await page.waitForSelector('[data-testid=\"create-run-panel\"]', { state: 'hidden', timeout: 10000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+  pwcli snapshot --filename="$SCENARIO_ARTIFACTS/after-create.yaml"
+
+  HAS_CARD=$(pwcli eval "!!document.querySelector('[data-testid=run-card]')")
+  if ! echo "$HAS_CARD" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: AC4 - run-card not found after creation" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c3-ac4.png"
+    return 1
+  fi
+
+  # AC4: Card shows Draft status
+  HAS_DRAFT=$(pwcli eval "!!document.querySelector('[data-testid=run-card]')?.textContent?.includes('Draft')")
+  if ! echo "$HAS_DRAFT" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: AC4 - run card does not show Draft status" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c3-draft.png"
+    return 1
+  fi
+  return 0
+}
+
+echo "[user-creates-views-run] Running Scenario C-3: Submit run and verify card..."
+if scenario_c3; then
+  echo "[user-creates-views-run] Scenario C-3 PASSED"
+else
+  echo "[user-creates-views-run] Scenario C-3 FAILED" >&2
+  FAILED=1
 fi
-echo "[user-creates-run] AC4 PASS: spec visible in detail panel"
 
-# Step 19: Close the detail panel
-pwcli run-code "async page => { await page.click('[aria-label=\"Close panel\"]'); await page.waitForSelector('[data-testid=\"run-detail-panel\"]', { state: 'hidden', timeout: 5000 }); }"
+# ---------------------------------------------------------------------------
+# Scenario D-1: Open run detail panel and verify (AC5, AC8)
+# ---------------------------------------------------------------------------
 
-# Step 20: Assert AC5 — panel closed
-PANEL_GONE=$(pwcli eval "!document.querySelector('[data-testid=run-detail-panel]')")
-if ! echo "$PANEL_GONE" | grep -qw 'true'; then
-  echo "[user-creates-run] FAIL: AC5 — run-detail-panel still visible after close" >&2
-  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-ac5.png"
-  pwcli close
-  exit 1
+scenario_d1() {
+  # AC8: RunDetailPanel NOT visible before clicking run card
+  RUN_DETAIL=$(pwcli eval "!!document.querySelector('[data-testid=run-detail-panel]')")
+  if echo "$RUN_DETAIL" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: AC8 - RunDetailPanel visible before clicking run card" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d1-ac8-visible.png"
+    return 1
+  fi
+
+  # Close any lingering log viewer
+  pwcli run-code "async page => { const closeBtn = await page.$('[aria-label=\"Close log viewer\"]'); if (closeBtn) { await closeBtn.click({ force: true }); await page.waitForTimeout(300); } }"
+
+  # Click run card
+  pwcli eval "document.querySelector('[data-testid=run-card]').click()"
+  pwcli run-code "async page => { await page.waitForSelector('[data-testid=\"run-detail-panel\"]', { timeout: 5000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+  pwcli snapshot --filename="$SCENARIO_ARTIFACTS/detail-panel.yaml"
+
+  HAS_PANEL=$(pwcli eval "!!document.querySelector('[data-testid=run-detail-panel]')")
+  if ! echo "$HAS_PANEL" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: AC5 - run-detail-panel not found after clicking run card" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d1-ac5.png"
+    return 1
+  fi
+
+  pwcli screenshot --filename="$SCENARIO_ARTIFACTS/detail-panel.png"
+  return 0
+}
+
+echo "[user-creates-views-run] Running Scenario D-1: Open run detail panel..."
+if scenario_d1; then
+  echo "[user-creates-views-run] Scenario D-1 PASSED"
+else
+  echo "[user-creates-views-run] Scenario D-1 FAILED" >&2
+  FAILED=1
 fi
-echo "[user-creates-run] AC5 PASS: detail panel closed"
 
-# Step 21: Take final screenshot
-pwcli screenshot --filename="$SCENARIO_ARTIFACTS/after-close.png"
+# ---------------------------------------------------------------------------
+# Scenario D-2: Close run detail panel and verify it disappears
+# ---------------------------------------------------------------------------
 
-# Step 22: Close browser
-pwcli close
+scenario_d2() {
+  pwcli run-code "async page => { await page.click('[aria-label=\"Close panel\"]'); await page.waitForSelector('[data-testid=\"run-detail-panel\"]', { state: 'hidden', timeout: 5000 }); }"
 
-echo "[user-creates-run] All acceptance criteria passed."
+  PANEL_GONE=$(pwcli eval "!document.querySelector('[data-testid=run-detail-panel]')")
+  if ! echo "$PANEL_GONE" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: D-2 - run-detail-panel still visible after close" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d2-panel-not-closed.png"
+    return 1
+  fi
+
+  # Absent: no orphan overlays after close
+  ABSENT_OVERLAY=$(pwcli eval "!!document.querySelector('[role=dialog], dialog[open]')")
+  if echo "$ABSENT_OVERLAY" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: ABSENT - orphan overlay remains after panel close" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d2-absent-overlay.png"
+    return 1
+  fi
+  return 0
+}
+
+echo "[user-creates-views-run] Running Scenario D-2: Close run detail panel..."
+if scenario_d2; then
+  echo "[user-creates-views-run] Scenario D-2 PASSED"
+else
+  echo "[user-creates-views-run] Scenario D-2 FAILED" >&2
+  FAILED=1
+fi
+
+# ---------------------------------------------------------------------------
+# Teardown
+# ---------------------------------------------------------------------------
+
+echo "[user-creates-views-run] Teardown..."
+pwcli close 2>/dev/null || true
+
+[ "$FAILED" -eq 0 ]

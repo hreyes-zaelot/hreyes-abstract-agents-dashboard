@@ -112,7 +112,9 @@ export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
 
         {/* Available specs */}
         <div>
-          <div style={{ color: 'var(--color-neutral-700)', marginBottom: '8px' }}>
+          <div
+            style={{ color: 'var(--color-neutral-700)', marginBottom: '8px' }}
+          >
             <Body weight="medium">Specs</Body>
           </div>
           <div
@@ -170,7 +172,9 @@ export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
         {/* Selected specs */}
         {selectedSpecs.length > 0 && (
           <div>
-            <div style={{ color: 'var(--color-neutral-700)', marginBottom: '8px' }}>
+            <div
+              style={{ color: 'var(--color-neutral-700)', marginBottom: '8px' }}
+            >
               <Body weight="medium">Selected Specs (Execution Order)</Body>
             </div>
             <ol

@@ -242,7 +242,12 @@ export const RunDetailPanel = ({
 
             {/* Specs section */}
             <div>
-              <div style={{ color: 'var(--color-neutral-700)', marginBottom: '8px' }}>
+              <div
+                style={{
+                  color: 'var(--color-neutral-700)',
+                  marginBottom: '8px',
+                }}
+              >
                 <Body weight="medium">Specs</Body>
               </div>
 
@@ -323,7 +328,12 @@ export const RunDetailPanel = ({
                   {/* Add Specs section */}
                   {availableForEdit.length > 0 && (
                     <div style={{ marginTop: '12px' }}>
-                      <div style={{ color: 'var(--color-neutral-600)', marginBottom: '8px' }}>
+                      <div
+                        style={{
+                          color: 'var(--color-neutral-600)',
+                          marginBottom: '8px',
+                        }}
+                      >
                         <Body weight="medium">Add Specs</Body>
                       </div>
                       <div
