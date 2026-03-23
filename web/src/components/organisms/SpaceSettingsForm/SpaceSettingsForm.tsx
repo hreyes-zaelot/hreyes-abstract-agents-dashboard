@@ -32,31 +32,28 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
     }
   }, [space]);
 
-  const {
-    mutate: updateSpace,
-    isPending,
-    isSuccess: saveSuccess,
-    reset: resetSave,
-  } = useUpdateSpace();
-
-  useEffect(() => {
-    if (saveSuccess) {
-      const t = setTimeout(() => resetSave(), 3000);
-      return () => clearTimeout(t);
-    }
-  }, [saveSuccess, resetSave]);
+  const { mutate: updateSpace, isPending } = useUpdateSpace();
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const handleSave = () => {
     if (!space) return;
-    updateSpace({
-      id: space.id,
-      body: {
-        name: name || undefined,
-        solution_directory: solutionDir || null,
-        pipeline_entry_point: pipelineEntry || null,
-        environment_activation_command: envCommand || undefined,
+    updateSpace(
+      {
+        id: space.id,
+        body: {
+          name: name || undefined,
+          solution_directory: solutionDir || null,
+          pipeline_entry_point: pipelineEntry || null,
+          environment_activation_command: envCommand || undefined,
+        },
       },
-    });
+      {
+        onSuccess: () => {
+          setShowSuccess(true);
+          setTimeout(() => setShowSuccess(false), 3000);
+        },
+      }
+    );
   };
 
   if (!space) {
@@ -159,7 +156,7 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
         >
           Save
         </Button>
-        {saveSuccess && (
+        {showSuccess && (
           <Body className="text-success-500 text-caption">
             Settings saved
           </Body>
