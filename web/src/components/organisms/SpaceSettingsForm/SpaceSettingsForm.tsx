@@ -83,7 +83,6 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
         name="space-name"
         value={name}
         onChange={e => setName(e.target.value)}
-        data-testid="space-name-input"
       />
 
       <div
@@ -99,9 +98,8 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
           value={solutionDir}
           onChange={e => setSolutionDir(e.target.value)}
           placeholder="/home/user/projects/my-app"
-          data-testid="solution-dir-input"
         />
-        <Body className="[color:var(--color-neutral-400)] [font-size:var(--font-size-caption)]">
+        <Body className="text-neutral-400 text-caption">
           The filesystem path to the target project. The architect pipeline runs
           against this directory.
         </Body>
@@ -120,9 +118,8 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
           value={pipelineEntry}
           onChange={e => setPipelineEntry(e.target.value)}
           placeholder="/home/user/abstract-agents"
-          data-testid="pipeline-entry-input"
         />
-        <Body className="[color:var(--color-neutral-400)] [font-size:var(--font-size-caption)]">
+        <Body className="text-neutral-400 text-caption">
           Absolute path to the architect main.py file (e.g.
           /home/user/abstract-agents).
         </Body>
@@ -140,9 +137,8 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
           name="env-activation-command"
           value={envCommand}
           onChange={e => setEnvCommand(e.target.value)}
-          data-testid="env-command-input"
         />
-        <Body className="[color:var(--color-neutral-400)] [font-size:var(--font-size-caption)]">
+        <Body className="text-neutral-400 text-caption">
           Shell command to activate the Python environment before running the
           pipeline. Executed in the same directory as the pipeline entry point.
         </Body>
@@ -164,7 +160,7 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
           Save
         </Button>
         {saveSuccess && (
-          <Body className="[color:var(--color-success-500)] [font-size:var(--font-size-caption)]">
+          <Body className="text-success-500 text-caption">
             Settings saved
           </Body>
         )}
