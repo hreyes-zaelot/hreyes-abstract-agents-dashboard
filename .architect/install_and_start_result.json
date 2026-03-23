@@ -5,16 +5,11 @@
       "installed": true,
       "smoke_ok": true
     },
-    "terraform": {
-      "installed": false,
-      "smoke_ok": false,
-      "note": "No install_command or dev_command \u2014 skipped"
-    },
     "web": {
       "installed": true,
       "smoke_ok": true
     }
   },
-  "summary": "All projects installed and smoke-tested successfully. Fixed Alembic migration dual-head issue by linearizing the chain (a1b2c3d4e5f6 now revises 802b3947e431; 68cd675ca22d now revises b3c4d5e6f7a8) and stamped DB version to current head 6acdf9813027.",
+  "summary": "All projects installed and smoke-tested successfully",
   "next_step": "e2e_test_and_fix"
 }
