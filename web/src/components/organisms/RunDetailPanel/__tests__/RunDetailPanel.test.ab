@@ -56,9 +56,30 @@ Unit tests for the RunDetailPanel component.
   - When: Panel renders
   - Then: Specs show completed/active/pending indicators appropriately
 
+- Test: Does not crash when run data is null
+  - Given: Panel is opened with runId="123" but useRun returns data=null
+  - When: The DOM is inspected
+  - Then: No runtime error, panel shows loading or empty state gracefully
+
+- Test: Handles empty specs array without crashing
+  - Given: Run data is loaded with specs=[] (empty array)
+  - When: Panel renders the specs section
+  - Then: No crash, specs section shows empty or no items
+
+- Test: Handles pending/error query states
+  - Given: useRun returns isLoading=true or error state
+  - When: Panel renders
+  - Then: No crash, loading or error state is displayed
+
+- Test: Edit mode with null run does not crash
+  - Given: runId="123" but useRun returns data=null, user triggers edit mode
+  - When: Edit mode logic executes
+  - Then: No runtime error, edit state handles null run gracefully
+
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - Mock useRun, useRunProgress, useAvailableSpecs, useUpdateRun hooks
 - Follow SpecDetailPanel.test.ab pattern
+- Include defensive access scenarios to verify no crashes with null/undefined data

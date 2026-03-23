@@ -24,6 +24,12 @@ useUpdateSpace mutation to persist changes.
 - data-testid="space-settings-form"
 - Uses controlled form state with useState per field, initialized from space prop
 
+### Defensive Data Access
+- The space prop may be null or undefined during hydration or when no space is selected
+- Form field initialization must use defensive fallbacks: space?.name ?? '', space?.solution_directory ?? '', space?.pipeline_entry_point ?? '', space?.environment_activation_command ?? 'source venv/bin/activate'
+- Mutation isPending state must be checked before accessing any mutation results
+- The space?.id must be null-checked before passing to the update mutation
+
 ### Form Fields (use InputField molecule for each)
 1. **Space Name** — text input, required, bound to space.name
    - Label: "Space Name"

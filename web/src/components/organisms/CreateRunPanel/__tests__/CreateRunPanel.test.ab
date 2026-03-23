@@ -51,6 +51,21 @@ Unit tests for the CreateRunPanel component.
   - When: User clicks Create
   - Then: useCreateRun is called with { name, spec_ids: [id1, id2] }
 
+- Test: Renders without crashing when useAvailableSpecs returns empty array
+  - Given: useAvailableSpecs returns empty data
+  - When: Panel is opened
+  - Then: Available specs section is empty, no error thrown
+
+- Test: Renders without crashing when useAvailableSpecs returns undefined data
+  - Given: useAvailableSpecs data is undefined (query still loading)
+  - When: Panel is opened
+  - Then: Component renders safely with empty specs list
+
+- Test: Handles pending mutation state gracefully
+  - Given: useCreateRun isPending = true
+  - When: DOM is inspected
+  - Then: Create button is disabled and shows loading state, no error thrown
+
 ## Test Framework
 Vitest + React Testing Library
 

@@ -10,7 +10,7 @@ A reusable modal confirmation dialog molecule. Displays a centered dialog box ov
 - Named export: `ConfirmDialogProps` (TypeScript interface)
 
 ### Props
-  - open: boolean — controls dialog visibility
+  - isOpen: boolean — controls dialog visibility
   - onConfirm: () => void — called when confirm button is clicked
   - onCancel: () => void — called when cancel button or Escape key is pressed
   - title: string — dialog heading text
@@ -24,19 +24,25 @@ A reusable modal confirmation dialog molecule. Displays a centered dialog box ov
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
-- `data-testid="confirm-dialog"` on the native `<dialog>` element
-- Uses the native HTML `<dialog>` element — the component always renders the `<dialog>` in the DOM
-- Visibility is controlled via `dialog.showModal()` / `dialog.close()` methods, NOT via conditional rendering or CSS display toggle
-- Use a `useRef` to obtain the dialog element reference
-- Use a `useEffect` that watches the `open` prop: when `open` becomes true, call `dialogRef.current.showModal()`; when `open` becomes false, call `dialogRef.current.close()`
+- `data-testid="confirm-dialog"` on the outermost wrapper element (the backdrop)
+- Do NOT use the native `<dialog>` element. Use conditional rendering with a fixed-position backdrop and panel instead.
 
-### Native Dialog Backdrop
-- The native `<dialog>` element provides a `::backdrop` pseudo-element when opened via `showModal()`
-- Style the backdrop with semi-transparent dark overlay via CSS (the `::backdrop` pseudo-element)
+### Conditional Rendering and Lifecycle
+- If isOpen is false, return null — render nothing to the DOM
+- If isOpen is true, render the backdrop and dialog panel
+- Open/close state lives in the parent component and is passed via the isOpen prop
+- Prevent background scroll when open: use a useEffect that sets overflow hidden on the document body when isOpen is true and restores it on cleanup
+- Handle Escape key: use a useEffect that adds a keydown event listener on the document; when Escape is pressed, call onCancel to notify the parent
+- Both the scroll-lock effect and the keydown listener must clean up on unmount to prevent leaks
+- The onCancel callback must always be called to sync parent state, preventing orphan dialogs that remain visible after the parent expects them closed
+
+### Backdrop
+- Fixed-position overlay covering the full viewport
+- Semi-transparent dark background
 - Clicking the backdrop area does not close the dialog (only Cancel button or Escape key)
-- To prevent the native Escape key from closing the dialog without calling onCancel, listen for the `cancel` event on the dialog element and call `event.preventDefault()`, then call `onCancel()` instead
 
 ### Dialog Box
+- Centered on top of the backdrop
 - `--color-neutral-800` background
 - `--color-neutral-700` 1px border
 - `--radius-lg` border radius
@@ -50,14 +56,10 @@ A reusable modal confirmation dialog molecule. Displays a centered dialog box ov
   - Cancel button: use Button atom with secondary variant, label from cancelLabel prop
   - Confirm button: use Button atom with primary variant (default) or destructive styling (when variant is 'destructive'), label from confirmLabel prop
 
-### Keyboard Handling
-- The native `<dialog>` element handles Escape key via the `cancel` event
-- Intercept the `cancel` event to call `onCancel` (see above)
-
 ### Accessibility
-- The native `<dialog>` element with `showModal()` provides built-in modal semantics (role="dialog", aria-modal="true", focus trapping, inert background)
+- role="dialog" and aria-modal="true" on the dialog panel element
 - aria-labelledby pointing to the title element
 
 ## Examples
-- Open a destructive confirmation: pass open=true, variant='destructive', title="Delete Item", message="Are you sure?", confirmLabel="Delete"
-- Default confirmation: pass open=true, title="Confirm Action", message="Proceed?"
+- Open a destructive confirmation: pass isOpen=true, variant='destructive', title="Delete Item", message="Are you sure?", confirmLabel="Delete"
+- Default confirmation: pass isOpen=true, title="Confirm Action", message="Proceed?"

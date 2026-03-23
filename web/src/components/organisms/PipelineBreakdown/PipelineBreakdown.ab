@@ -1,0 +1,76 @@
+# File: web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab
+# Purpose: Pipeline breakdown organism showing pipeline steps, summary, and execution report for a spec
+# Dependencies: [web/src/hooks/queries/useSpecPipeline.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab]
+
+## Overview
+A data-fetching organism that displays the full pipeline breakdown for a spec. Fetches
+pipeline data via the useSpecPipeline hook and renders a summary row, a steps table showing
+each pipeline step with status/tokens/cost, and an execution report section. Handles loading,
+error, and empty states. Light theme. Client component.
+
+## Interface
+
+### Props
+  - specId: string | null — the spec whose pipeline to display; null means no pipeline shown
+
+### Named Exports
+  - PipelineBreakdown
+  - PipelineBreakdownProps (TypeScript interface)
+
+## Dependencies
+- web/src/hooks/queries/useSpecPipeline.ab — useSpecPipeline hook for fetching pipeline detail
+- web/src/components/atoms/Chip/Chip.ab — Chip for step status display
+- web/src/components/atoms/Typography/H2.ab — section headings
+- web/src/components/atoms/Typography/Body.ab — content text
+- web/src/components/atoms/Typography/Label.ab — metadata labels and values
+
+## Implementation Notes
+- Client component — 'use client' directive at top of file
+- Named arrow function export
+- data-testid="pipeline-breakdown"
+
+### Defensive Data Access
+- The useSpecPipeline hook result must be null-checked before accessing any fields
+- The pipeline steps array must use a fallback: (steps ?? []) when iterating
+- Summary row data must use defensive access for all fields with optional chaining and fallbacks
+- Each step's status uses step?.status ?? 'pending' as fallback
+- Each step's token count uses step?.inputTokens ?? null and step?.outputTokens ?? null
+- Each step's cost uses step?.cost ?? null
+- Error detail fields on failed steps must use optional chaining
+- The execution report section must handle null or missing report data gracefully — show a fallback message instead of crashing
+
+### Hook Ordering
+- All hooks (useSpecPipeline) must be called before any conditional return
+- useSpecPipeline(specId) — always called, enabled only when specId is truthy
+
+### Summary Row
+- data-testid="pipeline-breakdown-summary"
+- Displays aggregated pipeline metrics: total tokens, total cost, overall status
+- All summary fields accessed with optional chaining and fallbacks
+- If data is not yet available, show "Pending" placeholders
+
+### Steps Table
+- data-testid="pipeline-breakdown-steps"
+- Renders each pipeline step from the steps array (using ?? [] fallback)
+- Each step row shows: step name, status Chip, input tokens, output tokens, cost
+- The current step (isCurrentStep=true) is visually highlighted
+- Steps with status 'pending' show dashes or empty values for tokens and cost
+- Steps with status 'failed' show an error indicator with optional error detail
+
+### Execution Report Section
+- data-testid="pipeline-breakdown-report"
+- Displays the execution report if available from pipeline data
+- If report data is null or missing, shows a fallback message such as "No execution report available"
+- Report content fields accessed with optional chaining
+
+### Loading State
+- When useSpecPipeline isLoading is true, show skeleton placeholders
+- data-testid="pipeline-breakdown-loading"
+
+### Error State
+- When useSpecPipeline returns an error, show an error message with retry option
+- data-testid="pipeline-breakdown-error"
+
+### Empty/Fallback State
+- When specId is null or pipeline data is unavailable, show a muted fallback message
+- data-testid="pipeline-breakdown-empty"

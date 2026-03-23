@@ -49,9 +49,12 @@ Create a run that groups specs in a chosen order, and verify the run and its spe
 - AC8: RunDetailPanel is not visible before user clicks on a run card
 
 ## Implementation Notes
+- Script sources playwright-wrapper.sh for all browser interactions (pure bash, no TypeScript)
+- Use pwcli_wait_for for all dynamic assertions: panel open/close, list refresh after creation, element visibility checks
+- Scenario structure uses ordered functions with a FAILED flag; teardown always runs regardless of prior failures
+- Check browser console for errors (hydration warnings, runtime exceptions) as a standard verification step
 - Content editor must be focused before typing
-- Submit click: wait for side-panel hidden state, not just networkidle, to ensure panel closed
-- Use pwcli_wait_for for all async state transitions (panel open/close, list refresh after creation)
+- Submit click: wait for side-panel hidden state to ensure panel closed
 
 ## Preconditions
 Setup (before all scenarios):
@@ -111,16 +114,22 @@ Teardown (after all scenarios):
 1. Close the RunDetailPanel (click close or click outside)
 2. Use pwcli_wait_for to confirm RunDetailPanel is no longer visible
 3. Assert no orphan overlays remain on the page
+4. Assert no browser console errors at this checkpoint
+
+### Teardown
+1. Close the browser (always runs regardless of prior failures)
 
 ## Absent Elements
 - CreateRunPanel (SidePanel-based) must not be visible on initial page load before user clicks the create button
 - RunDetailPanel (SidePanel-based) must not be visible on initial page load before user clicks a run card
 - LogViewerModal must not be visible unless explicitly triggered by viewing logs
-- After closing panels or modals, they must be completely removed from the DOM
+- After closing panels or modals, they must be completely removed from the DOM — no orphan overlays or backdrops
 - No stale toast notifications should be visible after page load or after panel interactions
 - No loading spinners should remain after each page or panel finishes loading
 - No error banners should be visible under normal conditions
+- No browser console errors (hydration warnings, runtime exceptions) at any checkpoint
 - No dev/debug artifacts (console overlays, debug panels) should be visible
+- Play button should be disabled when space lacks required config fields
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/user-creates-views-run/ with explicit filenames.

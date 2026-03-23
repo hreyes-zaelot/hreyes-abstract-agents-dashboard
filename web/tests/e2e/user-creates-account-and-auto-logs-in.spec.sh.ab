@@ -55,10 +55,12 @@ Create an account and gain access to the application via auto-login
 
 ## Absent Elements
 - No SidePanel or ConfirmDialog overlays visible on create-user page load
+- No orphan modals visible after form submission or redirect
 - No stale toast notifications present during or after form submission
 - No loading spinner remains visible after form submission completes (success or error)
+- No loading spinner remains visible after redirect to /create-space or /specs completes
 - No error banners present on initial page load
-- No console error overlay or debug artifacts visible at any time
+- No browser console errors (hydration warnings, runtime exceptions) at any checkpoint — especially after auth store changes during auto-login and redirect
 
 ## Preconditions
 Setup (before all scenarios):
@@ -93,13 +95,15 @@ Teardown (after all scenarios):
 17. Click the Create Account button to submit the form
 18. Use pwcli_wait_for to wait until the URL pathname becomes /create-space (redirect after auto-login)
 19. Assert AC5: current URL pathname is /create-space
-20. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/create-user-redirect-to-create-space.png
-21. Assert AC6: auth token cookie (specrun-auth-token) is present
+20. Assert absent elements after redirect: no loading spinners, no error banners, no browser console errors (check for hydration warnings after auth store change)
+21. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/create-user-redirect-to-create-space.png
+22. Assert AC6: auth token cookie (specrun-auth-token) is present
 22. Fill in space name field with "E2E Test Space"
 23. Click the create space submit button
 24. Use pwcli_wait_for to wait until the URL pathname becomes /specs
-25. Assert AC7: current URL pathname is /specs
-26. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/specs-accessible-after-create-user.png
+26. Assert AC7: current URL pathname is /specs
+27. Assert absent elements after final redirect: no loading spinners, no stale toasts, no browser console errors
+28. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/specs-accessible-after-create-user.png
 
 ### Scenario C: Duplicate email rejection (AC8, AC9)
 27. Open $E2E_BASE_URL/create-user in a fresh browser (no auth cookie)
@@ -127,10 +131,15 @@ Teardown (after all scenarios):
 45. Fill in password field with "Short1" (6 characters, below minimum of 8)
 46. Assert AC11: Create Account button is disabled
 47. Take screenshot to $E2E_ARTIFACTS_DIR/user-creates-account-and-auto-logs-in/create-user-password-too-short.png
-48. Close the browser
+
+### Teardown
+48. Close the browser (always runs regardless of prior failures)
 
 ## Implementation Notes
-- Use pwcli_wait_for for all navigation waits (redirect to /create-space, redirect to /specs) and for waiting on error message appearance after duplicate email submission
+- Script sources playwright-wrapper.sh for all browser interactions (pure bash, no TypeScript)
+- Use pwcli_wait_for for all dynamic assertions: navigation waits (redirect to /create-space, redirect to /specs), error message appearance after duplicate email, and element visibility checks
+- Scenario structure uses ordered functions with a FAILED flag; teardown always runs regardless of prior failures
+- Check browser console for errors (hydration warnings, runtime exceptions) as a standard verification step, especially after auth store changes during auto-login
 - Generate a unique email using a timestamp to avoid conflicts across test runs
 - Each scenario that needs a fresh browser (no auth state) should use a new browser context
 - Scenario B creates the user and space that Scenario C depends on (duplicate email test)

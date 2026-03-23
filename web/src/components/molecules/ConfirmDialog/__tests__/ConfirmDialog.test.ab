@@ -5,48 +5,62 @@ meta:
   framework: vitest + react-testing-library
 
 tests:
-  - name: renders with title and message when open is true
-    arrange: render ConfirmDialog with open=true, title="Confirm Action", message="Are you sure?"
+  - name: renders nothing when isOpen is false
+    arrange: render ConfirmDialog with isOpen=false
     assert:
+      - no element with data-testid "confirm-dialog" exists in the DOM
+      - component returns null
+
+  - name: renders backdrop and panel when isOpen is true
+    arrange: render ConfirmDialog with isOpen=true, title="Confirm Action", message="Are you sure?"
+    assert:
+      - element with data-testid "confirm-dialog" exists (the backdrop)
       - text "Confirm Action" exists
       - text "Are you sure?" exists
-      - the native dialog element is open (showModal was called)
-
-  - name: dialog element exists in DOM when open is false but is not shown
-    arrange: render ConfirmDialog with open=false, title="Confirm Action", message="Are you sure?"
-    assert:
-      - a dialog element with data-testid "confirm-dialog" exists in the DOM
-      - the dialog is not open (showModal was not called)
+      - a dialog panel with role="dialog" and aria-modal="true" is present
 
   - name: clicking Confirm calls onConfirm
-    arrange: render ConfirmDialog with open=true, onConfirm=mock
+    arrange: render ConfirmDialog with isOpen=true, onConfirm=mock
     act: click "Confirm" button
     assert: onConfirm was called once
 
   - name: clicking Cancel calls onCancel
-    arrange: render ConfirmDialog with open=true, onCancel=mock
+    arrange: render ConfirmDialog with isOpen=true, onCancel=mock
     act: click "Cancel" button
     assert: onCancel was called once
 
-  - name: pressing Escape calls onCancel via cancel event
-    arrange: render ConfirmDialog with open=true, onCancel=mock
-    act: fire cancel event on the dialog element
+  - name: pressing Escape key calls onCancel
+    arrange: render ConfirmDialog with isOpen=true, onCancel=mock
+    act: fire keydown event with Escape key on the document
     assert: onCancel was called once
 
+  - name: sets body overflow hidden when open and restores on close
+    arrange: render ConfirmDialog with isOpen=true
+    assert: document.body style overflow is "hidden"
+    act: rerender with isOpen=false
+    assert: document.body style overflow is restored to its original value
+
+  - name: cleans up keydown listener and body overflow on unmount
+    arrange: render ConfirmDialog with isOpen=true
+    act: unmount the component
+    assert:
+      - document.body style overflow is restored
+      - pressing Escape no longer triggers onCancel
+
   - name: destructive variant renders red confirm button
-    arrange: render ConfirmDialog with open=true, variant="destructive"
+    arrange: render ConfirmDialog with isOpen=true, variant="destructive"
     assert: confirm button has destructive styling
 
   - name: default variant renders primary confirm button
-    arrange: render ConfirmDialog with open=true, variant="default"
+    arrange: render ConfirmDialog with isOpen=true, variant="default"
     assert: confirm button has primary variant styling
 
   - name: custom button labels are displayed
-    arrange: render ConfirmDialog with open=true, confirmLabel="Delete", cancelLabel="Keep"
+    arrange: render ConfirmDialog with isOpen=true, confirmLabel="Delete", cancelLabel="Keep"
     assert:
       - button with text "Delete" exists
       - button with text "Keep" exists
 
   - name: has correct data-testid
-    arrange: render ConfirmDialog with open=true
+    arrange: render ConfirmDialog with isOpen=true
     assert: element with data-testid "confirm-dialog" exists

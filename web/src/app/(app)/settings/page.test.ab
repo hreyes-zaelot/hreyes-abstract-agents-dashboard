@@ -31,6 +31,20 @@ tests:
     assert:
       - GitHubIntegration component is rendered
 
+  - name: does not crash when activeSpace is null
+    arrange: render SettingsPage with useSpaceStore returning activeSpace=null
+    assert:
+      - page renders without errors
+      - SpaceSettingsForm is NOT rendered (since space data is not available)
+      - a loading indicator or "No space selected" empty state is displayed instead
+
+  - name: renders loading or empty state when activeSpace is null
+    arrange: render SettingsPage with useSpaceStore returning activeSpace=null
+    assert:
+      - no crash occurs
+      - the content area shows a loading indicator or informational message
+      - SpaceSettingsForm is not passed a null space prop
+
   - name: layout has two columns with proper styling
     arrange: render SettingsPage
     assert:

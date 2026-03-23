@@ -33,6 +33,12 @@ a selected specs ordered list with drag-reorder and dependency labels, and actio
 - data-testid="create-run-panel"
 - IMPORTANT: `Body` does NOT accept a `style` prop. To apply color or margin to a `Body` element, wrap it in a `<div>` or `<span>` with inline styles — Body inherits color via currentColor from its parent.
 
+### Defensive Data Access
+- The specs array from useAvailableSpecs must use a fallback to empty array (specs ?? []) so the component never iterates over undefined
+- Each spec's fields (title, id, depends_on) must use optional chaining when rendering labels
+- Mutation isPending state must be checked before accessing mutation results
+- Form state (name, selectedSpecs) initialization must be safe with empty string and empty array defaults
+
 ### Hook Ordering
 - All hooks (useState for name, selectedSpecs, useAvailableSpecs, useCreateRun) must be called before any conditional return
 

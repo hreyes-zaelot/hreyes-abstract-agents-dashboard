@@ -57,8 +57,14 @@ Setup (before all scenarios):
 - Handle first-time user space creation: if redirected to /create-space, fill space name with "E2E Test Space" and submit; use pwcli_wait_for to confirm redirect to /specs
 
 Teardown (after all scenarios):
-- Close the browser
+- Close the browser (always runs regardless of prior failures)
 - Remove screenshots from $E2E_ARTIFACTS_DIR/branch-selection/ if cleanup is configured
+
+## Implementation Notes
+- Script sources playwright-wrapper.sh for all browser interactions (pure bash, no TypeScript)
+- Use pwcli_wait_for for all dynamic assertions: panel open/close, dropdown visibility, element checks
+- Scenario structure uses ordered functions with a FAILED flag; teardown always runs regardless of prior failures
+- Check browser console for errors (hydration warnings, runtime exceptions) as a standard verification step
 
 ## Steps
 
@@ -76,14 +82,20 @@ Teardown (after all scenarios):
 ### Scenario B-3: Close Create panel and verify it disappears
 1. Close the CreateSpecPanel (click close or cancel)
 2. Assert CreateSpecPanel is no longer visible on the page
+3. Assert no orphan overlays or panels remain on the page
+4. Assert no browser console errors at this checkpoint
+
+### Teardown
+1. Close the browser (always runs regardless of prior failures)
 
 ## Absent Elements
 - CreateSpecPanel must not be visible before the user clicks the create button
 - Branch selection dropdown must not be open unless the user clicked it
-- No orphan modals or dialogs should appear on the /specs page
-- No stale toast notifications should be visible after page load
+- No orphan modals, panels, or dropdowns visible after creation or panel close
+- No stale toast notifications should be visible after page load or after creation
 - No loading spinners should remain after the page finishes loading
 - No error banners should be visible on the /specs page under normal conditions
+- No browser console errors (hydration warnings, runtime exceptions) at any checkpoint
 - No dev/debug artifacts (console overlays, debug panels) should be visible
 
 ## Artifacts

@@ -34,6 +34,12 @@ a play button for draft/failed runs and an active indicator for running runs.
 - Card is a clickable container — onClick calls onCardClick(run.id)
 - IMPORTANT: `Body` does NOT accept a `style` prop (unlike `Label`). To color the run name, wrap `Body` in a `<span style={{ color: '...' }}>` since Body inherits color via currentColor from its parent.
 
+### Defensive Data Access
+- All run fields must use fallbacks: run?.name ?? '', run?.status, run?.created_at, run?.spec_count ?? 0
+- Status chip must handle null or undefined status — default to 'draft' mapping if status is missing
+- Play/stop button visibility logic must safely handle missing status (treat undefined status as draft)
+- Duration display must guard against missing started_at and completed_at with optional chaining
+
 ### Status-to-Chip Variant Mapping
   - draft → status="backlog" (neutral appearance)
   - queued → status="pending" (neutral with waiting connotation)

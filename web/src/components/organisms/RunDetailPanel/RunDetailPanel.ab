@@ -43,6 +43,15 @@ specs, and reorder specs. Uses SidePanel molecule for slide-in behavior.
 ### Hook Ordering
 - All hooks must be called before any conditional return
 
+### Defensive Data Access
+- The useRun hook result must be null-checked before accessing any run fields
+- Nested access to run?.specs must use a fallback: (run?.specs ?? []) when iterating
+- Run fields use optional chaining: run?.name, run?.status, run?.duration, run?.started_at, run?.completed_at
+- The useRunProgress hook result must be defensively accessed with optional chaining
+- The useAvailableSpecs hook result uses ?? [] for the specs array fallback
+- Edit mode state management must handle null run gracefully — if run is null, edit mode should not crash
+- Spec dependency labels within the ordered list must null-check each spec's fields (spec?.title, spec?.id) before rendering
+
 ### Header
 - Run name (H2)
 - Status Chip with variant mapped from RunStatus (same mapping as RunCard)

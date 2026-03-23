@@ -29,9 +29,15 @@ Returns an object with:
 
 ## Implementation Notes
 
+### Defensive Data Access
+- Each source query result must be null-checked before merging: specs.data?.pages ?? [], folderSpecs.data ?? [], completedIndex.data ?? {}
+- The merge logic that matches specs by ID must handle missing entries with optional chaining
+- Return value must always be a safe array, never undefined — dbSpecPages defaults to empty array, folderOnlySpecs defaults to empty array
+- Individual spec fields accessed during merge (id, title, sort) must use optional chaining
+
 ### Merge Algorithm (executed in useMemo)
 1. Build a Set<string> of completed spec IDs from useCompletedSpecs data (default to empty set if query failed or still loading)
-2. Build a Set<string> of all DB spec IDs by iterating all pages from useSpecs
+2. Build a Set<string> of all DB spec IDs by iterating all pages from useSpecs (pages ?? [])
 3. Map DB spec pages → MergedSpecListItem[][]:
    - For each SpecListItem, produce MergedSpecListItem with:
      - source: 'db'

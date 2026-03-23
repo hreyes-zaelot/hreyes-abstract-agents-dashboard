@@ -3,7 +3,9 @@
 # Dependencies: [web/src/app/(app)/runs/page.ab]
 
 ## Overview
-Unit tests for the Runs Dashboard page component.
+Unit tests for the Runs Dashboard page component. Covers defensive access patterns:
+null activeSpace, empty runs array, pending/error states from all hooks, and play button
+disabled logic with null space fields.
 
 ## Test Cases
 - Test: Renders heading "Runs"
@@ -26,6 +28,32 @@ Unit tests for the Runs Dashboard page component.
   - When: Data resolves
   - Then: Empty state message is visible with Create Run button
 
+- Test: Does not crash when activeSpace is null
+  - Given: useSpaceStore returns activeSpace=null
+  - Then: Page renders without errors
+  - Then: Play button is disabled
+  - Then: No crash when evaluating isPlayDisabled logic
+
+- Test: Applies empty-array fallback when useRuns data is undefined
+  - Given: useRuns returns data=undefined (cache cleared on page refresh)
+  - Then: Runs list treats data as empty array, no crash
+
+- Test: Renders loading state when useRuns isPending
+  - Given: useRuns isPending=true
+  - Then: Loading spinner is displayed
+
+- Test: Renders error state when useRuns isError
+  - Given: useRuns isError=true
+  - Then: Error state with retry is displayed
+
+- Test: Defensively accesses useRunProgress result
+  - Given: useRunProgress returns undefined fields
+  - Then: No crash when accessing nested progress properties
+
+- Test: Defensively accesses useGitHubConnection result
+  - Given: useGitHubConnection returns data=undefined
+  - Then: No crash when accessing connection status fields
+
 - Test: Opens create panel on button click
   - Given: Page is mounted
   - When: User clicks "Create Run" button
@@ -41,14 +69,20 @@ Unit tests for the Runs Dashboard page component.
   - When: User clicks the play button
   - Then: useExecuteRun mutation is called
 
-- Test: Play button disabled when missing config
-  - Given: Space lacks solution_dir
+- Test: Play button disabled when activeSpace is null
+  - Given: useSpaceStore returns activeSpace=null
   - When: Page renders
-  - Then: Play button is disabled with tooltip
+  - Then: Play button is disabled with tooltip indicating no space selected
+
+- Test: Play button disabled when space fields are null
+  - Given: activeSpace has solution_dir=null, pipeline_entry_point=null, selected_repository=null
+  - When: Page renders
+  - Then: Play button is disabled with tooltip explaining missing configuration
 
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
-- Mock useRuns, useRunProgress, useGitHubConnection hooks
+- Mock useRuns, useRunProgress, useGitHubConnection, useExecuteRun hooks
+- Mock useSpaceStore — test both with activeSpace = { id: "test-space-id", ... } and with activeSpace = null
 - Follow specs/page.test.ab pattern

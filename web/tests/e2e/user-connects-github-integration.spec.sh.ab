@@ -45,9 +45,11 @@ Navigate to the Settings page and confirm the GitHub integration panel renders c
 
 ## Absent Elements
 - ConfirmDialog (disconnect confirmation): must NOT be visible on initial Settings page load when GitHub is not connected
+- No orphan dialogs or modals visible at any checkpoint
 - Loading skeleton: must NOT persist after GitHub status API has resolved
 - Error banners: no API error messages should appear when loading settings in normal flow
 - Stale toasts: no leftover toast notifications from prior actions
+- No browser console errors (hydration warnings, runtime exceptions) at any checkpoint
 - Dev/debug artifacts: no debug overlays or dev-only elements visible
 
 ## Preconditions
@@ -62,7 +64,10 @@ Teardown (after all scenarios):
 - All artifacts written to $E2E_ARTIFACTS_DIR/github-integration/
 
 ## Implementation Notes
-- Use pwcli_wait_for where time-dependent waits are needed for GitHub status API resolution (GET /github/status)
+- Script sources playwright-wrapper.sh for all browser interactions (pure bash, no TypeScript)
+- Use pwcli_wait_for for all dynamic assertions: GitHub status API resolution (GET /github/status), element visibility, OAuth redirect
+- Scenario structure uses ordered functions with a FAILED flag; teardown always runs regardless of prior failures
+- Check browser console for errors (hydration warnings, runtime exceptions) as a standard verification step
 - React controlled inputs require direct DOM interaction for fills to trigger onChange events
 - Async React state updates require waiting after interactions
 - The Settings page has a tab navigation; after clicking the sidebar nav for Settings, the GitHub Integration tab must be selected explicitly
@@ -79,8 +84,8 @@ Teardown (after all scenarios):
 7. Take post-registration snapshot -> $E2E_ARTIFACTS_DIR/github-integration/post-registration.png
 
 ### Scenario B — Settings page verification (refs: AC1, AC2, AC4)
-8. Click Settings in sidebar navigation: click nav-button-settings or a[href="/settings"]
-9. Click the GitHub Integration tab (settings page defaults to Space Settings tab): wait for settings-nav-github then click it
+8. Click the Settings nav button in the sidebar to navigate to the Settings page
+9. Click the GitHub Integration tab (settings page defaults to Space Settings tab); wait for the tab content to load
 10. Use pwcli_wait_for to wait for GitHub integration panel to appear (waits for GitHub status API to resolve)
 11. Assert AC1: Settings heading present — page h1 textContent should include "Settings"
 12. Assert AC4: ConfirmDialog is NOT visible on the page — verify disconnect confirmation dialog is absent from the DOM
@@ -92,7 +97,9 @@ Teardown (after all scenarios):
 16. Click Connect button and capture resulting navigation: wait for navigation after click
 17. Assert AC3: Current URL contains "github.com" indicating OAuth redirect was initiated
 18. Take final snapshot -> $E2E_ARTIFACTS_DIR/github-integration/oauth-redirect.png
-19. Close the browser
+
+### Teardown
+19. Close the browser (always runs regardless of prior failures)
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/github-integration/ with explicit filenames.

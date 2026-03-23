@@ -3,20 +3,30 @@
 # Dependencies: [web/src/store/space.ab]
 
 ## Overview
-Unit tests for the space Zustand store covering initialization, cookie hydration,
-setActiveSpace, and clearActiveSpace.
+Unit tests for the space Zustand store covering null initialization, hydration via
+hydrateSpaceStore, _hydrated flag behavior, setActiveSpace, and clearActiveSpace.
 
 ## Test Cases
 
-- Test: Initial state is null when no cookie
-  - Given: No specrun-active-space cookie exists
-  - When: Store is initialized
-  - Then: activeSpace is null
+- Test: Store initializes with null activeSpace and _hydrated false
+  - Given: No cookies exist, store is freshly created
+  - When: Store state is read without calling hydrateSpaceStore
+  - Then: activeSpace is null and _hydrated is false
 
-- Test: Hydrates from cookie when present
+- Test: hydrateSpaceStore populates activeSpace from cookie
   - Given: specrun-active-space cookie contains a valid JSON-encoded Space
-  - When: Store is initialized
+  - When: hydrateSpaceStore() is called
   - Then: activeSpace equals the parsed Space object
+
+- Test: hydrateSpaceStore sets _hydrated to true
+  - Given: No specrun-active-space cookie exists
+  - When: hydrateSpaceStore() is called
+  - Then: _hydrated is true and activeSpace remains null
+
+- Test: hydrateSpaceStore leaves activeSpace null when cookie is missing
+  - Given: No specrun-active-space cookie exists
+  - When: hydrateSpaceStore() is called
+  - Then: activeSpace is null and _hydrated is true
 
 - Test: setActiveSpace updates state and writes cookie
   - Given: Store is initialized

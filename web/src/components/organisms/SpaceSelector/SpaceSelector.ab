@@ -26,6 +26,11 @@ space. Selecting 'Create new Space' navigates to /create-space.
 - Uses useRef for click-outside detection
 - Close on click-outside and Escape key
 
+### Defensive Data Access
+- The spaces array from useSpaces must use a fallback to empty array (spaces ?? []) so the component never iterates over undefined
+- The activeSpace read from space store must be null-checked before accessing its fields
+- Each space item's fields (name, id) must use optional chaining when rendering selector options (space?.name, space?.id)
+
 ### Trigger
 - Horizontal flex, items centered
 - Shows current space name via Body atom with weight="semibold", white text, `--font-size-caption` (13px)

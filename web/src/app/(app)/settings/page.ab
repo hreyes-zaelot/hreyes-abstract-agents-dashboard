@@ -32,6 +32,7 @@ Client component under the (app) route group.
 
 ### Data
 - Read activeSpace from useSpaceStore
+- Defensive access: always use optional chaining when accessing activeSpace properties (e.g., activeSpace?.id, activeSpace?.name); never access activeSpace directly without a null check, as the store may not have loaded yet
 
 ### Layout
 - Main container: flex column, full height
@@ -57,9 +58,9 @@ Client component under the (app) route group.
 ### Section Rendering (when activeSection is 'space')
 - Section heading "Space Settings" using H2-level text, `--font-weight-semibold`, `--color-neutral-700`
 - Margin-bottom `--spacing-6` below heading
-- SpaceSettingsForm organism, passing space={activeSpace}
+- If activeSpace is null, render a loading indicator or an informational empty state (e.g., "No space selected") instead of passing null to SpaceSettingsForm — this prevents crashes when the space store has not yet loaded
+- When activeSpace is available, render SpaceSettingsForm organism, passing space={activeSpace}
 - Below SpaceSettingsForm with `--spacing-8` gap: GitHubIntegration organism
-- If activeSpace is null, show a loading or empty state
 
 ### Visual Quality Fixes
 - All text uses readable contrast: headings in `--color-neutral-700`, secondary text in `--color-neutral-500`

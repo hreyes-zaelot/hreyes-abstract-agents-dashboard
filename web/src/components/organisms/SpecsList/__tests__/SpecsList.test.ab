@@ -56,7 +56,23 @@ dual-source rendering, and light theme. The list has no selection state.
 ## Test Framework
 Vitest + React Testing Library
 
+- Test: Does not crash when specs prop is undefined
+  - Given: SpecsList rendered with specs=undefined and folderOnlySpecs=[]
+  - When: The DOM is inspected
+  - Then: No runtime error, empty state message is visible
+
+- Test: Does not crash when specs prop is an empty array
+  - Given: SpecsList rendered with specs=[[]] and folderOnlySpecs=[]
+  - When: The DOM is inspected
+  - Then: No runtime error, empty state is shown
+
+- Test: Handles normal data without issues
+  - Given: SpecsList with specs=[[mockSpec1, mockSpec2]] and folderOnlySpecs=[mockFolderSpec]
+  - When: The DOM is inspected
+  - Then: Three SpecCard elements render correctly
+
 ## Notes
 - Mock SpecCard component if needed to isolate SpecsList behavior
 - Provide complete mock MergedSpecListItem objects for both 'db' and 'folder-only' sources
 - IntersectionObserver may need to be mocked in the test environment
+- Defensive access tests must verify no crashes with undefined or empty specs props

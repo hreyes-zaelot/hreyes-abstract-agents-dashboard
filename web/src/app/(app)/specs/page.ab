@@ -29,9 +29,18 @@ switching spaces triggers a data refetch.
 
 ### Data Fetching
 - Read activeSpace from useSpaceStore
-- useMergedSpecs() hook — the underlying useSpecs hook should include activeSpace.id in its query key so switching spaces triggers refetch
+- Defensive access: always use activeSpace?.id when accessing the space identifier; never access activeSpace.id directly, as activeSpace may be null when the store has not yet loaded
+- useMergedSpecs() hook — the underlying useSpecs hook should include activeSpace?.id in its query key so switching spaces triggers refetch
+- Apply defensive fallback to the useMergedSpecs result: use the data property with a fallback to an empty array (data ?? []) before passing it to SpecsList, so a page refresh with an empty cache does not crash
+- useSpecsPipelineData result must be null-checked before accessing nested properties; use optional chaining on all fields
+- useGitHubConnection result must use defensive access for nested connection status fields (e.g., connectionStatus?.isConnected, connectionStatus?.username ?? '')
 - The fetch wrapper automatically includes X-Space-Id header, so the API call is already space-scoped
 - When activeSpace changes, TanStack Query refetches because the query key changes
+
+### Loading, Error, and Pending States
+- Show a loading state when any query hook returns isPending
+- Show an error state when any query hook returns isError
+- Handle the case where activeSpace is null gracefully — either show a loading indicator or an informational empty state rather than crashing
 
 ### GitHub Integration Data Fetching
 - Unchanged
@@ -48,7 +57,7 @@ switching spaces triggers a data refetch.
 ### Panel Rendering
 - CreateSpecPanel: spaceName={activeSpace?.name ?? ""} (passes current space name)
 - SpecDetailPanel: opened when detailSpecId is set
-- SpecsList: receives specs data, pipeline data, onDetailOpen callback — no onCardClick for selection
+- SpecsList: receives specs data (with empty-array fallback applied), pipeline data, onDetailOpen callback — no onCardClick for selection
 
 ## Examples
 - SpecsPage with active space "Acme Corp"

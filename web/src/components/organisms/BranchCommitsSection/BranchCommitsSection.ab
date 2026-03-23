@@ -32,6 +32,15 @@ interface BranchCommitsSectionProps {
 - Named arrow function export
 - data-testid="branch-commits-section"
 
+### Defensive Data Access
+- The useSpecBranchCommits hook result must be null-checked before accessing data fields
+- The commits array must use a fallback: (data?.commits ?? []) when iterating
+- Metrics data passed to MetricsSummaryBar must use defensive access: data?.summary with optional chaining for nested fields
+- Each commit's fields must be defensively accessed: commit?.sha, commit?.message, commit?.parsed_step_name, etc.
+- Handle the case where branch has no commits yet — render an empty state message instead of crashing
+- The tokens_by_skill lookup must use optional chaining: data?.summary?.tokens_by_skill?.[commit?.parsed_step_name ?? ''] ?? null
+- The pipeline_complete field must use optional chaining: data?.summary?.pipeline_complete
+
 ### Data Fetching
 - Uses useSpecBranchCommits(specId, parentBranch) hook
 - Destructures: data, isLoading, error, refetch

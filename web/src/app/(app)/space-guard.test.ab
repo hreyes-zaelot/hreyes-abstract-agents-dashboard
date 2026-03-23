@@ -3,39 +3,49 @@
 # Dependencies: [web/src/app/(app)/space-guard.ab]
 
 ## Overview
-Unit tests for the `SpaceGuard` component using Vitest and React Testing Library. Verifies redirect behavior when no spaces exist, no-op when already on the create-space route, auto-selection of the first space, and transparent child rendering when a space is active.
+Unit tests for the SpaceGuard component using Vitest and React Testing Library. Verifies pre-hydration behavior, redirect behavior when no spaces exist, no-op when already on the create-space route, auto-selection of the first space, and transparent child rendering when a space is active.
 
 ## Test Cases
 
-- Test: Renders children normally when user has spaces
-  - Given: An active space exists and spaces list is non-empty
+- Test: Returns null before hydration completes
+  - Given: _hydrated is false, spaces list is empty, no active space
+  - When: SpaceGuard renders with a child element
+  - Then: The child element is not visible in the DOM and no redirect is triggered
+
+- Test: Does not redirect before hydration completes even with empty spaces
+  - Given: _hydrated is false, spaces array is empty, pathname is "/specs"
+  - When: SpaceGuard renders
+  - Then: router.replace is not called
+
+- Test: Renders children normally when user has spaces and store is hydrated
+  - Given: _hydrated is true, an active space exists, and spaces list is non-empty
   - When: SpaceGuard renders with a child element
   - Then: The child element is visible in the DOM and no redirect is triggered
 
-- Test: Redirects to /create-space when user has no spaces
-  - Given: No active space, empty spaces array, current pathname is `/specs`
+- Test: Redirects to /create-space when user has no spaces after hydration
+  - Given: _hydrated is true, no active space, empty spaces array, current pathname is "/specs"
   - When: SpaceGuard renders
-  - Then: `router.replace` is called with `'/create-space'`
+  - Then: router.replace is called with "/create-space"
 
 - Test: Does not redirect when already on /create-space
-  - Given: No active space, empty spaces array, current pathname is `//create-space`
+  - Given: _hydrated is true, no active space, empty spaces array, current pathname is "/create-space"
   - When: SpaceGuard renders
-  - Then: `router.replace` is not called
+  - Then: router.replace is not called
 
-- Test: Auto-selects first space when spaces exist but no active space
-  - Given: No active space, two spaces in the list (`space-a`, `space-b`)
+- Test: Auto-selects first space when spaces exist but no active space after hydration
+  - Given: _hydrated is true, no active space, two spaces in the list (space-a, space-b)
   - When: SpaceGuard renders
-  - Then: `setActiveSpace` is called with the first space (`space-a`)
+  - Then: setActiveSpace is called with the first space (space-a)
 
 ## Test Framework
 Vitest, @testing-library/react
 
 ## Notes
-- Mocks: `@/hooks/queries/useSpaces`, `@/store/space`, `next/navigation`
-- `useRouter` is mocked to return `{ replace: mockReplace }` where `mockReplace` is a `vi.fn()`
-- `usePathname` is mocked via `vi.mocked(usePathname).mockReturnValue(pathname)`
-- `useSpaceStore` is mocked to return `{ activeSpace, setActiveSpace, clearActiveSpace }`
-- `useSpaces` is mocked to return `{ data: spaces, isPending }`
-- `makeSpace` helper creates a space fixture with `id`, `name`, and nullable config fields
-- `setupSpaceGuard` helper configures all mocks in one call; defaults: `activeSpace=null`, `spaces=[]`, `isPending=false`, `pathname='/specs'`
-- `vi.clearAllMocks()` called in `beforeEach` to reset state between tests
+- Mocks: @/hooks/queries/useSpaces, @/store/space, next/navigation
+- useRouter is mocked to return an object with a replace mock function
+- usePathname is mocked to return the configured pathname
+- useSpaceStore is mocked to return activeSpace, setActiveSpace, clearActiveSpace, and _hydrated
+- useSpaces is mocked to return spaces data and isPending flag
+- makeSpace helper creates a space fixture with id, name, and nullable config fields
+- setupSpaceGuard helper configures all mocks in one call; defaults: activeSpace=null, spaces=[], isPending=false, pathname="/specs", _hydrated=true (most tests assume hydration is complete)
+- vi.clearAllMocks() called in beforeEach to reset state between tests

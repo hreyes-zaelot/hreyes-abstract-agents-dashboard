@@ -79,6 +79,21 @@ removed iteration_count and inner_steps_count from MergedSpecListItem.
   - When: The hook merges
   - Then: dbSpecPages is [[]] or empty pages, folderOnlySpecs is [], isLoading false, isError false
 
+- Test: Handles one query pending while others resolved
+  - Given: useSpecs returns data with specs, useSpecsFolder is still loading (data undefined), useCompletedSpecs returns data
+  - When: The hook merges
+  - Then: dbSpecPages contains DB specs with correct status, folderOnlySpecs is empty array (not undefined), no error thrown
+
+- Test: Handles all queries returning empty or undefined data
+  - Given: useSpecs returns empty pages, useSpecsFolder returns undefined data, useCompletedSpecs returns undefined data
+  - When: The hook merges
+  - Then: dbSpecPages is empty, folderOnlySpecs is empty array, isLoading false, isError false, no crash
+
+- Test: Handles partial matches between DB specs and folder specs
+  - Given: useSpecs returns specs ["s1", "s2"], useSpecsFolder returns ["s2", "s3", "s4"] where s3 has missing title field
+  - When: The hook merges
+  - Then: s2 is deduplicated, s3 and s4 appear in folderOnlySpecs, s3 uses fallback for missing title, no error thrown
+
 ## Test Framework
 Vitest + React Testing Library
 
