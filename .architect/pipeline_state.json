@@ -1,5 +1,5 @@
 {
-  "step": "test_and_fix",
+  "step": "install_and_start",
   "spec_id": "run-05-standards-review-and-fixes",
   "spec_name": "run-05-standards-review-and-fixes.spec",
   "iteration": 2,
