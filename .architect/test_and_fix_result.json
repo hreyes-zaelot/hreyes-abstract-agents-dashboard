@@ -1,0 +1,11 @@
+{
+  "success": true,
+  "total_tests": 0,
+  "passed": 0,
+  "failed": 0,
+  "failed_tests": [],
+  "ab_files_fixed": [],
+  "fixes_applied": [],
+  "summary": "No unit tests found for the changed files (E2E shell scripts and barrel index files have no corresponding unit tests). Vitest exited with code 0.",
+  "next_step": "install_and_start"
+}
