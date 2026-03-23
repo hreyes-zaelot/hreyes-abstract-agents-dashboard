@@ -37,14 +37,14 @@ const formatDate = (isoString: string): string =>
 
 /**
  * Derive the parent branch for scoped commit display.
- * If branch_name contains "-from-{dependsOnId}" suffix, the parent is that spec's branch.
+ * If branch_name contains "_from_{dependsOnId}" suffix, the parent is that spec's branch.
  * Otherwise, fall back to "main" (repository default branch).
  */
 const deriveParentBranch = (branchName: string): string => {
-  // Pattern: spec/{spec_id}-{safe_name}-from-{depends_on_spec_id}
-  const fromMatch = branchName.match(/-from-([^/]+)$/);
+  // Pattern: spec/{spec_id}_{safe_name}[_from_{depends_on_spec_id}]
+  const fromMatch = branchName.match(/_from_([^/]+)$/);
   if (fromMatch) {
-    // We found a -from- suffix, but we only have the spec_id fragment
+    // We found a _from_ suffix, but we only have the spec_id fragment
     // We return a fallback of 'main' here since we don't have the full parent branch name
     // The real parent branch lookup would require an additional API call
     return 'main';

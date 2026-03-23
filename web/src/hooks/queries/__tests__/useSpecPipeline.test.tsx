@@ -27,7 +27,7 @@ const mockPipelineState = {
   spec_name: 'Feature Spec',
   iteration: 1,
   status: 'completed' as const,
-  branch_name: 'spec/sp-01-feature',
+  branch_name: 'spec/sp-01-feature_sp-01-feature',
 };
 
 describe('useSpecPipeline', () => {

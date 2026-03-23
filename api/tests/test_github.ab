@@ -90,19 +90,19 @@ Space-scoped repository selection: tests create a Space and set X-Space-Id heade
 
 ### Test: test_get_spec_file_from_branch_found
   - Given: Authenticated user, Space with selected_repository, a spec branch exists with a .spec file
-  - When: GET /api/github/branches/spec%2FSP-01-auth-flow/spec-file with X-Space-Id header
-  - Then: HTTP 200, { found: true, file_path: "specs/SP-01.spec", title: "Auth Flow", content: "As a user...", figmas: [...] }
+  - When: GET /api/github/branches/spec%2Fsp-01-auth-flow_sp-01-auth-flow/spec-file with X-Space-Id header
+  - Then: HTTP 200, { found: true, file_path: "specs/sp-01-auth-flow.spec", title: "Auth Flow", content: "As a user...", figmas: [...] }
   - Mock: github_service.get_spec_file_from_branch returns found result
 
 ### Test: test_get_spec_file_from_branch_not_found
   - Given: Authenticated user, Space with selected_repository, branch exists but no .spec file
-  - When: GET /api/github/branches/spec%2FSP-99-missing/spec-file with X-Space-Id header
+  - When: GET /api/github/branches/spec%2Fsp-99-missing_sp-99-missing/spec-file with X-Space-Id header
   - Then: HTTP 200, { found: false }
   - Mock: github_service.get_spec_file_from_branch returns { found: False }
 
 ### Test: test_get_spec_file_from_branch_no_repo_selected
   - Given: Authenticated user, Space without selected_repository
-  - When: GET /api/github/branches/spec%2FSP-01-auth-flow/spec-file with X-Space-Id header
+  - When: GET /api/github/branches/spec%2Fsp-01-auth-flow_sp-01-auth-flow/spec-file with X-Space-Id header
   - Then: HTTP 404
 
 ### Test: test_get_spec_commits_with_parent_branch

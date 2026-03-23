@@ -354,7 +354,7 @@ describe('CreateSpecPanel', () => {
     vi.mocked(useCreateSpec).mockReturnValue(
       defaultMockHook() as unknown as ReturnType<typeof useCreateSpec>
     );
-    mockGitHubConnected(['spec/SP-15-auth-flow']);
+    mockGitHubConnected(['spec/sp-15-auth-flow_sp-15-auth-flow']);
     vi.mocked(useSpecBranchFile).mockReturnValue({
       data: undefined,
       isLoading: false,

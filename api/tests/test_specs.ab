@@ -15,8 +15,8 @@ Spec creation no longer writes .spec files to disk. depends_on is not accepted d
 
 - Test: POST /api/specs with branch_name creates spec with branch
   - Given: Authenticated client, Space exists, X-Space-Id header set
-  - When: POST /api/specs with {"title": "Auth", "content": "...", "branch_name": "spec/SP-01-auth-flow"}
-  - Then: Response is 201, body contains branch_name="spec/SP-01-auth-flow" and space_id
+  - When: POST /api/specs with {"title": "Auth", "content": "...", "branch_name": "spec/sp-01-auth-flow_sp-01-auth-flow"}
+  - Then: Response is 201, body contains branch_name="spec/sp-01-auth-flow_sp-01-auth-flow" and space_id
 
 - Test: POST /api/specs without branch_name defaults to null
   - Given: Authenticated client, Space exists, X-Space-Id header set

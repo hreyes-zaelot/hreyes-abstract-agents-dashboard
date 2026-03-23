@@ -143,13 +143,13 @@ def test_create_spec_with_branch_name(
         json={
             "title": "Auth Flow",
             "content": "As a user...",
-            "branch_name": "spec/SP-15-auth-flow",
+            "branch_name": "spec/sp-15-auth-flow_sp-15-auth-flow",
         },
         headers=space_headers,
     )
     assert response.status_code == 201
     data = response.get_json()
-    assert data["branch_name"] == "spec/SP-15-auth-flow"
+    assert data["branch_name"] == "spec/sp-15-auth-flow_sp-15-auth-flow"
     assert data["space_id"] == str(seed_space.id)
 
 
@@ -323,7 +323,7 @@ def test_get_spec_returns_full_detail(
             space_id=seed_space.id,
             figma=None,
             sort=1,
-            branch_name="spec/SP-15-detail",
+            branch_name="spec/sp-15-detail_sp-15-detail",
         )
         db.session.add(spec)
         db.session.commit()
@@ -334,7 +334,7 @@ def test_get_spec_returns_full_detail(
     data = response.get_json()
     assert data["id"] == spec_id
     assert data["title"] == "Detail Spec"
-    assert data["branch_name"] == "spec/SP-15-detail"
+    assert data["branch_name"] == "spec/sp-15-detail_sp-15-detail"
     assert data["space_id"] == str(seed_space.id)
 
 

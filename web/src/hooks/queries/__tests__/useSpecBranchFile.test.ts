@@ -25,7 +25,7 @@ const createWrapper = () => {
 
 const mockFoundResponse: SpecFileFromBranch = {
   found: true,
-  file_path: 'specs/SP-15.spec',
+  file_path: 'specs/sp-15-auth-flow.spec',
   title: 'Auth Flow Spec',
   content: '# Auth Flow\n\nAs a user...',
   figmas: [{ name: 'Overview', url: 'https://figma.com/design/abc' }],
@@ -54,7 +54,7 @@ describe('useSpecBranchFile', () => {
 
     const wrapper = createWrapper();
     const { result } = renderHook(
-      () => useSpecBranchFile('spec/SP-15-auth-flow'),
+      () => useSpecBranchFile('spec/sp-15-auth-flow_sp-15-auth-flow'),
       { wrapper }
     );
 
@@ -84,7 +84,7 @@ describe('useSpecBranchFile', () => {
 
     const wrapper = createWrapper();
     const { result } = renderHook(
-      () => useSpecBranchFile('spec/SP-15-auth-flow'),
+      () => useSpecBranchFile('spec/sp-15-auth-flow_sp-15-auth-flow'),
       { wrapper }
     );
 
@@ -104,7 +104,7 @@ describe('useSpecBranchFile', () => {
 
     const wrapper = createWrapper();
     const { result } = renderHook(
-      () => useSpecBranchFile('spec/SP-15-auth-flow'),
+      () => useSpecBranchFile('spec/sp-15-auth-flow_sp-15-auth-flow'),
       { wrapper }
     );
 
@@ -121,7 +121,7 @@ describe('useSpecBranchFile', () => {
 
     const wrapper = createWrapper();
     const { result } = renderHook(
-      () => useSpecBranchFile('spec/SP-15-auth-flow'),
+      () => useSpecBranchFile('spec/sp-15-auth-flow_sp-15-auth-flow'),
       { wrapper }
     );
 
@@ -139,7 +139,7 @@ describe('useSpecBranchFile', () => {
 
     const wrapper = createWrapper();
     const { result } = renderHook(
-      () => useSpecBranchFile('spec/SP-15-auth-flow'),
+      () => useSpecBranchFile('spec/sp-15-auth-flow_sp-15-auth-flow'),
       { wrapper }
     );
 

@@ -144,9 +144,9 @@ describe('SpecDetailPanel', () => {
     expect(screen.queryByText('Depends On')).not.toBeInTheDocument();
   });
 
-  it('passes parentBranch=main to BranchCommitsSection when branch has no -from- suffix', () => {
+  it('passes parentBranch=main to BranchCommitsSection when branch has no _from_ suffix', () => {
     vi.mocked(useSpec).mockReturnValue({
-      data: { ...mockSpec, branch_name: 'spec/SP-15-auth-flow' },
+      data: { ...mockSpec, branch_name: 'spec/sp-15-auth-flow_sp-15-auth-flow' },
       isLoading: false,
     } as unknown as ReturnType<typeof useSpec>);
 

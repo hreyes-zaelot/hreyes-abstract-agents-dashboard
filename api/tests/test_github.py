@@ -480,7 +480,7 @@ def test_get_pipeline_specs_returns_summary_with_tokens(
 ) -> None:
     token = _get_token(client, "github@example.com", "correct-password")
     mock_summary = {
-        "SP-01": {
+        "sp-01-specs-dashboard": {
             "step": "final_report",
             "status": "SUCCESS",
             "iteration": 1,
@@ -499,8 +499,8 @@ def test_get_pipeline_specs_returns_summary_with_tokens(
         )
     assert response.status_code == 200
     data = response.get_json()
-    assert "SP-01" in data
-    assert data["SP-01"]["total_tokens"] == 6559721
+    assert "sp-01-specs-dashboard" in data
+    assert data["sp-01-specs-dashboard"]["total_tokens"] == 6559721
 
 
 # ---------------------------------------------------------------------------
@@ -521,7 +521,7 @@ def test_get_spec_commits_returns_branch_commits(
             title="Branch Commits Spec",
             content="Spec content",
             owner_id=user.id,
-            branch_name="spec/SP-15-branch-commits",
+            branch_name="spec/sp-15-branch-commits_sp-15-branch-commits",
         )
         db.session.add(spec)
         db.session.commit()
@@ -623,7 +623,7 @@ def test_get_spec_commits_github_not_connected_returns_400(
             title="GitHub Spec",
             content="Content",
             owner_id=user.id,
-            branch_name="spec/SP-15-some-branch",
+            branch_name="spec/sp-15-some-branch_sp-15-some-branch",
         )
         db.session.add(spec)
         db.session.commit()
@@ -651,7 +651,7 @@ def test_get_branch_spec_file_found(
     token = _get_token(client, "github@example.com", "correct-password")
     mock_result = {
         "found": True,
-        "file_path": "specs/SP-15.spec",
+        "file_path": "specs/sp-15-auth-flow.spec",
         "title": "Auth Flow",
         "content": "# Auth Flow\n\nAs a user...",
         "figmas": [{"name": "Overview", "url": "https://figma.com/design/abc"}],
@@ -659,7 +659,7 @@ def test_get_branch_spec_file_found(
     with patch("src.services.github_service.get_spec_file_from_branch") as mock_fn:
         mock_fn.return_value = mock_result
         response = client.get(
-            "/api/github/branches/spec%2FSP-15-auth-flow/spec-file",
+            "/api/github/branches/spec%2Fsp-15-auth-flow_sp-15-auth-flow/spec-file",
             headers={
                 "Authorization": f"Bearer {token}",
                 "X-Space-Id": str(seed_space_with_repo.id),
@@ -669,7 +669,7 @@ def test_get_branch_spec_file_found(
     data = response.get_json()
     assert data["found"] is True
     assert data["title"] == "Auth Flow"
-    assert data["file_path"] == "specs/SP-15.spec"
+    assert data["file_path"] == "specs/sp-15-auth-flow.spec"
     assert isinstance(data["figmas"], list)
     assert len(data["figmas"]) == 1
 
@@ -682,7 +682,7 @@ def test_get_branch_spec_file_not_found(
     with patch("src.services.github_service.get_spec_file_from_branch") as mock_fn:
         mock_fn.return_value = {"found": False}
         response = client.get(
-            "/api/github/branches/spec%2FSP-99-no-file/spec-file",
+            "/api/github/branches/spec%2Fsp-99-no-file_sp-99-no-file/spec-file",
             headers={
                 "Authorization": f"Bearer {token}",
                 "X-Space-Id": str(seed_space_with_repo.id),
@@ -701,7 +701,7 @@ def test_get_branch_spec_file_no_repo_selected(
     """GET /branches/.../spec-file returns 404 when space has no selected repo."""
     token = _get_token(client, "github@example.com", "correct-password")
     response = client.get(
-        "/api/github/branches/spec%2FSP-15-auth-flow/spec-file",
+        "/api/github/branches/spec%2Fsp-15-auth-flow_sp-15-auth-flow/spec-file",
         headers={
             "Authorization": f"Bearer {token}",
             "X-Space-Id": str(seed_space_no_repo.id),
@@ -716,7 +716,7 @@ def test_get_branch_spec_file_no_space_id(
     """GET /branches/.../spec-file returns 400 when X-Space-Id is missing."""
     token = _get_token(client, "github@example.com", "correct-password")
     response = client.get(
-        "/api/github/branches/spec%2FSP-15-auth-flow/spec-file",
+        "/api/github/branches/spec%2Fsp-15-auth-flow_sp-15-auth-flow/spec-file",
         headers={"Authorization": f"Bearer {token}"},
     )
     assert response.status_code == 400
@@ -735,7 +735,7 @@ def test_get_spec_commits_with_parent_branch(
             title="From Branch Spec",
             content="content",
             owner_id=user.id,
-            branch_name="spec/SP-15-from-branch",
+            branch_name="spec/sp-15-from-branch_sp-15-from-branch",
         )
         db.session.add(spec)
         db.session.commit()
@@ -769,7 +769,7 @@ def test_get_spec_commits_with_parent_branch(
     mock_fn.assert_called_once_with(
         "gho_test_token",
         "octocat/my-project",
-        "spec/SP-15-from-branch",
+        "spec/sp-15-from-branch_sp-15-from-branch",
         parent_branch="main",
     )
 
@@ -787,7 +787,7 @@ def test_get_spec_commits_without_parent_branch_backward_compatible(
             title="No Parent Spec",
             content="content",
             owner_id=user.id,
-            branch_name="spec/SP-16-no-parent",
+            branch_name="spec/sp-16-no-parent_sp-16-no-parent",
         )
         db.session.add(spec)
         db.session.commit()
@@ -821,7 +821,7 @@ def test_get_spec_commits_without_parent_branch_backward_compatible(
     mock_fn.assert_called_once_with(
         "gho_test_token",
         "octocat/my-project",
-        "spec/SP-16-no-parent",
+        "spec/sp-16-no-parent_sp-16-no-parent",
         parent_branch=None,
     )
 
@@ -842,7 +842,7 @@ def test_all_endpoints_require_jwt(client) -> None:
         ("GET", "/api/github/pipeline/specs"),
         ("GET", "/api/github/specs/some-id/commits"),
         ("GET", "/api/github/branches"),
-        ("GET", "/api/github/branches/spec%2FSP-15-auth-flow/spec-file"),
+        ("GET", "/api/github/branches/spec%2Fsp-15-auth-flow_sp-15-auth-flow/spec-file"),
     ]
     for method, path in endpoints:
         response = client.open(path, method=method)

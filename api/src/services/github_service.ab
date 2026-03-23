@@ -50,7 +50,7 @@ spec's branch. Individual step result files are NOT fetched.
   - Sets Accept header to application/vnd.github+json
   - Sets X-GitHub-Api-Version header to 2022-11-28
   - Filters branches whose name starts with "spec/" prefix
-  - For each matching branch, parses the branch name to extract the spec_id using the pattern "spec/{spec_id}-" (the spec_id is the portion between "spec/" and the first hyphen after it, e.g., "spec/SP-01-some-description" yields spec_id "SP-01")
+  - For each matching branch, parses the branch name to extract the spec_id using the pattern "spec/{spec_id}_{safe_name}" (the spec_id is the portion between "spec/" and the first underscore, e.g., "spec/sp-01-specs-dashboard_sp-01-specs-dashboard" yields spec_id "sp-01-specs-dashboard")
   - When multiple branches match the same spec_id, selects the most recently updated branch
   - For each selected branch, fetches .architect/pipeline_state.json via the GitHub contents API
   - Extracts step, status, and iteration from each pipeline_state.json
@@ -61,8 +61,8 @@ spec's branch. Individual step result files are NOT fetched.
   - Branches without a valid pipeline_state.json are silently skipped
 
 ### Function: get_spec_file_from_branch(owner: str, repo: str, branch_name: str, token: str) -> dict
-  - Extracts spec_id from branch_name using regex pattern: `spec/{spec_id}-{safe_name}` with optional `-from-{depends_on}` suffix
-  - The regex: `^spec/(SP-\d+)-` extracts the spec_id portion (e.g., "SP-01")
+  - Extracts spec_id from branch_name using _parse_spec_id_from_branch() helper
+  - Branch pattern: `spec/{spec_id}_{safe_name}[_from_{dep}]` — spec_id is everything between "spec/" and the first underscore
   - Constructs expected file path: `specs/{spec_id}.spec`
   - Fetches file via GitHub Contents API: GET /repos/{owner}/{repo}/contents/{file_path}?ref={branch_name}
   - Sets Authorization: Bearer {token}, Accept: application/vnd.github+json, X-GitHub-Api-Version: 2022-11-28
@@ -102,9 +102,9 @@ spec's branch. Individual step result files are NOT fetched.
     - summary: { total_files_changed, total_additions, total_deletions, total_tokens, input_tokens, output_tokens, total_cost_usd, tokens_by_skill, report_file, pipeline_complete }
 
 ### Internal: _parse_spec_id_from_branch(branch_name: str) -> str | None
-  - Extracts spec_id from branch names matching "spec/{spec_id}-..." pattern
-  - The spec_id typically follows the format "SP-XX" (e.g., "SP-01", "SP-13")
-  - Returns None if the branch name does not match the expected pattern
+  - Extracts spec_id from branch names matching "spec/{spec_id}_{safe_name}[_from_{dep}]" pattern
+  - The spec_id is everything between "spec/" and the first underscore (e.g., "spec/sp-01-specs-dashboard_..." yields "sp-01-specs-dashboard")
+  - Returns None if the branch name does not start with "spec/" or has no underscore separator
 
 ### Internal: _parse_commit_message(message: str) -> tuple[str | None, str | None, str | None]
   - Parses a commit message first line against the pattern: [STATUS] step_name - description
@@ -146,8 +146,8 @@ None — config values (client_id, client_secret) are now passed as parameters b
 # exchange_code_for_token("abc123", "my_client_id", "my_secret") -> "gho_xxxxxxxxxxxx"
 # get_user_info("gho_xxxxxxxxxxxx") -> "octocat"
 # list_repositories("gho_xxx") -> [{"full_name": "octocat/hello-world", "private": false, "default_branch": "main"}]
-# list_branches("gho_xxx", "octocat/my-project") -> ["main", "spec/SP-01-feature", "spec/SP-02-bugfix"]
-# get_specs_pipeline_summary("gho_xxx", "octocat/my-project") -> {"SP-01": {"step": "plan", "status": "SUCCESS", "iteration": 1, "total_tokens": 6559721, "total_cost_usd": 4.69}}
-# get_branch_commits("gho_xxx", "octocat/my-project", "spec/SP-15-branch-commits") -> {"commits": [...], "summary": {"total_files_changed": 35, "total_additions": 2000, "total_deletions": 500, "total_tokens": 6559721, "input_tokens": 6498321, "output_tokens": 61400, "total_cost_usd": 4.69, "tokens_by_skill": {"plan": 494199, "generate_ab_files": 686578}, "report_file": "comments/sp-15.txt", "pipeline_complete": true}}
-# get_branch_commits("gho_xxx", "octocat/my-project", "spec/SP-15-branch-commits", parent_branch="main") -> same format but only diverging commits
-# get_spec_file_from_branch("octocat", "my-project", "spec/SP-01-auth-flow", "gho_xxx") -> {"found": True, "file_path": "specs/SP-01.spec", "title": "Auth Flow", "content": "As a user...", "figmas": [{"name": "Login", "url": "https://figma.com/..."}]}
+# list_branches("gho_xxx", "octocat/my-project") -> ["main", "spec/sp-01-feature_sp-01-feature", "spec/sp-02-bugfix_sp-02-bugfix"]
+# get_specs_pipeline_summary("gho_xxx", "octocat/my-project") -> {"sp-01-feature": {"step": "plan", "status": "SUCCESS", "iteration": 1, "total_tokens": 6559721, "total_cost_usd": 4.69}}
+# get_branch_commits("gho_xxx", "octocat/my-project", "spec/sp-15-branch-commits_sp-15-branch-commits") -> {"commits": [...], "summary": {"total_files_changed": 35, ...}}
+# get_branch_commits("gho_xxx", "octocat/my-project", "spec/sp-15-branch-commits_sp-15-branch-commits", parent_branch="main") -> same format but only diverging commits
+# get_spec_file_from_branch("octocat", "my-project", "spec/sp-01-auth-flow_sp-01-auth-flow", "gho_xxx") -> {"found": True, "file_path": "specs/sp-01-auth-flow.spec", "title": "Auth Flow", "content": "As a user...", "figmas": [{"name": "Login", "url": "https://figma.com/..."}]}

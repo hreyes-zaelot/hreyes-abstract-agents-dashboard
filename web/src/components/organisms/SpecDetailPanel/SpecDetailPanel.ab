@@ -85,9 +85,9 @@ metrics show "Pending". Client component.
 
 ### Parent Branch Determination (for commit scoping)
 - When spec.branch_name is truthy, determine the parent branch for scoped commit display:
-  - Parse spec.branch_name against the naming convention regex: `spec/{spec_id}-{safe_name}-from-{depends_on_spec_id}`
-  - If the branch name contains `-from-{depends_on_spec_id}` suffix: the parent branch is derived from the depends_on spec's branch. Use the spec.depends_on field to look up the parent spec's branch, or fall back to the repository's default branch (e.g., 'main')
-  - If no `-from-` suffix is present: the parent branch is the repository's default branch (e.g., 'main')
+  - Parse spec.branch_name against the naming convention: `spec/{spec_id}_{safe_name}[_from_{depends_on_spec_id}]`
+  - If the branch name contains `_from_{depends_on_spec_id}` suffix: the parent branch is derived from the depends_on spec's branch. Use the spec.depends_on field to look up the parent spec's branch, or fall back to the repository's default branch (e.g., 'main')
+  - If no `_from_` suffix is present: the parent branch is the repository's default branch (e.g., 'main')
 - This logic is a simple string parse of branch_name — no additional API call needed
 - If spec.branch_name is null/undefined, parentBranch is not computed
 

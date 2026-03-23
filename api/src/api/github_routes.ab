@@ -90,5 +90,5 @@ URL prefix: /github
 ## Examples
 # PUT /api/github/repository with X-Space-Id header -> updates Space.selected_repository
 # GET /api/github/status with X-Space-Id header -> includes Space.selected_repository
-# GET /api/github/branches/spec%2FSP-01-auth-flow/spec-file with X-Space-Id header -> returns spec file content from branch
-# GET /api/github/specs/SP-01/commits?parent_branch=main -> returns only diverging commits
+# GET /api/github/branches/spec%2Fsp-01-auth-flow_sp-01-auth-flow/spec-file with X-Space-Id header -> returns spec file content from branch
+# GET /api/github/specs/sp-01-auth-flow/commits?parent_branch=main -> returns only diverging commits

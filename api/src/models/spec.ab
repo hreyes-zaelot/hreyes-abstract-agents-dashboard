@@ -40,4 +40,4 @@ Columns (in addition to inherited Base columns):
 
 ## Examples
 # spec.space_id -> "770e8400-..." or None
-# spec.branch_name -> "spec/SP-15-some-description"
+# spec.branch_name -> "spec/sp-15-some-description_sp-15-some-description"

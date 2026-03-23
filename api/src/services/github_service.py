@@ -231,12 +231,10 @@ def get_spec_file_from_branch(
 
     Returns dict with: found, file_path, title, content, figmas
     """
-    # Extract spec_id from branch name: spec/{spec_id}-{safe_name}
-    match = re.match(r"^spec/(SP-\d+)-", branch_name)
-    if not match:
+    # Extract spec_id from branch name: spec/{spec_id}-{spec_id}[-from-{dep}]
+    spec_id = _parse_spec_id_from_branch(branch_name)
+    if not spec_id:
         return {"found": False}
-
-    spec_id = match.group(1)
     file_path = f"specs/{spec_id}.spec"
     repo_full_name = f"{owner}/{repo}"
 
@@ -456,17 +454,22 @@ def get_branch_commits(
 
 
 def _parse_spec_id_from_branch(branch_name: str) -> str | None:
-    """Extract spec_id from branch names matching spec/{spec_id}-... pattern.
+    """Extract spec_id from branch names matching spec/{spec_id}_{safe_name}[_from_{dep}].
 
-    E.g. "spec/SP-01-some-description" -> "SP-01"
+    The architect names branches as spec/{spec_id}_{safe_name}[_from_{dep}],
+    where underscore separates spec_id, safe_name, and the optional dependency.
+
+    E.g. "spec/run-03-runs-dashboard_run-03-runs-dashboard_from_run-02-..." -> "run-03-runs-dashboard"
+         "spec/sp-01-specs-dashboard_sp-01-specs-dashboard_from_sp-00-..."  -> "sp-01-specs-dashboard"
+         "spec/setup-01-nextjs-setup_setup-01-nextjs-setup"                -> "setup-01-nextjs-setup"
     """
     if not branch_name.startswith("spec/"):
         return None
-    rest = branch_name[len("spec/") :]
-    match = re.match(r"^([A-Z]+-\d+)-", rest)
-    if match:
-        return match.group(1)
-    return None
+    rest = branch_name[len("spec/"):]
+    idx = rest.find("_")
+    if idx <= 0:
+        return None
+    return rest[:idx]
 
 
 def _parse_commit_message(message: str) -> tuple[str | None, str | None, str | None]:

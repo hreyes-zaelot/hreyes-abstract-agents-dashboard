@@ -24,4 +24,4 @@ Returns: UseQueryResult with string[] data (array of branch names)
 ## Examples
 # const { data, isLoading } = useBranches(isGitHubConnected && hasSelectedRepo)
 # data is string[] | undefined
-# data might be ["main", "develop", "spec/SP-01-feature"]
+# data might be ["main", "develop", "spec/sp-01-feature_sp-01-feature"]
