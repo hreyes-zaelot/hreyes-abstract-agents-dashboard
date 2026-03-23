@@ -1,0 +1,19 @@
+# File: terraform/backends/dev.ab
+# Purpose: Terraform S3 backend partial configuration for the dev environment
+# Dependencies: []
+
+## Overview
+A partial backend configuration file (HCL) used with `terraform init -backend-config=backends/dev.hcl` to configure the S3 remote state backend for the development environment. Keeps environment-specific backend settings separate from the main Terraform configuration, following the partial backend configuration pattern.
+
+## Interface
+No programmatic interface — passed to the Terraform CLI via the `-backend-config` flag during `terraform init`.
+
+## Dependencies
+- Terraform CLI backend configuration mechanism
+- AWS S3 bucket: `my-project-tf-state` (must exist prior to init)
+
+## Implementation Notes
+- `bucket = "my-project-tf-state"` — S3 bucket storing all environment state files.
+- `key    = "base-infra/dev/terraform.tfstate"` — path within the bucket for dev environment state.
+- Does not specify `region`, `encrypt`, or `dynamodb_table`; those may be defined in the root backend block or provided separately.
+- Counterpart to `terraform/backends/prod.hcl` which uses key `base-infra/prod/terraform.tfstate`.

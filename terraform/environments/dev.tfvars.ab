@@ -1,0 +1,81 @@
+# File: terraform/environments/dev.tfvars.ab
+# Purpose: Development environment variable values for terraform apply
+# Dependencies: [terraform/variables.tf.ab]
+
+## Overview
+Supplies concrete values for the dev environment. Every key must exactly match
+a variable name declared in `terraform/variables.tf`. No credentials or
+secrets appear here — those come from `TF_VAR_*` environment variables.
+
+## Variable Values
+
+### Project Identity
+- `project_name = "abstract-agents"`
+- `environment = "dev"`
+- `aws_region = "us-east-1"`
+
+### VPC Networking
+- `vpc_cidr = "10.10.0.0/16"`
+- `public_subnet_cidrs = ["10.10.1.0/24", "10.10.2.0/24"]`
+- `private_subnet_cidrs = ["10.10.10.0/24", "10.10.11.0/24"]`
+- `availability_zones = ["us-east-1a", "us-east-1b"]`
+
+### Secrets Manager / RDS
+- `master_username = "dbadmin"`
+- `aurora_min_capacity = 0.5`
+- `aurora_max_capacity = 2.0`
+- `deletion_protection = false`
+
+### App Runner Services (map matching `apprunner_services` variable type)
+```
+apprunner_services = {
+  backend = {
+    repository_url   = "https://github.com/hreyes-zaelot/abstract-agents-dashboard.git"
+    source_directory = "api/"
+    branch           = "main"
+    runtime          = "PYTHON_311"
+    build_command    = "pip3 install ."
+    start_command    = "python3 main.py"
+    port             = 5000
+    cpu              = "1 vCPU"
+    memory           = "2 GB"
+    min_size         = 1
+    max_size         = 3
+    health_check_path     = "/health"
+    health_check_interval = 10
+    is_public        = false
+    environment_variables = {}
+  }
+  frontend = {
+    repository_url   = "https://github.com/hreyes-zaelot/abstract-agents-dashboard.git"
+    source_directory = "web/"
+    branch           = "main"
+    runtime          = "NODEJS_22"
+    build_command    = "npm install && npm run build"
+    start_command    = "npm start"
+    port             = 3000
+    cpu              = "1 vCPU"
+    memory           = "2 GB"
+    min_size         = 1
+    max_size         = 3
+    health_check_path     = "/"
+    health_check_interval = 10
+    is_public        = true
+    environment_variables = {
+      NODE_ENV = "production"
+    }
+  }
+}
+```
+
+## Implementation Notes
+- `apprunner_connection_arn` is NOT listed here — it must be supplied via
+  `TF_VAR_apprunner_connection_arn` at apply time (sensitive value).
+- `environment_variables` for the backend service intentionally omits
+  `DATABASE_URL`; that value is injected by root `main.tf` locals at runtime
+  and merged into the enriched services map.
+- `environment_variables` for the frontend service omits `NEXT_PUBLIC_API_URL`
+  for the same reason — root locals inject it from the backend service URL.
+- The `is_public = false` on the backend service configures the App Runner
+  service to be accessible only through the VPC connector (private networking),
+  while `is_public = true` on the frontend exposes it to the public internet.

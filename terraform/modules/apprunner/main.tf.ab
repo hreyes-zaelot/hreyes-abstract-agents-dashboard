@@ -1,0 +1,89 @@
+# File: terraform/modules/apprunner/main.tf.ab
+# Purpose: App Runner service with VPC connector, auto-scaling, and health checks
+# Dependencies: [terraform/modules/apprunner/variables.tf.ab]
+
+## Overview
+Provisions a single AWS App Runner service with:
+- GitHub source via connection ARN
+- Managed runtime (Python or Node.js)
+- VPC connector for private subnet access (App Runner → Aurora)
+- Auto-scaling configuration
+- Health check configuration
+- Configurable public/private ingress
+- Environment variable injection
+
+This module is always invoked via `for_each` at the root level, creating one
+resource per entry in the `apprunner_services` map.
+
+## Resources
+
+### aws_apprunner_vpc_connector
+- Resource name: `main`
+- Name: `{project_name}-{environment}-{service_name}-vpc-connector`
+- Subnets: `var.vpc_connector_subnet_ids` (private subnets from VPC module)
+- Security groups: `var.vpc_connector_security_group_ids`
+
+### aws_apprunner_auto_scaling_configuration_version
+- Resource name: `main`
+- Auto scaling configuration name: `{project_name}-{environment}-{service_name}-scaling`
+- `min_size = var.min_size`
+- `max_size = var.max_size`
+- `max_concurrency = 100` (sensible default; allows up to 100 concurrent requests
+  per instance before spinning up another).
+
+### aws_apprunner_service
+- Resource name: `main`
+- Service name: `{project_name}-{environment}-{service_name}`
+
+**source_configuration block:**
+- `authentication_configuration`: `connection_arn = var.connection_arn`
+- `auto_deployments_enabled = true` — automatically redeploy on push to branch.
+- `code_repository`:
+  - `repository_url = var.repository_url`
+  - `source_code_version`: `type = "BRANCH"`, `value = var.branch`
+  - `source_directory = var.source_directory`
+  - `code_configuration`:
+    - `configuration_source = "API"` — always API-managed per Section 7.
+    - `code_configuration_values`:
+      - `runtime = var.runtime`
+      - `build_command = var.build_command`
+      - `start_command = var.start_command`
+      - `port = tostring(var.port)` (App Runner expects a string)
+      - `runtime_environment_variables = var.environment_variables`
+
+**instance_configuration block:**
+- `cpu = var.cpu`
+- `memory = var.memory`
+
+**network_configuration block:**
+- `ingress_configuration`:
+  - `is_publicly_accessible = var.is_public`
+- `egress_configuration`:
+  - `egress_type = "VPC"`
+  - `vpc_connector_arn = aws_apprunner_vpc_connector.main.arn`
+
+**health_check_configuration block:**
+- `protocol = "HTTP"`
+- `path = var.health_check_path`
+- `interval = var.health_check_interval`
+- `timeout = 5`
+- `healthy_threshold = 1`
+- `unhealthy_threshold = 5`
+
+**auto_scaling_configuration_arn:**
+- `auto_scaling_configuration_arn = aws_apprunner_auto_scaling_configuration_version.main.arn`
+
+## Implementation Notes
+- `auto_deployments_enabled = true` means every push to the configured branch
+  triggers a new deployment. This is appropriate for `"main"` branch workflows.
+- `is_publicly_accessible = false` for the backend service ensures it cannot
+  be reached from the public internet — only from services within the VPC
+  via the VPC connector. The frontend App Runner service is configured with
+  `is_publicly_accessible = true`.
+- The private networking between frontend and backend is achieved by:
+  1. Both services use VPC connectors in the same private subnets.
+  2. The backend's `is_public = false` restricts external access.
+  3. The frontend calls the backend via `NEXT_PUBLIC_API_URL` which resolves
+     through the VPC connector to the backend's private endpoint.
+- All resources tagged with `Project`, `Environment`, `ManagedBy = "terraform"`,
+  `Service = var.service_name`.

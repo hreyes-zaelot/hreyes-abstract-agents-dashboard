@@ -1,0 +1,60 @@
+# File: terraform/modules/vpc/main.tf.ab
+# Purpose: VPC, subnets, gateways, and security groups for the platform
+# Dependencies: [terraform/modules/vpc/variables.tf.ab]
+
+## Overview
+Provisions the complete networking foundation:
+- One VPC with DNS hostnames and DNS resolution enabled
+- 2 public subnets (one per AZ) — for the Internet Gateway and NAT Gateway
+- 2 private subnets (one per AZ) — for Aurora and App Runner VPC connectors
+- Internet Gateway attached to the VPC
+- NAT Gateway in one public subnet for private subnet outbound access
+- Route tables with appropriate associations
+- App Runner security group (allows egress to Aurora on port 5432)
+- Aurora security group (allows ingress from App Runner security group on port 5432)
+
+## Resources
+
+### VPC
+- Single VPC with `var.vpc_cidr`.
+- `enable_dns_hostnames = true`, `enable_dns_support = true` (required for
+  Aurora endpoint resolution).
+
+### Subnets
+- 2 public subnets: iterate over `var.public_subnet_cidrs` with index into
+  `var.availability_zones`. Tag with `"Tier" = "public"`.
+- 2 private subnets: iterate over `var.private_subnet_cidrs` with index into
+  `var.availability_zones`. Tag with `"Tier" = "private"`.
+
+### Internet Gateway
+- One IGW attached to the VPC.
+- Public route table with a default route (`0.0.0.0/0`) pointing to the IGW.
+- All public subnets associated with this route table.
+
+### NAT Gateway
+- Elastic IP allocated for the NAT Gateway.
+- NAT Gateway placed in the first public subnet (index 0).
+- Private route table with a default route (`0.0.0.0/0`) pointing to the NAT GW.
+- All private subnets associated with the private route table.
+
+### Security Groups
+
+**App Runner VPC Connector Security Group** (`apprunner_sg`):
+- Name: `{project_name}-{environment}-apprunner-sg`
+- No inbound rules (App Runner initiates connections outbound).
+- Egress rule: TCP port 5432 to `aurora_sg` (by security group reference).
+- Egress rule: `0.0.0.0/0` on all ports for general outbound (internet access
+  via NAT Gateway for package downloads and external API calls).
+
+**Aurora Security Group** (`aurora_sg`):
+- Name: `{project_name}-{environment}-aurora-sg`
+- Ingress rule: TCP port 5432 from `apprunner_sg` (source security group ID).
+- No outbound rules needed for Aurora (it responds on the same connection).
+
+## Implementation Notes
+- Resources named using `{project_name}-{environment}-{resource-type}` pattern.
+- The two security groups reference each other; use `aws_security_group` +
+  separate `aws_vpc_security_group_ingress_rule` / `aws_vpc_security_group_egress_rule`
+  resources to avoid circular dependency in HCL.
+- All resources tagged with `Project = var.project_name`,
+  `Environment = var.environment`, `ManagedBy = "terraform"`.

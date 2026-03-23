@@ -1,0 +1,21 @@
+# File: terraform/modules/secrets-manager/variables.tf.ab
+# Purpose: Input variable declarations for the secrets-manager module
+# Dependencies: []
+
+## Overview
+Minimal variable set for the secrets-manager module. No password variable
+is accepted — the module auto-generates it via `random_password`.
+
+## Variable Definitions
+
+- `project_name` (string): Used in the secret name pattern
+  `{project_name}-db-password-{environment}`.
+- `environment` (string): Deployment stage appended to the secret name.
+- `master_username` (string, default `"dbadmin"`): Aurora master username stored
+  alongside the generated password in the Secrets Manager JSON blob.
+
+## Implementation Notes
+- No `db_password` or `db_master_password` variable — auto-generated per
+  Section 13 of terraform-aws conventions.
+- `master_username` has a sensible default so callers can omit it for standard
+  deployments.

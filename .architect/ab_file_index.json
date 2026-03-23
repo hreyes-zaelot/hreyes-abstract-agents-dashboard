@@ -1,5 +1,5 @@
 {
-  "total_files": 318,
+  "total_files": 322,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -2832,6 +2832,31 @@
       "file_path": "web/src/app/(auth)/create-user/page.ab",
       "dependencies": [],
       "action": "unchanged"
+    },
+    {
+      "file_path": "terraform/main.tf.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "terraform/variables.tf.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "terraform/providers.tf.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "terraform/tfplan.ab",
+      "dependencies": [
+        "terraform/main.tf.ab",
+        "terraform/variables.tf.ab",
+        "terraform/providers.tf.ab"
+      ],
+      "action": "update",
+      "implementation_file": "terraform/tfplan"
     }
   ]
 }

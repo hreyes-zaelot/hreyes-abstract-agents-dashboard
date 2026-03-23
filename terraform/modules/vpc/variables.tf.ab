@@ -1,0 +1,25 @@
+# File: terraform/modules/vpc/variables.tf.ab
+# Purpose: Input variable declarations for the VPC module
+# Dependencies: []
+
+## Overview
+All input variables the VPC module accepts. No defaults for CIDR values —
+callers must be explicit about address ranges.
+
+## Variable Definitions
+
+- `project_name` (string): Used in resource name prefixes and tags.
+- `environment` (string): Deployment stage (`"dev"` or `"prod"`). Used in
+  resource name prefixes and tags.
+- `vpc_cidr` (string): CIDR block for the VPC. Example: `"10.10.0.0/16"`.
+- `public_subnet_cidrs` (list(string)): CIDRs for the 2 public subnets.
+  Must have exactly 2 entries, one per AZ.
+- `private_subnet_cidrs` (list(string)): CIDRs for the 2 private subnets
+  (used by Aurora subnet group and App Runner VPC connectors). Must have
+  exactly 2 entries, one per AZ.
+- `availability_zones` (list(string)): The two AZs to distribute subnets
+  across. Example: `["us-east-1a", "us-east-1b"]`. Must have exactly 2 entries.
+
+## Implementation Notes
+- All variables include `description` fields.
+- No sensitive values; all are network topology inputs safe to store in tfvars.

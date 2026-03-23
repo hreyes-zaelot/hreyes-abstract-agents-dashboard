@@ -1,0 +1,67 @@
+# File: terraform/modules/apprunner/variables.tf.ab
+# Purpose: Input variable declarations for the App Runner module (for_each pattern)
+# Dependencies: []
+
+## Overview
+Variables for a single App Runner service instance. This module is called
+with `for_each` in root `main.tf`, so these variables represent ONE service's
+configuration. The map iteration happens at the root level; the module itself
+is stateless regarding which service it is.
+
+## Variable Definitions
+
+### Identity (shared across all services)
+- `project_name` (string): Used in service name and resource identifiers.
+- `environment` (string): Appended to service and resource names.
+- `service_name` (string): Key from the `apprunner_services` map (e.g.,
+  `"backend"` or `"frontend"`). Used as the primary name component.
+
+### Source Configuration
+- `connection_arn` (string, sensitive): ARN of the App Runner GitHub connection.
+  Shared across all services; passed from `var.apprunner_connection_arn` at root.
+- `repository_url` (string): GitHub repository URL.
+  Example: `"https://github.com/hreyes-zaelot/abstract-agents-dashboard.git"`.
+- `source_directory` (string, default `"/"`): Sub-directory within the repo
+  containing the service source (e.g., `"api/"`, `"web/"`).
+- `branch` (string, default `"main"`): Git branch to deploy from.
+- `runtime` (string): App Runner managed runtime identifier.
+  Examples: `"PYTHON_311"`, `"NODEJS_22"`.
+- `build_command` (string): Shell command to build the application.
+- `start_command` (string): Shell command to start the application.
+- `port` (number, default `3000`): Port the application listens on.
+
+### Resources
+- `cpu` (string, default `"1 vCPU"`): CPU allocation.
+- `memory` (string, default `"2 GB"`): Memory allocation.
+
+### Auto-Scaling
+- `min_size` (number, default `1`): Minimum number of instances.
+- `max_size` (number, default `3`): Maximum number of instances.
+
+### Health Check
+- `health_check_path` (string, default `"/"`): HTTP path for health checks.
+- `health_check_interval` (number, default `10`): Health check interval in seconds.
+
+### Networking
+- `vpc_connector_subnet_ids` (list(string)): Private subnet IDs for the VPC
+  connector (from vpc module outputs).
+- `vpc_connector_security_group_ids` (list(string)): Security group IDs for
+  the VPC connector (App Runner SG from vpc module).
+- `is_public` (bool, default `true`): When `true`, the service is publicly
+  accessible. When `false`, ingress is restricted to the VPC connector only
+  (private networking for backend-to-backend communication).
+
+### Environment Variables
+- `environment_variables` (map(string), default `{}`): Environment variables
+  to inject into the service. At the time this module is called, the map already
+  contains the enriched values (e.g., `DATABASE_URL` for backend,
+  `NEXT_PUBLIC_API_URL` for frontend) — enrichment happens in root `main.tf` locals.
+
+## Implementation Notes
+- `connection_arn` is `sensitive = true` to avoid leaking the GitHub PAT ARN
+  in logs.
+- All variables include `description` fields.
+- `configuration_source` defaults to `"API"` (code configuration provided via
+  Terraform, not inferred from apprunner.yaml in the repo). Per Section 7 of
+  terraform-aws conventions, this means the full `code_configuration_values`
+  block must be emitted by the translator.

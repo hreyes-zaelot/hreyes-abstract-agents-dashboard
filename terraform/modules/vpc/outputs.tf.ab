@@ -1,0 +1,28 @@
+# File: terraform/modules/vpc/outputs.tf.ab
+# Purpose: Export networking identifiers consumed by sibling modules
+# Dependencies: [terraform/modules/vpc/main.tf.ab]
+
+## Overview
+Exposes the IDs and ARNs that other modules (RDS Aurora, App Runner) need
+to place resources within this VPC.
+
+## Output Definitions
+
+- `vpc_id` (string): ID of the created VPC. Used by security group rules and
+  subnet group definitions.
+- `public_subnet_ids` (list(string)): IDs of the two public subnets. Exposed
+  for root outputs and potential future use (e.g., ALB).
+- `private_subnet_ids` (list(string)): IDs of the two private subnets. Passed
+  to the RDS Aurora module (DB subnet group) and the App Runner module
+  (VPC connector subnets).
+- `apprunner_security_group_id` (string): ID of the App Runner VPC connector
+  security group. Passed to the App Runner module for VPC connector configuration.
+- `aurora_security_group_id` (string): ID of the Aurora security group. Passed
+  to the RDS Aurora module so it can attach the correct security group to the
+  cluster.
+- `nat_gateway_id` (string): ID of the NAT Gateway. Useful for debugging and
+  cost attribution.
+
+## Implementation Notes
+- All list outputs maintain index alignment with `var.availability_zones`.
+- No sensitive outputs from this module.

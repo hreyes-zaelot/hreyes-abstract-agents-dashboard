@@ -1,0 +1,21 @@
+# File: terraform/tflint.ab
+# Purpose: TFLint configuration enabling the AWS ruleset plugin for Terraform linting
+# Dependencies: []
+
+## Overview
+Configures TFLint for the terraform/ sub-project. Enables the official AWS ruleset plugin so that AWS-specific Terraform resource rules are applied during linting. Used by the `tflint --recursive` lint command defined in the project's lint pipeline.
+
+## Interface
+No programmatic interface — consumed directly by the `tflint` CLI when run from the `terraform/` directory (or recursively from the monorepo root).
+
+## Dependencies
+- TFLint CLI (external tool)
+- `tflint-ruleset-aws` plugin sourced from `github.com/terraform-linters/tflint-ruleset-aws`
+
+## Implementation Notes
+- Plugin block:
+  - `enabled = true`
+  - `version = "0.34.0"` (pinned)
+  - `source = "github.com/terraform-linters/tflint-ruleset-aws"`
+- No custom rules or ignore blocks are defined; only the AWS plugin is configured.
+- The lint command in the project config is `terraform fmt -check -recursive && tflint --recursive`.

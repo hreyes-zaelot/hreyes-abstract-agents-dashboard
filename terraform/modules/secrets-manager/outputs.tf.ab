@@ -1,0 +1,25 @@
+# File: terraform/modules/secrets-manager/outputs.tf.ab
+# Purpose: Export credentials and secret ARN for consumption by sibling modules
+# Dependencies: [terraform/modules/secrets-manager/main.tf.ab]
+
+## Overview
+Exposes the auto-generated credentials so the RDS and App Runner modules can
+consume them without needing a `data` source lookup.
+
+## Output Definitions
+
+- `master_username` (string, sensitive): The master username passed in as
+  `var.master_username`. Marked sensitive so it is not printed on `terraform apply`.
+- `master_password` (string, sensitive): The auto-generated password from
+  `random_password.master.result`. Marked `sensitive = true`.
+- `db_credentials_secret_arn` (string): ARN of the `aws_secretsmanager_secret`
+  resource. Passed to root outputs and can be used to grant IAM permissions.
+
+## Implementation Notes
+- `master_username` and `master_password` are consumed directly by the RDS
+  Aurora module as input variables (preferred wiring per Section 13 — avoids
+  `data` source lookup and `depends_on`).
+- `master_password` is `sensitive = true` — it will be redacted in plan/apply
+  output but can be referenced by other modules.
+- Root `main.tf` also uses `master_username` and `master_password` when
+  constructing `local.database_url`.
