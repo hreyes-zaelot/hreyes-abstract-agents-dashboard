@@ -53,7 +53,7 @@ scenario_a1() {
   pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); }"
 
   SPEC_CARDS=$(pwcli eval "document.querySelectorAll('[data-testid=spec-card]').length")
-  if ! echo "$SPEC_CARDS" | grep -qE '^"[2-9]'; then
+  if ! echo "$SPEC_CARDS" | grep -qE '[2-9]'; then
     echo "[user-creates-views-run] FAIL: A-1 - expected at least 2 spec cards after creation, got $SPEC_CARDS" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-spec-cards.png"
     return 1
@@ -166,7 +166,7 @@ scenario_c2() {
   pwcli run-code "async page => { await page.fill('input[name=\"run-name\"]', 'My First Run'); }"
 
   # Select first available spec
-  pwcli run-code "async page => { const firstSpec = await page.$('[data-testid=create-run-available-specs] [data-testid^=\"spec-option\"]'); if (firstSpec) await firstSpec.click(); }"
+  pwcli run-code "async page => { const firstSpec = await page.\$('[data-testid=create-run-available-specs] [data-testid^=\"spec-option\"]'); if (firstSpec) await firstSpec.click(); }"
 
   # AC6: Submit button enabled after 1 spec selected
   SUBMIT_ENABLED=$(pwcli eval "!document.querySelector('[data-testid=create-run-submit]')?.disabled")
@@ -177,7 +177,7 @@ scenario_c2() {
   fi
 
   # Select second available spec
-  pwcli run-code "async page => { const specs = await page.$$('[data-testid=create-run-available-specs] [data-testid^=\"spec-option\"]'); if (specs.length > 1) await specs[1].click(); }"
+  pwcli run-code "async page => { const specs = await page.\$\$('[data-testid=create-run-available-specs] [data-testid^=\"spec-option\"]'); if (specs.length > 1) await specs[1].click(); }"
   return 0
 }
 
@@ -236,7 +236,7 @@ scenario_d1() {
   fi
 
   # Close any lingering log viewer
-  pwcli run-code "async page => { const closeBtn = await page.$('[aria-label=\"Close log viewer\"]'); if (closeBtn) { await closeBtn.click({ force: true }); await page.waitForTimeout(300); } }"
+  pwcli run-code "async page => { const closeBtn = await page.\$('[aria-label=\"Close log viewer\"]'); if (closeBtn) { await closeBtn.click({ force: true }); await page.waitForTimeout(300); } }"
 
   # Click run card
   pwcli eval "document.querySelector('[data-testid=run-card]').click()"

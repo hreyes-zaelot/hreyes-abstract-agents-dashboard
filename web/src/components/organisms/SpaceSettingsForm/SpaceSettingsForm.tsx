@@ -21,8 +21,6 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
   const [envCommand, setEnvCommand] = useState(
     space?.environment_activation_command ?? 'source venv/bin/activate'
   );
-  const [savedMessage, setSavedMessage] = useState(false);
-
   // Sync when space prop changes
   useEffect(() => {
     if (space) {
@@ -33,27 +31,26 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
     }
   }, [space]);
 
-  const { mutate: updateSpace, isPending } = useUpdateSpace();
+  const { mutate: updateSpace, isPending, isSuccess: saveSuccess, reset: resetSave } = useUpdateSpace();
+
+  useEffect(() => {
+    if (saveSuccess) {
+      const t = setTimeout(() => resetSave(), 3000);
+      return () => clearTimeout(t);
+    }
+  }, [saveSuccess, resetSave]);
 
   const handleSave = () => {
     if (!space) return;
-    updateSpace(
-      {
-        id: space.id,
-        body: {
-          name: name || undefined,
-          solution_directory: solutionDir || null,
-          pipeline_entry_point: pipelineEntry || null,
-          environment_activation_command: envCommand || undefined,
-        },
+    updateSpace({
+      id: space.id,
+      body: {
+        name: name || undefined,
+        solution_directory: solutionDir || null,
+        pipeline_entry_point: pipelineEntry || null,
+        environment_activation_command: envCommand || undefined,
       },
-      {
-        onSuccess: () => {
-          setSavedMessage(true);
-          setTimeout(() => setSavedMessage(false), 3000);
-        },
-      }
-    );
+    });
   };
 
   if (!space) {
@@ -171,11 +168,11 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
           variant="primary"
           data-testid="space-settings-save"
           onClick={handleSave}
-          disabled={isPending}
+          disabled={isPending || !name.trim()}
         >
           Save
         </Button>
-        {savedMessage && (
+        {saveSuccess && (
           <p style={{ color: '#22c55e', fontSize: 'var(--font-size-caption)' }}>
             Settings saved
           </p>

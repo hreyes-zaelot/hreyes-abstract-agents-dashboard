@@ -54,9 +54,9 @@ useUpdateSpace mutation to persist changes.
 - Below all fields with `--spacing-6` gap
 - Use Button atom, variant="primary", label "Save"
 - data-testid="space-settings-save"
-- Disabled while mutation isPending
-- On click: triggers useUpdateSpace with space.id and changed fields
-- On success: show brief success indicator (Body text "Settings saved" in success green, `--color-success` or green-500) that fades after 2-3 seconds
+- Disabled when mutation isPending OR when Space Name is empty (i.e. `disabled={isPending || !name.trim()}`)
+- On click: triggers useUpdateSpace with space.id and changed fields (no per-call onSuccess callback)
+- Success indicator: render Body text "Settings saved" (green-500 / `#22c55e`, caption size) next to the Save button when mutation `isSuccess` is true; auto-dismiss by calling `reset()` after 3 seconds via useEffect watching `isSuccess`
 
 ## Examples
 - SpaceSettingsForm with space={...activeSpace}

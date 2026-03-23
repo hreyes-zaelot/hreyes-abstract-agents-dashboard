@@ -64,7 +64,7 @@ sets new space as active and navigates to /specs.
 - Below fields with `--spacing-6` gap
 - Button atom, variant="primary", label "Create Space", full width
 - data-testid="create-space-submit"
-- Disabled while mutation isPending
+- Disabled while mutation isPending OR when Space Name is empty (i.e. `disabled={isPending || !name.trim()}`)
 
 ### Submit Flow
 - On submit: call useCreateSpace with form values
