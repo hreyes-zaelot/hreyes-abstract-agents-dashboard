@@ -177,7 +177,7 @@ scenario_c2() {
   fi
 
   # Select second available spec
-  pwcli run-code "async page => { const specs = await page.$$('[data-testid=create-run-available-specs] [data-testid^=\"spec-option\"]'); if (specs.length > 0) await specs[0].click(); }"
+  pwcli run-code "async page => { const specs = await page.$$('[data-testid=create-run-available-specs] [data-testid^=\"spec-option\"]'); if (specs.length > 1) await specs[1].click(); }"
   return 0
 }
 
