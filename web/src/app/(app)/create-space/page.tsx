@@ -113,7 +113,7 @@ export default function CreateSpacePage() {
               variant="primary"
               type="submit"
               data-testid="create-space-submit"
-              disabled={isPending || !name.trim()}
+              disabled={isPending}
               style={{ width: '100%' }}
             >
               Create Space

@@ -37,10 +37,12 @@ const createWrapper = () => {
 describe('useRuns', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // biome-ignore lint/suspicious/noExplicitAny: test mock — only partial state needed
-    vi.mocked(useSpaceStore).mockImplementation((selector: any) =>
-      selector({ activeSpace: { id: 'space-1' } })
-    );
+    // biome-ignore lint/suspicious/noExplicitAny: test mock — returns full state, no selector
+    (vi.mocked(useSpaceStore) as any).mockReturnValue({
+      activeSpace: { id: 'space-1' },
+      setActiveSpace: vi.fn(),
+      clearActiveSpace: vi.fn(),
+    });
   });
 
   it('fetches runs on mount', async () => {

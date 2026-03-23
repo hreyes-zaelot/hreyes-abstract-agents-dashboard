@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -52,7 +52,7 @@ describe('useCreateRun', () => {
       await result.current.mutateAsync({ name: 'My Run', spec_ids: [] });
     });
     expect(createRun).toHaveBeenCalledWith({ name: 'My Run', spec_ids: [] });
-    expect(result.current.isSuccess).toBe(true);
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
   });
 
   it('throws when response is not ok', async () => {
