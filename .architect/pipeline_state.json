@@ -1,5 +1,5 @@
 {
-  "step": "fix_compilation_errors",
+  "step": "review_code",
   "spec_id": "run-05-standards-review-and-fixes",
   "spec_name": "run-05-standards-review-and-fixes.spec",
   "iteration": 1,

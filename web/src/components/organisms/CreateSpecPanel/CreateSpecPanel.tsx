@@ -340,7 +340,7 @@ export const CreateSpecPanel = ({
                   fontSize: '13px',
                 }}
               >
-                {(error as Error).message}
+                {error instanceof Error ? error.message : 'Something went wrong'}
               </p>
             )}
 

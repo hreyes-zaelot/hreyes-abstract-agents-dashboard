@@ -99,8 +99,9 @@ export const BranchCommitsSection = ({
               marginBottom: '12px',
             }}
           >
-            {(error as Error).message ??
-              'An unexpected error occurred. Please try again.'}
+            {error instanceof Error
+              ? error.message
+              : 'An unexpected error occurred. Please try again.'}
           </p>
           <button
             type="button"
