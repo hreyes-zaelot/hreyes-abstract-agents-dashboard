@@ -1,5 +1,5 @@
 {
-  "step": "validate_mapping",
+  "step": "lint_code",
   "spec_id": "run-05-standards-review-and-fixes",
   "spec_name": "run-05-standards-review-and-fixes.spec",
   "iteration": 2,

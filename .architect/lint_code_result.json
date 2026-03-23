@@ -1,15 +1,15 @@
 {
   "success": false,
   "linters_run": [
-    "ruff (api)",
-    "biome (web)",
-    "tsc (web)"
+    "ruff",
+    "biome",
+    "tsc"
   ],
   "summary": {
-    "total_files": 205,
-    "total_issues": 17,
+    "total_files": 206,
+    "total_issues": 18,
     "by_severity": {
-      "error": 9,
+      "error": 10,
       "warning": 8,
       "info": 0
     }
@@ -68,83 +68,90 @@
       "file": "web/src/app/(app)/layout.test.tsx",
       "line": 58,
       "severity": "error",
-      "rule": "noNonNullAssertion",
+      "rule": "lint/style/noNonNullAssertion",
       "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/components/molecules/RunCard/RunCard.tsx",
+      "line": 88,
+      "severity": "error",
+      "rule": "lint/a11y/useSemanticElements",
+      "message": "The elements with this role should use semantic button element instead"
     },
     {
       "file": "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.tsx",
       "line": 77,
       "severity": "error",
-      "rule": "noUnusedVariables",
-      "message": "Variable scrollTopSetter is unused"
+      "rule": "lint/correctness/noUnusedVariables",
+      "message": "This variable scrollTopSetter is unused"
     },
     {
       "file": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx",
       "line": 9,
       "severity": "warning",
-      "rule": "noBannedTypes",
-      "message": "Don't use '{}' as a type"
+      "rule": "lint/complexity/noBannedTypes",
+      "message": "Don't use '{}' as a type. Use 'object', 'unknown', or '{ [k: keyof any]: never }' instead"
     },
     {
       "file": "web/src/components/organisms/Sidebar/Sidebar.tsx",
       "line": 12,
       "severity": "warning",
-      "rule": "noBannedTypes",
-      "message": "Don't use '{}' as a type"
+      "rule": "lint/complexity/noBannedTypes",
+      "message": "Don't use '{}' as a type. Use 'object', 'unknown', or '{ [k: keyof any]: never }' instead"
     },
     {
       "file": "web/src/hooks/queries/useRun.ts",
       "line": 9,
       "severity": "warning",
-      "rule": "noNonNullAssertion",
+      "rule": "lint/style/noNonNullAssertion",
       "message": "Forbidden non-null assertion"
     },
     {
       "file": "web/src/hooks/queries/useRunLog.ts",
       "line": 13,
       "severity": "warning",
-      "rule": "noNonNullAssertion",
+      "rule": "lint/style/noNonNullAssertion",
       "message": "Forbidden non-null assertion"
     },
     {
       "file": "web/src/hooks/queries/useRunProgress.ts",
       "line": 15,
       "severity": "warning",
-      "rule": "noNonNullAssertion",
+      "rule": "lint/style/noNonNullAssertion",
       "message": "Forbidden non-null assertion"
     },
     {
       "file": "web/src/hooks/queries/useSpecBranchFile.ts",
       "line": 9,
       "severity": "warning",
-      "rule": "noNonNullAssertion",
+      "rule": "lint/style/noNonNullAssertion",
       "message": "Forbidden non-null assertion"
     },
     {
       "file": "web/src/hooks/queries/useSpecPipeline.ts",
       "line": 33,
       "severity": "warning",
-      "rule": "noNonNullAssertion",
+      "rule": "lint/style/noNonNullAssertion",
       "message": "Forbidden non-null assertion"
     },
     {
       "file": "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.tsx",
       "line": 78,
       "severity": "warning",
-      "rule": "noUnusedVariables",
-      "message": "Variable mockRef is unused"
+      "rule": "lint/correctness/noUnusedVariables",
+      "message": "This variable mockRef is unused"
     }
   ],
-  "auto_fixes_applied": [
-    "web: Fixed 7 files with biome check --fix"
-  ],
+  "auto_fixes_applied": [],
   "recommendations": [
-    "API: Move imports to top of main.py and wsgi.py (E402 errors)",
-    "API: Break long lines in github_service.py or use noqa comments (E501)",
-    "API: Remove unused ValidationDomainError import from run_executor_service.py (F401)",
-    "Web: Replace non-null assertions with proper null checks or optional chaining",
-    "Web: Replace empty type {} with proper type definitions (object, unknown, or Record<never, never>)"
+    "API: Move all imports to the top of main.py (before sys.path.insert) and wsgi.py",
+    "API: Break long lines in github_service.py to stay under 100 character limit",
+    "API: Remove unused ValidationDomainError import from run_executor_service.py",
+    "Web: Replace non-null assertions (!) with proper type guards or optional chaining",
+    "Web: Use 'Record<string, never>' instead of '{}' for empty object types",
+    "Web: Replace role='button' with actual <button> element in RunCard component",
+    "Web: Remove unused variables (scrollTopSetter, mockRef) from LogViewerModal test"
   ],
-  "notes": "Lint issues found \u2014 pipeline will re-translate affected files. API has 7 errors (import ordering and line length). Web has 2 errors and 8 warnings (non-null assertions, banned type usage, and unused variables). Biome auto-fixed 7 files but 2 unsafe fixes were skipped.",
+  "notes": "Lint issues found in both api and web projects \u2014 pipeline will re-translate affected files.",
   "next_step": "fix_compilation_errors"
 }
