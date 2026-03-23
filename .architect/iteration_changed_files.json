@@ -1,7 +1,0 @@
-[
-  "web/src/app/(app)/settings/page.test.tsx",
-  "web/src/components/molecules/RunCard/RunCard.tsx",
-  "web/tests/e2e/user-configures-space-settings.spec.sh",
-  "web/tests/e2e/user-connects-github-integration.spec.sh",
-  "web/tests/e2e/user-creates-and-views-run.spec.sh"
-]

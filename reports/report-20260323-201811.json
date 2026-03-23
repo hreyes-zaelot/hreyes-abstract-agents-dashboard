@@ -1,0 +1,302 @@
+{
+  "started_at": "2026-03-23T18:11:53.429867",
+  "completed_at": "2026-03-23T20:18:11.475627",
+  "duration_seconds": 7578.04576,
+  "status": "partial",
+  "solution_dir": "./dashboard",
+  "specs_processed": [],
+  "stages": [
+    {
+      "stage_name": "Initialization",
+      "status": "success",
+      "started_at": "2026-03-23T18:11:53.435388",
+      "completed_at": "2026-03-23T18:11:53.435433",
+      "duration_seconds": 4.5e-05,
+      "details": {},
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Load Specifications",
+      "status": "success",
+      "started_at": "2026-03-23T18:11:54.940491",
+      "completed_at": "2026-03-23T18:11:54.956141",
+      "duration_seconds": 0.01565,
+      "details": {
+        "specs_count": 23
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Load Current State",
+      "status": "success",
+      "started_at": "2026-03-23T18:11:56.623760",
+      "completed_at": "2026-03-23T18:11:56.678280",
+      "duration_seconds": 0.05452,
+      "details": {
+        "ab_files": 318,
+        "templates": 117,
+        "technologies": [
+          "api_python",
+          "api_flask",
+          "api_postgresql",
+          "api_python-postgresql",
+          "api_oauth",
+          "api_github",
+          "terraform_terraform-aws",
+          "web_typescript",
+          "web_react",
+          "web_nextjs",
+          "web_design-system",
+          "web_playwright-cli",
+          "web_oauth",
+          "web_github"
+        ]
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Load External Context",
+      "status": "success",
+      "started_at": "2026-03-23T18:11:58.418415",
+      "completed_at": "2026-03-23T18:12:00.395965",
+      "duration_seconds": 1.97755,
+      "details": {
+        "figma_sources": 0
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Planning - run-05-standards-review-and-fixes.spec",
+      "status": "success",
+      "started_at": "2026-03-23T18:12:00.396731",
+      "completed_at": "2026-03-23T18:21:02.982052",
+      "duration_seconds": 542.585321,
+      "details": {
+        "files_planned": 58
+      },
+      "errors": [],
+      "tokens": 1156734
+    },
+    {
+      "stage_name": "Generate .ab Files",
+      "status": "success",
+      "started_at": "2026-03-23T18:21:04.762160",
+      "completed_at": "2026-03-23T18:31:37.422449",
+      "duration_seconds": 632.660289,
+      "details": {
+        "ab_files": 58
+      },
+      "errors": [],
+      "tokens": 416131
+    },
+    {
+      "stage_name": "Translate to Code (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-23T18:31:41.150492",
+      "completed_at": "2026-03-23T18:46:51.434623",
+      "duration_seconds": 910.284131,
+      "details": {},
+      "errors": [],
+      "tokens": 126307
+    },
+    {
+      "stage_name": "Validate Mapping (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-23T18:46:53.988690",
+      "completed_at": "2026-03-23T18:46:53.992937",
+      "duration_seconds": 0.004247,
+      "details": {},
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Lint Code (Iteration 1)",
+      "status": "warning",
+      "started_at": "2026-03-23T18:46:55.946740",
+      "completed_at": "2026-03-23T18:47:28.045196",
+      "duration_seconds": 32.098456,
+      "details": {
+        "warnings": [
+          "Lint found 17 issue(s) but could not map to .ab files \u2014 continuing"
+        ],
+        "issues": 17,
+        "unmapped": true
+      },
+      "errors": [],
+      "tokens": 131898
+    },
+    {
+      "stage_name": "Build & Fix Compilation (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-23T18:47:29.935665",
+      "completed_at": "2026-03-23T18:48:08.189146",
+      "duration_seconds": 38.253481,
+      "details": {},
+      "errors": [],
+      "tokens": 103635
+    },
+    {
+      "stage_name": "Code Review (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-23T18:48:09.912718",
+      "completed_at": "2026-03-23T18:52:03.838638",
+      "duration_seconds": 233.92592,
+      "details": {},
+      "errors": [],
+      "tokens": 630742
+    },
+    {
+      "stage_name": "Test & Fix (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-23T18:52:05.879104",
+      "completed_at": "2026-03-23T18:55:20.790265",
+      "duration_seconds": 194.911161,
+      "details": {},
+      "errors": [],
+      "tokens": 501718
+    },
+    {
+      "stage_name": "Install & Start (Iteration 1)",
+      "status": "success",
+      "started_at": "2026-03-23T18:55:22.535072",
+      "completed_at": "2026-03-23T18:56:27.218001",
+      "duration_seconds": 64.682929,
+      "details": {},
+      "errors": [],
+      "tokens": 177134
+    },
+    {
+      "stage_name": "E2E Test & Fix (Iteration 1)",
+      "status": "needs_work",
+      "started_at": "2026-03-23T18:56:29.002618",
+      "completed_at": "2026-03-23T20:02:17.176429",
+      "duration_seconds": 3948.173811,
+      "details": {
+        "fixed": 5
+      },
+      "errors": [],
+      "tokens": 99528
+    },
+    {
+      "stage_name": "Translate to Code (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-23T20:02:19.412712",
+      "completed_at": "2026-03-23T20:05:17.690834",
+      "duration_seconds": 178.278122,
+      "details": {},
+      "errors": [],
+      "tokens": 923690
+    },
+    {
+      "stage_name": "Validate Mapping (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-23T20:05:19.509507",
+      "completed_at": "2026-03-23T20:05:19.510597",
+      "duration_seconds": 0.00109,
+      "details": {},
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Lint Code (Iteration 2)",
+      "status": "warning",
+      "started_at": "2026-03-23T20:05:21.407875",
+      "completed_at": "2026-03-23T20:05:58.780186",
+      "duration_seconds": 37.372311,
+      "details": {
+        "warnings": [
+          "Lint found 18 issue(s) but could not map to .ab files \u2014 continuing"
+        ],
+        "issues": 18,
+        "unmapped": true
+      },
+      "errors": [],
+      "tokens": 133532
+    },
+    {
+      "stage_name": "Build & Fix Compilation (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-23T20:06:00.366475",
+      "completed_at": "2026-03-23T20:06:39.081562",
+      "duration_seconds": 38.715087,
+      "details": {},
+      "errors": [],
+      "tokens": 96753
+    },
+    {
+      "stage_name": "Code Review (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-23T20:06:40.756703",
+      "completed_at": "2026-03-23T20:09:25.875484",
+      "duration_seconds": 165.118781,
+      "details": {},
+      "errors": [],
+      "tokens": 333199
+    },
+    {
+      "stage_name": "Test & Fix (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-23T20:09:27.740205",
+      "completed_at": "2026-03-23T20:12:06.740045",
+      "duration_seconds": 158.99984,
+      "details": {},
+      "errors": [],
+      "tokens": 405987
+    },
+    {
+      "stage_name": "Install & Start (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-23T20:12:08.844515",
+      "completed_at": "2026-03-23T20:13:13.834478",
+      "duration_seconds": 64.989963,
+      "details": {},
+      "errors": [],
+      "tokens": 158340
+    },
+    {
+      "stage_name": "E2E Test & Fix (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-23T20:13:15.623669",
+      "completed_at": "2026-03-23T20:16:40.851405",
+      "duration_seconds": 205.227736,
+      "details": {},
+      "errors": [],
+      "tokens": 273859
+    },
+    {
+      "stage_name": "Generate Final Report",
+      "status": "success",
+      "started_at": "2026-03-23T20:16:45.154473",
+      "completed_at": "2026-03-23T20:18:09.760822",
+      "duration_seconds": 84.606349,
+      "details": {},
+      "errors": [],
+      "tokens": 176236
+    }
+  ],
+  "files_created": [],
+  "files_updated": [],
+  "git_branch": null,
+  "token_usage": {
+    "input": 5491305,
+    "output": 88688,
+    "total": 5845423
+  },
+  "summary": "\u26a0\ufe0f Pipeline completed with some issues.\n\nProcessed 0 spec file(s)\nCreated 0 file(s)\nUpdated 0 file(s)\nExecuted 23 stage(s)",
+  "tokens_by_skill": {
+    "plan": 1156734,
+    "generate_ab_files": 416131,
+    "translate_ab_to_code": 1049997,
+    "lint_code": 265430,
+    "fix_compilation_errors": 200388,
+    "review_code": 963941,
+    "test_and_fix": 907705,
+    "install_and_start": 335474,
+    "e2e_test_and_fix": 373387,
+    "final_report": 176236
+  }
+}
