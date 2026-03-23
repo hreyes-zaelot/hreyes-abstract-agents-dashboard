@@ -10675,3 +10675,23 @@ e2e_artifacts_dir: .artifacts/playwright-cli
   [final_report] **Cost: $6.30 USD | Tokens: 4,381,810**
   [final_report] 
   [final_report] Report saved to `comments/run-04-system-review-and-e2e-update_20260323_000000.txt`.
+────────────────────────────────────────────────────────────
+   Process exited with code 0
+   stdout: 932 chars, stderr: 0 lines
+   Tokens: 155,042 input + 4,135 output = 159,177 total ($0.1926)
+   ✓ Results file: final_report_result.json
+
+  ✓ Skill 'final_report' completed successfully
+  ✓ Cleaned up final_report_input.json
+[01:52:03] ✅ Generate Final Report: success (82.44s)
+   ℹ️  Total tokens used: 4,381,810
+   ℹ️  Total cost: $6.3005
+⚠ Failed to push branch 'spec/run-04-system-review-and-e2e-update_run-04-system-review-and-e2e-update_from_run-03-runs-dashboard' to origin: Command '['git', 'push', '-u', 'origin', 'spec/run-04-system-review-and-e2e-update_run-04-system-review-and-e2e-update_from_run-03-runs-dashboard']' returned non-zero exit status 1.
+
+📄 JSON report saved: ./dashboard/reports/report-20260323-015204.json
+📄 Markdown report saved: ./dashboard/reports/report-20260323-015204.md
+⚠ Failed to push branch 'spec/run-04-system-review-and-e2e-update_run-04-system-review-and-e2e-update_from_run-03-runs-dashboard' to origin: Command '['git', 'push', '-u', 'origin', 'spec/run-04-system-review-and-e2e-update_run-04-system-review-and-e2e-update_from_run-03-runs-dashboard']' returned non-zero exit status 1.
+
+✅ Pipeline completed successfully!
+   Total tokens: 4,540,987
+   Total cost: $6.4930
