@@ -1,4 +1,0 @@
-- main [ref=e2]:
-  - heading "Welcome to Dashboard" [level=1] [ref=e3]
-  - link "Design System" [ref=e4] [cursor=pointer]:
-    - /url: /design-system
