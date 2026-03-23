@@ -163,8 +163,10 @@ describe('SpaceSelector', () => {
   });
 
   it('handles space items with missing fields gracefully', async () => {
-    const partialSpace = { id: 'partial', name: undefined } as unknown as
-      typeof spaceA;
+    const partialSpace = {
+      id: 'partial',
+      name: undefined,
+    } as unknown as typeof spaceA;
     setupSpaces([partialSpace]);
     const user = userEvent.setup();
     render(<SpaceSelector />);

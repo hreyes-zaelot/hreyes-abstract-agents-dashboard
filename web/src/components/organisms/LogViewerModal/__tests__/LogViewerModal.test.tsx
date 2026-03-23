@@ -29,9 +29,7 @@ describe('LogViewerModal', () => {
 
   it('renders nothing when isOpen is false', () => {
     render(<LogViewerModal {...defaultProps} isOpen={false} />);
-    expect(
-      screen.queryByTestId('log-viewer-modal')
-    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId('log-viewer-modal')).not.toBeInTheDocument();
   });
 
   it('renders backdrop and modal panel when isOpen is true', () => {
@@ -65,11 +63,7 @@ describe('LogViewerModal', () => {
     expect(vi.mocked(useRunLog)).toHaveBeenCalledWith('run-1', true, true);
 
     rerender(<LogViewerModal {...defaultProps} isOpen={false} />);
-    expect(vi.mocked(useRunLog)).toHaveBeenCalledWith(
-      'run-1',
-      true,
-      false
-    );
+    expect(vi.mocked(useRunLog)).toHaveBeenCalledWith('run-1', true, false);
   });
 
   it('no orphan modal on unmount during open state', () => {
@@ -101,9 +95,7 @@ describe('LogViewerModal', () => {
   it('close button fires onClose', () => {
     const onClose = vi.fn();
     render(<LogViewerModal {...defaultProps} onClose={onClose} />);
-    fireEvent.click(
-      screen.getByRole('button', { name: /close log viewer/i })
-    );
+    fireEvent.click(screen.getByRole('button', { name: /close log viewer/i }));
     expect(onClose).toHaveBeenCalledOnce();
   });
 
@@ -132,10 +124,6 @@ describe('LogViewerModal', () => {
     expect(vi.mocked(useRunLog)).toHaveBeenCalledWith('run-1', true, true);
 
     rerender(<LogViewerModal {...defaultProps} isOpen={false} />);
-    expect(vi.mocked(useRunLog)).toHaveBeenCalledWith(
-      'run-1',
-      true,
-      false
-    );
+    expect(vi.mocked(useRunLog)).toHaveBeenCalledWith('run-1', true, false);
   });
 });

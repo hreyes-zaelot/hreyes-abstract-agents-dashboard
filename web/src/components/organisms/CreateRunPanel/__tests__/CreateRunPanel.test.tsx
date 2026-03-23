@@ -101,9 +101,7 @@ describe('CreateRunPanel', () => {
     render(<CreateRunPanel isOpen={true} onClose={vi.fn()} />);
     await user.click(screen.getByRole('button', { name: /add auth flow/i }));
     expect(screen.getByTestId('create-run-selected-specs')).toBeInTheDocument();
-    await user.click(
-      screen.getByRole('button', { name: /remove auth flow/i })
-    );
+    await user.click(screen.getByRole('button', { name: /remove auth flow/i }));
     expect(
       screen.queryByTestId('create-run-selected-specs')
     ).not.toBeInTheDocument();

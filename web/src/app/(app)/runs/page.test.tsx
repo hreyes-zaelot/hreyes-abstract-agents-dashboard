@@ -99,9 +99,7 @@ const setupMocks = (
   } as never);
   vi.mocked(useSpaceStore).mockReturnValue({
     activeSpace:
-      options.activeSpace !== undefined
-        ? options.activeSpace
-        : mockActiveSpace,
+      options.activeSpace !== undefined ? options.activeSpace : mockActiveSpace,
   } as never);
 };
 

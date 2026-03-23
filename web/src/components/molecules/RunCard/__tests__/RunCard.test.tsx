@@ -65,9 +65,7 @@ describe('RunCard', () => {
         isPlayDisabled={false}
       />
     );
-    expect(
-      screen.getByTestId('run-card-active-indicator')
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('run-card-active-indicator')).toBeInTheDocument();
     expect(
       screen.queryByTestId('run-card-play-button')
     ).not.toBeInTheDocument();

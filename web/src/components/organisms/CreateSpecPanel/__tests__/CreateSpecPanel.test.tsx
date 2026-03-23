@@ -117,11 +117,7 @@ describe('CreateSpecPanel', () => {
     );
     mockGitHubDisconnected();
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     expect(screen.getByTestId('input-field-title')).toBeInTheDocument();
     expect(screen.getByTestId('markdown-editor')).toBeInTheDocument();
@@ -133,11 +129,7 @@ describe('CreateSpecPanel', () => {
     );
     mockGitHubDisconnected();
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="My Project"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="My Project" />
     );
     const spaceRow = screen.getByTestId('create-spec-space-name');
     expect(spaceRow).toBeInTheDocument();
@@ -151,15 +143,9 @@ describe('CreateSpecPanel', () => {
     );
     mockGitHubConnected(['main', 'develop']);
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
-    expect(
-      screen.getByTestId('create-spec-mode-selector')
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('create-spec-mode-selector')).toBeInTheDocument();
     expect(screen.getByTestId('segmented-control')).toBeInTheDocument();
   });
 
@@ -169,11 +155,7 @@ describe('CreateSpecPanel', () => {
     );
     mockGitHubDisconnected();
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     expect(
       screen.queryByTestId('create-spec-mode-selector')
@@ -186,11 +168,7 @@ describe('CreateSpecPanel', () => {
     );
     mockGitHubConnected(['main']);
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     expect(
       screen.queryByTestId('create-spec-branch-section')
@@ -204,11 +182,7 @@ describe('CreateSpecPanel', () => {
     );
     mockGitHubConnected(['main', 'develop']);
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     const fromBranchButton = screen.getByRole('button', {
       name: /from branch/i,
@@ -225,11 +199,7 @@ describe('CreateSpecPanel', () => {
     );
     mockGitHubConnected(['main', 'develop']);
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     expect(
       screen.queryByTestId('create-spec-branch-section')
@@ -244,11 +214,7 @@ describe('CreateSpecPanel', () => {
     mockGitHubDisconnected();
     const onClose = vi.fn();
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={onClose}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={onClose} spaceName="Test Space" />
     );
     await user.click(screen.getByTestId('create-spec-cancel'));
     expect(onClose).toHaveBeenCalledOnce();
@@ -264,11 +230,7 @@ describe('CreateSpecPanel', () => {
     mockGitHubDisconnected();
 
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     await user.type(
       screen.getByRole('textbox', { name: /title/i }),
@@ -297,11 +259,7 @@ describe('CreateSpecPanel', () => {
     mockGitHubDisconnected();
 
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     expect(screen.getByTestId('create-spec-submit')).toBeDisabled();
   });
@@ -312,11 +270,7 @@ describe('CreateSpecPanel', () => {
     );
     mockGitHubDisconnected();
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     expect(screen.getByTestId('create-spec-submit')).toBeDisabled();
   });
@@ -327,15 +281,9 @@ describe('CreateSpecPanel', () => {
     );
     mockGitHubDisconnected();
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
-    expect(
-      screen.getByTestId('create-spec-figma-section')
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('create-spec-figma-section')).toBeInTheDocument();
     expect(screen.getByTestId('create-spec-add-figma')).toBeInTheDocument();
   });
 
@@ -346,22 +294,12 @@ describe('CreateSpecPanel', () => {
     );
     mockGitHubDisconnected();
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     await user.click(screen.getByTestId('create-spec-add-figma'));
-    expect(
-      screen.getByRole('textbox', { name: /name/i })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('textbox', { name: /link/i })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: '\u00d7' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /name/i })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /link/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '\u00d7' })).toBeInTheDocument();
   });
 
   it('Create button disabled when a Figma entry has empty Name', async () => {
@@ -371,11 +309,7 @@ describe('CreateSpecPanel', () => {
     );
     mockGitHubDisconnected();
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     await user.type(screen.getByRole('textbox', { name: /title/i }), 'T');
     await user.type(screen.getByTestId('markdown-editor'), 'Content');
@@ -405,11 +339,7 @@ describe('CreateSpecPanel', () => {
     mockGitHubDisconnected();
 
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={onClose}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={onClose} spaceName="Test Space" />
     );
     await user.type(screen.getByRole('textbox', { name: /title/i }), 'Test');
     await user.type(screen.getByTestId('markdown-editor'), 'Content');
@@ -429,11 +359,7 @@ describe('CreateSpecPanel', () => {
     );
     mockGitHubConnected([]);
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     const fromBranchButton = screen.getByRole('button', {
       name: /from branch/i,
@@ -461,11 +387,7 @@ describe('CreateSpecPanel', () => {
       isError: false,
     } as unknown as ReturnType<typeof useSpecBranchFile>);
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     expect(screen.getByTestId('create-spec-panel')).toBeInTheDocument();
   });
@@ -489,11 +411,7 @@ describe('CreateSpecPanel', () => {
       isError: false,
     } as unknown as ReturnType<typeof useSpecBranchFile>);
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
     expect(
       screen.queryByTestId('create-spec-mode-selector')
@@ -514,11 +432,7 @@ describe('CreateSpecPanel', () => {
     } as unknown as ReturnType<typeof useSpecBranchFile>);
 
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
 
     const fromBranchButton = screen.getByRole('button', {
@@ -545,11 +459,7 @@ describe('CreateSpecPanel', () => {
     } as unknown as ReturnType<typeof useSpecBranchFile>);
 
     render(
-      <CreateSpecPanel
-        isOpen={true}
-        onClose={vi.fn()}
-        spaceName="Test Space"
-      />
+      <CreateSpecPanel isOpen={true} onClose={vi.fn()} spaceName="Test Space" />
     );
 
     const fromBranchButton = screen.getByRole('button', {

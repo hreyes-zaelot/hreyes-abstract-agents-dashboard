@@ -147,17 +147,13 @@ describe('RunDetailPanel', () => {
   it('Edit button visible for draft run', () => {
     setupMocks({ status: 'draft' });
     render(<RunDetailPanel {...defaultProps} />);
-    expect(
-      screen.getByRole('button', { name: /edit/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /edit/i })).toBeInTheDocument();
   });
 
   it('Edit button visible for failed run', () => {
     setupMocks({ status: 'failed' });
     render(<RunDetailPanel {...defaultProps} />);
-    expect(
-      screen.getByRole('button', { name: /edit/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /edit/i })).toBeInTheDocument();
   });
 
   it('Edit button not visible for running run', () => {
@@ -173,12 +169,8 @@ describe('RunDetailPanel', () => {
     setupMocks({ status: 'draft' });
     render(<RunDetailPanel {...defaultProps} />);
     await user.click(screen.getByRole('button', { name: /edit/i }));
-    expect(
-      screen.getByRole('button', { name: /save/i })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /cancel/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /save/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /cancel/i })).toBeInTheDocument();
   });
 
   it('View log button for running state', () => {

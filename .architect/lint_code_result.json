@@ -1,0 +1,150 @@
+{
+  "success": false,
+  "linters_run": [
+    "ruff (api)",
+    "biome (web)",
+    "tsc (web)"
+  ],
+  "summary": {
+    "total_files": 205,
+    "total_issues": 17,
+    "by_severity": {
+      "error": 9,
+      "warning": 8,
+      "info": 0
+    }
+  },
+  "issues": [
+    {
+      "file": "api/main.py",
+      "line": 14,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "api/main.py",
+      "line": 15,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "api/src/services/github_service.py",
+      "line": 462,
+      "severity": "error",
+      "rule": "E501",
+      "message": "Line too long (102 > 100)"
+    },
+    {
+      "file": "api/src/services/github_service.py",
+      "line": 463,
+      "severity": "error",
+      "rule": "E501",
+      "message": "Line too long (102 > 100)"
+    },
+    {
+      "file": "api/src/services/github_service.py",
+      "line": 464,
+      "severity": "error",
+      "rule": "E501",
+      "message": "Line too long (101 > 100)"
+    },
+    {
+      "file": "api/src/services/run_executor_service.py",
+      "line": 11,
+      "severity": "error",
+      "rule": "F401",
+      "message": "Unused import: src.core.errors.ValidationDomainError"
+    },
+    {
+      "file": "api/wsgi.py",
+      "line": 9,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "web/src/app/(app)/layout.test.tsx",
+      "line": 58,
+      "severity": "error",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.tsx",
+      "line": 77,
+      "severity": "error",
+      "rule": "noUnusedVariables",
+      "message": "Variable scrollTopSetter is unused"
+    },
+    {
+      "file": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx",
+      "line": 9,
+      "severity": "warning",
+      "rule": "noBannedTypes",
+      "message": "Don't use '{}' as a type"
+    },
+    {
+      "file": "web/src/components/organisms/Sidebar/Sidebar.tsx",
+      "line": 12,
+      "severity": "warning",
+      "rule": "noBannedTypes",
+      "message": "Don't use '{}' as a type"
+    },
+    {
+      "file": "web/src/hooks/queries/useRun.ts",
+      "line": 9,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useRunLog.ts",
+      "line": 13,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useRunProgress.ts",
+      "line": 15,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useSpecBranchFile.ts",
+      "line": 9,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useSpecPipeline.ts",
+      "line": 33,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.tsx",
+      "line": 78,
+      "severity": "warning",
+      "rule": "noUnusedVariables",
+      "message": "Variable mockRef is unused"
+    }
+  ],
+  "auto_fixes_applied": [
+    "web: Fixed 7 files with biome check --fix"
+  ],
+  "recommendations": [
+    "API: Move imports to top of main.py and wsgi.py (E402 errors)",
+    "API: Break long lines in github_service.py or use noqa comments (E501)",
+    "API: Remove unused ValidationDomainError import from run_executor_service.py (F401)",
+    "Web: Replace non-null assertions with proper null checks or optional chaining",
+    "Web: Replace empty type {} with proper type definitions (object, unknown, or Record<never, never>)"
+  ],
+  "notes": "Lint issues found \u2014 pipeline will re-translate affected files. API has 7 errors (import ordering and line length). Web has 2 errors and 8 warnings (non-null assertions, banned type usage, and unused variables). Biome auto-fixed 7 files but 2 unsafe fixes were skipped.",
+  "next_step": "fix_compilation_errors"
+}
