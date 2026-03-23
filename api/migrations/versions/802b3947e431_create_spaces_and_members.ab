@@ -7,7 +7,7 @@ Creates the spaces table and space_members join table for the Space entity.
 
 ## Migration Metadata
 - Revision ID: 802b3947e431
-- Down revision: b3c4d5e6f7a8 (chains after add_branch_name_to_specs)
+- Down revision: fe8fcb9085d5 (chains after add_branch_name_to_specs)
 - Branch labels: None
 - Depends on: None
 

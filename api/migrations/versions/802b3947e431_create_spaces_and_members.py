@@ -1,7 +1,7 @@
 """Create spaces and space_members tables.
 
 Revision ID: 802b3947e431
-Revises: b3c4d5e6f7a8
+Revises: fe8fcb9085d5
 Create Date: 2025-01-01 00:00:00.000000
 """
 
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "802b3947e431"
-down_revision: str = "b3c4d5e6f7a8"
+down_revision: str = "fe8fcb9085d5"
 branch_labels = None
 depends_on = None
 
