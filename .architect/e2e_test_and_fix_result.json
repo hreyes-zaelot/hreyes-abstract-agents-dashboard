@@ -1,72 +1,23 @@
 {
   "success": true,
-  "total_scenarios": 15,
-  "passed_scenarios": 12,
-  "failed_scenarios": 3,
-  "failed_e2e_scenarios": [
-    "user-configures-space-settings.spec.sh",
-    "user-creates-first-space-after-login.spec.sh",
-    "user-creates-and-views-run.spec.sh"
-  ],
-  "ab_files_fixed": [
-    "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab",
-    "web/src/app/(app)/create-space/page.ab"
-  ],
+  "total_scenarios": 1,
+  "passed_scenarios": 1,
+  "failed_scenarios": 0,
+  "failed_e2e_scenarios": [],
+  "ab_files_fixed": [],
   "fixes_applied": [
     {
       "scenario": "user-configures-space-settings.spec.sh",
-      "ac": "AC7",
-      "root_cause": "app_bug",
-      "diagnosis": "Screenshot (fail-b1-ac7.png) showed Space Name input empty but Save button still enabled (yellow/active). SpaceSettingsForm had disabled={isPending} which only disables during API call, not when name is empty.",
-      "fix": "Changed Button disabled prop to disabled={isPending || !name.trim()} in SpaceSettingsForm.tsx and updated SpaceSettingsForm.ab accordingly.",
-      "files_changed": [
-        "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
-        "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab"
-      ]
-    },
-    {
-      "scenario": "user-configures-space-settings.spec.sh",
       "ac": "AC3",
-      "root_cause": "app_bug",
-      "diagnosis": "Screenshot (fail-a2-ac3.png) showed settings form after successful PATCH (200) with no 'Settings saved' text visible. pwcli_wait_for polled for 10 seconds without finding the text. The component used a per-mutate onSuccess callback to set local savedMessage state, which is unreliable in TanStack Query v5 (callbacks may not fire if component lifecycle events interfere with query invalidation triggered by the mutation-level onSuccess).",
-      "fix": "Replaced per-mutate onSuccess approach with mutation isSuccess state. Now uses isSuccess from useUpdateSpace plus a useEffect that auto-calls reset() after 3 seconds to dismiss the indicator. Render uses {saveSuccess && <p>Settings saved</p>}. Updated SpaceSettingsForm.ab.",
-      "files_changed": [
-        "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
-        "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab"
-      ]
-    },
-    {
-      "scenario": "user-creates-first-space-after-login.spec.sh",
-      "ac": "AC5",
-      "root_cause": "app_bug",
-      "diagnosis": "Screenshot (fail-a2-ac5.png) showed Create Space form with empty Space Name input but 'Create Space' button enabled. CreateSpacePage had disabled={isPending} which only disables during the API call, not when name is empty. The form shows 'Space name is required' error only after submit attempt.",
-      "fix": "Changed Button disabled prop to disabled={isPending || !name.trim()} in create-space/page.tsx and updated page.ab accordingly.",
-      "files_changed": [
-        "web/src/app/(app)/create-space/page.tsx",
-        "web/src/app/(app)/create-space/page.ab"
-      ]
-    },
-    {
-      "scenario": "user-creates-and-views-run.spec.sh",
-      "ac": "A-1",
       "root_cause": "test_bug",
-      "diagnosis": "pwcli eval returns a numeric .length value as plain number (e.g. 2) not a quoted string. The grep pattern '^\"[2-9]' expected a JSON-quoted number like \"2\" but JS .length returns an unquoted integer. The actual count was 2 which satisfied the requirement but the pattern failed to match.",
-      "fix": "Changed grep pattern from '^\"[2-9]' to '[2-9]' on line 56 to match numeric result without requiring a leading quote.",
+      "diagnosis": "pwcli_wait_for found 'Settings saved' in the DOM (returned 0, no WAIT_FOR TIMEOUT printed), meaning the app's success indicator did appear. However, the subsequent redundant pwcli eval check ran after the 3-second auto-dismiss timer expired and found the indicator already gone. The double-check pattern raced against the auto-dismiss timer.",
+      "fix": "Removed the redundant pwcli eval + grep check that followed pwcli_wait_for. The pwcli_wait_for return value is now the sole assertion for AC3 \u2014 if it returns 0, the indicator appeared. Updated spec.sh.ab Steps to document that no second eval should be added.",
       "files_changed": [
-        "web/tests/e2e/user-creates-and-views-run.spec.sh"
-      ]
-    },
-    {
-      "scenario": "user-creates-and-views-run.spec.sh",
-      "ac": "AC6 (C-2), AC5 (D-1)",
-      "root_cause": "test_bug",
-      "diagnosis": "Shell error: page.$('...') and page.$$('...') inside bash double-quoted strings trigger shell command substitution ($(...) expansion). The selectors were treated as shell commands causing 'command not found' errors. This prevented spec selection in C-2, cascading into C-3 (submit disabled, no run created) and D-1 (no run card to click).",
-      "fix": "Escaped dollar signs in all Playwright page.$() and page.$$() calls: changed page.$( to page.\\$( and page.$$( to page.\\$\\$( on lines 169, 180, and 239.",
-      "files_changed": [
-        "web/tests/e2e/user-creates-and-views-run.spec.sh"
+        "web/tests/e2e/user-configures-space-settings.spec.sh",
+        "web/tests/e2e/user-configures-space-settings.spec.sh.ab"
       ]
     }
   ],
-  "summary": "Fixed 3 failing scenarios: (1) SpaceSettingsForm app bugs \u2014 Save button now disabled when name empty, saved indicator now uses reliable mutation isSuccess state; (2) CreateSpacePage app bug \u2014 Create Space button now disabled when name empty; (3) user-creates-and-views-run test bugs \u2014 fixed wrong grep pattern for numeric result and escaped $() shell substitution in Playwright page.$() calls. App bug fixes require orchestrator re-translation of SpaceSettingsForm.ab and create-space/page.ab.",
-  "next_step": "translate_ab_to_code"
+  "summary": "1/1 scenario passing. Fixed a test race condition in user-configures-space-settings.spec.sh where a redundant pwcli eval after pwcli_wait_for raced against the 3-second success indicator auto-dismiss timer.",
+  "next_step": null
 }

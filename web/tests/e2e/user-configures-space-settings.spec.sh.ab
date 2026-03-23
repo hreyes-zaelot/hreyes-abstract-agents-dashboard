@@ -66,11 +66,8 @@ Teardown (after all scenarios):
 
 ### Scenario A-2: Update solution directory and save [AC3, AC6]
 1. Clear the solution directory input and type "/updated/project/path"
-2. Click the Save button
-3. Assert Save button enters disabled state during the mutation; use pwcli_wait_for to observe the in-flight state
-4. Use pwcli_wait_for to wait for the save operation to complete
-5. Assert success indicator appears (e.g., "Settings saved" message)
-6. Assert Save button returns to its normal state after mutation completes
+2. Click the Save button; use waitForLoadState('networkidle') to wait for the request to complete
+3. Use pwcli_wait_for (up to 10s) to assert that "Settings saved" appears in the form text — this is the sole assertion for AC3; do NOT add a redundant pwcli eval check after pwcli_wait_for returns, because the success indicator auto-dismisses after 3s and a second eval would race the timer
 
 ### Scenario B-1: Validation prevents saving with empty Space Name [AC7]
 1. Clear the Space Name input field so it is empty

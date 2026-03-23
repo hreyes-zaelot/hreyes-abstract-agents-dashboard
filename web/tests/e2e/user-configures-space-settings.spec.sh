@@ -105,10 +105,9 @@ scenario_a2() {
 
   pwcli run-code "async page => { await page.getByTestId('space-settings-save').click(); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-  # AC3: Success indicator appears
-  pwcli_wait_for "document.querySelector('[data-testid=\"space-settings-form\"]')?.textContent?.includes('Settings saved') ?? false" 'true' 10 "settings saved indicator"
-  SETTINGS_SAVED=$(pwcli eval "document.querySelector('[data-testid=\"space-settings-form\"]')?.textContent?.includes('Settings saved')")
-  if ! echo "$SETTINGS_SAVED" | grep -qw 'true'; then
+  # AC3: Success indicator appears — pwcli_wait_for is the assertion; no second eval
+  # (the indicator auto-dismisses after 3s, so a redundant eval would race the timer)
+  if ! pwcli_wait_for "document.querySelector('[data-testid=\"space-settings-form\"]')?.textContent?.includes('Settings saved') ?? false" 'true' 10 "settings saved indicator"; then
     echo "[space-settings] FAIL: AC3 - 'Settings saved' indicator not shown" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a2-ac3.png"
     return 1
