@@ -1,4 +1,3 @@
 [
-  "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
-  "web/src/app/(app)/create-space/page.test.tsx"
+  "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx"
 ]

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { Space } from '@/api/spaces/types';
 import { Button } from '@/components/atoms/Button';
+import { Body } from '@/components/atoms/Typography/Body';
 import { InputField } from '@/components/molecules/InputField';
 import { useUpdateSpace } from '@/hooks/mutations/useSpaceActions';
 
@@ -100,15 +101,10 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
           placeholder="/home/user/projects/my-app"
           data-testid="solution-dir-input"
         />
-        <p
-          style={{
-            color: 'var(--color-neutral-400)',
-            fontSize: 'var(--font-size-caption)',
-          }}
-        >
+        <Body className="[color:var(--color-neutral-400)] [font-size:var(--font-size-caption)]">
           The filesystem path to the target project. The architect pipeline runs
           against this directory.
-        </p>
+        </Body>
       </div>
 
       <div
@@ -126,15 +122,10 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
           placeholder="/home/user/abstract-agents"
           data-testid="pipeline-entry-input"
         />
-        <p
-          style={{
-            color: 'var(--color-neutral-400)',
-            fontSize: 'var(--font-size-caption)',
-          }}
-        >
+        <Body className="[color:var(--color-neutral-400)] [font-size:var(--font-size-caption)]">
           Absolute path to the architect main.py file (e.g.
           /home/user/abstract-agents).
-        </p>
+        </Body>
       </div>
 
       <div
@@ -151,15 +142,10 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
           onChange={e => setEnvCommand(e.target.value)}
           data-testid="env-command-input"
         />
-        <p
-          style={{
-            color: 'var(--color-neutral-400)',
-            fontSize: 'var(--font-size-caption)',
-          }}
-        >
+        <Body className="[color:var(--color-neutral-400)] [font-size:var(--font-size-caption)]">
           Shell command to activate the Python environment before running the
-          pipeline.
-        </p>
+          pipeline. Executed in the same directory as the pipeline entry point.
+        </Body>
       </div>
 
       <div
@@ -178,9 +164,9 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
           Save
         </Button>
         {saveSuccess && (
-          <p style={{ color: 'var(--color-success-500)', fontSize: 'var(--font-size-caption)' }}>
+          <Body className="[color:var(--color-success-500)] [font-size:var(--font-size-caption)]">
             Settings saved
-          </p>
+          </Body>
         )}
       </div>
     </div>

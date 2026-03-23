@@ -1,5 +1,5 @@
 {
-  "total_files": 2,
+  "total_files": 1,
   "files": [
     {
       "file_path": "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab",
@@ -13,19 +13,6 @@
       "action": "update",
       "purpose": "Space configuration form with four fields and save action",
       "implementation_file": "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx"
-    },
-    {
-      "file_path": "web/src/app/(app)/create-space/page.ab",
-      "dependencies": [
-        "web/src/components/molecules/InputField/InputField.ab",
-        "web/src/components/atoms/Button/Button.ab",
-        "web/src/components/atoms/Typography/H1.ab",
-        "web/src/hooks/mutations/useSpaceActions.ab",
-        "web/src/store/space.ab"
-      ],
-      "action": "update",
-      "purpose": "Create Space page for first-time and additional space creation",
-      "implementation_file": "web/src/app/(app)/create-space/page.test.tsx"
     }
   ]
 }
