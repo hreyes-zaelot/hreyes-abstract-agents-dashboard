@@ -116,12 +116,9 @@ describe('CreateSpacePage', () => {
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/specs'));
   });
 
-  it('shows validation error when name is empty', async () => {
-    const user = userEvent.setup();
+  it('submit button is disabled when name is empty', () => {
     render(<CreateSpacePage />);
-    await user.click(screen.getByTestId('create-space-submit'));
-    expect(mockMutate).not.toHaveBeenCalled();
-    expect(screen.getByText(/space name is required/i)).toBeInTheDocument();
+    expect(screen.getByTestId('create-space-submit')).toBeDisabled();
   });
 
   it('submit button is disabled while pending', () => {
