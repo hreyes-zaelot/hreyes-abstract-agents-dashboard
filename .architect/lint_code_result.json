@@ -1,15 +1,15 @@
 {
   "success": false,
   "linters_run": [
-    "ruff",
-    "biome",
-    "tsc"
+    "ruff check (api)",
+    "biome check (web)",
+    "tsc (web)"
   ],
   "summary": {
-    "total_files": 228,
-    "total_issues": 51,
+    "total_files": 203,
+    "total_issues": 48,
     "by_severity": {
-      "error": 43,
+      "error": 40,
       "warning": 8,
       "info": 0
     }
@@ -121,39 +121,11 @@
       "message": "Forbidden non-null assertion"
     },
     {
-      "file": "web/src/components/molecules/index.ts",
-      "line": 4,
-      "severity": "error",
-      "rule": "TS2307",
-      "message": "Cannot find module './ExecutionReport' or its corresponding type declarations"
-    },
-    {
-      "file": "web/src/components/molecules/index.ts",
-      "line": 9,
-      "severity": "error",
-      "rule": "TS2307",
-      "message": "Cannot find module './PipelineStepsTable' or its corresponding type declarations"
-    },
-    {
-      "file": "web/src/components/molecules/index.ts",
-      "line": 10,
-      "severity": "error",
-      "rule": "TS2307",
-      "message": "Cannot find module './PipelineSummaryRow' or its corresponding type declarations"
-    },
-    {
       "file": "web/src/components/molecules/RunCard/__tests__/RunCard.test.tsx",
       "line": 15,
       "severity": "error",
       "rule": "TS2353",
       "message": "Object literal may only specify known properties, and 'space_id' does not exist in type 'RunListItem'"
-    },
-    {
-      "file": "web/src/components/organisms/index.ts",
-      "line": 9,
-      "severity": "error",
-      "rule": "TS2307",
-      "message": "Cannot find module './PipelineBreakdown' or its corresponding type declarations"
     },
     {
       "file": "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.tsx",
@@ -181,21 +153,21 @@
       "line": 31,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Argument of type '{ ok: true; data: string[]; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<string[]>'. Property 'status' is missing"
+      "message": "Property 'status' is missing in type"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useBranches.test.ts",
       "line": 57,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Argument of type '{ ok: true; data: string[]; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<string[]>'. Property 'status' is missing"
+      "message": "Property 'status' is missing in type"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useBranches.test.ts",
       "line": 73,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Argument of type '{ ok: false; data: null; error: string; details: null; }' is not assignable to parameter of type 'ApiResponse<string[]>'. Property 'status' is missing"
+      "message": "Property 'status' is missing in type"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useRunLog.test.ts",
@@ -216,84 +188,75 @@
       "line": 90,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Argument of type '{ ok: true; data: BranchCommitsResponse; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<BranchCommitsResponse>'. Property 'status' is missing"
+      "message": "Property 'status' is missing in type"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
       "line": 134,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Argument of type '{ ok: false; data: null; error: string; details: null; }' is not assignable to parameter of type 'ApiResponse<BranchCommitsResponse>'. Property 'status' is missing"
+      "message": "Property 'status' is missing in type"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
       "line": 153,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Argument of type '{ ok: true; data: BranchCommitsResponse; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<BranchCommitsResponse>'. Property 'status' is missing"
+      "message": "Property 'status' is missing in type"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
       "line": 177,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Argument of type '{ ok: true; data: BranchCommitsResponse; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<BranchCommitsResponse>'. Property 'status' is missing"
+      "message": "Property 'status' is missing in type"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
       "line": 197,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Argument of type '{ ok: true; data: BranchCommitsResponse; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<BranchCommitsResponse>'. Property 'status' is missing"
-    },
-    {
-      "file": "web/src/hooks/queries/__tests__/useSpecBranchCommits.test.ts",
-      "line": 228,
-      "severity": "error",
-      "rule": "TS2345",
-      "message": "Argument of type '{ ok: true; data: BranchCommitsResponse; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<BranchCommitsResponse>'. Property 'status' is missing"
+      "message": "Property 'status' is missing in type"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts",
       "line": 48,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Argument of type '{ ok: true; data: SpecFileFromBranch; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<SpecFileFromBranch>'. Property 'status' is missing"
+      "message": "Property 'status' is missing in type"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts",
       "line": 78,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Argument of type '{ ok: true; data: SpecFileFromBranch; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<SpecFileFromBranch>'. Property 'status' is missing"
+      "message": "Property 'status' is missing in type"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts",
       "line": 98,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Argument of type '{ ok: false; data: null; error: string; details: null; }' is not assignable to parameter of type 'ApiResponse<SpecFileFromBranch>'. Property 'status' is missing"
+      "message": "Property 'status' is missing in type"
     },
     {
       "file": "web/src/hooks/queries/__tests__/useSpecBranchFile.test.ts",
       "line": 133,
       "severity": "error",
       "rule": "TS2345",
-      "message": "Argument of type '{ ok: true; data: SpecFileFromBranch; error: null; details: null; }' is not assignable to parameter of type 'ApiResponse<SpecFileFromBranch>'. Property 'status' is missing"
+      "message": "Property 'status' is missing in type"
     }
   ],
   "auto_fixes_applied": [],
   "recommendations": [
-    "API: Move imports to top of file (E402)",
-    "API: Break long lines in github_service.py to meet 100 char limit (E501)",
-    "API: Remove unused ValidationDomainError import (F401)",
-    "Web: Replace non-null assertions with proper null checks",
-    "Web: Replace empty object types {} with proper type definitions (unknown, object, or Record<keyof any, never>)",
-    "Web: Add missing components: ExecutionReport, PipelineStepsTable, PipelineSummaryRow, PipelineBreakdown",
-    "Web: Import beforeEach from test framework in LogViewerModal.test.tsx",
-    "Web: Update test mocks to include 'status' property in ApiResponse objects",
-    "Web: Update RunDetail and RunLogResponse types to match test expectations"
+    "Fix E402 issues in api/main.py and api/wsgi.py by moving imports to the top of the file",
+    "Fix E501 issues in api/src/services/github_service.py by breaking long lines",
+    "Remove unused import ValidationDomainError from api/src/services/run_executor_service.py",
+    "Fix banned type '{}' in web components - use 'object' or 'Record<string, never>' instead",
+    "Fix non-null assertions in web hooks - validate parameters or use optional chaining",
+    "Fix test files in web - add missing 'beforeEach' import and update test mocks to include 'status' property",
+    "Ensure API response types match test mock data structure (add 'status' property)"
   ],
-  "notes": "Lint issues found \u2014 pipeline will re-translate affected files. API has 7 errors (import ordering and line length). Web has 8 style warnings (non-null assertions, banned types) and 36 TypeScript errors (missing modules, type mismatches in tests).",
+  "notes": "Lint issues found \u2014 pipeline will re-translate affected files. API has 7 ruff errors, Web has 8 biome warnings and 33 TypeScript errors.",
   "next_step": "fix_compilation_errors"
 }
