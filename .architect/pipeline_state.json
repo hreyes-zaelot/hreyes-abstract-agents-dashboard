@@ -1,5 +1,5 @@
 {
-  "step": "load_external_context",
+  "step": "plan",
   "spec_id": "run-04-system-review-and-e2e-update",
   "spec_name": "run-04-system-review-and-e2e-update.spec",
   "iteration": 1,
