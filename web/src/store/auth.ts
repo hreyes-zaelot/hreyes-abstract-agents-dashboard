@@ -51,7 +51,9 @@ const hydrateFromCookies = (): Pick<
 };
 
 export const useAuthStore = create<AuthState>((set, get) => ({
-  ...hydrateFromCookies(),
+  token: null,
+  refresh_token: null,
+  user: null,
   setAuth: (token, refresh_token, user) => {
     set({ token, refresh_token, user });
     setCookie(COOKIE_AUTH_TOKEN, token);
@@ -66,3 +68,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   isAuthenticated: () => get().token !== null,
 }));
+
+/** Call once from a top-level client component useEffect to hydrate after React mount */
+export const hydrateAuthStore = () => {
+  if (!useAuthStore.getState().token) {
+    const persisted = hydrateFromCookies();
+    if (persisted.token) {
+      useAuthStore.setState(persisted);
+    }
+  }
+};

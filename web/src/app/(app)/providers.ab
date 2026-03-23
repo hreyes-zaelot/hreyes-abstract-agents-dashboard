@@ -19,3 +19,4 @@ A client component that wraps the (app) route group children with all necessary 
 - A single `QueryClient` instance is created at module level (outside the component) so it is stable across re-renders and not recreated on each render
 - The `queryClient` instance uses default TanStack Query configuration (no custom stale time, retry, or cache settings)
 - Consumed by `web/src/app/(app)/layout.tsx` which wraps its children with `<Providers>`
+- IMPORTANT: Hydrates Zustand stores from cookies in a useEffect after mount to avoid SSR hydration mismatches. Calls `hydrateAuthStore()` and `hydrateSpaceStore()` once on mount. Zustand stores must NOT read cookies at creation time — they start with null and hydrate here.

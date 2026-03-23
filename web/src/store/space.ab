@@ -28,7 +28,9 @@ Actions:
 
 ## Implementation Notes
 - Follow the exact cookie helpers pattern from auth.ab (getCookie, setCookie, deleteCookie)
-- Hydrates from cookie on init: if cookie exists, parse JSON to get Space object
+- IMPORTANT: Store initializes with activeSpace as null (no cookie read at creation time) to avoid SSR hydration mismatches
+- Export a `hydrateSpaceStore()` function that reads the cookie and sets state — must be called from a useEffect after React mount (see providers.ab)
+- hydrateSpaceStore reads the cookie; if it exists and store has no activeSpace yet, it sets the persisted value
 - setActiveSpace writes to cookie via setCookie
 - clearActiveSpace deletes cookie via deleteCookie
 - Export useSpaceStore as named export

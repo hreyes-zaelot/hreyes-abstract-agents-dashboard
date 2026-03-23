@@ -21,11 +21,9 @@ cookie_names:
   user: "specrun-user"
 
 initial_state_hydration:
-  - On store creation, read all three cookies (specrun-auth-token, specrun-refresh-token, specrun-user)
-  - If specrun-auth-token cookie exists, hydrate token from it
-  - If specrun-refresh-token cookie exists, hydrate refresh_token from it
-  - If specrun-user cookie exists, parse JSON and hydrate user from it
-  - If any cookie is missing, that field remains null
+  - IMPORTANT: Store initializes with all fields as null (no cookie reads at creation time) to avoid SSR hydration mismatches
+  - Export a `hydrateAuthStore()` function that reads cookies and sets state — must be called from a useEffect after React mount (see providers.ab)
+  - hydrateAuthStore reads all three cookies; if token exists and store has no token yet, it sets the persisted values
 
 actions:
   setAuth:

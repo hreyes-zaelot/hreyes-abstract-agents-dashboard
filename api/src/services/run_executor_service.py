@@ -195,11 +195,11 @@ def get_run_progress(run_id: str) -> RunProgressResponse:
         run_repository.update_run(run_id, status="failed")
         return RunProgressResponse(run_status="failed", specs=static_specs)
 
-    # Check if all specs are completed
+    # Check if all specs are completed: must be on the last spec AND final report exists
     final_report_path = Path(solution_dir) / ".architect" / "final_report_result.json"
-    if final_report_path.exists() and run_specs:
+    if run_specs:
         last_spec = run_specs[-1]
-        if active_spec_id == last_spec.spec_id or final_report_path.exists():
+        if active_spec_id == last_spec.spec_id and final_report_path.exists():
             run_repository.update_run(
                 run_id,
                 status="completed",

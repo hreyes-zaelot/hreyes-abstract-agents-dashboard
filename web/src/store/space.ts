@@ -38,7 +38,7 @@ const hydrateFromCookie = (): Space | null => {
 };
 
 export const useSpaceStore = create<SpaceState>(() => ({
-  activeSpace: hydrateFromCookie(),
+  activeSpace: null,
   setActiveSpace: (space: Space) => {
     useSpaceStore.setState({ activeSpace: space });
     setCookie(COOKIE_ACTIVE_SPACE, JSON.stringify(space));
@@ -48,3 +48,11 @@ export const useSpaceStore = create<SpaceState>(() => ({
     deleteCookie(COOKIE_ACTIVE_SPACE);
   },
 }));
+
+/** Call once from a top-level client component useEffect to hydrate after React mount */
+export const hydrateSpaceStore = () => {
+  const persisted = hydrateFromCookie();
+  if (persisted && !useSpaceStore.getState().activeSpace) {
+    useSpaceStore.setState({ activeSpace: persisted });
+  }
+};

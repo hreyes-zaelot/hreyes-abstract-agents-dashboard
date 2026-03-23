@@ -34,8 +34,8 @@ retrieval by reading the debug.log file.
     - Branch naming convention: spec/{spec_id}-{safe_name}[-from-{depends_on_spec_id}]
     - For the active spec's branch, reads {solution_dir}/.architect/pipeline_state.json
     - If pipeline_state.json has status: "failed" → transition run to failed, stop polling
-    - If active spec is last spec, check for {solution_dir}/.architect/final_report_result.json
-    - If final_report_result.json exists → transition run to completed, record completed_at
+    - Completion requires BOTH conditions: active spec is the last spec AND {solution_dir}/.architect/final_report_result.json exists
+    - Only when both are true → transition run to completed, record completed_at
     - Computes per-spec status: specs before active = completed, active = active, after = pending
   - Returns RunProgressResponse with run_status and per-spec statuses
 

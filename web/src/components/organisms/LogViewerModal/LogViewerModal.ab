@@ -3,9 +3,10 @@
 # Dependencies: [web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/Body.ab, web/src/hooks/queries/useRunLog.ab, web/src/api/runs/types.ab]
 
 ## Overview
-A modal organism that displays pipeline debug.log content. Uses the native dialog
-element per React conventions. Supports live streaming for running runs (auto-scroll
-with pause/resume) and static viewing for completed/failed runs.
+A modal organism that displays pipeline debug.log content. Uses conditional rendering
+(`if (!isOpen) return null`) with a fixed-position backdrop + modal panel pattern.
+Supports live streaming for running runs (auto-scroll with pause/resume) and static
+viewing for completed/failed runs.
 
 ## Interface
 
@@ -30,12 +31,12 @@ with pause/resume) and static viewing for completed/failed runs.
 - data-testid="log-viewer-modal"
 - IMPORTANT: `Body` does NOT accept a `style` prop. To color text, wrap `Body` in a `<span style={{ color: '...' }}>` — Body inherits color via currentColor from its parent.
 
-### Dialog Element
-- Uses native `<dialog>` element
-- dialogRef = useRef<HTMLDialogElement>(null)
-- Open: dialogRef.current?.showModal() when isOpen becomes true
-- Close: dialogRef.current?.close() when isOpen becomes false
-- Prevent background scroll when open: add overflow hidden to body via useEffect
+### Modal Pattern
+- IMPORTANT: Do NOT use the native `<dialog>` element — its default `display: none` conflicts with inline flex styles and causes visibility bugs
+- Use conditional rendering: `if (!isOpen) return null`
+- Render a fixed backdrop div (onClick closes) + a fixed centered modal panel
+- Prevent background scroll when open: add overflow hidden to body via useEffect (with cleanup)
+- Close on Escape key via keydown listener
 
 ### Log Content Display
 - Scrollable container with monospace font for log text
