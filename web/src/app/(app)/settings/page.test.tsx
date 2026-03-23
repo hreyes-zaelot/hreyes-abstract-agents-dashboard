@@ -60,7 +60,7 @@ describe('SettingsPage', () => {
 
   it('section nav shows "Space Settings" as active by default', () => {
     render(<SettingsPage />);
-    expect(screen.getByTestId('settings-nav-item')).toHaveTextContent(
+    expect(screen.getByTestId('settings-nav-space')).toHaveTextContent(
       'Space Settings'
     );
   });
@@ -116,7 +116,7 @@ describe('SettingsPage', () => {
 
   it('layout has two columns with left nav at 200px', () => {
     render(<SettingsPage />);
-    const nav = screen.getByTestId('settings-nav-item').closest('nav');
+    const nav = screen.getByTestId('settings-nav-space').closest('nav');
     expect(nav).toBeTruthy();
     expect(nav?.style.width).toBe('200px');
   });
