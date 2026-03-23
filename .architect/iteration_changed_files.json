@@ -1,21 +1,4 @@
 [
-  "web/tests/e2e/user-creates-spec-with-branch-selection.spec.sh",
-  "web/tests/e2e/user-navigates-via-sidebar.spec.sh",
-  "web/tests/e2e/user-imports-spec-from-branch.spec.sh",
-  "web/tests/e2e/_lib/playwright-wrapper.sh",
-  "web/tests/e2e/user-creates-and-views-run.spec.sh",
-  "web/tests/e2e/user-logs-in-with-valid-credentials.spec.sh",
-  "web/tests/e2e/user-session-renews-after-token-expiry.spec.sh",
-  "web/tests/e2e/user-views-spec-pipeline-breakdown.spec.sh",
-  "web/tests/e2e/run-pwcli.sh",
-  "web/tests/e2e/user-navigates-to-design-system.spec.sh",
-  "web/tests/e2e/user-creates-first-space-after-login.spec.sh",
-  "web/tests/e2e/user-views-specs-and-opens-detail.spec.sh",
-  "web/tests/e2e/user-creates-account-and-auto-logs-in.spec.sh",
-  "web/src/components/organisms/index.ts",
-  "web/src/components/molecules/index.ts",
-  "web/tests/e2e/user-views-spec-branch-commits.spec.sh",
-  "web/tests/e2e/user-configures-space-settings.spec.sh",
-  "web/tests/e2e/user-creates-new-spec.spec.sh",
-  "web/tests/e2e/user-connects-github-integration.spec.sh"
+  "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
+  "web/src/app/(app)/create-space/page.test.tsx"
 ]

@@ -31,7 +31,12 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
     }
   }, [space]);
 
-  const { mutate: updateSpace, isPending, isSuccess: saveSuccess, reset: resetSave } = useUpdateSpace();
+  const {
+    mutate: updateSpace,
+    isPending,
+    isSuccess: saveSuccess,
+    reset: resetSave,
+  } = useUpdateSpace();
 
   useEffect(() => {
     if (saveSuccess) {
