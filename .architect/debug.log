@@ -4902,3 +4902,21 @@ e2e_artifacts_dir: .artifacts/playwright-cli
   [final_report] **Cost: $7.64 across 4.09M tokens** — `test_and_fix` (50%) and `fix_compilation_errors` (41%) dominated usage. The main friction was TypeScript type errors where generated components passed `style` props to design-system components that don't accept them, and a Flask app context nesting issue in tests.
   [final_report] 
   [final_report] Report written to `comments/run-03-runs-dashboard.spec_20260322_000000.txt`.
+────────────────────────────────────────────────────────────
+   Process exited with code 0
+   stdout: 836 chars, stderr: 0 lines
+   Tokens: 177,220 input + 3,217 output = 180,437 total ($0.2038)
+   ✓ Results file: final_report_result.json
+
+  ✓ Skill 'final_report' completed successfully
+  ✓ Cleaned up final_report_input.json
+[20:29:44] ✅ Generate Final Report: success (67.41s)
+   ℹ️  Total tokens used: 4,090,148
+   ℹ️  Total cost: $7.6339
+
+📄 JSON report saved: ./dashboard/reports/report-20260322-202945.json
+📄 Markdown report saved: ./dashboard/reports/report-20260322-202945.md
+
+✅ Pipeline completed successfully!
+   Total tokens: 4,270,585
+   Total cost: $7.8377

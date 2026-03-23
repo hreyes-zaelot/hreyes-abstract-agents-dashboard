@@ -22,3 +22,43 @@ pwcli() {
 }
 
 export -f pwcli
+
+# pwcli_wait_for — retry a pwcli eval assertion until it matches or times out
+#
+# Usage: pwcli_wait_for <js_expression> <grep_pattern> <timeout_seconds> <description>
+#
+# Evaluates <js_expression> via `pwcli eval` every 1s. If the output matches
+# <grep_pattern> (via grep -q), returns 0. If <timeout_seconds> elapses without
+# a match, prints a FAIL message to stderr and returns 1.
+#
+# Examples:
+#   pwcli_wait_for "window.location.pathname" '"/dashboard"' 10 "redirect to dashboard"
+#   pwcli_wait_for "!!document.querySelector('[data-testid=modal]')" 'true' 5 "modal visible"
+#
+pwcli_wait_for() {
+  local expr="$1"
+  local pattern="$2"
+  local timeout="${3:-10}"
+  local desc="${4:-assertion}"
+  local elapsed=0
+  local result=""
+
+  while [ "$elapsed" -lt "$timeout" ]; do
+    result=$(pwcli eval "$expr" 2>/dev/null) || true
+    if echo "$result" | grep -q "$pattern"; then
+      return 0
+    fi
+    sleep 1
+    elapsed=$((elapsed + 1))
+  done
+
+  # Final attempt — let it fail loudly
+  result=$(pwcli eval "$expr" 2>/dev/null) || true
+  if echo "$result" | grep -q "$pattern"; then
+    return 0
+  fi
+
+  echo "WAIT_FOR TIMEOUT after ${timeout}s: $desc (expected pattern: $pattern, got: $result)" >&2
+  return 1
+}
+export -f pwcli_wait_for
