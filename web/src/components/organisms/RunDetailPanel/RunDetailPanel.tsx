@@ -89,7 +89,7 @@ export const RunDetailPanel = ({
   const handleEdit = () => {
     if (!run) return;
     setEditName(run.name);
-    setEditSpecs(run.specs.map(s => ({ id: s.spec_id, title: s.spec_title })));
+    setEditSpecs((run.specs ?? []).map(s => ({ id: s.spec_id, title: s.spec_title })));
     setIsEditMode(true);
   };
 
@@ -399,7 +399,7 @@ export const RunDetailPanel = ({
                     gap: '4px',
                   }}
                 >
-                  {run.specs.map((spec, idx) => {
+                  {(run.specs ?? []).map((spec, idx) => {
                     const specStatus =
                       specProgressMap[spec.spec_id] ?? spec.status;
                     return (
