@@ -1,0 +1,55 @@
+# File: terraform/modules/rds-aurora/main.tf.ab
+# Purpose: Aurora Serverless v2 PostgreSQL cluster in private subnets
+# Dependencies: [terraform/modules/rds-aurora/variables.tf.ab]
+
+## Overview
+Provisions an Aurora Serverless v2 cluster running PostgreSQL 17.4 in the
+private subnets, with serverless v2 scaling, deletion protection controls,
+and the initial `appdb` database.
+
+## Resources
+
+### aws_db_subnet_group
+- Resource name: `aurora`
+- Name: `{project_name}-{environment}-aurora-subnet-group`
+- Subnets: `var.private_subnet_ids` (must span 2 AZs for Aurora HA).
+
+### aws_rds_cluster
+- Resource name: `aurora`
+- Cluster identifier: `{project_name}-{environment}-aurora`
+- Engine: `"aurora-postgresql"`
+- Engine version: `"17.4"`
+- Database name: `var.database_name` (default `"appdb"`)
+- Master username: `var.master_username`
+- Master password: `var.master_password` (received directly, no data source)
+- DB subnet group: references `aws_db_subnet_group.aurora.name`
+- VPC security group IDs: `[var.aurora_security_group_id]`
+- Serverless v2 scaling configuration block:
+  - `min_capacity = var.min_capacity`
+  - `max_capacity = var.max_capacity`
+- `deletion_protection = var.deletion_protection`
+- `skip_final_snapshot = true` for dev environments; for safety, keep `true`
+  for both environments (snapshot can be done manually before destroy if needed).
+- `storage_encrypted = true` — always encrypt at rest.
+- Apply immediately: `apply_immediately = true` for dev (acceptable); could
+  be `false` for prod but keep consistent for simplicity.
+- `backup_retention_period = 7`: Retain automated backups for 7 days.
+- `preferred_backup_window = "03:00-04:00"`: Low-traffic backup window.
+
+### aws_rds_cluster_instance
+- Resource name: `aurora_instance`
+- Identifier: `{project_name}-{environment}-aurora-instance-1`
+- Cluster ID: `aws_rds_cluster.aurora.id`
+- Instance class: `"db.serverless"` — required for Serverless v2.
+- Engine: `"aurora-postgresql"` (must match cluster engine).
+- Engine version: `"17.4"` (must match cluster).
+- `publicly_accessible = false` — instance lives in private subnets.
+
+## Implementation Notes
+- Only one cluster instance is needed for dev/prod at this scale; Serverless v2
+  auto-scales ACUs without requiring multiple instances for basic HA.
+- `storage_encrypted = true` is a security baseline regardless of environment.
+- The `manage_master_user_password` attribute must NOT be set to `true` because
+  the password is managed by our own Secrets Manager module, not by RDS-native
+  credential management.
+- All resources tagged with `Project`, `Environment`, `ManagedBy = "terraform"`.

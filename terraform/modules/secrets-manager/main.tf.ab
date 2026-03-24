@@ -1,0 +1,45 @@
+# File: terraform/modules/secrets-manager/main.tf.ab
+# Purpose: Generate Aurora master password and store credentials in Secrets Manager
+# Dependencies: [terraform/modules/secrets-manager/variables.tf.ab]
+
+## Overview
+Auto-generates a cryptographically secure Aurora master password and stores
+both username and password as a JSON blob in AWS Secrets Manager. Follows
+Section 13 of terraform-aws conventions exactly.
+
+## Resources
+
+### random_password (from hashicorp/random provider)
+- Resource name: `master`
+- Length: 32 characters
+- `special = true`
+- `override_special = "!#$%&*()-_=+[]{}<>:?"` — excludes characters that break
+  URL encoding or Aurora's password rules (specifically `@`, `/`, `"`, `'`, ` `,
+  `\`, and backtick).
+- `lifecycle { ignore_changes = all }` — prevents password rotation on subsequent
+  applies. The password is stable once generated.
+
+### aws_secretsmanager_secret
+- Resource name: `db_credentials`
+- Name: `{project_name}-db-password-{environment}` — matches the spec's secret
+  name pattern exactly.
+- `recovery_window_in_days = 0` for dev flexibility (can be parameterized or
+  set to 7 for prod via a variable if desired, but keep it simple).
+- Description: `"Aurora master credentials for {project_name} {environment}"`.
+
+### aws_secretsmanager_secret_version
+- Resource name: `db_credentials`
+- `secret_id = aws_secretsmanager_secret.db_credentials.id`
+- `secret_string = jsonencode({ username = var.master_username, password = random_password.master.result })`
+- `lifecycle { ignore_changes = [secret_string] }` — prevents Terraform from
+  overwriting a rotated secret on subsequent applies.
+
+## Implementation Notes
+- This module requires the `hashicorp/random` provider, declared in root
+  `providers.tf` (not here — child modules never declare `required_providers`).
+- The `override_special` list was chosen to exclude `@` (breaks PostgreSQL URLs),
+  `/` (breaks URL paths), `"` and `'` (break shell quoting), and space.
+- `lifecycle { ignore_changes = all }` on `random_password` and
+  `lifecycle { ignore_changes = [secret_string] }` on the secret version
+  together ensure the credential is stable across applies.
+- All resources tagged with `Project`, `Environment`, `ManagedBy = "terraform"`.

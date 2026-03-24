@@ -1,0 +1,29 @@
+# File: terraform/modules/apprunner/outputs.tf.ab
+# Purpose: Export App Runner service URL and ARN for cross-module wiring
+# Dependencies: [terraform/modules/apprunner/main.tf.ab]
+
+## Overview
+Exposes the service URL and ARN so the root `main.tf` can wire the backend URL
+into the frontend's `NEXT_PUBLIC_API_URL` environment variable and surface
+both URLs as root outputs.
+
+## Output Definitions
+
+- `service_url` (string): The HTTPS URL assigned to the App Runner service by
+  AWS. Format: `"https://{unique-id}.{region}.awsapprunner.com"`. This is the
+  value used for `NEXT_PUBLIC_API_URL` (backend service) and the root
+  `frontend_service_url` output.
+- `service_arn` (string): ARN of the App Runner service. Used in root outputs
+  and can be referenced in IAM policies.
+- `service_id` (string): Unique service ID. Useful for debugging and referencing
+  the service in AWS CLI commands.
+- `vpc_connector_arn` (string): ARN of the VPC connector created for this service.
+  Exposed for potential use in security auditing or cross-service references.
+
+## Implementation Notes
+- `service_url` is the primary output consumed by root `main.tf` when building
+  `local.apprunner_services_enriched` — specifically, the backend's `service_url`
+  is injected as `NEXT_PUBLIC_API_URL` into the frontend service's environment
+  variables.
+- The `service_url` from App Runner does not include a trailing slash.
+- No sensitive outputs; service URLs are not secrets.

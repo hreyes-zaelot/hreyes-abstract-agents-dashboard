@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+import shlex
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
@@ -119,18 +120,24 @@ def execute_run(run_id: str) -> None:
     env_cmd = space.environment_activation_command or "true"
     debug_log = str(Path(solution_dir) / ".architect" / "debug.log")
 
+    # Ensure .architect directory exists for the log file
+    debug_log_dir = Path(solution_dir) / ".architect"
+    debug_log_dir.mkdir(parents=True, exist_ok=True)
+
     cmd = (
-        f"cd {pipeline_dir} && {env_cmd} && "
-        f"python architect/.main.py {solution_dir} --auto --spec-id={spec_ids_param} "
-        f"2>&1 | tee {debug_log}"
+        f"cd {shlex.quote(pipeline_dir)} && {env_cmd} && "
+        f"python architect/.main.py {shlex.quote(solution_dir)} --auto --spec-id={spec_ids_param} "
+        f"2>&1 | tee {shlex.quote(debug_log)}"
     )
 
-    # Spawn non-blocking subprocess
+    # Spawn non-blocking subprocess — redirect to debug.log so early failures are captured
+    log_file = open(debug_log, "a", encoding="utf-8")  # noqa: SIM115
     subprocess.Popen(
         cmd,
         shell=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        executable="/bin/bash",
+        stdout=log_file,
+        stderr=log_file,
     )
 
     # Transition to running
@@ -195,11 +202,11 @@ def get_run_progress(run_id: str) -> RunProgressResponse:
         run_repository.update_run(run_id, status="failed")
         return RunProgressResponse(run_status="failed", specs=static_specs)
 
-    # Check if all specs are completed
+    # Check if all specs are completed: must be on the last spec AND final report exists
     final_report_path = Path(solution_dir) / ".architect" / "final_report_result.json"
-    if final_report_path.exists() and run_specs:
+    if run_specs:
         last_spec = run_specs[-1]
-        if active_spec_id == last_spec.spec_id or final_report_path.exists():
+        if active_spec_id == last_spec.spec_id and final_report_path.exists():
             run_repository.update_run(
                 run_id,
                 status="completed",

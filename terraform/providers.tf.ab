@@ -1,0 +1,29 @@
+# File: terraform/providers.tf.ab
+# Purpose: Declare required providers and their version constraints
+# Dependencies: []
+
+## Overview
+Declares the Terraform version constraint and all required providers used
+across the configuration. No resource definitions belong here — only
+provider registration and version pinning.
+
+## Providers Required
+
+- **hashicorp/aws** (version ~> 5.0): Primary provider for all AWS resources.
+  - Default region sourced from `var.aws_region`.
+  - Default tags applied to all resources: `Project`, `Environment`, `ManagedBy = "terraform"`.
+
+- **hashicorp/random** (version ~> 3.6): Used by the secrets-manager module
+  to generate a cryptographically secure master database password via
+  `random_password`. Required at root because only the root configuration
+  declares `required_providers`.
+
+## Terraform Version Constraint
+Minimum Terraform version: >= 1.3.0 (required for `optional()` in object
+variable types used by the App Runner `for_each` pattern).
+
+## Implementation Notes
+- No `backend` block here — backend configuration is supplied via separate
+  `.hcl` files in `backends/` and passed with `-backend-config` at init time.
+- No child module may redeclare `required_providers`; they inherit from root.
+- AWS provider `default_tags` reduces repetition across all resource blocks.

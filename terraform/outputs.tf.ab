@@ -1,0 +1,41 @@
+# File: terraform/outputs.tf.ab
+# Purpose: Root-level outputs exposing key infrastructure values after apply
+# Dependencies: [terraform/main.tf.ab, terraform/modules/vpc/outputs.tf.ab, terraform/modules/rds-aurora/outputs.tf.ab, terraform/modules/apprunner/outputs.tf.ab, terraform/modules/secrets-manager/outputs.tf.ab]
+
+## Overview
+Exposes the most useful post-deployment values to the operator. Sensitive
+outputs (passwords, secret ARNs) are marked `sensitive = true` so they are
+not printed to the terminal during `terraform apply`.
+
+## Output Definitions
+
+### Networking
+- `vpc_id` (string): ID of the created VPC.
+- `private_subnet_ids` (list(string)): IDs of the two private subnets.
+- `public_subnet_ids` (list(string)): IDs of the two public subnets.
+
+### Database
+- `rds_cluster_endpoint` (string): Aurora writer endpoint for application
+  connection. Marked `sensitive = false` — endpoint is not a secret.
+- `rds_cluster_port` (number): Aurora port (5432).
+- `db_credentials_secret_arn` (string): ARN of the Secrets Manager secret
+  storing Aurora credentials. Useful for granting IAM access to other services.
+
+### App Runner
+- `backend_service_url` (string): HTTPS URL of the backend App Runner service.
+  Example: `"https://abc123.us-east-1.awsapprunner.com"`.
+- `frontend_service_url` (string): HTTPS URL of the frontend App Runner service.
+  This is the public-facing URL of the application.
+- `backend_service_arn` (string): ARN of the backend App Runner service.
+- `frontend_service_arn` (string): ARN of the frontend App Runner service.
+
+## Implementation Notes
+- `backend_service_url` and `backend_service_arn` are derived from
+  `module.apprunner_backend["backend"].service_url` and
+  `module.apprunner_backend["backend"].service_arn` respectively,
+  because the backend module uses `for_each = local.backend_services`.
+- `frontend_service_url` and `frontend_service_arn` are derived from
+  `module.apprunner["frontend"].service_url` and
+  `module.apprunner["frontend"].service_arn` respectively.
+- Output names should be descriptive enough to be useful in CI/CD pipelines
+  that consume `terraform output -json`.

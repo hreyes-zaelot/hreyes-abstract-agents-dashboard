@@ -1,0 +1,71 @@
+# File: terraform/main.tf.ab
+# Purpose: Root orchestration — calls all modules and wires their outputs together
+# Dependencies: [terraform/variables.tf.ab, terraform/modules/vpc/main.tf.ab, terraform/modules/secrets-manager/main.tf.ab, terraform/modules/rds-aurora/main.tf.ab, terraform/modules/apprunner/main.tf.ab]
+
+## Overview
+Root entry point that composes the four infrastructure modules:
+1. `vpc` — networking foundation (subnets, NAT/IGW, security groups)
+2. `secrets_manager` — auto-generates the Aurora master password and stores it
+3. `rds_aurora` — Aurora Serverless v2 cluster using the generated password
+4. `apprunner` — frontend and backend App Runner services with VPC connectors
+
+The root `main.tf` must contain only `module` blocks, `data` blocks, and
+`locals`. No raw AWS resources belong here.
+
+## Locals Block
+
+Construct computed values that wire module outputs together:
+
+- `database_url`: Full PostgreSQL connection string assembled from module outputs:
+  `"postgresql://{master_username}:{master_password}@{cluster_endpoint}:{cluster_port}/{database_name}"`
+  Where:
+  - `master_username` = `module.secrets_manager.master_username`
+  - `master_password` = `module.secrets_manager.master_password`
+  - `cluster_endpoint` = `module.rds_aurora.cluster_endpoint`
+  - `cluster_port` = `module.rds_aurora.cluster_port`
+  - `database_name` = `module.rds_aurora.database_name`
+
+- `apprunner_services_enriched`: Merges per-service base `environment_variables`
+  with computed values. Backend service receives `DATABASE_URL = local.database_url`.
+  Frontend service receives `NEXT_PUBLIC_API_URL = "https://{module.apprunner["backend"].service_url}"`.
+  The key `"backend"` and `"frontend"` match the map keys in `var.apprunner_services`.
+
+## Module: vpc
+- Source: `./modules/vpc`
+- Inputs: `project_name`, `environment`, `vpc_cidr`, `public_subnet_cidrs`,
+  `private_subnet_cidrs`, `availability_zones`
+
+## Module: secrets_manager
+- Source: `./modules/secrets-manager`
+- Inputs: `project_name`, `environment`, `master_username`
+- No `depends_on` needed; `random_password` is self-contained inside the module.
+
+## Module: rds_aurora
+- Source: `./modules/rds-aurora`
+- Inputs: `project_name`, `environment`, `private_subnet_ids` (from vpc),
+  `aurora_security_group_id` (from vpc), `master_username` (from secrets_manager),
+  `master_password` (from secrets_manager), `min_capacity`, `max_capacity`,
+  `deletion_protection`
+- Password is wired as a direct variable (not via data source), making the
+  dependency explicit without `depends_on` per Section 13.
+
+## Module: apprunner
+- Source: `./modules/apprunner`
+- Uses `for_each` over `local.apprunner_services_enriched` (not `var.apprunner_services`
+  directly, so computed env vars are included).
+- Shared inputs per iteration: `project_name`, `environment`,
+  `connection_arn = var.apprunner_connection_arn`,
+  `vpc_connector_subnet_ids = module.vpc.private_subnet_ids`,
+  `vpc_connector_security_group_ids = [module.vpc.apprunner_security_group_id]`
+- Per-service inputs via `each.key` / `each.value`: all fields of the enriched
+  service object.
+- `depends_on = [module.rds_aurora]` ensures the database is ready before App
+  Runner services that connect to it are created.
+
+## Implementation Notes
+- Root `main.tf` must not duplicate any variable defaults — rely on module
+  `variables.tf` defaults.
+- `local.apprunner_services_enriched` is the single authoritative source for
+  all environment variable injection, keeping the merge logic in one place.
+- The `for_each` on the apprunner module naturally creates two App Runner
+  services: `apprunner["backend"]` and `apprunner["frontend"]`.
