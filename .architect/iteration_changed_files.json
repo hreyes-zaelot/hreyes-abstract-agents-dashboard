@@ -1,6 +1,0 @@
-[
-  "terraform/modules/apprunner/main.tf",
-  "terraform/modules/rds-aurora/main.tf",
-  "terraform/modules/secrets-manager/main.tf",
-  "terraform/modules/vpc/main.tf"
-]
