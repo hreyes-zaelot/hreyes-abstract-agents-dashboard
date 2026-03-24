@@ -29,8 +29,8 @@ apprunner_services = {
     health_check_interval = 10
     is_public             = true
     environment_variables = {
-      PYTHONPATH    = "/app/deps"
-      CORS_ORIGINS  = "*"
+      PYTHONPATH   = "/app/deps"
+      CORS_ORIGINS = "*"
     }
   }
   frontend = {

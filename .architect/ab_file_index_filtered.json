@@ -1,0 +1,37 @@
+{
+  "total_files": 3,
+  "files": [
+    {
+      "file_path": "api/src/app.ab",
+      "dependencies": [
+        "api/src/core/config.ab",
+        "api/src/core/database.ab",
+        "api/src/core/errors.ab",
+        "api/src/api/routes.ab"
+      ],
+      "action": "update",
+      "purpose": "Application factory that assembles and configures the Flask application",
+      "implementation_file": "api/src/app.py"
+    },
+    {
+      "file_path": "api/src/core/config.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Application configuration dataclass with environment variable loading",
+      "implementation_file": "api/src/core/config.py"
+    },
+    {
+      "file_path": "terraform/main.tf.ab",
+      "dependencies": [
+        "terraform/variables.tf.ab",
+        "terraform/modules/vpc/main.tf.ab",
+        "terraform/modules/secrets-manager/main.tf.ab",
+        "terraform/modules/rds-aurora/main.tf.ab",
+        "terraform/modules/apprunner/main.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "Root orchestration — calls all modules and wires their outputs together",
+      "implementation_file": "terraform/main.tf"
+    }
+  ]
+}

@@ -55,6 +55,9 @@ class AppConfig:
             "GITHUB_REDIRECT_URI", "http://localhost:3000/api/github/callback"
         )
     )
+    cors_origins: str = field(
+        default_factory=lambda: os.environ.get("CORS_ORIGINS", "")
+    )
 
 
 def load_config() -> AppConfig:
@@ -91,4 +94,5 @@ def load_config() -> AppConfig:
         github_redirect_uri=os.environ.get(
             "GITHUB_REDIRECT_URI", "http://localhost:3000/api/github/callback"
         ),
+        cors_origins=os.environ.get("CORS_ORIGINS", ""),
     )

@@ -1,0 +1,5 @@
+[
+  "api/src/app.py",
+  "api/src/core/config.py",
+  "terraform/main.tf"
+]
