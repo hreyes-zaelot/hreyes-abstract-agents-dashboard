@@ -1,0 +1,55 @@
+================================================================================
+ARCHITECTURE EXECUTION FINAL REPORT
+================================================================================
+Spec Name  : unknown
+Timestamp  : 2026-03-23T00:00:00Z
+Status     : FAILED
+================================================================================
+
+SUMMARY
+-------
+The pipeline execution for spec "unknown" failed. No stage result files were
+present in the input configuration, indicating that either the pipeline was
+aborted before any stage could complete, or the orchestrator encountered an
+error during initialization.
+
+STAGE RESULTS
+-------------
+  Planning    : not run (no result file provided)
+  Generation  : not run (no result file provided)
+  Translation : not run (no result file provided)
+  Review      : not run (no result file provided)
+  Linting     : not run (no result file provided)
+  Testing     : not run (no result file provided)
+
+METRICS
+-------
+  Total Tokens    : 0
+  Input Tokens    : 0
+  Output Tokens   : 0
+  Total Cost (USD): $0.00
+
+AB FILE INDEX
+-------------
+  Index path  : aws-test/abstract-agents-dashboard/.architect/ab_file_index.json
+  Total files : 322
+
+ISSUES
+------
+  - Pipeline status reported as "failed" with no stage results present.
+  - Spec name is "unknown" — the orchestrator may not have resolved the spec
+    before failing.
+  - Zero token usage suggests the pipeline did not invoke any LLM calls.
+
+RECOMMENDATIONS
+---------------
+  1. Check orchestrator logs for initialization errors before this run.
+  2. Verify that a valid spec name/path was supplied to the pipeline.
+  3. Confirm that the architect configuration files are correctly populated
+     before re-running.
+  4. Consider adding pre-flight validation in the orchestrator to catch missing
+     spec names early.
+
+================================================================================
+END OF REPORT
+================================================================================

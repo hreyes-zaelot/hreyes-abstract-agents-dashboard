@@ -1,7 +1,7 @@
 ---
 id: if-01-base-infra
 sort: 19
-depends_on: std-02-oauth-standards-alignment
+depends_on: run-05-standards-review-and-fixes
 ---
 
 Deploy a full-stack infrastructure with separate frontend and backend App Runner services, shared Aurora database, VPC networking, and Secrets Manager:
