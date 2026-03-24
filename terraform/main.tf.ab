@@ -26,7 +26,9 @@ Construct computed values that wire module outputs together:
   - `database_name` = `module.rds_aurora.database_name`
 
 - `apprunner_services_enriched`: Merges per-service base `environment_variables`
-  with computed values. Backend service receives `DATABASE_URL = local.database_url`.
+  with computed values. Backend service receives `DATABASE_URL = local.database_url`
+  and `CORS_ORIGINS = "https://${module.apprunner["frontend"].service_url}"` (the full
+  HTTPS URL of the frontend App Runner service, enabling production CORS).
   Frontend service receives `NEXT_PUBLIC_API_URL = "https://{module.apprunner["backend"].service_url}"`.
   The key `"backend"` and `"frontend"` match the map keys in `var.apprunner_services`.
 
@@ -69,3 +71,7 @@ Construct computed values that wire module outputs together:
   all environment variable injection, keeping the merge logic in one place.
 - The `for_each` on the apprunner module naturally creates two App Runner
   services: `apprunner["backend"]` and `apprunner["frontend"]`.
+- Cross-service URL wiring for CORS: the backend's `CORS_ORIGINS` references the
+  frontend's service URL via `module.apprunner["frontend"].service_url`. Terraform
+  handles the implicit dependency between the two services created in the same
+  `for_each` loop through the module output reference.

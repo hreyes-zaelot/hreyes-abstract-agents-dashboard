@@ -65,8 +65,12 @@ def create_app(config: AppConfig | None = None) -> Flask:
 
             migrate_upgrade()
 
-    # CORS — accept any localhost port in development
-    CORS(app, origins=re.compile(r"http://localhost(:\d+)?$"))
+    # CORS — config-driven origins in production, localhost fallback in dev
+    if config.cors_origins:
+        allowed_origins = [o.strip() for o in config.cors_origins.split(",") if o.strip()]
+        CORS(app, origins=allowed_origins)
+    else:
+        CORS(app, origins=re.compile(r"http://localhost(:\d+)?$"))
 
     # JWT
     JWTManager(app)
