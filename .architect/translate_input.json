@@ -1,0 +1,9 @@
+{
+  "files_to_translate": [
+    "terraform/modules/apprunner/main.tf.ab",
+    "terraform/modules/rds-aurora/main.tf.ab",
+    "terraform/modules/secrets-manager/main.tf.ab",
+    "terraform/modules/vpc/main.tf.ab"
+  ],
+  "source_step": "lint_code"
+}

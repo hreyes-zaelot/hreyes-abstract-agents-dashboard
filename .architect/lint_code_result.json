@@ -1,0 +1,224 @@
+{
+  "success": false,
+  "linters_run": [
+    "ruff (api)",
+    "terraform fmt (terraform)",
+    "tflint (terraform)",
+    "biome (web)",
+    "tsc (web)"
+  ],
+  "summary": {
+    "total_files": 231,
+    "total_issues": 27,
+    "by_severity": {
+      "error": 10,
+      "warning": 17,
+      "info": 0
+    }
+  },
+  "issues": [
+    {
+      "file": "api/main.py",
+      "line": 14,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "api/main.py",
+      "line": 15,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "api/src/services/github_service.py",
+      "line": 462,
+      "severity": "error",
+      "rule": "E501",
+      "message": "Line too long (102 > 100)"
+    },
+    {
+      "file": "api/src/services/github_service.py",
+      "line": 463,
+      "severity": "error",
+      "rule": "E501",
+      "message": "Line too long (102 > 100)"
+    },
+    {
+      "file": "api/src/services/github_service.py",
+      "line": 464,
+      "severity": "error",
+      "rule": "E501",
+      "message": "Line too long (101 > 100)"
+    },
+    {
+      "file": "api/src/services/run_executor_service.py",
+      "line": 12,
+      "severity": "error",
+      "rule": "F401",
+      "message": "src.core.errors.ValidationDomainError imported but unused"
+    },
+    {
+      "file": "api/wsgi.py",
+      "line": 9,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "terraform/modules/apprunner/main.tf",
+      "line": 1,
+      "severity": "warning",
+      "rule": "terraform_required_version",
+      "message": "terraform \"required_version\" attribute is required"
+    },
+    {
+      "file": "terraform/modules/apprunner/main.tf",
+      "line": 25,
+      "severity": "warning",
+      "rule": "terraform_required_providers",
+      "message": "Missing version constraint for provider \"aws\" in `required_providers`"
+    },
+    {
+      "file": "terraform/modules/rds-aurora/main.tf",
+      "line": 1,
+      "severity": "warning",
+      "rule": "terraform_required_version",
+      "message": "terraform \"required_version\" attribute is required"
+    },
+    {
+      "file": "terraform/modules/rds-aurora/main.tf",
+      "line": 38,
+      "severity": "warning",
+      "rule": "terraform_required_providers",
+      "message": "Missing version constraint for provider \"aws\" in `required_providers`"
+    },
+    {
+      "file": "terraform/modules/secrets-manager/main.tf",
+      "line": 1,
+      "severity": "warning",
+      "rule": "terraform_required_providers",
+      "message": "Missing version constraint for provider \"random\" in `required_providers`"
+    },
+    {
+      "file": "terraform/modules/secrets-manager/main.tf",
+      "line": 1,
+      "severity": "warning",
+      "rule": "terraform_required_version",
+      "message": "terraform \"required_version\" attribute is required"
+    },
+    {
+      "file": "terraform/modules/secrets-manager/main.tf",
+      "line": 21,
+      "severity": "warning",
+      "rule": "terraform_required_providers",
+      "message": "Missing version constraint for provider \"aws\" in `required_providers`"
+    },
+    {
+      "file": "terraform/modules/vpc/main.tf",
+      "line": 1,
+      "severity": "warning",
+      "rule": "terraform_required_version",
+      "message": "terraform \"required_version\" attribute is required"
+    },
+    {
+      "file": "terraform/modules/vpc/main.tf",
+      "line": 159,
+      "severity": "warning",
+      "rule": "terraform_required_providers",
+      "message": "Missing version constraint for provider \"aws\" in `required_providers`"
+    },
+    {
+      "file": "web/src/app/(app)/layout.test.tsx",
+      "line": 58,
+      "severity": "error",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx",
+      "line": 9,
+      "severity": "warning",
+      "rule": "noBannedTypes",
+      "message": "Don't use '{}' as a type"
+    },
+    {
+      "file": "web/src/components/organisms/Sidebar/Sidebar.tsx",
+      "line": 12,
+      "severity": "warning",
+      "rule": "noBannedTypes",
+      "message": "Don't use '{}' as a type"
+    },
+    {
+      "file": "web/src/hooks/queries/useRun.ts",
+      "line": 9,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useRunLog.ts",
+      "line": 13,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useRunProgress.ts",
+      "line": 15,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useSpecBranchFile.ts",
+      "line": 9,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useSpecPipeline.ts",
+      "line": 33,
+      "severity": "warning",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/components/molecules/RunCard/RunCard.tsx",
+      "line": 88,
+      "severity": "warning",
+      "rule": "useSemanticElements",
+      "message": "The elements with this role can be changed to <button>"
+    },
+    {
+      "file": "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.tsx",
+      "line": 77,
+      "severity": "error",
+      "rule": "noUnusedVariables",
+      "message": "Variable scrollTopSetter is unused"
+    },
+    {
+      "file": "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.tsx",
+      "line": 78,
+      "severity": "error",
+      "rule": "noUnusedVariables",
+      "message": "Variable mockRef is unused"
+    }
+  ],
+  "auto_fixes_applied": [],
+  "recommendations": [
+    "API: Move all imports to the top of main.py and wsgi.py (before sys.path.insert calls)",
+    "API: Reduce line lengths in github_service.py:462-464 or use line continuation",
+    "API: Remove unused ValidationDomainError import from run_executor_service.py",
+    "Terraform: Add required_version block to all modules",
+    "Terraform: Add provider version constraints to all required_providers blocks",
+    "Web: Replace non-null assertions (!) with proper type guards or parameter validation",
+    "Web: Replace empty type '{}' with proper type definitions or 'Record<string, never>'",
+    "Web: Change role='button' div to actual <button> element in RunCard",
+    "Web: Remove unused variables scrollTopSetter and mockRef from test file"
+  ],
+  "notes": "Lint issues found across all three projects \u2014 pipeline will re-translate affected files. Most issues are fixable with code changes. Web project can apply most fixes automatically with --write --unsafe flag.",
+  "next_step": "translate_ab_to_code"
+}
