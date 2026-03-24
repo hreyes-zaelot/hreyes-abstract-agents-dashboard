@@ -1,18 +1,17 @@
 {
   "success": false,
   "linters_run": [
-    "ruff (api)",
-    "terraform fmt (terraform)",
-    "tflint (terraform)",
-    "biome (web)",
-    "tsc (web)"
+    "make lint (ruff)",
+    "terraform fmt",
+    "tflint",
+    "biome check"
   ],
   "summary": {
-    "total_files": 231,
-    "total_issues": 27,
+    "total_files": 13,
+    "total_issues": 18,
     "by_severity": {
-      "error": 10,
-      "warning": 17,
+      "error": 11,
+      "warning": 7,
       "info": 0
     }
   },
@@ -34,21 +33,21 @@
     {
       "file": "api/src/services/github_service.py",
       "line": 462,
-      "severity": "error",
+      "severity": "warning",
       "rule": "E501",
       "message": "Line too long (102 > 100)"
     },
     {
       "file": "api/src/services/github_service.py",
       "line": 463,
-      "severity": "error",
+      "severity": "warning",
       "rule": "E501",
       "message": "Line too long (102 > 100)"
     },
     {
       "file": "api/src/services/github_service.py",
       "line": 464,
-      "severity": "error",
+      "severity": "warning",
       "rule": "E501",
       "message": "Line too long (101 > 100)"
     },
@@ -57,7 +56,7 @@
       "line": 12,
       "severity": "error",
       "rule": "F401",
-      "message": "src.core.errors.ValidationDomainError imported but unused"
+      "message": "Imported but unused: `src.core.errors.ValidationDomainError`"
     },
     {
       "file": "api/wsgi.py",
@@ -65,69 +64,6 @@
       "severity": "error",
       "rule": "E402",
       "message": "Module level import not at top of file"
-    },
-    {
-      "file": "terraform/modules/apprunner/main.tf",
-      "line": 1,
-      "severity": "warning",
-      "rule": "terraform_required_version",
-      "message": "terraform \"required_version\" attribute is required"
-    },
-    {
-      "file": "terraform/modules/apprunner/main.tf",
-      "line": 25,
-      "severity": "warning",
-      "rule": "terraform_required_providers",
-      "message": "Missing version constraint for provider \"aws\" in `required_providers`"
-    },
-    {
-      "file": "terraform/modules/rds-aurora/main.tf",
-      "line": 1,
-      "severity": "warning",
-      "rule": "terraform_required_version",
-      "message": "terraform \"required_version\" attribute is required"
-    },
-    {
-      "file": "terraform/modules/rds-aurora/main.tf",
-      "line": 38,
-      "severity": "warning",
-      "rule": "terraform_required_providers",
-      "message": "Missing version constraint for provider \"aws\" in `required_providers`"
-    },
-    {
-      "file": "terraform/modules/secrets-manager/main.tf",
-      "line": 1,
-      "severity": "warning",
-      "rule": "terraform_required_providers",
-      "message": "Missing version constraint for provider \"random\" in `required_providers`"
-    },
-    {
-      "file": "terraform/modules/secrets-manager/main.tf",
-      "line": 1,
-      "severity": "warning",
-      "rule": "terraform_required_version",
-      "message": "terraform \"required_version\" attribute is required"
-    },
-    {
-      "file": "terraform/modules/secrets-manager/main.tf",
-      "line": 21,
-      "severity": "warning",
-      "rule": "terraform_required_providers",
-      "message": "Missing version constraint for provider \"aws\" in `required_providers`"
-    },
-    {
-      "file": "terraform/modules/vpc/main.tf",
-      "line": 1,
-      "severity": "warning",
-      "rule": "terraform_required_version",
-      "message": "terraform \"required_version\" attribute is required"
-    },
-    {
-      "file": "terraform/modules/vpc/main.tf",
-      "line": 159,
-      "severity": "warning",
-      "rule": "terraform_required_providers",
-      "message": "Missing version constraint for provider \"aws\" in `required_providers`"
     },
     {
       "file": "web/src/app/(app)/layout.test.tsx",
@@ -139,14 +75,14 @@
     {
       "file": "web/src/components/molecules/UserAvatarMenu/UserAvatarMenu.tsx",
       "line": 9,
-      "severity": "warning",
+      "severity": "error",
       "rule": "noBannedTypes",
       "message": "Don't use '{}' as a type"
     },
     {
       "file": "web/src/components/organisms/Sidebar/Sidebar.tsx",
       "line": 12,
-      "severity": "warning",
+      "severity": "error",
       "rule": "noBannedTypes",
       "message": "Don't use '{}' as a type"
     },
@@ -188,37 +124,35 @@
     {
       "file": "web/src/components/molecules/RunCard/RunCard.tsx",
       "line": 88,
-      "severity": "warning",
+      "severity": "error",
       "rule": "useSemanticElements",
-      "message": "The elements with this role can be changed to <button>"
+      "message": "Replace role=\"button\" with <button> element"
     },
     {
       "file": "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.tsx",
       "line": 77,
       "severity": "error",
       "rule": "noUnusedVariables",
-      "message": "Variable scrollTopSetter is unused"
+      "message": "Unused variable 'scrollTopSetter'"
     },
     {
       "file": "web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.tsx",
       "line": 78,
       "severity": "error",
       "rule": "noUnusedVariables",
-      "message": "Variable mockRef is unused"
+      "message": "Unused variable 'mockRef'"
     }
   ],
   "auto_fixes_applied": [],
   "recommendations": [
-    "API: Move all imports to the top of main.py and wsgi.py (before sys.path.insert calls)",
-    "API: Reduce line lengths in github_service.py:462-464 or use line continuation",
-    "API: Remove unused ValidationDomainError import from run_executor_service.py",
-    "Terraform: Add required_version block to all modules",
-    "Terraform: Add provider version constraints to all required_providers blocks",
-    "Web: Replace non-null assertions (!) with proper type guards or parameter validation",
-    "Web: Replace empty type '{}' with proper type definitions or 'Record<string, never>'",
-    "Web: Change role='button' div to actual <button> element in RunCard",
-    "Web: Remove unused variables scrollTopSetter and mockRef from test file"
+    "Fix import statements in api/main.py and api/wsgi.py by moving imports above sys.path modifications",
+    "Remove unused import 'ValidationDomainError' from api/src/services/run_executor_service.py:12",
+    "Break long lines in api/src/services/github_service.py to be under 100 characters",
+    "Remove non-null assertions in web/ hooks and tests, or verify that the values are indeed non-null",
+    "Replace empty type definitions '{}' with more specific types or 'object' in web/ components",
+    "Replace role=\"button\" with actual <button> element in web/src/components/molecules/RunCard/RunCard.tsx:88",
+    "Prefix unused variables with underscore or remove them in web/src/components/organisms/LogViewerModal/__tests__/LogViewerModal.test.tsx"
   ],
-  "notes": "Lint issues found across all three projects \u2014 pipeline will re-translate affected files. Most issues are fixable with code changes. Web project can apply most fixes automatically with --write --unsafe flag.",
-  "next_step": "translate_ab_to_code"
+  "notes": "Lint issues found \u2014 pipeline will re-translate affected files. 18 total issues across 3 projects: 7 from api (Python), 0 from terraform, 11 from web (TypeScript/React).",
+  "next_step": "fix_compilation_errors"
 }
