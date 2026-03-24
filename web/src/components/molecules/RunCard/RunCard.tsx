@@ -71,10 +71,11 @@ export const RunCard = ({
   isPlayDisabled,
   disabledTooltip,
 }: RunCardProps) => {
-  const showPlay = run.status === 'draft' || run.status === 'failed';
-  const showActive = run.status === 'running';
-  const chipStatus = STATUS_CHIP_MAP[run.status] ?? 'backlog';
-  const chipLabel = STATUS_LABEL_MAP[run.status] ?? run.status;
+  const status = run?.status ?? 'draft';
+  const showPlay = status === 'draft' || status === 'failed';
+  const showActive = status === 'running';
+  const chipStatus = STATUS_CHIP_MAP[status] ?? 'backlog';
+  const chipLabel = STATUS_LABEL_MAP[status] ?? status;
 
   const handleCardClick = () => onCardClick(run.id);
   const handlePlay = (e: React.MouseEvent) => {
@@ -83,29 +84,33 @@ export const RunCard = ({
   };
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       data-testid="run-card"
       onClick={handleCardClick}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') handleCardClick();
+      }}
       style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '16px',
+        padding: 'var(--spacing-4)',
         backgroundColor: '#ffffff',
         border: '1px solid var(--color-neutral-200)',
-        borderRadius: '8px',
+        borderRadius: 'var(--radius-lg)',
         cursor: 'pointer',
         transition: 'border-color 0.15s',
         width: '100%',
         textAlign: 'left',
       }}
       onMouseEnter={e =>
-        ((e.currentTarget as HTMLButtonElement).style.borderColor =
+        ((e.currentTarget as HTMLDivElement).style.borderColor =
           'var(--color-neutral-300)')
       }
       onMouseLeave={e =>
-        ((e.currentTarget as HTMLButtonElement).style.borderColor =
+        ((e.currentTarget as HTMLDivElement).style.borderColor =
           'var(--color-neutral-200)')
       }
     >
@@ -114,37 +119,50 @@ export const RunCard = ({
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: '8px',
+          gap: 'var(--spacing-2)',
           flex: 1,
           minWidth: 0,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--spacing-3)',
+          }}
+        >
           <span style={{ color: 'var(--color-neutral-700)' }}>
-            <Body weight="medium">{run.name}</Body>
+            <Body weight="medium">{run?.name ?? ''}</Body>
           </span>
           <Chip status={chipStatus}>{chipLabel}</Chip>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--spacing-3)',
+          }}
+        >
           <Label style={{ color: 'var(--color-neutral-500)' }}>
-            {run.spec_count} {run.spec_count === 1 ? 'spec' : 'specs'}
+            {run?.spec_count ?? 0}{' '}
+            {(run?.spec_count ?? 0) === 1 ? 'spec' : 'specs'}
           </Label>
           <Label style={{ color: 'var(--color-neutral-400)' }}>
-            {formatDate(run.created_at)}
+            {run?.created_at ? formatDate(run.created_at) : ''}
           </Label>
-          {run.started_at && run.status === 'running' && (
+          {run?.started_at && status === 'running' && (
             <LiveDuration startedAt={run.started_at} />
           )}
-          {run.started_at && run.status !== 'running' && (
+          {run?.started_at && status !== 'running' && (
             <Label style={{ color: 'var(--color-neutral-500)' }}>
-              {formatDuration(run.started_at, run.completed_at)}
+              {formatDuration(run.started_at, run?.completed_at ?? null)}
             </Label>
           )}
         </div>
       </div>
 
       {/* Right section */}
-      <div style={{ marginLeft: '16px', flexShrink: 0 }}>
+      <div style={{ marginLeft: 'var(--spacing-4)', flexShrink: 0 }}>
         {showPlay && (
           <div title={isPlayDisabled ? disabledTooltip : undefined}>
             <Button
@@ -179,6 +197,6 @@ export const RunCard = ({
           />
         )}
       </div>
-    </button>
+    </div>
   );
 };

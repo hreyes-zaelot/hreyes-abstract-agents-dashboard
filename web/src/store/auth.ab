@@ -1,7 +1,7 @@
 meta:
   type: store
   name: Auth store
-  description: Zustand store for authentication state. Manages access token, refresh token, user, and cookie persistence.
+  description: Zustand store for authentication state. Manages access token, refresh token, user, and cookie persistence. Uses SSR-safe hydration pattern — all fields initialize as null, and a separate hydration function must be called client-side after mount.
   dependencies:
     - web/src/api/auth/types.ab
 
@@ -9,21 +9,31 @@ state:
   token: string | null, initial null
   refresh_token: string | null, initial null
   user: UserResponse | null, initial null
+  _hydrated: boolean, initial false
 
 cookie_helpers:
-  - getCookie(name: string) -> string | null: reads a cookie by name from document.cookie
-  - setCookie(name: string, value: string): writes a cookie with path=/, SameSite=Lax
-  - deleteCookie(name: string): deletes a cookie by setting max-age=0, path=/
+  - getCookie(name) — reads a cookie by name from document.cookie
+  - setCookie(name, value) — writes a cookie with path=/, SameSite=Lax
+  - deleteCookie(name) — deletes a cookie by setting max-age=0, path=/
 
 cookie_names:
   token: "specrun-auth-token"
   refresh_token: "specrun-refresh-token"
   user: "specrun-user"
 
-initial_state_hydration:
-  - IMPORTANT: Store initializes with all fields as null (no cookie reads at creation time) to avoid SSR hydration mismatches
-  - Export a `hydrateAuthStore()` function that reads cookies and sets state — must be called from a useEffect after React mount (see providers.ab)
-  - hydrateAuthStore reads all three cookies; if token exists and store has no token yet, it sets the persisted values
+initial_state:
+  - All store fields initialize as null (token, refresh_token, user) with _hydrated as false
+  - The store must NOT read cookies at creation time — doing so causes SSR hydration mismatches
+
+hydration:
+  hydrateAuthStore:
+    description: Exported standalone function (not a store action) that reads the three cookies and populates the store. Must be called from a useEffect after mount (e.g., in the Providers component).
+    behavior:
+      - Read the specrun-auth-token cookie; if present, set token in the store
+      - Read the specrun-refresh-token cookie; if present, set refresh_token in the store
+      - Read the specrun-user cookie; if present, parse JSON and set user in the store
+      - Set _hydrated to true in the store
+      - If any cookie is missing, that field remains null
 
 actions:
   setAuth:
@@ -35,7 +45,7 @@ actions:
       - Set token, refresh_token, and user in Zustand state.
       - Write cookie "specrun-auth-token" with token value. Cookie attributes: path=/, SameSite=Lax.
       - Write cookie "specrun-refresh-token" with refresh_token value. Cookie attributes: path=/, SameSite=Lax.
-      - Write cookie "specrun-user" with JSON.stringify(user). Cookie attributes: path=/, SameSite=Lax.
+      - Write cookie "specrun-user" with JSON-stringified user. Cookie attributes: path=/, SameSite=Lax.
 
   clearAuth:
     behavior:

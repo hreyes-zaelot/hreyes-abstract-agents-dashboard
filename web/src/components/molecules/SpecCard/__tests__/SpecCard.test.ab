@@ -84,6 +84,21 @@ non-interactive presentational row; only the Spec ID is clickable (for DB specs)
   - When: The card element is inspected
   - Then: The card has data-source="folder-only" attribute
 
+- Test: Renders without crashing when spec has null pipeline_status
+  - Given: A SpecCard with spec.pipeline_status = null
+  - When: The chip is inspected
+  - Then: Chip defaults to 'Backlog' appearance, no error thrown
+
+- Test: Renders without crashing when spec has null branch_name
+  - Given: A SpecCard with spec.branch_name = null, pipelineData = undefined
+  - When: The DOM is inspected
+  - Then: Tokens and Cost columns show em-dash, no error thrown
+
+- Test: Renders without crashing when spec has null optional fields
+  - Given: A SpecCard with spec where title, created_at, and depends_on are null or undefined
+  - When: The DOM is inspected
+  - Then: Component renders with fallback values, no error thrown
+
 ## Test Framework
 Vitest + React Testing Library
 

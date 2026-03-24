@@ -1,0 +1,72 @@
+# File: web/src/components/organisms/PipelineBreakdown/__tests__/PipelineBreakdown.test.ab
+# Purpose: Unit tests for PipelineBreakdown organism
+# Dependencies: [web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab]
+
+## Overview
+Unit tests for the PipelineBreakdown organism verifying loading, error, success states,
+defensive data access, and handling of null/partial pipeline data.
+
+## Test Cases
+
+- Test: Renders loading skeletons while fetching
+  - Given: useSpecPipeline returns isLoading=true
+  - When: The DOM is inspected
+  - Then: data-testid="pipeline-breakdown-loading" is present, skeleton placeholders are visible
+
+- Test: Renders error state with retry option
+  - Given: useSpecPipeline returns an error
+  - When: The DOM is inspected
+  - Then: data-testid="pipeline-breakdown-error" is present, error message and retry button are visible
+
+- Test: Renders summary row and steps table on success
+  - Given: useSpecPipeline returns data with 14 steps and summary metrics
+  - When: The DOM is inspected
+  - Then: data-testid="pipeline-breakdown-summary" shows aggregated metrics, data-testid="pipeline-breakdown-steps" shows 14 step rows
+
+- Test: Does not crash when pipeline data is null
+  - Given: useSpecPipeline returns data=null (pending or error state)
+  - When: The DOM is inspected
+  - Then: No runtime error, shows loading or empty state gracefully
+
+- Test: Handles empty steps array without crashing
+  - Given: useSpecPipeline returns data with steps=[] (empty array)
+  - When: The DOM is inspected
+  - Then: No crash, steps table renders with no rows, summary shows fallback values
+
+- Test: Handles partial data with some steps complete and some pending
+  - Given: useSpecPipeline returns data with 5 completed steps, 1 in_progress, and 8 pending
+  - When: The DOM is inspected
+  - Then: Completed steps show tokens and cost, in_progress step is highlighted, pending steps show dashes
+
+- Test: Failed step shows error indicator
+  - Given: useSpecPipeline returns data with a step that has status='failed'
+  - When: The step row is inspected
+  - Then: Error indicator is visible, error detail is displayed if available
+
+- Test: Execution report shows fallback when report data is missing
+  - Given: useSpecPipeline returns data with no execution report
+  - When: The report section is inspected
+  - Then: Fallback message "No execution report available" is displayed, no crash
+
+- Test: Execution report renders when report data is available
+  - Given: useSpecPipeline returns data with a populated execution report
+  - When: The report section is inspected
+  - Then: Report content is displayed
+
+- Test: Summary row uses fallback values for null fields
+  - Given: useSpecPipeline returns data with summary fields set to null
+  - When: The summary row is inspected
+  - Then: "Pending" placeholders are shown for null fields, no crash
+
+- Test: Shows empty state when specId is null
+  - Given: PipelineBreakdown rendered with specId=null
+  - When: The DOM is inspected
+  - Then: data-testid="pipeline-breakdown-empty" is present with fallback message
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Mock useSpecPipeline hook with vi.mock() to control loading, error, and success states
+- Provide complete mock pipeline data with steps array for success tests
+- Defensive access tests must verify no crashes with null/undefined pipeline data

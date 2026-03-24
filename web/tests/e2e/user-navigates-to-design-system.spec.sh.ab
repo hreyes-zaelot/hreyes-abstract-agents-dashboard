@@ -49,9 +49,11 @@ Navigate directly to the Design System page and verify all design system section
 - AC12: Typography section displays "SPEC STATUS" sample text (Label component)
 
 ## Absent Elements
-- No console error overlay or debug artifacts visible at any time
-- No unexpected loading spinners after page has fully rendered
-- No error banners or toast notifications on the page
+- No orphan modals or panels visible on page load (no stale overlays from prior navigation)
+- No stale toast notifications present at any checkpoint
+- No loading spinners remaining after page content has fully rendered
+- No error banners or error overlays visible at any time
+- No browser console errors (hydration warnings, runtime exceptions) after page load
 
 ## Preconditions
 Setup (before all scenarios):
@@ -66,28 +68,35 @@ Teardown (after all scenarios):
 ### Scenario A: Page loads and all sections are visible (AC1, AC2, AC3, AC4, AC5)
 1. Open $E2E_BASE_URL/design-system in Chromium
 2. Use pwcli_wait_for to wait until the page content has fully rendered
-3. Take initial snapshot to $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system.yaml
-4. Assert AC1: current URL pathname is /design-system
-5. Assert AC2: an h1 heading with text "Design System" is visible on the page
-6. Assert AC3: the Colors section heading is visible and contains "Colors"
-7. Assert AC4: the Typography section is visible and contains "TYPOGRAPHY"
-8. Assert AC5: the Borders section heading is visible and contains "Borders"
+3. Assert absent elements before interaction: no orphan modals or panels visible, no stale toasts
+4. Take initial snapshot to $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system.yaml
+5. Assert AC1: current URL pathname is /design-system
+6. Assert AC2: an h1 heading with text "Design System" is visible on the page
+7. Assert AC3: the Colors section heading is visible and contains "Colors"
+8. Assert AC4: the Typography section is visible and contains "TYPOGRAPHY"
+9. Assert AC5: the Borders section heading is visible and contains "Borders"
+10. Assert absent elements after content confirmation: no loading spinners, no error banners, no browser console errors
 
 ### Scenario B: Buttons and Chips sections contain component instances (AC6, AC7)
-9. Assert AC6: the Buttons section contains at least one rendered button with text "Primary Button"
-10. Assert AC7: the Chips section contains at least one rendered chip with text "Backlog"
+11. Assert AC6: the Buttons section contains at least one rendered button with text "Primary Button"
+12. Assert AC7: the Chips section contains at least one rendered chip with text "Backlog"
 
 ### Scenario C: Typography section renders all sample texts (AC8, AC9, AC10, AC11, AC12)
-11. Assert AC8: the Typography section contains the Display sample text "SpecRun Platform"
-12. Assert AC9: the Typography section contains the H1 sample text "Spec Dashboard"
-13. Assert AC10: the Typography section contains the H2 sample text "Run Dashboard"
-14. Assert AC11: the Typography section contains the Body sample text "The quick brown fox"
-15. Assert AC12: the Typography section contains the Label sample text "SPEC STATUS"
-16. Take final screenshot to $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system-full.png
-17. Close the browser
+13. Assert AC8: the Typography section contains the Display sample text "SpecRun Platform"
+14. Assert AC9: the Typography section contains the H1 sample text "Spec Dashboard"
+15. Assert AC10: the Typography section contains the H2 sample text "Run Dashboard"
+16. Assert AC11: the Typography section contains the Body sample text "The quick brown fox"
+17. Assert AC12: the Typography section contains the Label sample text "SPEC STATUS"
+18. Take final screenshot to $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/design-system-full.png
+
+### Teardown
+19. Close the browser (always runs regardless of prior failures)
 
 ## Implementation Notes
-- Use pwcli_wait_for after opening the page to ensure content is fully rendered before asserting
+- Script sources playwright-wrapper.sh for all browser interactions (pure bash, no TypeScript)
+- Use pwcli_wait_for for all dynamic assertions (page content rendered, element visibility)
+- Scenario structure uses ordered functions with a FAILED flag; teardown always runs regardless of prior failures
+- Check browser console for errors (hydration warnings, runtime exceptions) as a standard verification step
 - This is a public page; no authentication flow is needed
 - All artifacts are written to $E2E_ARTIFACTS_DIR/user-navigates-to-design-system/
 

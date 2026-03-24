@@ -67,7 +67,28 @@ parentBranch prop behavior.
 ## Test Framework
 Vitest + React Testing Library
 
+- Test: Does not crash when commits data is null
+  - Given: useSpecBranchCommits returns data=null
+  - When: The DOM is inspected
+  - Then: No runtime error, shows loading or empty state gracefully
+
+- Test: Handles empty commits array
+  - Given: useSpecBranchCommits returns data with commits=[] (empty array)
+  - When: The DOM is inspected
+  - Then: No crash, MetricsSummaryBar renders, no CommitRow elements present, empty state message shown
+
+- Test: Handles normal data with commits
+  - Given: useSpecBranchCommits returns data with 3 commits and complete summary
+  - When: The DOM is inspected
+  - Then: MetricsSummaryBar and 3 CommitRow elements render correctly
+
+- Test: Metrics handle missing data without crashing
+  - Given: useSpecBranchCommits returns data with summary containing null token fields
+  - When: MetricsSummaryBar renders
+  - Then: Metrics show "Pending" for null fields, no crash
+
 ## Notes
 - Mock useSpecBranchCommits hook with vi.mock() to control loading, error, and success states
 - Provide complete mock BranchCommitsResponse data with new shape (file_metrics, tokens_by_skill, pipeline_complete)
 - Verify hook call arguments to confirm parentBranch passthrough
+- Defensive access tests must verify no crashes with null/undefined commit data

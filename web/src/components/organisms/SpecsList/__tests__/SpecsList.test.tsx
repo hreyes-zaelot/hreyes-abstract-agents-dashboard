@@ -183,4 +183,30 @@ describe('SpecsList', () => {
     // tokens and cost show em-dash when no pipeline data
     expect(screen.getByTestId('spec-card-tokens').textContent).toBe('\u2014');
   });
+
+  it('does not crash when specs prop is undefined', () => {
+    render(
+      <SpecsList
+        {...defaultProps}
+        specs={undefined as unknown as MergedSpecListItem[][]}
+      />
+    );
+    expect(screen.getByTestId('specs-list-empty')).toBeInTheDocument();
+  });
+
+  it('does not crash when specs prop is an empty array', () => {
+    render(<SpecsList {...defaultProps} specs={[[]]} />);
+    expect(screen.getByTestId('specs-list-empty')).toBeInTheDocument();
+  });
+
+  it('handles normal data without issues', () => {
+    render(
+      <SpecsList
+        {...defaultProps}
+        specs={[[mockDbSpec1, mockDbSpec2]]}
+        folderOnlySpecs={[mockFolderSpec1]}
+      />
+    );
+    expect(screen.getAllByTestId('spec-card')).toHaveLength(3);
+  });
 });

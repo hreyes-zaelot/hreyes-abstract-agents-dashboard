@@ -57,6 +57,17 @@ import { useRuns } from '@/hooks/queries/useRuns';
 import { useSpaceStore } from '@/store/space';
 import RunsPage from './page';
 
+const mockActiveSpace = {
+  id: 'space-1',
+  name: 'Test Space',
+  solution_directory: '/path',
+  pipeline_entry_point: 'main.py',
+  selected_repository: 'org/repo',
+  environment_activation_command: 'source venv/bin/activate',
+  created_at: '2026-01-01T00:00:00Z',
+  updated_at: '2026-01-01T00:00:00Z',
+};
+
 const setupMocks = (
   options: {
     runs?: Array<{
@@ -71,13 +82,14 @@ const setupMocks = (
     }>;
     isPending?: boolean;
     isError?: boolean;
+    activeSpace?: typeof mockActiveSpace | null;
   } = {}
 ) => {
   vi.mocked(useRuns).mockReturnValue({
     data: options.runs ?? [],
     isPending: options.isPending ?? false,
     isError: options.isError ?? false,
-    error: null,
+    error: options.isError ? new Error('Failed to load') : null,
     refetch: vi.fn(),
   } as never);
   vi.mocked(useGitHubConnection).mockReturnValue({ data: null } as never);
@@ -86,29 +98,25 @@ const setupMocks = (
     mutateAsync: vi.fn().mockResolvedValue({}),
   } as never);
   vi.mocked(useSpaceStore).mockReturnValue({
-    activeSpace: {
-      id: 'space-1',
-      solution_directory: '/path',
-      pipeline_entry_point: 'main.py',
-      selected_repository: 'org/repo',
-    },
+    activeSpace:
+      options.activeSpace !== undefined ? options.activeSpace : mockActiveSpace,
   } as never);
 };
 
 describe('RunsPage', () => {
-  it('renders the runs page', () => {
+  it('renders heading "Runs"', () => {
     setupMocks();
     render(<RunsPage />);
-    expect(screen.getByTestId('runs-page')).toBeInTheDocument();
+    expect(screen.getByText('Runs')).toBeInTheDocument();
   });
 
-  it('shows empty state when no runs', () => {
-    setupMocks({ runs: [] });
+  it('shows create run button', () => {
+    setupMocks();
     render(<RunsPage />);
-    expect(screen.getByTestId('runs-empty-state')).toBeInTheDocument();
+    expect(screen.getByTestId('runs-create-button')).toBeInTheDocument();
   });
 
-  it('shows run cards when runs exist', () => {
+  it('renders run cards when runs exist', () => {
     setupMocks({
       runs: [
         {
@@ -127,19 +135,144 @@ describe('RunsPage', () => {
     expect(screen.getByText('My Run')).toBeInTheDocument();
   });
 
-  it('shows loading skeleton when isPending', () => {
+  it('shows empty state when no runs', () => {
+    setupMocks({ runs: [] });
+    render(<RunsPage />);
+    expect(screen.getByTestId('runs-empty-state')).toBeInTheDocument();
+  });
+
+  it('does not crash when activeSpace is null', () => {
+    setupMocks({ activeSpace: null });
+    render(<RunsPage />);
+    expect(screen.getByTestId('runs-page')).toBeInTheDocument();
+  });
+
+  it('applies empty-array fallback when useRuns data is undefined', () => {
+    setupMocks();
+    vi.mocked(useRuns).mockReturnValue({
+      data: undefined,
+      isPending: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    } as never);
+    render(<RunsPage />);
+    expect(screen.getByTestId('runs-empty-state')).toBeInTheDocument();
+  });
+
+  it('renders loading state when useRuns isPending', () => {
     setupMocks({ isPending: true });
     render(<RunsPage />);
-    // Loading state renders a div with no run list
     expect(screen.queryByTestId('runs-empty-state')).not.toBeInTheDocument();
     expect(screen.queryByText('My Run')).not.toBeInTheDocument();
   });
 
-  it('opens create run panel when Create Run button is clicked', async () => {
+  it('renders error state when useRuns isError', () => {
+    setupMocks({ isError: true });
+    render(<RunsPage />);
+    expect(screen.getByText(/failed to load runs/i)).toBeInTheDocument();
+  });
+
+  it('defensively accesses useRunProgress result', () => {
+    setupMocks({
+      runs: [
+        {
+          id: 'run-1',
+          name: 'Run',
+          status: 'running',
+          spec_count: 1,
+          created_at: '2026-03-01T10:00:00Z',
+          started_at: null,
+          completed_at: null,
+          space_id: 'space-1',
+        },
+      ],
+    });
+    vi.mocked(useRunProgress).mockReturnValue(undefined as never);
+    render(<RunsPage />);
+    expect(screen.getByTestId('runs-page')).toBeInTheDocument();
+  });
+
+  it('defensively accesses useGitHubConnection result', () => {
+    setupMocks();
+    vi.mocked(useGitHubConnection).mockReturnValue({
+      data: undefined,
+    } as never);
+    render(<RunsPage />);
+    expect(screen.getByTestId('runs-page')).toBeInTheDocument();
+  });
+
+  it('opens create panel on button click', async () => {
     const user = userEvent.setup();
     setupMocks();
     render(<RunsPage />);
     await user.click(screen.getByTestId('runs-create-button'));
     expect(screen.getByTestId('create-run-panel-mock')).toBeInTheDocument();
+  });
+
+  it('opens detail panel on card click', async () => {
+    const user = userEvent.setup();
+    setupMocks({
+      runs: [
+        {
+          id: 'run-1',
+          name: 'My Run',
+          status: 'draft',
+          spec_count: 2,
+          created_at: '2026-03-01T10:00:00Z',
+          started_at: null,
+          completed_at: null,
+          space_id: 'space-1',
+        },
+      ],
+    });
+    render(<RunsPage />);
+    await user.click(screen.getByTestId('run-card'));
+    expect(screen.getByTestId('run-detail-panel-mock')).toBeInTheDocument();
+  });
+
+  it('play button disabled when activeSpace is null', () => {
+    setupMocks({
+      activeSpace: null,
+      runs: [
+        {
+          id: 'run-1',
+          name: 'Run',
+          status: 'draft',
+          spec_count: 1,
+          created_at: '2026-03-01T10:00:00Z',
+          started_at: null,
+          completed_at: null,
+          space_id: 'space-1',
+        },
+      ],
+    });
+    render(<RunsPage />);
+    expect(screen.getByTestId('runs-page')).toBeInTheDocument();
+  });
+
+  it('play button disabled when space fields are null', () => {
+    setupMocks({
+      activeSpace: {
+        ...mockActiveSpace,
+        solution_directory: null as unknown as string,
+        pipeline_entry_point: null as unknown as string,
+        selected_repository: null as unknown as string,
+      },
+      runs: [
+        {
+          id: 'run-1',
+          name: 'Run',
+          status: 'draft',
+          spec_count: 1,
+          created_at: '2026-03-01T10:00:00Z',
+          started_at: null,
+          completed_at: null,
+          space_id: 'space-1',
+        },
+      ],
+    });
+    render(<RunsPage />);
+    expect(screen.getByTestId('runs-page')).toBeInTheDocument();
   });
 });

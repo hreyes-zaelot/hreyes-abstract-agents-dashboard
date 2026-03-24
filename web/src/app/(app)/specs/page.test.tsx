@@ -177,7 +177,7 @@ describe('SpecsPage', () => {
     expect(screen.getByTestId('specs-list')).toBeInTheDocument();
   });
 
-  it('renders loading state while data is loading', () => {
+  it('renders loading state when queries are pending', () => {
     setupDefaultMocks();
     vi.mocked(useMergedSpecs).mockReturnValue({
       ...defaultUseMergedSpecs,
@@ -189,7 +189,7 @@ describe('SpecsPage', () => {
     expect(screen.getByTestId('specs-page')).toBeInTheDocument();
   });
 
-  it('renders error state when DB fetch fails', () => {
+  it('renders error state on DB fetch failure', () => {
     setupDefaultMocks();
     vi.mocked(useMergedSpecs).mockReturnValue({
       ...defaultUseMergedSpecs,
@@ -197,6 +197,55 @@ describe('SpecsPage', () => {
       error: new Error('DB error'),
       dbSpecPages: [],
     } as unknown as ReturnType<typeof useMergedSpecs>);
+
+    render(<SpecsPage />);
+    expect(screen.getByTestId('specs-page')).toBeInTheDocument();
+  });
+
+  it('does not crash when activeSpace is null', () => {
+    setupDefaultMocks();
+    vi.mocked(useSpaceStore).mockReturnValue({
+      activeSpace: null,
+      setActiveSpace: vi.fn(),
+      clearActiveSpace: vi.fn(),
+    } as ReturnType<typeof useSpaceStore>);
+
+    render(<SpecsPage />);
+    expect(screen.getByTestId('specs-page')).toBeInTheDocument();
+    expect(vi.mocked(useMergedSpecs)).toHaveBeenCalled();
+  });
+
+  it('applies empty-array fallback when useMergedSpecs data is undefined', () => {
+    setupDefaultMocks();
+    vi.mocked(useMergedSpecs).mockReturnValue({
+      ...defaultUseMergedSpecs,
+      dbSpecPages: [],
+      folderOnlySpecs: [],
+    } as unknown as ReturnType<typeof useMergedSpecs>);
+
+    render(<SpecsPage />);
+    expect(screen.getByTestId('specs-page')).toBeInTheDocument();
+  });
+
+  it('defensively accesses useGitHubConnection nested fields', () => {
+    setupDefaultMocks();
+    vi.mocked(useGitHubConnection).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useGitHubConnection>);
+
+    render(<SpecsPage />);
+    expect(screen.getByTestId('specs-page')).toBeInTheDocument();
+  });
+
+  it('defensively accesses useSpecsPipelineData nested fields', () => {
+    setupDefaultMocks();
+    vi.mocked(useSpecsPipelineData).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useSpecsPipelineData>);
 
     render(<SpecsPage />);
     expect(screen.getByTestId('specs-page')).toBeInTheDocument();
@@ -213,7 +262,7 @@ describe('SpecsPage', () => {
     expect(screen.getAllByTestId('spec-card')).toHaveLength(2);
   });
 
-  it('opens CreateSpecPanel when Create button is clicked', async () => {
+  it('opens CreateSpecPanel when Create button clicked', async () => {
     const user = userEvent.setup();
     setupDefaultMocks();
 
@@ -222,7 +271,7 @@ describe('SpecsPage', () => {
     expect(screen.getByTestId('create-spec-panel')).toBeInTheDocument();
   });
 
-  it('opens SpecDetailPanel when a spec ID is clicked', async () => {
+  it('opens SpecDetailPanel when spec ID clicked', async () => {
     const user = userEvent.setup();
     setupDefaultMocks();
 
@@ -251,6 +300,13 @@ describe('SpecsPage', () => {
 
     render(<SpecsPage />);
     expect(vi.mocked(useSpecsPipelineData)).toHaveBeenCalledWith(true);
+  });
+
+  it('renders with light theme styling', () => {
+    setupDefaultMocks();
+    render(<SpecsPage />);
+    const page = screen.getByTestId('specs-page');
+    expect(page.style.color).toBe('var(--color-neutral-700)');
   });
 
   it('passes pipeline data map with tokens and cost to SpecsList', () => {

@@ -258,6 +258,57 @@ describe('useMergedSpecs', () => {
     expect(result.current.isLoading).toBe(true);
   });
 
+  it('handles one query pending while others resolved', () => {
+    mockUseSpecs([[makeDbSpec('s1')]]);
+    mockUseSpecsFolder(undefined, { isLoading: true });
+    mockUseCompletedSpecs(['s1']);
+
+    const { result } = renderHook(() => useMergedSpecs(), {
+      wrapper: makeWrapper(),
+    });
+
+    expect(result.current.dbSpecPages.flat()).toHaveLength(1);
+    expect(result.current.dbSpecPages.flat()[0].pipeline_status).toBe('done');
+    expect(result.current.folderOnlySpecs).toEqual([]);
+    expect(result.current.isError).toBe(false);
+  });
+
+  it('handles all queries returning empty or undefined data', () => {
+    mockUseSpecs([], { data: { pages: [], pageParams: [] } });
+    mockUseSpecsFolder(undefined);
+    mockUseCompletedSpecs(undefined);
+
+    const { result } = renderHook(() => useMergedSpecs(), {
+      wrapper: makeWrapper(),
+    });
+
+    expect(result.current.dbSpecPages).toEqual([]);
+    expect(result.current.folderOnlySpecs).toEqual([]);
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.isError).toBe(false);
+  });
+
+  it('handles partial matches between DB specs and folder specs', () => {
+    mockUseSpecs([[makeDbSpec('s1'), makeDbSpec('s2')]]);
+    mockUseSpecsFolder([
+      makeFolderSpec('s2', 'Folder s2'),
+      makeFolderSpec('s3', 'Folder s3'),
+      makeFolderSpec('s4', 'Folder s4'),
+    ]);
+
+    const { result } = renderHook(() => useMergedSpecs(), {
+      wrapper: makeWrapper(),
+    });
+
+    const dbIds = result.current.dbSpecPages.flat().map(s => s.id);
+    expect(dbIds).toContain('s1');
+    expect(dbIds).toContain('s2');
+    const folderIds = result.current.folderOnlySpecs.map(s => s.id);
+    expect(folderIds).toContain('s3');
+    expect(folderIds).toContain('s4');
+    expect(folderIds).not.toContain('s2');
+  });
+
   it('empty states produce empty arrays and no loading or error', () => {
     const { result } = renderHook(() => useMergedSpecs(), {
       wrapper: makeWrapper(),

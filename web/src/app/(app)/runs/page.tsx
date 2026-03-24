@@ -24,7 +24,7 @@ const getDisabledTooltip = (activeSpace: Space | null): string => {
   return `Missing configuration: ${missing.join(', ')}`;
 };
 
-export default function RunsPage() {
+const RunsPage = () => {
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
   const [isLogModalOpen, setIsLogModalOpen] = useState(false);
@@ -163,4 +163,6 @@ export default function RunsPage() {
       />
     </div>
   );
-}
+};
+
+export default RunsPage;

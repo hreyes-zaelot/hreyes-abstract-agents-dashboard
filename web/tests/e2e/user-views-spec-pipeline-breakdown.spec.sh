@@ -54,6 +54,22 @@ scenario_b() {
     return 1
   fi
 
+  # Absent: no stale toasts
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=alert]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[pipeline-breakdown] FAIL: ABSENT - stale toast visible on specs list" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-toast.png"
+    return 1
+  fi
+
+  # Absent: no error banners
+  ABSENT_ERROR=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-error]')")
+  if echo "$ABSENT_ERROR" | grep -qw 'true'; then
+    echo "[pipeline-breakdown] FAIL: ABSENT - error banner visible on specs list" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-error.png"
+    return 1
+  fi
+
   # Assert AC1: page heading visible
   PAGE_HEADING=$(pwcli eval "document.querySelector('h1')?.textContent ?? ''")
   if [ -z "$PAGE_HEADING" ] || echo "$PAGE_HEADING" | grep -qw '""'; then
@@ -118,6 +134,14 @@ scenario_c() {
     return 1
   fi
 
+  # Absent: loading spinner not visible after data loads
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid=spec-detail-loading]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[pipeline-breakdown] FAIL: ABSENT - loading spinner still visible after data loaded" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c-absent-spinner.png"
+    return 1
+  fi
+
   pwcli snapshot --filename="$SCENARIO_ARTIFACTS/detail-panel.yaml"
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/detail-panel.png"
   return 0
@@ -143,6 +167,24 @@ scenario_d() {
   if ! echo "$PANEL_GONE" | grep -qw 'true'; then
     echo "[pipeline-breakdown] FAIL: AC5 - side-panel still visible after close" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d-ac5.png"
+    return 1
+  fi
+
+  # Absent: no orphan panels or modals after close
+  ABSENT_MODAL=$(pwcli eval "!!document.querySelector('[role=dialog], dialog[open]')")
+  if echo "$ABSENT_MODAL" | grep -qw 'true'; then
+    echo "[pipeline-breakdown] FAIL: ABSENT - orphan modal visible after panel close" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d-absent-modal.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
+  if [ -n "$CONSOLE_ERRORS" ]; then
+    echo "[pipeline-breakdown] FAIL: ABSENT - browser console errors after panel close: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d-console-errors.png"
     return 1
   fi
 

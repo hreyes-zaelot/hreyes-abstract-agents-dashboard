@@ -71,7 +71,10 @@ The following overlay and transient elements must NOT be visible at the specifie
 - Error banner (create-spec-error): must NOT be visible during successful creation flow
 - Loading spinners: must NOT be visible after form is fully loaded and ready for input
 - Mode selector (create-spec-mode-selector): must NOT be visible when GitHub is not connected (AC10)
+- No stale toast notifications from prior actions at any checkpoint
 - No orphan modals or dialogs should be present at any checkpoint
+- No orphan panels visible after creation panel closes
+- No browser console errors (hydration warnings, runtime exceptions) at any checkpoint
 - No dev/debug artifacts (e.g., React DevTools overlays, console error toasts) should be visible
 
 ## Preconditions
@@ -85,11 +88,14 @@ The following overlay and transient elements must NOT be visible at the specifie
 - No explicit data cleanup required — each run uses a unique user with isolated data
 
 ## Implementation Notes
+- Script sources playwright-wrapper.sh for all browser interactions (pure bash, no TypeScript)
+- Use pwcli_wait_for for all dynamic assertions: after registration redirect, after panel open animation, after form submission (panel close + list refresh), and for all element visibility checks
+- Scenario structure uses ordered functions with a FAILED flag; teardown always runs regardless of prior failures
+- Check browser console for errors (hydration warnings, runtime exceptions) as a standard verification step
 - React controlled inputs require direct DOM interaction for fills to trigger onChange events
 - Async React state updates require waiting after interactions (panel open/close)
 - Submit click: wait for panel hidden state to ensure panel closed
 - Content editor must be focused before typing
-- Use pwcli_wait_for where time-dependent waits are needed: after registration redirect, after panel open animation, after form submission (panel close + list refresh)
 
 ## Steps
 
@@ -126,7 +132,9 @@ The following overlay and transient elements must NOT be visible at the specifie
 22. Assert AC5: CreateSpecPanel is gone after submission
 23. Assert Absent: SpecDetailPanel is NOT visible after creation
 24. Assert Absent: no error banners visible
-25. Assert AC6: New spec card appears at top of list with 'Backlog' status chip
+25. Assert Absent: no stale toast notifications visible after creation
+26. Assert Absent: no browser console errors at this checkpoint
+27. Assert AC6: New spec card appears at top of list with 'Backlog' status chip
 26. Assert AC11: Verify no depends_on was set (verified by absence of depends_on in creation payload)
 
 ### Teardown

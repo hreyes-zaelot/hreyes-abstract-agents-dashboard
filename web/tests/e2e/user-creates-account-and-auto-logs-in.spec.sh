@@ -42,7 +42,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# Scenario B: Happy path registration and auto-login (AC2–AC7)
+# Scenario B: Happy path registration and auto-login (AC2-AC7)
 # ---------------------------------------------------------------------------
 
 scenario_b() {
@@ -66,11 +66,19 @@ scenario_b() {
     return 1
   fi
 
-  # Absent elements check
+  # Absent elements check: no SidePanel, ConfirmDialog, or toast notifications
   ABSENT_SIDEPANEL=$(pwcli eval "!!document.querySelector('[data-testid=side-panel], [role=dialog]')")
   if echo "$ABSENT_SIDEPANEL" | grep -qw 'true'; then
     echo "[create-user] FAIL: ABSENT - SidePanel or dialog visible on create-user load" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-overlay.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=status]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[create-user] FAIL: ABSENT - stale toast notification on create-user load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-toast.png"
     pwcli close 2>/dev/null || true
     return 1
   fi
@@ -100,6 +108,35 @@ scenario_b() {
     pwcli close 2>/dev/null || true
     return 1
   fi
+
+  # Absent elements after redirect: no loading spinners, no error banners
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[create-user] FAIL: ABSENT - loading spinner visible after redirect to /create-space" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-spinner-create-space.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  ABSENT_ERROR=$(pwcli eval "!!document.querySelector('[role=alert], .error-banner, [data-testid*=error]')")
+  if echo "$ABSENT_ERROR" | grep -qw 'true'; then
+    echo "[create-user] FAIL: ABSENT - error banner visible after redirect to /create-space" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-error-create-space.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  # Absent: no browser console errors after auth store change
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
+  if [ -n "$CONSOLE_ERRORS" ]; then
+    echo "[create-user] FAIL: ABSENT - browser console errors after auto-login: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-console-errors.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-redirect-to-create-space.png"
 
   # AC6: Auth token present
@@ -124,6 +161,34 @@ scenario_b() {
     pwcli close 2>/dev/null || true
     return 1
   fi
+
+  # Absent elements after final redirect: no loading spinners, no stale toasts, no console errors
+  ABSENT_SPINNER2=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER2" | grep -qw 'true'; then
+    echo "[create-user] FAIL: ABSENT - loading spinner visible after redirect to /specs" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-spinner-specs.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  ABSENT_TOAST2=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=status]')")
+  if echo "$ABSENT_TOAST2" | grep -qw 'true'; then
+    echo "[create-user] FAIL: ABSENT - stale toast visible after redirect to /specs" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-toast-specs.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  _CONSOLE_OUT2=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG2=$(echo "$_CONSOLE_OUT2" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS2=$( { [ -n "$_CONSOLE_LOG2" ] && grep '\[ERROR\]' "$_CONSOLE_LOG2" 2>/dev/null; } || echo "" )
+  if [ -n "$CONSOLE_ERRORS2" ]; then
+    echo "[create-user] FAIL: ABSENT - browser console errors after space creation: $CONSOLE_ERRORS2" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-console-errors-specs.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/specs-accessible-after-create-user.png"
   pwcli close 2>/dev/null || true
   return 0
@@ -174,6 +239,16 @@ scenario_c() {
     pwcli close 2>/dev/null || true
     return 1
   fi
+
+  # Absent: no loading spinner after error
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[create-user] FAIL: ABSENT - loading spinner visible after duplicate email error" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c-absent-spinner.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/create-user-duplicate-email-error.png"
   pwcli close 2>/dev/null || true
   return 0

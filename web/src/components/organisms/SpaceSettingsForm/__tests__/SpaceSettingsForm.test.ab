@@ -37,6 +37,16 @@ Unit tests for the SpaceSettingsForm covering rendering, field interaction, and 
   - When: Mutation succeeds
   - Then: "Settings saved" text becomes visible
 
+- Test: Renders with empty defaults when space prop is null
+  - Given: SpaceSettingsForm rendered with space = null
+  - When: DOM is inspected
+  - Then: All inputs show empty string defaults (except Environment Activation Command which defaults to "source venv/bin/activate"), no error thrown
+
+- Test: Renders with empty defaults when space prop is undefined
+  - Given: SpaceSettingsForm rendered with space = undefined
+  - When: DOM is inspected
+  - Then: All inputs show empty string defaults, no error thrown
+
 ## Test Framework
 Vitest + React Testing Library
 

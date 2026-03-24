@@ -3,13 +3,41 @@
 # Dependencies: [web/src/components/organisms/LogViewerModal/LogViewerModal.ab]
 
 ## Overview
-Unit tests for the LogViewerModal component.
+Unit tests for the LogViewerModal component. Covers conditional rendering lifecycle,
+polling behavior, auto-scroll, and cleanup on unmount.
 
 ## Test Cases
-- Test: Renders log content in monospace block
-  - Given: Modal is open with log data
+
+- Test: Renders nothing when isOpen is false
+  - Given: isOpen is false
   - When: The DOM is inspected
-  - Then: Log text is visible in a pre/code block
+  - Then: No element with data-testid "log-viewer-modal" exists; component returns null
+
+- Test: Renders backdrop and modal panel when isOpen is true
+  - Given: isOpen is true with log data
+  - When: The DOM is inspected
+  - Then: Backdrop overlay and modal panel with role="dialog" are present; log text is visible in a pre/code block
+
+- Test: Sets body overflow hidden when open and restores on close
+  - Given: isOpen is true
+  - Then: document.body style overflow is "hidden"
+  - When: Rerendered with isOpen is false
+  - Then: document.body style overflow is restored
+
+- Test: Escape key triggers onClose callback
+  - Given: isOpen is true, onClose is a mock
+  - When: Escape key is pressed on the document
+  - Then: onClose was called once
+
+- Test: Polling stops when modal closes
+  - Given: isOpen is true, runStatus is "running", useRunLog is polling
+  - When: isOpen changes to false
+  - Then: useRunLog polling is disabled (enabled flag is false)
+
+- Test: No orphan modal on unmount during open state
+  - Given: isOpen is true
+  - When: Component is unmounted (e.g., parent navigates away)
+  - Then: Body overflow is restored, event listeners are removed, polling stops
 
 - Test: Auto-scrolls to bottom on new content
   - Given: Modal is open, auto-scroll enabled
@@ -21,7 +49,7 @@ Unit tests for the LogViewerModal component.
   - When: User scrolls up
   - Then: "Jump to latest" button becomes visible
 
-- Test: Jump to latest scrolls to bottom
+- Test: Jump to latest scrolls to bottom and hides button
   - Given: "Jump to latest" button is visible
   - When: User clicks it
   - Then: Scroll position moves to bottom, button disappears
@@ -31,15 +59,10 @@ Unit tests for the LogViewerModal component.
   - When: User clicks close button
   - Then: onClose callback is called
 
-- Test: Dialog opens/closes with showModal/close
-  - Given: isOpen transitions from false to true
-  - When: Effect runs
-  - Then: dialog.showModal() is called
-
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - Mock useRunLog hook
-- Use dialog element testing patterns
 - Mock scrollTo and scroll properties for auto-scroll tests
+- Verify cleanup of all effects on unmount

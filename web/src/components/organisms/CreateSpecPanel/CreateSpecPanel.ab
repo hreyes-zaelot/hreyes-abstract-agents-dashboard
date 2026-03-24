@@ -39,6 +39,13 @@ Uses the useCreateSpec mutation hook. Client component.
 - Named arrow function export
 - `data-testid="create-spec-panel"`
 
+### Defensive Data Access
+- The branches array from useBranches must use a fallback to empty array (branches ?? []) so the dropdown never receives undefined options
+- The useSpecBranchFile result must be null-checked before accessing file data fields (path, frontmatter, body)
+- The useGitHubConnection result must be defensively accessed — isConnected and selectedRepository may be undefined during hydration
+- Mode selector state must default safely to 'from-scratch'
+- Markdown editor content may be null when populated from branch file fetch; use content ?? '' as fallback
+
 ### Hook Ordering
 - All hooks (useState for title, content, figmaEntries, creationMode, selectedBranch, useCreateSpec, useGitHubConnection, useBranches, useSpecBranchFile) must be called before any conditional return
 

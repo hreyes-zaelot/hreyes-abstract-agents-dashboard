@@ -50,8 +50,15 @@ Setup (before all scenarios):
 - Submit registration; use pwcli_wait_for to confirm auto-login and navigation complete
 
 Teardown (after all scenarios):
-- Close the browser
+- Close the browser (always runs regardless of prior failures)
 - Remove screenshots and snapshots from $E2E_ARTIFACTS_DIR/first-space/ if cleanup is configured
+
+## Implementation Notes
+- Script sources playwright-wrapper.sh for all browser interactions (pure bash, no TypeScript)
+- Use pwcli_wait_for for all dynamic assertions: SpaceGuard redirect wait, form submission redirect, element visibility checks
+- Scenario structure uses ordered functions with a FAILED flag; teardown always runs regardless of prior failures
+- Check browser console for errors (hydration warnings, runtime exceptions) as a standard verification step — SpaceGuard redirect timing depends on store hydration
+- With the hydration fix, the SpaceGuard redirect is deferred until after store hydration completes
 
 ## Steps
 
@@ -71,14 +78,19 @@ Teardown (after all scenarios):
 1. Click the Create Space submit button
 2. Use pwcli_wait_for to wait for navigation to /specs to complete
 3. Assert URL is /specs
-4. Assert the space name "My First Project" appears in the sidebar space selector
-5. Take outcome screenshot to $E2E_ARTIFACTS_DIR/first-space/outcome.png
+4. Assert absent elements after redirect: no loading spinners, no stale toasts, no error banners, no browser console errors
+5. Assert the space name "My First Project" appears in the sidebar space selector
+6. Take outcome screenshot to $E2E_ARTIFACTS_DIR/first-space/outcome.png
+
+### Teardown
+1. Close the browser (always runs regardless of prior failures)
 
 ## Absent Elements
 - No orphan modals or dialogs should appear on the /create-space page
-- No stale toast notifications should be visible after page load
-- No loading spinners should remain after each navigation step completes
+- No stale toast notifications should be visible after page load or after space creation
+- No loading spinners should remain after each navigation step completes (especially after redirect from SpaceGuard)
 - No error banners should be visible under normal conditions
+- No browser console errors (hydration warnings, runtime exceptions) at any checkpoint — especially after SpaceGuard redirect which depends on store hydration timing
 - No dev/debug artifacts (console overlays, debug panels) should be visible
 
 ## Artifacts

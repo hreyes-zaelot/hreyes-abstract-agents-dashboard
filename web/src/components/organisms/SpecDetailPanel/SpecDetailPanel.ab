@@ -41,6 +41,14 @@ metrics show "Pending". Client component.
 - All hooks (useSpec) must be called before any conditional return
 - useSpec(specId) — always called, enabled only when specId is truthy
 
+### Defensive Data Access
+- The useSpec hook result must be null-checked before accessing any spec fields
+- All nested field access chains must use optional chaining: spec?.title, spec?.content, spec?.branch_name, spec?.depends_on, spec?.figma_references
+- Branch name parsing logic (detecting _from_{depends_on_spec_id} suffix) must handle null/undefined branch_name with a fallback to empty string (spec?.branch_name ?? '')
+- Pipeline status Chip must use spec?.pipeline_status ?? 'backlog' as fallback
+- BranchCommitsSection must receive defensively accessed props
+- If the spec object is null or undefined, the panel content renders a loading or empty state — never crashes
+
 ### Panel Control
 - SidePanel isOpen = Boolean(specId) — panel opens when specId is truthy
 - SidePanel onClose = onClose prop
@@ -52,7 +60,7 @@ metrics show "Pending". Client component.
 - Light background (white), dark text for proper contrast
 - Spec ID: rendered as the panel title via SidePanel title prop
 - Creation date: Label atom showing formatted date, `--color-neutral-500`
-- Pipeline Status: use Chip atom with status mapped from pipeline_status. Use fallback: `spec.pipeline_status ?? 'backlog'`
+- Pipeline Status: use Chip atom with status mapped from pipeline_status. Use fallback: `spec?.pipeline_status ?? 'backlog'`
 - Layout: horizontal flex, items centered, gap `--spacing-3` (12px)
 
 ### Section 2 — Spec Detail
@@ -84,12 +92,12 @@ metrics show "Pending". Client component.
 - Layout: vertical list, gap `--spacing-2` (8px)
 
 ### Parent Branch Determination (for commit scoping)
-- When spec.branch_name is truthy, determine the parent branch for scoped commit display:
-  - Parse spec.branch_name against the naming convention: `spec/{spec_id}_{safe_name}[_from_{depends_on_spec_id}]`
-  - If the branch name contains `_from_{depends_on_spec_id}` suffix: the parent branch is derived from the depends_on spec's branch. Use the spec.depends_on field to look up the parent spec's branch, or fall back to the repository's default branch (e.g., 'main')
+- When spec?.branch_name is truthy, determine the parent branch for scoped commit display:
+  - Parse (spec?.branch_name ?? '') against the naming convention: `spec/{spec_id}_{safe_name}[_from_{depends_on_spec_id}]`
+  - If the branch name contains `_from_{depends_on_spec_id}` suffix: the parent branch is derived from the depends_on spec's branch. Use the spec?.depends_on field to look up the parent spec's branch, or fall back to the repository's default branch (e.g., 'main')
   - If no `_from_` suffix is present: the parent branch is the repository's default branch (e.g., 'main')
 - This logic is a simple string parse of branch_name — no additional API call needed
-- If spec.branch_name is null/undefined, parentBranch is not computed
+- If spec?.branch_name is null/undefined, parentBranch is not computed
 
 ### Section 3 — Branch Commits
 - Gap `--spacing-6` from preceding section

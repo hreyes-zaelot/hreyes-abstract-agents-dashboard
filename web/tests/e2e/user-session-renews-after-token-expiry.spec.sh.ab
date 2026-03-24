@@ -44,6 +44,7 @@ The following overlay and transient elements must NOT be visible at the specifie
 - After successful renewal: no loading spinners should persist — the page should fully render protected content
 - No orphan modals or dialogs should be present at any checkpoint
 - No stale toast notifications about session expiry should appear during silent renewal
+- No browser console errors (hydration warnings, runtime exceptions, failed network requests) at any checkpoint
 - No dev/debug artifacts (e.g., React DevTools overlays, console error toasts) should be visible
 
 ## Preconditions
@@ -57,12 +58,15 @@ The following overlay and transient elements must NOT be visible at the specifie
 - No explicit data cleanup required — session tokens expire naturally
 
 ## Implementation Notes
+- Script sources playwright-wrapper.sh for all browser interactions (pure bash, no TypeScript)
+- Use pwcli_wait_for for all dynamic assertions: after login form submission (redirect to protected page), after token expiry and page reload (wait for renewed session to load protected content), after cookie deletion and reload (wait for redirect to /login)
+- Scenario structure uses ordered functions with a FAILED flag; teardown always runs regardless of prior failures
+- Check browser console for errors (hydration warnings, runtime exceptions, failed network requests) as a standard verification step
 - Cookie names: specrun-auth-token (access), specrun-refresh-token (refresh), specrun-user (user data)
 - The fetch wrapper (apiFetch) intercepts 401 responses and attempts silent refresh using the refresh token
 - Concurrent 401s are deduplicated via a module-scoped refreshPromise in the fetch wrapper
 - On successful refresh: setAuth updates both Zustand state and cookies, then retries the original request
 - On failed refresh: clearAuth wipes Zustand state and cookies, then redirects to /login
-- Use pwcli_wait_for where time-dependent waits are needed: after login form submission (redirect to protected page), after token expiry and page reload (wait for renewed session to load protected content), after cookie deletion and reload (wait for redirect to /login)
 
 ## Steps
 
@@ -80,7 +84,8 @@ The following overlay and transient elements must NOT be visible at the specifie
 9. Assert AC1: user is still on the protected page (not redirected to /login) — pwcli_wait_for page load to confirm protected content is visible
 10. Assert Absent: no error banners or authentication prompts visible after renewal
 11. Assert Absent: no loading spinners persisting after page has loaded
-12. Take snapshot after renewal -> $E2E_ARTIFACTS_DIR/session-renewal/after-renewal.yaml
+12. Assert Absent: no browser console errors (check for hydration warnings, failed requests during renewal)
+13. Take snapshot after renewal -> $E2E_ARTIFACTS_DIR/session-renewal/after-renewal.yaml
 
 ### Scenario B: Redirect to login when session cannot be renewed (refs: AC2, Absent Elements)
 13. Delete the specrun-auth-token cookie to simulate access token removal

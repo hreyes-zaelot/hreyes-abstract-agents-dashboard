@@ -51,6 +51,16 @@ Unit tests for the RunCard component.
   - When: The DOM is inspected
   - Then: Duration label is visible with formatted time
 
+- Test: Renders without crashing when run has null optional fields
+  - Given: RunCard with run where name, status, created_at, and spec_count are null or undefined
+  - When: The DOM is inspected
+  - Then: Component renders with fallback values (empty name, default status chip, zero spec count), no error thrown
+
+- Test: Handles null status gracefully
+  - Given: RunCard with run.status = null
+  - When: The DOM is inspected
+  - Then: Status chip renders with default draft appearance, play button is shown
+
 ## Test Framework
 Vitest + React Testing Library
 

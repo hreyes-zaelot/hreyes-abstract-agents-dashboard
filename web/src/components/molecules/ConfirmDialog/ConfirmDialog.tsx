@@ -28,6 +28,15 @@ export const ConfirmDialog = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onCancel();
     };
@@ -61,13 +70,16 @@ export const ConfirmDialog = ({
             {cancelLabel}
           </Button>
           {variant === 'destructive' ? (
-            <button
-              type="button"
+            <Button
+              variant="primary"
               onClick={onConfirm}
-              className="rounded px-4 py-2 text-sm font-semibold bg-red-600 text-white hover:bg-red-700 transition-colors"
+              style={{
+                backgroundColor: 'var(--color-danger-600)',
+                color: '#ffffff',
+              }}
             >
               {confirmLabel}
-            </button>
+            </Button>
           ) : (
             <Button variant="primary" onClick={onConfirm}>
               {confirmLabel}

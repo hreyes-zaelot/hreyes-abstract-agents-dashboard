@@ -51,9 +51,12 @@ View pipeline status on the specs list and open the detail panel to inspect the 
 
 ## Absent Elements
 - SpecDetailPanel (side-panel): must NOT be visible on initial specs list page load before any spec card is clicked
+- PipelineBreakdown section: must NOT be visible before opening the detail panel
 - Loading spinner (spec-detail-loading): must NOT persist after spec detail data has loaded
+- No orphan panels or modals visible after closing the detail panel
 - Error banners: no API error banners should appear during normal flow
 - Stale toasts: no leftover toast notifications from prior actions
+- No browser console errors (hydration warnings, runtime exceptions) at any checkpoint
 - Dev/debug artifacts: no debug overlays or dev-only elements visible
 
 ## Preconditions
@@ -68,8 +71,12 @@ Teardown (after all scenarios):
 - All artifacts written to $E2E_ARTIFACTS_DIR/pipeline-breakdown/
 
 ## Implementation Notes
+- Script sources playwright-wrapper.sh for all browser interactions (pure bash, no TypeScript)
+- Use pwcli_wait_for for all dynamic assertions: API data loading, panel open/close, element visibility checks
+- Scenario structure uses ordered functions with a FAILED flag; teardown always runs regardless of prior failures
+- Check browser console for errors (hydration warnings, runtime exceptions) as a standard verification step
 - spec-detail-panel div is ALWAYS in DOM; check side-panel (from SidePanel component) for open/close state
-- Pipeline status polling uses GET /github/pipeline/specs — use pwcli_wait_for where time-dependent waits are needed for API resolution
+- Pipeline status polling uses GET /github/pipeline/specs — use pwcli_wait_for for API resolution
 - React controlled inputs require direct DOM interaction for fills to trigger onChange events
 - Async React state updates require waiting after interactions (panel open/close)
 
@@ -82,7 +89,7 @@ Teardown (after all scenarios):
 4. Submit registration form and wait for navigation
 5. Create space: fill space name field with "E2E Test Space", submit the form and wait for navigation
 6. Assert redirect to /specs: pathname should include "/specs"
-7. Create a spec: click specs-create-button, wait for create-spec-panel, fill title "Pipeline Breakdown E2E Spec", click into markdown-editor-content and keyboard.type content, click create-spec-submit, wait for side-panel hidden then spec-card visible
+7. Create a spec: click the create button, wait for create panel to appear, fill title "Pipeline Breakdown E2E Spec", click into content editor and type content, submit, wait for panel to close and spec card to appear
 8. Take setup snapshot -> $E2E_ARTIFACTS_DIR/pipeline-breakdown/setup-complete.yaml
 
 ### Scenario B — Specs list with pipeline status (refs: AC1, AC2, AC6)
@@ -93,7 +100,7 @@ Teardown (after all scenarios):
 13. Take specs list snapshot -> $E2E_ARTIFACTS_DIR/pipeline-breakdown/specs-list.yaml
 
 ### Scenario C — Detail panel and pipeline breakdown (refs: AC3, AC4)
-14. Click spec card ID to open detail panel: wait for side-panel visible, wait for networkidle
+14. Click spec card ID to open detail panel: wait for side-panel visible and data to finish loading
 15. Use pwcli_wait_for to wait for spec detail data to load (spec-detail-loading should disappear)
 16. Assert AC3: spec-detail-header is visible inside the panel
 17. Assert AC3: spec-detail-content is visible inside the panel
@@ -104,8 +111,12 @@ Teardown (after all scenarios):
 ### Scenario D — Panel close (refs: AC5)
 21. Close the detail panel: click close button, wait for side-panel hidden
 22. Assert AC5: side-panel is no longer visible in the DOM
-23. Take final snapshot -> $E2E_ARTIFACTS_DIR/pipeline-breakdown/after-close.yaml
-24. Close the browser
+23. Assert Absent: no orphan panels or modals after close
+24. Assert Absent: no browser console errors at this checkpoint
+25. Take final snapshot -> $E2E_ARTIFACTS_DIR/pipeline-breakdown/after-close.yaml
+
+### Teardown
+26. Close the browser (always runs regardless of prior failures)
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/pipeline-breakdown/ with explicit filenames.

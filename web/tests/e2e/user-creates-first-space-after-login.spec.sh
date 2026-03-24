@@ -44,6 +44,39 @@ scenario_a1() {
     return 1
   fi
 
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=status]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[first-space] FAIL: ABSENT - stale toast on /create-space" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-absent-toast.png"
+    return 1
+  fi
+
+  # Absent: no loading spinners after SpaceGuard redirect
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[first-space] FAIL: ABSENT - loading spinner visible after SpaceGuard redirect" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-absent-spinner.png"
+    return 1
+  fi
+
+  # Absent: no error banners
+  ABSENT_ERROR=$(pwcli eval "!!document.querySelector('[role=alert], .error-banner, [data-testid*=error]')")
+  if echo "$ABSENT_ERROR" | grep -qw 'true'; then
+    echo "[first-space] FAIL: ABSENT - error banner visible on /create-space" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-absent-error.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors (especially after SpaceGuard redirect depending on store hydration)
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
+  if [ -n "$CONSOLE_ERRORS" ]; then
+    echo "[first-space] FAIL: ABSENT - browser console errors on /create-space: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-console-errors.png"
+    return 1
+  fi
+
   CURRENT_PATH=$(pwcli eval "window.location.pathname")
   if ! echo "$CURRENT_PATH" | grep -q '"/create-space"'; then
     echo "[first-space] FAIL: AC1 - expected /create-space, got $CURRENT_PATH" >&2
@@ -117,6 +150,38 @@ scenario_a3() {
   if ! echo "$SPECS_PATH" | grep -q '"/specs"'; then
     echo "[first-space] FAIL: AC3 - expected /specs after space creation, got $SPECS_PATH" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a3-ac3.png"
+    return 1
+  fi
+
+  # Absent elements after redirect: no loading spinners, no stale toasts, no error banners
+  ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid*=loading], [aria-label=Loading], [role=progressbar]')")
+  if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
+    echo "[first-space] FAIL: ABSENT - loading spinner visible after redirect to /specs" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a3-absent-spinner.png"
+    return 1
+  fi
+
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=status]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[first-space] FAIL: ABSENT - stale toast visible after space creation" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a3-absent-toast.png"
+    return 1
+  fi
+
+  ABSENT_ERROR=$(pwcli eval "!!document.querySelector('[role=alert], .error-banner, [data-testid*=error]')")
+  if echo "$ABSENT_ERROR" | grep -qw 'true'; then
+    echo "[first-space] FAIL: ABSENT - error banner visible after redirect to /specs" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a3-absent-error.png"
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
+  if [ -n "$CONSOLE_ERRORS" ]; then
+    echo "[first-space] FAIL: ABSENT - browser console errors after space creation: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a3-console-errors.png"
     return 1
   fi
 

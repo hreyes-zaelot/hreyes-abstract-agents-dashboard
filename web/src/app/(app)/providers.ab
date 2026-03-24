@@ -1,22 +1,24 @@
 # File: web/src/app/(app)/providers.ab
 # Purpose: Client-side React context providers wrapper for the (app) route group
-# Dependencies: []
+# Dependencies: [web/src/store/auth.ab, web/src/store/space.ab]
 
 ## Overview
-A client component that wraps the (app) route group children with all necessary React context providers. Currently provides TanStack Query context via `QueryClientProvider`. This is the single entry point for adding global client-side providers that all authenticated app pages need.
+A client component that wraps the (app) route group children with all necessary React context providers. Provides TanStack Query context via QueryClientProvider. Also serves as the single entry point for hydrating Zustand stores from cookies on the client side, ensuring no SSR hydration mismatches.
 
 ## Interface
-- `Providers` — named export, React component
-  - Props: `children: ReactNode` — the child tree to wrap
-  - Returns: the children wrapped in `QueryClientProvider`
+- Providers — named export, React component
+  - Props: children (the child tree to wrap)
+  - Returns: the children wrapped in QueryClientProvider
 
 ## Dependencies
-- External: `@tanstack/react-query` — `QueryClient`, `QueryClientProvider`
-- External: `react` — `ReactNode` type
+- External: @tanstack/react-query — QueryClient, QueryClientProvider
+- External: react — ReactNode type, useEffect
+- Internal: web/src/store/auth.ab — hydrateAuthStore function
+- Internal: web/src/store/space.ab — hydrateSpaceStore function
 
 ## Implementation Notes
-- Marked `'use client'` directive — required because `QueryClientProvider` uses React context
-- A single `QueryClient` instance is created at module level (outside the component) so it is stable across re-renders and not recreated on each render
-- The `queryClient` instance uses default TanStack Query configuration (no custom stale time, retry, or cache settings)
-- Consumed by `web/src/app/(app)/layout.tsx` which wraps its children with `<Providers>`
-- IMPORTANT: Hydrates Zustand stores from cookies in a useEffect after mount to avoid SSR hydration mismatches. Calls `hydrateAuthStore()` and `hydrateSpaceStore()` once on mount. Zustand stores must NOT read cookies at creation time — they start with null and hydrate here.
+- Marked with "use client" directive — required because QueryClientProvider uses React context
+- A single QueryClient instance is created at module level (outside the component) so it is stable across re-renders and not recreated on each render
+- The queryClient instance uses default TanStack Query configuration (no custom stale time, retry, or cache settings)
+- On mount, a useEffect with an empty dependency array calls hydrateAuthStore() and hydrateSpaceStore(). This is the single location where cookie-to-store hydration happens, ensuring it runs client-side only after mount (no hydration mismatch).
+- Consumed by web/src/app/(app)/layout.tsx which wraps its children with Providers

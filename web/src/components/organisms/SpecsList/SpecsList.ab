@@ -34,6 +34,12 @@ Light theme. Client component.
 - Named arrow function export
 - `data-testid="specs-list"`
 
+### Defensive Data Access
+- The specs pages array prop must be rendered with a fallback: (specs ?? []) when flattening pages
+- Each spec's fields (pipeline_status, branch_name, etc.) accessed within SpecCard rendering must use optional chaining and fallbacks
+- The folderOnlySpecs prop must also use a fallback: (folderOnlySpecs ?? []) when iterating
+- Infinite scroll logic must handle empty arrays and edge cases — if specs is empty or undefined, the sentinel and observer still mount safely without errors
+
 ### CSS Grid Table Layout
 - The header and all SpecCard rows share the same grid-template-columns: 80px 1fr 100px 100px 80px 100px
 - This ensures perfect column alignment between header and data rows

@@ -5,6 +5,7 @@
 ## Overview
 Unit tests for the Specs Dashboard page. Updated to mock space store with active space.
 No selection state tests — the page no longer manages selectedSpecId for Run creation.
+Covers defensive access patterns: null activeSpace, empty caches, pending/error states.
 
 ## Test Cases
 
@@ -12,13 +13,31 @@ No selection state tests — the page no longer manages selectedSpecId for Run c
   - Given: useMergedSpecs returning mock data, space store with active space
   - Then: "Specs" title, Create button, specs list visible
 
-- Test: Renders loading state
-  - Given: useMergedSpecs isLoading=true
-  - Then: Loading state displayed
+- Test: Renders loading state when queries are pending
+  - Given: useMergedSpecs isPending=true, useGitHubConnection isPending=true, useSpecsPipelineData isPending=true (simulates empty cache on page refresh)
+  - Then: Loading state displayed, no crash
 
 - Test: Renders error state on DB fetch failure
   - Given: useMergedSpecs isError=true
   - Then: Error state displayed
+
+- Test: Does not crash when activeSpace is null
+  - Given: useSpaceStore returns activeSpace=null
+  - Then: Page renders without errors; shows a loading indicator or empty state instead of crashing
+  - Then: useMergedSpecs is called (query key uses undefined for space id)
+  - Then: CreateSpecPanel receives spaceName="" via fallback
+
+- Test: Applies empty-array fallback when useMergedSpecs data is undefined
+  - Given: useMergedSpecs returns data=undefined (cache cleared)
+  - Then: SpecsList receives an empty array, no crash
+
+- Test: Defensively accesses useGitHubConnection nested fields
+  - Given: useGitHubConnection returns data=undefined
+  - Then: No crash when accessing connection status fields
+
+- Test: Defensively accesses useSpecsPipelineData nested fields
+  - Given: useSpecsPipelineData returns data=undefined
+  - Then: No crash when accessing pipeline data properties
 
 - Test: Renders specs list with both DB and folder-only specs
   - Unchanged
@@ -48,5 +67,5 @@ Vitest + React Testing Library
 ## Notes
 - Mock useMergedSpecs, useSpec, useCreateSpec hooks
 - Mock useGitHubConnection, useSpecsPipelineData hooks
-- Mock useSpaceStore with activeSpace = { id: "test-space-id", name: "Test Space", ... }
+- Mock useSpaceStore — test both with activeSpace = { id: "test-space-id", name: "Test Space", ... } and with activeSpace = null
 - Pipeline data fixtures include total_tokens and total_cost_usd

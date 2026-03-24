@@ -38,16 +38,17 @@ and log viewer modal.
 
 ### Data Fetching
 - Read activeSpace from useSpaceStore
-- useRuns() for run list data
-- useRunProgress(selectedRunId, selectedRun?.status) for active run tracking
-- useGitHubConnection() for determining play button disabled state
+- Defensive access: always use activeSpace?.id, activeSpace?.solution_dir, activeSpace?.pipeline_entry_point, activeSpace?.selected_repository when accessing space properties; never access them directly, as activeSpace may be null when the store has not yet loaded
+- useRuns() for run list data — apply defensive fallback to the runs array: use data ?? [] so a page refresh with an empty cache does not crash
+- useRunProgress(selectedRunId, selectedRun?.status) for active run tracking — null-check the return value before accessing nested properties; use optional chaining on all fields
+- useGitHubConnection() for determining play button disabled state — defensively access nested connection status fields (e.g., connectionStatus?.isConnected)
 
 ### Layout
 - Top section: H1 "Runs" heading + "Create Run" Button (variant="primary")
 - Below heading: RunCard list, ordered by created_at DESC
 - Each card receives: run data, onCardClick handler, onPlay handler, isPlayDisabled flag, disabledTooltip
-- isPlayDisabled: true when activeSpace lacks solution_dir, pipeline_entry_point, or selected_repository
-- disabledTooltip: message explaining which configuration is missing
+- isPlayDisabled logic must handle all null cases without crashing: true when activeSpace is null, or when activeSpace lacks solution_dir, pipeline_entry_point, or selected_repository (use optional chaining for each check)
+- disabledTooltip: message explaining which configuration is missing; when activeSpace is null, indicate that no space is selected
 
 ### Empty State
 - When runs list is empty: show message "No runs yet. Create a run to group and execute your specs." and a prominent Create Run button

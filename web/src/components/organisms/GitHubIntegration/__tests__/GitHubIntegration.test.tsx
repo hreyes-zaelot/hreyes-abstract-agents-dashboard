@@ -184,4 +184,53 @@ describe('GitHubIntegration', () => {
     render(<GitHubIntegration />);
     expect(screen.getByTestId('github-integration')).toBeInTheDocument();
   });
+
+  it('does not crash when connection data is null', () => {
+    vi.mocked(useGitHubConnection).mockReturnValue({
+      data: null,
+      isLoading: true,
+    } as unknown as ReturnType<typeof useGitHubConnection>);
+    vi.mocked(useRepositories).mockReturnValue({
+      data: undefined,
+    } as unknown as ReturnType<typeof useRepositories>);
+    vi.mocked(useConnectGitHub).mockReturnValue({ connect: mockConnect });
+    vi.mocked(useDisconnectGitHub).mockReturnValue({
+      mutate: mockDisconnect,
+    } as unknown as ReturnType<typeof useDisconnectGitHub>);
+    vi.mocked(useSelectRepository).mockReturnValue({
+      mutate: mockSelectRepo,
+    } as unknown as ReturnType<typeof useSelectRepository>);
+    render(<GitHubIntegration />);
+    expect(screen.getByTestId('github-integration')).toBeInTheDocument();
+  });
+
+  it('handles empty repositories array', () => {
+    setupConnected('octocat', []);
+    render(<GitHubIntegration />);
+    expect(screen.getByTestId('dropdown-select')).toBeInTheDocument();
+  });
+
+  it('handles pending mutation states', () => {
+    vi.mocked(useGitHubConnection).mockReturnValue({
+      data: { connected: true, username: 'octocat', selected_repository: '' },
+      isLoading: false,
+    } as ReturnType<typeof useGitHubConnection>);
+    vi.mocked(useRepositories).mockReturnValue({
+      data: [],
+    } as unknown as ReturnType<typeof useRepositories>);
+    vi.mocked(useConnectGitHub).mockReturnValue({ connect: mockConnect });
+    vi.mocked(useDisconnectGitHub).mockReturnValue({
+      mutate: mockDisconnect,
+      isPending: true,
+    } as unknown as ReturnType<typeof useDisconnectGitHub>);
+    vi.mocked(useSelectRepository).mockReturnValue({
+      mutate: mockSelectRepo,
+    } as unknown as ReturnType<typeof useSelectRepository>);
+    render(<GitHubIntegration />);
+    expect(screen.getByTestId('github-integration')).toBeInTheDocument();
+    const disconnectBtn = screen.getByRole('button', {
+      name: /disconnect/i,
+    });
+    expect(disconnectBtn).toBeDisabled();
+  });
 });

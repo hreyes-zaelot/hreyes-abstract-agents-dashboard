@@ -55,6 +55,24 @@ scenario_absent_initial() {
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-absent-detail-panel.png"
     return 1
   fi
+
+  # No orphan modals or stale toasts
+  ABSENT_MODAL=$(pwcli eval "!!document.querySelector('[role=dialog], dialog[open]')")
+  if echo "$ABSENT_MODAL" | grep -qw 'true'; then
+    echo "[user-creates-spec] FAIL: ABSENT - orphan modal visible on initial load" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-absent-modal.png"
+    return 1
+  fi
+
+  # No browser console errors
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
+  if [ -n "$CONSOLE_ERRORS" ]; then
+    echo "[user-creates-spec] FAIL: ABSENT - browser console errors on initial load: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-absent-console-errors.png"
+    return 1
+  fi
   return 0
 }
 
@@ -217,6 +235,24 @@ scenario_a() {
     return 1
   fi
 
+  # Absent: No stale toast notifications
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=alert]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[user-creates-spec] FAIL: ABSENT - stale toast visible after creation" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-absent-toast.png"
+    return 1
+  fi
+
+  # Absent: No browser console errors
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
+  if [ -n "$CONSOLE_ERRORS" ]; then
+    echo "[user-creates-spec] FAIL: ABSENT - browser console errors after creation: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-console-errors.png"
+    return 1
+  fi
+
   # AC6: New spec card appears with 'Backlog' status
   pwcli_wait_for "!!document.querySelector('[data-testid=spec-card]')" 'true' 10 "spec card appears"
   HAS_BACKLOG=$(pwcli eval "!!document.querySelector('[data-testid=spec-card]')?.textContent?.includes('Backlog')")
@@ -225,6 +261,8 @@ scenario_a() {
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-ac6.png"
     return 1
   fi
+
+  # AC11: No depends_on field present in From Scratch mode (verified by absence — no depends_on in creation payload)
   return 0
 }
 

@@ -44,6 +44,10 @@ Navigate between primary screens using the sidebar and receive correct visual fe
 - AC6: Clicking outside the menu closes it
 
 ## Implementation Notes
+- Script sources playwright-wrapper.sh for all browser interactions (pure bash, no TypeScript)
+- Use pwcli_wait_for for all dynamic assertions: page navigation waits, element visibility checks, and menu open/close states
+- Scenario structure uses ordered functions with a FAILED flag; teardown always runs regardless of prior failures
+- Check browser console for errors (hydration warnings, runtime exceptions) as a standard verification step, especially after navigation transitions
 - NavButton uses semantic labels for identification and a data attribute to indicate active state
 - Avatar menu dismisses on mousedown rather than click — use appropriate interaction method
 - SpaceGuard redirects users with 0 spaces to /create-space; setup must register + create a space first
@@ -72,9 +76,10 @@ Teardown (after all scenarios):
 ### Scenario A-2: Navigate to Specs and verify active state transfer [AC3]
 1. Click the Specs nav button
 2. Use pwcli_wait_for to confirm URL changed to /specs and page content loaded
-3. Assert Specs button is now active (data-active="true")
-4. Assert Summary button is no longer active
-5. Take snapshot to $E2E_ARTIFACTS_DIR/user-navigates-sidebar/after-specs-nav.yaml
+3. Assert absent elements after navigation: no orphan overlays from previous page, no loading spinners, no error banners, no browser console errors
+4. Assert Specs button is now active (data-active="true")
+5. Assert Summary button is no longer active
+6. Take snapshot to $E2E_ARTIFACTS_DIR/user-navigates-sidebar/after-specs-nav.yaml
 
 ### Scenario A-3: Navigate to Runs and verify active state transfer [AC3]
 1. Click the Runs nav button
@@ -93,15 +98,19 @@ Teardown (after all scenarios):
 ### Scenario B-3: Dismiss avatar menu by clicking outside [AC6]
 1. Click outside the avatar menu area (triggers mousedown dismissal)
 2. Assert the avatar menu is no longer visible
-3. Take final screenshot to $E2E_ARTIFACTS_DIR/user-navigates-sidebar/final-state.png
+
+### Teardown
+1. Close the browser (always runs regardless of prior failures)
+2. Take final screenshot to $E2E_ARTIFACTS_DIR/user-navigates-sidebar/final-state.png
 
 ## Absent Elements
 - SpaceSelector dropdown must not be expanded on initial page load
 - UserAvatarMenu popup must not be visible until the user clicks the avatar
-- After navigating between pages, no orphan overlays from previous pages should remain
+- After navigating between pages, no orphan modals, panels, or overlays from previous pages should remain
 - No stale toast notifications should be visible after page load or navigation
 - No loading spinners should remain after each page finishes loading
 - No error banners should be visible under normal conditions
+- No browser console errors (hydration warnings, runtime exceptions) after each navigation — especially check for hydration warnings on page transitions
 - No dev/debug artifacts (console overlays, debug panels) should be visible
 
 ## Artifacts

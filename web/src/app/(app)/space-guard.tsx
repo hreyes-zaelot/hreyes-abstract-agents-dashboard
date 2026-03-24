@@ -9,13 +9,14 @@ interface SpaceGuardProps {
   children: ReactNode;
 }
 
-export function SpaceGuard({ children }: SpaceGuardProps) {
+export const SpaceGuard = ({ children }: SpaceGuardProps) => {
   const router = useRouter();
   const pathname = usePathname();
-  const { activeSpace, setActiveSpace } = useSpaceStore();
+  const { activeSpace, setActiveSpace, _hydrated } = useSpaceStore();
   const { data: spaces, isPending } = useSpaces();
 
   useEffect(() => {
+    if (!_hydrated) return;
     if (isPending) return;
     if (!spaces) return;
 
@@ -29,7 +30,17 @@ export function SpaceGuard({ children }: SpaceGuardProps) {
     if (!activeSpace) {
       setActiveSpace(spaces[0]);
     }
-  }, [spaces, isPending, activeSpace, pathname, router, setActiveSpace]);
+  }, [
+    spaces,
+    isPending,
+    activeSpace,
+    pathname,
+    router,
+    setActiveSpace,
+    _hydrated,
+  ]);
+
+  if (!_hydrated) return null;
 
   return <>{children}</>;
-}
+};

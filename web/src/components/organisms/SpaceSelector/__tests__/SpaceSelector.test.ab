@@ -53,6 +53,21 @@ Unit tests for the SpaceSelector covering rendering, dropdown interaction, space
   - When: Escape key is pressed
   - Then: Dropdown closes
 
+- Test: Renders without crashing when activeSpace is null
+  - Given: Space store has activeSpace = null, useSpaces returns spaces
+  - When: Component is rendered
+  - Then: Trigger shows "Select Space" placeholder, no error thrown
+
+- Test: Renders without crashing when spaces array is empty
+  - Given: useSpaces returns empty array, activeSpace is set
+  - When: Dropdown is opened
+  - Then: Only "Create new Space" option is shown, no error thrown
+
+- Test: Handles space items with missing fields gracefully
+  - Given: useSpaces returns spaces where some fields may be undefined
+  - When: Dropdown is opened
+  - Then: Component renders without crashing, uses fallbacks for missing fields
+
 ## Test Framework
 Vitest + React Testing Library
 

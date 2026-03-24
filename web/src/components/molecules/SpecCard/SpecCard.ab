@@ -34,6 +34,12 @@ Light theme. Client component.
 - `data-testid="spec-card"`
 - When spec.source is 'folder-only', add `data-source="folder-only"` attribute to the card element
 
+### Defensive Data Access
+- All spec fields rendered in the card must use fallbacks: spec?.title ?? '', spec?.created_at, spec?.branch_name
+- Pipeline status chip must use spec.pipeline_status ?? 'backlog' so a missing status defaults to backlog appearance
+- The depends_on field must be safely accessed with optional chaining
+- GitHub branch data (pipelineData) may be null or undefined when no connection exists; all pipelineData access must be guarded
+
 ### Layout
 - CSS Grid row matching the table header column definitions
 - grid-template-columns: 80px 1fr 100px 100px 80px 100px

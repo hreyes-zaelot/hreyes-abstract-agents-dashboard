@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { Body } from '@/components/atoms/Typography';
 import { useRunLog } from '@/hooks/queries/useRunLog';
@@ -25,7 +25,7 @@ export const LogViewerModal = ({
 
   const { data: logData } = useRunLog(runId, isRunning, isOpen);
 
-  // Lock body scroll when open
+  // Prevent background scroll when open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -37,26 +37,30 @@ export const LogViewerModal = ({
     };
   }, [isOpen]);
 
-  // Auto-scroll when content changes
-  useEffect(() => {
-    if (!isAutoScrollEnabled) return;
-    const container = scrollContainerRef.current;
-    if (container) {
-      container.scrollTop = container.scrollHeight;
-    }
-  }, [isAutoScrollEnabled, logData]);
-
-  // Close on Escape key
+  // Handle Escape key
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+      }
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  const handleScroll = () => {
+  // Auto-scroll when content changes
+  const logContent = logData?.content;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: logContent triggers scroll on new data
+  useEffect(() => {
+    if (!isAutoScrollEnabled || !isOpen) return;
+    const container = scrollContainerRef.current;
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }, [isAutoScrollEnabled, isOpen, logContent]);
+
+  const handleScroll = useCallback(() => {
     const container = scrollContainerRef.current;
     if (!container) return;
     const isAtBottom =
@@ -65,7 +69,7 @@ export const LogViewerModal = ({
     if (!isAtBottom) {
       setIsAutoScrollEnabled(false);
     }
-  };
+  }, []);
 
   const handleJumpToLatest = () => {
     const container = scrollContainerRef.current;
@@ -77,24 +81,32 @@ export const LogViewerModal = ({
 
   if (!isOpen) return null;
 
+  const titleId = 'log-viewer-modal-title';
+
   return (
     <>
       {/* Backdrop */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: backdrop click-to-close */}
       <div
+        data-testid="log-viewer-backdrop"
         onClick={onClose}
+        onKeyDown={e => {
+          if (e.key === 'Enter' || e.key === ' ') onClose();
+        }}
         style={{
           position: 'fixed',
           inset: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          backgroundColor: 'rgba(0, 0, 0, 0.6)',
           zIndex: 50,
         }}
       />
 
-      {/* Modal */}
+      {/* Modal panel */}
       <div
-        data-testid="log-viewer-modal"
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
+        data-testid="log-viewer-modal"
         style={{
           position: 'fixed',
           top: '50%',
@@ -103,9 +115,7 @@ export const LogViewerModal = ({
           width: '80vw',
           maxWidth: '900px',
           height: '70vh',
-          border: 'none',
           borderRadius: '12px',
-          padding: 0,
           backgroundColor: 'var(--color-neutral-950)',
           color: 'var(--color-neutral-50)',
           boxShadow: 'var(--shadow-card)',
@@ -125,10 +135,14 @@ export const LogViewerModal = ({
             flexShrink: 0,
           }}
         >
-          <span style={{ color: 'var(--color-neutral-50)' }}>
+          <span id={titleId} style={{ color: 'var(--color-neutral-50)' }}>
             <Body weight="medium">Pipeline Log</Body>
           </span>
-          <Button variant="icon" onClick={onClose} aria-label="Close log viewer">
+          <Button
+            variant="icon"
+            onClick={onClose}
+            aria-label="Close log viewer"
+          >
             <svg
               aria-hidden="true"
               className="h-4 w-4"

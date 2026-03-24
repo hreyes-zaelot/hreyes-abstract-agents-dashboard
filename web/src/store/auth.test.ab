@@ -10,38 +10,53 @@ implementation_notes:
   - beforeEach must call vi.resetModules() and explicitly delete each of the three known cookies
     by name (specrun-auth-token, specrun-refresh-token, specrun-user) using max-age=0.
     Do NOT use a generic loop over document.cookie.split('; ') — this is unreliable in jsdom.
-  - For the 'isAuthenticated returns false when token is null' test, use vi.spyOn on the
+  - For tests that check unauthenticated/null state, use vi.spyOn on the
     document.cookie getter (mockReturnValue('')) before importing the module, then
-    mockRestore() immediately after. This ensures hydrateFromCookies() sees no cookies
+    mockRestore() immediately after. This ensures hydrateAuthStore() sees no cookies
     regardless of any cookie pollution from other tests running in the same happy-dom worker.
     happy-dom's max-age=0 deletion is not reliable across worker file batches.
 
 tests:
-  - name: initial state has null token, null refresh_token, and null user when no cookies exist
-    arrange: clear all cookies, get fresh store state
+  - name: store initializes with all null fields and _hydrated false
+    arrange: get fresh store state without calling hydrateAuthStore
     assert:
       - state.token is null
       - state.refresh_token is null
       - state.user is null
+      - state._hydrated is false
 
-  - name: initial state hydrates token from specrun-auth-token cookie
+  - name: hydrateAuthStore reads specrun-auth-token cookie and populates token
     arrange: set document.cookie to "specrun-auth-token=persisted-token"
-    act: create fresh store
+    act: call hydrateAuthStore()
     assert: state.token equals "persisted-token"
 
-  - name: initial state hydrates refresh_token from specrun-refresh-token cookie
+  - name: hydrateAuthStore reads specrun-refresh-token cookie and populates refresh_token
     arrange: set document.cookie to "specrun-refresh-token=persisted-refresh"
-    act: create fresh store
+    act: call hydrateAuthStore()
     assert: state.refresh_token equals "persisted-refresh"
 
-  - name: initial state hydrates user from specrun-user cookie (JSON parsed)
+  - name: hydrateAuthStore reads specrun-user cookie and populates user (JSON parsed)
     arrange: set document.cookie to 'specrun-user={"id":"1","name":"Alex","email":"alex@acme.com","created_at":"2026-01-01T00:00:00Z"}'
-    act: create fresh store
+    act: call hydrateAuthStore()
     assert: state.user.email equals "alex@acme.com"
+
+  - name: hydrateAuthStore sets _hydrated to true
+    arrange: clear all cookies
+    act: call hydrateAuthStore()
+    assert: state._hydrated is true
+
+  - name: hydrateAuthStore leaves fields null when cookies are missing
+    arrange: clear all cookies (no specrun cookies set)
+    act: call hydrateAuthStore()
+    assert:
+      - state.token is null
+      - state.refresh_token is null
+      - state.user is null
+      - state._hydrated is true
 
   - name: setAuth stores token, refresh_token, and user in state
     arrange: get fresh store
-    act: call setAuth("abc123", "refresh456", { id: "1", name: "Alex", email: "alex@acme.com", created_at: "2026-01-01T00:00:00Z" })
+    act: call setAuth with token "abc123", refresh_token "refresh456", and user object
     assert:
       - state.token equals "abc123"
       - state.refresh_token equals "refresh456"
@@ -49,17 +64,17 @@ tests:
 
   - name: setAuth writes specrun-auth-token cookie with access token
     arrange: get fresh store
-    act: call setAuth("abc123", "refresh456", userObject)
+    act: call setAuth with token "abc123", refresh_token "refresh456", and user object
     assert: document.cookie was set with "specrun-auth-token=abc123" including path=/ and SameSite=Lax
 
   - name: setAuth writes specrun-refresh-token cookie with refresh token
     arrange: get fresh store
-    act: call setAuth("abc123", "refresh456", userObject)
+    act: call setAuth with token "abc123", refresh_token "refresh456", and user object
     assert: document.cookie was set with "specrun-refresh-token=refresh456" including path=/ and SameSite=Lax
 
   - name: setAuth writes specrun-user cookie with JSON-stringified user
     arrange: get fresh store
-    act: call setAuth("abc123", "refresh456", userObject)
+    act: call setAuth with token "abc123", refresh_token "refresh456", and user object
     assert: document.cookie was set with "specrun-user=" followed by JSON-encoded user object, including path=/ and SameSite=Lax
 
   - name: clearAuth resets all state to null
@@ -79,7 +94,7 @@ tests:
       - document.cookie was set with "specrun-user=" and max-age=0
 
   - name: isAuthenticated returns true when token is set
-    arrange: call setAuth("token", "refresh", userObject)
+    arrange: call setAuth with valid token, refresh token, and user object
     assert: isAuthenticated() returns true
 
   - name: isAuthenticated returns false when token is null

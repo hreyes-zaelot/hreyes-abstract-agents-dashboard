@@ -39,7 +39,7 @@ const STATUS_LABEL_MAP: Record<RunStatus, string> = {
 };
 
 const SPEC_STATUS_CHIP_MAP: Record<SpecStatus, ChipProps['status']> = {
-  completed: 'completed',
+  completed: 'done',
   active: 'in_progress',
   failed: 'failure',
   pending: 'pending',
@@ -89,7 +89,9 @@ export const RunDetailPanel = ({
   const handleEdit = () => {
     if (!run) return;
     setEditName(run.name);
-    setEditSpecs((run.specs ?? []).map(s => ({ id: s.spec_id, title: s.spec_title })));
+    setEditSpecs(
+      (run.specs ?? []).map(s => ({ id: s.spec_id, title: s.spec_title }))
+    );
     setIsEditMode(true);
   };
 

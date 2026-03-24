@@ -54,9 +54,11 @@ View pipeline execution metrics for a spec through scoped branch commits display
 ## Absent Elements
 - SpecDetailPanel (side-panel): must NOT be visible on initial specs list page load before any spec card is clicked
 - BranchCommitsSection: must NOT be present in DOM when spec has null branch_name
+- No orphan panels or modals visible after closing the detail panel
 - Loading spinner (spec-detail-loading): must NOT persist after spec detail data has loaded
 - Error banners: no API error messages should appear during normal flow
 - Stale toasts: no leftover toast notifications from prior actions
+- No browser console errors (hydration warnings, runtime exceptions) at any checkpoint
 - Dev/debug artifacts: no debug overlays or dev-only elements visible
 
 ## Preconditions
@@ -71,8 +73,11 @@ Teardown (after all scenarios):
 - All artifacts written to $E2E_ARTIFACTS_DIR/branch-commits/
 
 ## Implementation Notes
+- Script sources playwright-wrapper.sh for all browser interactions (pure bash, no TypeScript)
+- Use pwcli_wait_for for all dynamic assertions: branch commits API loading (GET /github/specs/{specId}/commits), panel open/close, element visibility checks
+- Scenario structure uses ordered functions with a FAILED flag; teardown always runs regardless of prior failures
+- Check browser console for errors (hydration warnings, runtime exceptions) as a standard verification step
 - spec-detail-panel div is ALWAYS in DOM; check side-panel (from SidePanel component) instead for open/close state
-- Use pwcli_wait_for where time-dependent waits are needed for branch commits API loading (GET /github/specs/{specId}/commits)
 - React controlled inputs require direct DOM interaction for fills to trigger onChange events
 - Async React state updates require waiting after interactions (panel open/close/submit)
 - Content editor must be focused before typing
@@ -86,12 +91,12 @@ Teardown (after all scenarios):
 4. Submit registration form and wait for navigation
 5. Handle first-time user space creation: if pathname includes "/create-space", fill space name field with "E2E Test Space" and submit the form, wait for navigation
 6. Assert redirect to /specs: pathname should include "/specs"
-7. Create a spec: click specs-create-button, fill title "Branch Commits E2E Spec", click into markdown-editor-content and keyboard.type "Spec for branch commits E2E test.", click create-spec-submit, wait for side-panel hidden then spec-card visible
+7. Create a spec: click the create button, fill title "Branch Commits E2E Spec", click into content editor and type "Spec for branch commits E2E test.", submit, wait for panel to close and spec card to appear
 8. Take specs list snapshot -> $E2E_ARTIFACTS_DIR/branch-commits/specs-list.yaml
 
 ### Scenario B — Detail panel structure (refs: AC7, AC9)
 9. Assert AC9: SpecDetailPanel (side-panel) is NOT visible on the specs list page before clicking any spec
-10. Click spec card ID to open detail panel: wait for side-panel visible, wait for networkidle
+10. Click spec card ID to open detail panel: wait for side-panel visible and data to finish loading
 11. Use pwcli_wait_for to wait for spec detail data to load (spec-detail-loading should disappear)
 12. Take spec detail screenshot -> $E2E_ARTIFACTS_DIR/branch-commits/spec-detail-panel.png
 13. Assert AC7: spec-detail-panel is present in the DOM
@@ -106,8 +111,12 @@ Teardown (after all scenarios):
 ### Scenario D — Panel close (refs: AC10)
 19. Close the detail panel: click close button, wait for side-panel hidden
 20. Assert AC10: side-panel is no longer visible in the DOM
-21. Take final snapshot -> $E2E_ARTIFACTS_DIR/branch-commits/final-state.yaml
-22. Close the browser
+21. Assert Absent: no orphan panels or modals after close
+22. Assert Absent: no browser console errors at this checkpoint
+23. Take final snapshot -> $E2E_ARTIFACTS_DIR/branch-commits/final-state.yaml
+
+### Teardown
+24. Close the browser (always runs regardless of prior failures)
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/branch-commits/ with explicit filenames.

@@ -67,3 +67,15 @@ tests:
   - name: uses Dropdown molecule not native select
     arrange: mock isConnected=true
     assert: no native select element in DOM, Dropdown component is rendered
+
+  - name: does not crash when connection data is null
+    arrange: mock useGitHubConnection returning data=null (pending state)
+    assert: no runtime error, loading skeleton is shown
+
+  - name: handles empty repositories array
+    arrange: mock isConnected=true, useRepositories returning []
+    assert: Dropdown renders with no options, no crash
+
+  - name: handles pending mutation states
+    arrange: mock isConnected=true, useDisconnectGitHub with isPending=true
+    assert: Disconnect button is disabled or shows loading state, no crash

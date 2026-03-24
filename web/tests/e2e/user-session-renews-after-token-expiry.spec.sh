@@ -90,6 +90,36 @@ scenario_a() {
     pwcli close 2>/dev/null || true
     return 1
   fi
+
+  # Absent: no orphan modals or dialogs
+  ABSENT_MODAL=$(pwcli eval "!!document.querySelector('[role=dialog], dialog[open]')")
+  if echo "$ABSENT_MODAL" | grep -qw 'true'; then
+    echo "[session-renewal] FAIL: ABSENT - orphan modal visible after token renewal" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-absent-modal.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  # Absent: no stale toast notifications about session expiry
+  ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=status]')")
+  if echo "$ABSENT_TOAST" | grep -qw 'true'; then
+    echo "[session-renewal] FAIL: ABSENT - stale toast visible during silent renewal" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-absent-toast.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
+  # Absent: no browser console errors
+  _CONSOLE_OUT=$(pwcli console error 2>/dev/null || echo "")
+  _CONSOLE_LOG=$(echo "$_CONSOLE_OUT" | grep -o '\.playwright-cli/[^ )]*\.log' | head -1)
+  CONSOLE_ERRORS=$( { [ -n "$_CONSOLE_LOG" ] && grep '\[ERROR\]' "$_CONSOLE_LOG" 2>/dev/null; } || echo "" )
+  if [ -n "$CONSOLE_ERRORS" ]; then
+    echo "[session-renewal] FAIL: ABSENT - browser console errors after renewal: $CONSOLE_ERRORS" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-console-errors.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
   pwcli snapshot --filename="$SCENARIO_ARTIFACTS/after-renewal.yaml"
   pwcli close 2>/dev/null || true
   return 0
@@ -140,6 +170,16 @@ scenario_b() {
     pwcli close 2>/dev/null || true
     return 1
   fi
+
+  # Absent: no stale overlays
+  ABSENT_OVERLAY=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [data-testid=side-panel]')")
+  if echo "$ABSENT_OVERLAY" | grep -qw 'true'; then
+    echo "[session-renewal] FAIL: ABSENT - stale overlay on /login after session redirect" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-b-absent-overlay.png"
+    pwcli close 2>/dev/null || true
+    return 1
+  fi
+
   pwcli screenshot --filename="$SCENARIO_ARTIFACTS/redirected-to-login.png"
   pwcli close 2>/dev/null || true
   return 0

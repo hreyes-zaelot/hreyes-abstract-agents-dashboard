@@ -66,7 +66,23 @@ layout with light theme, Pending metric state, and proper contrast.
 ## Test Framework
 Vitest + React Testing Library
 
+- Test: Does not crash when spec data is null or pending
+  - Given: SpecDetailPanel with specId="123" and useSpec returning data=null (still loading or error)
+  - When: The panel is rendered
+  - Then: No runtime error occurs, panel shows loading state or empty content gracefully
+
+- Test: Handles spec with null branch_name without crashing
+  - Given: SpecDetailPanel with specId="123" and useSpec returning a spec where branch_name is null
+  - When: The branch parsing logic executes
+  - Then: No crash — branch_name fallback to empty string prevents errors, em-dash is displayed
+
+- Test: Handles spec with null pipeline_status using fallback
+  - Given: SpecDetailPanel with specId="123" and useSpec returning a spec where pipeline_status is null/undefined
+  - When: The status Chip is rendered
+  - Then: Chip displays 'backlog' as the fallback status, no crash occurs
+
 ## Notes
 - Mock useSpec hook with vi.mock()
 - Mock BranchCommitsSection component with vi.mock() to verify props without rendering internals
 - Provide a complete mock Spec object for loaded state tests
+- Defensive access tests must verify no crashes when spec fields are null/undefined

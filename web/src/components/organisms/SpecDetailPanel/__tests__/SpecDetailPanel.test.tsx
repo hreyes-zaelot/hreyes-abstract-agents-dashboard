@@ -180,4 +180,70 @@ describe('SpecDetailPanel', () => {
     expect(link).toHaveAttribute('href', 'https://figma.com/design/abc123');
     expect(link).toHaveAttribute('target', '_blank');
   });
+
+  it('does not crash when spec data is null or pending', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: undefined,
+      isLoading: true,
+    } as unknown as ReturnType<typeof useSpec>);
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    expect(screen.getByTestId('spec-detail-loading')).toBeInTheDocument();
+  });
+
+  it('handles spec with null branch_name without crashing', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: { ...mockSpec, branch_name: null },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    expect(screen.getByText('\u2014')).toBeInTheDocument();
+    expect(
+      screen.getByText('No branch is associated with this spec.')
+    ).toBeInTheDocument();
+  });
+
+  it('handles spec with null pipeline_status using fallback', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: { ...mockSpec, pipeline_status: null },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    expect(screen.getByText('Backlog')).toBeInTheDocument();
+  });
+
+  it('derives parent branch from _from_ suffix in branch_name', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: {
+        ...mockSpec,
+        branch_name:
+          'spec/sp-02-dashboard_sp-02-dashboard_from_sp-01-auth-flow',
+        depends_on: 'sp-01',
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    const section = screen.getByTestId('branch-commits-section');
+    expect(section).toHaveAttribute('data-parent-branch', 'main');
+  });
+
+  it('does not pass parentBranch when branch_name is null', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: { ...mockSpec, branch_name: null },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    expect(
+      screen.queryByTestId('branch-commits-section')
+    ).not.toBeInTheDocument();
+  });
 });

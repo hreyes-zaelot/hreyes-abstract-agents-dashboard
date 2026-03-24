@@ -12,16 +12,17 @@ const defaultProps = {
 };
 
 describe('ConfirmDialog', () => {
-  it('renders with title and message when isOpen is true', () => {
-    render(<ConfirmDialog {...defaultProps} />);
-    expect(screen.getByText('Confirm Action')).toBeInTheDocument();
-    expect(screen.getByText('Are you sure?')).toBeInTheDocument();
+  it('renders nothing when isOpen is false', () => {
+    render(<ConfirmDialog {...defaultProps} isOpen={false} />);
+    expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument();
   });
 
-  it('does not render when isOpen is false', () => {
-    render(<ConfirmDialog {...defaultProps} isOpen={false} />);
-    expect(screen.queryByText('Confirm Action')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument();
+  it('renders backdrop and panel when isOpen is true', () => {
+    render(<ConfirmDialog {...defaultProps} />);
+    expect(screen.getByTestId('confirm-dialog')).toBeInTheDocument();
+    expect(screen.getByText('Confirm Action')).toBeInTheDocument();
+    expect(screen.getByText('Are you sure?')).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true');
   });
 
   it('clicking Confirm calls onConfirm', async () => {
@@ -40,7 +41,7 @@ describe('ConfirmDialog', () => {
     expect(onCancel).toHaveBeenCalledOnce();
   });
 
-  it('pressing Escape calls onCancel', async () => {
+  it('pressing Escape key calls onCancel', async () => {
     const user = userEvent.setup();
     const onCancel = vi.fn();
     render(<ConfirmDialog {...defaultProps} onCancel={onCancel} />);
@@ -48,10 +49,27 @@ describe('ConfirmDialog', () => {
     expect(onCancel).toHaveBeenCalledOnce();
   });
 
-  it('destructive variant renders red confirm button', () => {
+  it('sets body overflow hidden when open and restores on close', () => {
+    const { rerender } = render(<ConfirmDialog {...defaultProps} />);
+    expect(document.body.style.overflow).toBe('hidden');
+    rerender(<ConfirmDialog {...defaultProps} isOpen={false} />);
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('cleans up keydown listener and body overflow on unmount', () => {
+    const onCancel = vi.fn();
+    const { unmount } = render(
+      <ConfirmDialog {...defaultProps} onCancel={onCancel} />
+    );
+    expect(document.body.style.overflow).toBe('hidden');
+    unmount();
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('destructive variant renders confirm button with destructive styling', () => {
     render(<ConfirmDialog {...defaultProps} variant="destructive" />);
     const confirmBtn = screen.getByRole('button', { name: /confirm/i });
-    expect(confirmBtn.className).toMatch(/red|destructive/i);
+    expect(confirmBtn.getAttribute('style') ?? '').toMatch(/danger|red/i);
   });
 
   it('default variant renders primary confirm button', () => {

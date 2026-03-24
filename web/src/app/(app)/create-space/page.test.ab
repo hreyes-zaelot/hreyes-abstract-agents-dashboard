@@ -27,10 +27,10 @@ Unit tests for the Create Space page.
   - When: Submission completes
   - Then: router.push was called with "/specs"
 
-- Test: Shows validation error when name is empty
-  - Given: Space Name is empty
-  - When: Submit button is clicked
-  - Then: An error message appears (name is required)
+- Test: Submit button is disabled when name is empty
+  - Given: Space Name field is empty (default state)
+  - When: DOM is inspected
+  - Then: Submit button is disabled (the button uses disabled={!name.trim()} to prevent submission without a name; there is no inline error message — the disabled state itself is the UX guard)
 
 - Test: Submit button is disabled while pending
   - Given: useCreateSpace isPending = true

@@ -99,8 +99,9 @@ export const BranchCommitsSection = ({
               marginBottom: '12px',
             }}
           >
-            {(error as Error).message ??
-              'An unexpected error occurred. Please try again.'}
+            {error instanceof Error
+              ? error.message
+              : 'An unexpected error occurred. Please try again.'}
           </p>
           <button
             type="button"
@@ -125,16 +126,16 @@ export const BranchCommitsSection = ({
             <MetricsSummaryBar summary={data.summary} />
           </div>
           <div style={{ marginTop: '16px' }}>
-            {data.commits.map(commit => (
+            {(data.commits ?? []).map(commit => (
               <CommitRow
                 key={commit.sha}
                 commit={commit}
                 stepTokens={
-                  data.summary.tokens_by_skill?.[
-                    commit.parsed_step_name ?? ''
+                  data?.summary?.tokens_by_skill?.[
+                    commit?.parsed_step_name ?? ''
                   ] ?? null
                 }
-                pipelineComplete={data.summary.pipeline_complete}
+                pipelineComplete={data?.summary?.pipeline_complete}
               />
             ))}
           </div>

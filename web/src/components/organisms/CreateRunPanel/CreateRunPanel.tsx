@@ -25,11 +25,12 @@ export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
-  const { data: availableSpecsData = [] } = useAvailableSpecs();
+  const { data: availableSpecsData } = useAvailableSpecs();
   const createRunMutation = useCreateRun();
 
+  const specs = availableSpecsData ?? [];
   const selectedIds = new Set(selectedSpecs.map(s => s.id));
-  const availableSpecs = availableSpecsData.filter(s => !selectedIds.has(s.id));
+  const availableSpecs = specs.filter(s => !selectedIds.has(s.id));
 
   const handleAddSpec = (spec: { id: string; title: string }) => {
     setSelectedSpecs(prev => [...prev, spec]);
@@ -107,7 +108,6 @@ export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
           type="text"
           value={name}
           onChange={e => setName(e.target.value)}
-          data-testid="create-run-name"
         />
 
         {/* Available specs */}
@@ -127,9 +127,9 @@ export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
           >
             {availableSpecs.length === 0 ? (
               <div style={{ padding: '12px 16px' }}>
-                <Label style={{ color: 'var(--color-neutral-400)' }}>
-                  No available specs
-                </Label>
+                <span style={{ color: 'var(--color-neutral-400)' }}>
+                  <Label>No available specs</Label>
+                </span>
               </div>
             ) : (
               availableSpecs.map(spec => (
@@ -145,21 +145,21 @@ export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
                 >
                   <div>
                     <span style={{ color: 'var(--color-neutral-700)' }}>
-                      <Body>{spec.title}</Body>
+                      <Body>{spec?.title ?? ''}</Body>
                     </span>
-                    <Label
+                    <span
                       style={{
                         color: 'var(--color-neutral-400)',
                         fontFamily: 'monospace',
                       }}
                     >
-                      {spec.id.slice(0, 8)}
-                    </Label>
+                      <Label>{spec?.id?.slice(0, 8) ?? ''}</Label>
+                    </span>
                   </div>
                   <Button
                     variant="ghost"
                     onClick={() => handleAddSpec(spec)}
-                    aria-label={`Add ${spec.title}`}
+                    aria-label={`Add ${spec?.title ?? ''}`}
                   >
                     +
                   </Button>
@@ -217,32 +217,34 @@ export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
                         userSelect: 'none',
                       }}
                     >
-                      ⠿
+                      &#x2847;
                     </span>
-                    <Label
+                    <span
                       style={{
                         color: 'var(--color-neutral-400)',
                         minWidth: '20px',
                       }}
                     >
-                      {idx + 1}.
-                    </Label>
+                      <Label>{idx + 1}.</Label>
+                    </span>
                     <div style={{ flex: 1 }}>
                       <span style={{ color: 'var(--color-neutral-700)' }}>
                         <Body>{spec.title}</Body>
                       </span>
-                      <Label style={{ color: 'var(--color-neutral-400)' }}>
-                        {dependsOn
-                          ? `depends on: ${dependsOn.title}`
-                          : 'no dependency'}
-                      </Label>
+                      <span style={{ color: 'var(--color-neutral-400)' }}>
+                        <Label>
+                          {dependsOn
+                            ? `depends on: ${dependsOn.title}`
+                            : 'no dependency'}
+                        </Label>
+                      </span>
                     </div>
                     <Button
                       variant="ghost"
                       onClick={() => handleRemoveSpec(spec.id)}
                       aria-label={`Remove ${spec.title}`}
                     >
-                      ×
+                      &#x00d7;
                     </Button>
                   </li>
                 );

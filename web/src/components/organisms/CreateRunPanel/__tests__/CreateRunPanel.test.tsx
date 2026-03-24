@@ -53,16 +53,17 @@ describe('CreateRunPanel', () => {
     expect(container.querySelector('[data-testid="side-panel"]')).toBeNull();
   });
 
-  it('renders panel when isOpen is true', () => {
+  it('renders form with name input', () => {
     vi.mocked(useCreateRun).mockReturnValue(defaultMockCreateRun() as never);
     vi.mocked(useAvailableSpecs).mockReturnValue({
       data: [],
     } as never);
     render(<CreateRunPanel isOpen={true} onClose={vi.fn()} />);
     expect(screen.getByTestId('create-run-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('input-field-run-name')).toBeInTheDocument();
   });
 
-  it('shows available specs', () => {
+  it('lists available specs with titles', () => {
     vi.mocked(useCreateRun).mockReturnValue(defaultMockCreateRun() as never);
     vi.mocked(useAvailableSpecs).mockReturnValue({
       data: [
@@ -78,16 +79,36 @@ describe('CreateRunPanel', () => {
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
   });
 
-  it('shows "No available specs" when list is empty', () => {
+  it('selecting a spec moves it to selected list', async () => {
+    const user = userEvent.setup();
     vi.mocked(useCreateRun).mockReturnValue(defaultMockCreateRun() as never);
     vi.mocked(useAvailableSpecs).mockReturnValue({
-      data: [],
+      data: [{ id: 'spec-1', title: 'Auth Flow' }],
     } as never);
     render(<CreateRunPanel isOpen={true} onClose={vi.fn()} />);
-    expect(screen.getByText('No available specs')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /add auth flow/i }));
+    expect(screen.getByTestId('create-run-selected-specs')).toBeInTheDocument();
+    expect(screen.getByText('1.')).toBeInTheDocument();
+    expect(screen.getByText('no dependency')).toBeInTheDocument();
   });
 
-  it('Create button is disabled when name is empty', () => {
+  it('deselecting a spec moves it back to available', async () => {
+    const user = userEvent.setup();
+    vi.mocked(useCreateRun).mockReturnValue(defaultMockCreateRun() as never);
+    vi.mocked(useAvailableSpecs).mockReturnValue({
+      data: [{ id: 'spec-1', title: 'Auth Flow' }],
+    } as never);
+    render(<CreateRunPanel isOpen={true} onClose={vi.fn()} />);
+    await user.click(screen.getByRole('button', { name: /add auth flow/i }));
+    expect(screen.getByTestId('create-run-selected-specs')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /remove auth flow/i }));
+    expect(
+      screen.queryByTestId('create-run-selected-specs')
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('Auth Flow')).toBeInTheDocument();
+  });
+
+  it('Create button disabled when name is empty', () => {
     vi.mocked(useCreateRun).mockReturnValue(defaultMockCreateRun() as never);
     vi.mocked(useAvailableSpecs).mockReturnValue({
       data: [{ id: 'spec-1', title: 'Auth Flow' }],
@@ -96,7 +117,7 @@ describe('CreateRunPanel', () => {
     expect(screen.getByTestId('create-run-submit')).toBeDisabled();
   });
 
-  it('Create button is disabled when no specs selected', async () => {
+  it('Create button disabled when no specs selected', async () => {
     const user = userEvent.setup();
     vi.mocked(useCreateRun).mockReturnValue(defaultMockCreateRun() as never);
     vi.mocked(useAvailableSpecs).mockReturnValue({
@@ -107,18 +128,58 @@ describe('CreateRunPanel', () => {
     expect(screen.getByTestId('create-run-submit')).toBeDisabled();
   });
 
-  it('can add a spec and enables Create button', async () => {
+  it('Create submits correct payload', async () => {
     const user = userEvent.setup();
     mockMutateAsync.mockResolvedValue({});
     vi.mocked(useCreateRun).mockReturnValue(defaultMockCreateRun() as never);
     vi.mocked(useAvailableSpecs).mockReturnValue({
-      data: [{ id: 'spec-1', title: 'Auth Flow' }],
+      data: [
+        { id: 'spec-1', title: 'Auth Flow' },
+        { id: 'spec-2', title: 'Dashboard' },
+      ],
     } as never);
-    render(<CreateRunPanel isOpen={true} onClose={vi.fn()} />);
+    const onClose = vi.fn();
+    render(<CreateRunPanel isOpen={true} onClose={onClose} />);
     await user.type(screen.getByRole('textbox', { name: /name/i }), 'My Run');
     await user.click(screen.getByRole('button', { name: /add auth flow/i }));
-    expect(screen.getByTestId('create-run-selected-specs')).toBeInTheDocument();
-    expect(screen.getByTestId('create-run-submit')).not.toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /add dashboard/i }));
+    await user.click(screen.getByTestId('create-run-submit'));
+    expect(mockMutateAsync).toHaveBeenCalledWith({
+      name: 'My Run',
+      spec_ids: ['spec-1', 'spec-2'],
+    });
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('renders without crashing when useAvailableSpecs returns empty array', () => {
+    vi.mocked(useCreateRun).mockReturnValue(defaultMockCreateRun() as never);
+    vi.mocked(useAvailableSpecs).mockReturnValue({
+      data: [],
+    } as never);
+    render(<CreateRunPanel isOpen={true} onClose={vi.fn()} />);
+    expect(screen.getByTestId('create-run-panel')).toBeInTheDocument();
+    expect(screen.getByText('No available specs')).toBeInTheDocument();
+  });
+
+  it('renders without crashing when useAvailableSpecs returns undefined data', () => {
+    vi.mocked(useCreateRun).mockReturnValue(defaultMockCreateRun() as never);
+    vi.mocked(useAvailableSpecs).mockReturnValue({
+      data: undefined,
+    } as never);
+    render(<CreateRunPanel isOpen={true} onClose={vi.fn()} />);
+    expect(screen.getByTestId('create-run-panel')).toBeInTheDocument();
+  });
+
+  it('handles pending mutation state gracefully', () => {
+    vi.mocked(useCreateRun).mockReturnValue({
+      mutateAsync: mockMutateAsync,
+      isPending: true,
+    } as never);
+    vi.mocked(useAvailableSpecs).mockReturnValue({
+      data: [],
+    } as never);
+    render(<CreateRunPanel isOpen={true} onClose={vi.fn()} />);
+    expect(screen.getByTestId('create-run-submit')).toBeDisabled();
   });
 
   it('calls onClose when Cancel is clicked', async () => {
@@ -131,24 +192,5 @@ describe('CreateRunPanel', () => {
     render(<CreateRunPanel isOpen={true} onClose={onClose} />);
     await user.click(screen.getByTestId('create-run-cancel'));
     expect(onClose).toHaveBeenCalledOnce();
-  });
-
-  it('submits with name and spec ids', async () => {
-    const user = userEvent.setup();
-    mockMutateAsync.mockResolvedValue({});
-    vi.mocked(useCreateRun).mockReturnValue(defaultMockCreateRun() as never);
-    vi.mocked(useAvailableSpecs).mockReturnValue({
-      data: [{ id: 'spec-1', title: 'Auth Flow' }],
-    } as never);
-    const onClose = vi.fn();
-    render(<CreateRunPanel isOpen={true} onClose={onClose} />);
-    await user.type(screen.getByRole('textbox', { name: /name/i }), 'My Run');
-    await user.click(screen.getByRole('button', { name: /add auth flow/i }));
-    await user.click(screen.getByTestId('create-run-submit'));
-    expect(mockMutateAsync).toHaveBeenCalledWith({
-      name: 'My Run',
-      spec_ids: ['spec-1'],
-    });
-    expect(onClose).toHaveBeenCalled();
   });
 });

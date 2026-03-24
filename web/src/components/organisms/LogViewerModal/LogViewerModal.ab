@@ -4,9 +4,9 @@
 
 ## Overview
 A modal organism that displays pipeline debug.log content. Uses conditional rendering
-(`if (!isOpen) return null`) with a fixed-position backdrop + modal panel pattern.
-Supports live streaming for running runs (auto-scroll with pause/resume) and static
-viewing for completed/failed runs.
+with a fixed-position backdrop and panel (not the native dialog element). Supports live
+streaming for running runs (auto-scroll with pause/resume) and static viewing for
+completed/failed runs.
 
 ## Interface
 
@@ -29,22 +29,27 @@ viewing for completed/failed runs.
 ## Implementation Notes
 - Client component — `'use client'` directive
 - data-testid="log-viewer-modal"
-- IMPORTANT: `Body` does NOT accept a `style` prop. To color text, wrap `Body` in a `<span style={{ color: '...' }}>` — Body inherits color via currentColor from its parent.
+- IMPORTANT: `Body` does NOT accept a `style` prop. To color text, wrap `Body` in a span with inline color styling — Body inherits color via currentColor from its parent.
 
-### Modal Pattern
-- IMPORTANT: Do NOT use the native `<dialog>` element — its default `display: none` conflicts with inline flex styles and causes visibility bugs
-- Use conditional rendering: `if (!isOpen) return null`
-- Render a fixed backdrop div (onClick closes) + a fixed centered modal panel
-- Prevent background scroll when open: add overflow hidden to body via useEffect (with cleanup)
-- Close on Escape key via keydown listener
+### Conditional Rendering and Lifecycle
+- Do NOT use the native `<dialog>` element. Use conditional rendering with a fixed-position backdrop and panel instead.
+- If isOpen is false, return null — render nothing to the DOM
+- If isOpen is true, render the backdrop overlay and modal panel
+- Open/close state lives in the parent component and is passed via the isOpen prop
+- Prevent background scroll when open: use a useEffect that sets overflow hidden on the document body when isOpen is true and restores it on cleanup
+- Handle Escape key: use a useEffect that adds a keydown event listener on the document; when Escape is pressed, call onClose to notify the parent
+- Both the scroll-lock effect and the keydown listener must clean up on unmount to prevent leaks and orphan modals
+- The onClose callback must always be called to sync parent state, preventing orphan dialogs that remain visible after the parent expects them closed
+- When the component unmounts (e.g., parent navigates away while modal is open), all effects must clean up: polling stops, scroll lock is released, event listeners are removed
 
 ### Log Content Display
 - Scrollable container with monospace font for log text
-- Content rendered in a `<pre><code>` block
+- Content rendered in a pre/code block
 - data-testid="log-content"
 
 ### Live Streaming (running state)
 - useRunLog polls every 5 seconds when runStatus is 'running' and isOpen is true
+- Polling must stop when isOpen becomes false or the component unmounts
 - New lines appear at bottom as content grows
 - Auto-scroll: scrolls to bottom on each content update
 - When user manually scrolls up: auto-scroll pauses
@@ -62,10 +67,19 @@ viewing for completed/failed runs.
 - On scroll event: if user scrolled away from bottom, set isAutoScrollEnabled to false
 - "Jump to latest" button: sets isAutoScrollEnabled to true and scrolls to bottom
 - Detect "at bottom": scrollTop + clientHeight >= scrollHeight - threshold (e.g., 50px)
+- Auto-scroll useEffect must clean up scroll event listeners properly on unmount
 
 ### Header
 - Modal title: "Pipeline Log" (Body weight="medium")
 - Close button (X) on right side — onClick calls onClose
+
+### Backdrop
+- Fixed-position overlay covering the full viewport
+- Semi-transparent dark background
+
+### Accessibility
+- role="dialog" and aria-modal="true" on the modal panel element
+- aria-labelledby pointing to the title element
 
 ### Connection Resilience
 - If polling fails, retries on next interval — no log lines lost because backend reads full file each time

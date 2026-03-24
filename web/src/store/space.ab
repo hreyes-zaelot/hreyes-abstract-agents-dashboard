@@ -1,39 +1,47 @@
 # File: web/src/store/space.ab
-# Purpose: Zustand store for active space state with cookie persistence
+# Purpose: Zustand store for active space state with cookie persistence, using SSR-safe hydration pattern
 # Dependencies: [web/src/api/spaces/types.ab]
 
 ## Overview
-Zustand store managing the active space. Cookie-synced using the same pattern as auth.ab
-(cookie stores JSON-encoded space object). The cookie is read by the apiFetch wrapper
-to inject X-Space-Id header.
+Zustand store managing the active space. Cookie-synced using the same hydration pattern as auth.ab.
+All fields initialize as null; cookie reads happen only via a dedicated hydration function called
+client-side after mount. The cookie is read by the apiFetch wrapper to inject X-Space-Id header.
 
 ## Interface
 
 ### Store: useSpaceStore
 
 State:
-  - activeSpace: Space | null
+  - activeSpace: Space | null, initial null
+  - _hydrated: boolean, initial false
 
 Actions:
-  - setActiveSpace(space: Space): sets activeSpace, writes cookie
-  - clearActiveSpace(): clears activeSpace, deletes cookie
+  - setActiveSpace(space) — sets activeSpace in state and writes cookie
+  - clearActiveSpace() — clears activeSpace to null and deletes cookie
+
+### Exported hydration function: hydrateSpaceStore
+
+  - Standalone function (not a store action) that reads the specrun-active-space cookie
+  - If cookie exists, parse JSON (via decodeURIComponent) and set activeSpace in the store
+  - If cookie is missing, activeSpace remains null
+  - Set _hydrated to true in the store
+  - Must be called from a useEffect after mount (e.g., in the Providers component)
 
 ## Dependencies
 - web/src/api/spaces/types.ab — Space type
 
 ## Cookie Details
 - Cookie name: "specrun-active-space"
-- Cookie value: JSON.stringify(space) via encodeURIComponent
+- Cookie value: JSON-stringified space via encodeURIComponent
 - Cookie attributes: path=/, SameSite=Lax
 
 ## Implementation Notes
+- The store must NOT read cookies at creation time — doing so causes SSR hydration mismatches
 - Follow the exact cookie helpers pattern from auth.ab (getCookie, setCookie, deleteCookie)
-- IMPORTANT: Store initializes with activeSpace as null (no cookie read at creation time) to avoid SSR hydration mismatches
-- Export a `hydrateSpaceStore()` function that reads the cookie and sets state — must be called from a useEffect after React mount (see providers.ab)
-- hydrateSpaceStore reads the cookie; if it exists and store has no activeSpace yet, it sets the persisted value
 - setActiveSpace writes to cookie via setCookie
 - clearActiveSpace deletes cookie via deleteCookie
 - Export useSpaceStore as named export
 
 ## Examples
-# const { activeSpace, setActiveSpace, clearActiveSpace } = useSpaceStore()
+# Destructure activeSpace, setActiveSpace, clearActiveSpace from useSpaceStore
+# Call hydrateSpaceStore() in a useEffect after mount in the Providers component

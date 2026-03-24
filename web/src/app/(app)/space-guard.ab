@@ -3,31 +3,29 @@
 # Dependencies: [web/src/hooks/queries/useSpaces.ab, web/src/store/space.ab]
 
 ## Overview
-A "use client" wrapper component that sits above all protected app routes. On mount and whenever its dependencies change, it runs a side effect to ensure the user has a valid active space. It handles two cases: no spaces exist (redirect to onboarding) and spaces exist but none is active (auto-select the first one). It always renders its children without any loading UI of its own.
+A "use client" wrapper component that sits above all protected app routes. On mount and whenever its dependencies change, it runs a side effect to ensure the user has a valid active space. It handles three states: pre-hydration (store not yet populated from cookies), no spaces exist (redirect to onboarding), and spaces exist but none is active (auto-select the first one).
 
 ## Interface
-- `SpaceGuard({ children: ReactNode })` — exported named component; wraps protected content and manages space initialization logic transparently
+- SpaceGuard — exported named component; wraps protected content and manages space initialization logic transparently
+  - Props: children (the child tree to wrap)
 
 ## Dependencies
-- `next/navigation` — `useRouter` (for `router.replace` redirects), `usePathname` (to avoid redirect loops)
-- `react` — `useEffect`, `ReactNode`
-- `@/hooks/queries/useSpaces` — `useSpaces` hook providing `{ data: spaces, isPending }`
-- `@/store/space` — `useSpaceStore` hook providing `{ activeSpace, setActiveSpace }`
+- next/navigation — useRouter (for router.replace redirects), usePathname (to avoid redirect loops)
+- react — useEffect, ReactNode
+- @/hooks/queries/useSpaces — useSpaces hook providing spaces data and isPending flag
+- @/store/space — useSpaceStore hook providing activeSpace, setActiveSpace, and _hydrated flag
 
 ## Implementation Notes
-- Declared with `'use client'` directive
-- The `useEffect` runs when any of `[spaces, isPending, activeSpace, pathname, router, setActiveSpace]` change
+- Declared with "use client" directive
+- The useEffect runs when any of its dependencies change (spaces, isPending, activeSpace, pathname, router, setActiveSpace, _hydrated)
 - Guard logic order:
-  1. If `isPending` is true, do nothing (spaces are still loading)
-  2. If `spaces` is falsy, do nothing
-  3. If `spaces.length === 0` and `pathname !== '/create-space'`, call `router.replace('/create-space')` and return
-  4. If `!activeSpace`, call `setActiveSpace(spaces[0])` to auto-select the first space
-- Always renders `<>{children}</>` — no conditional rendering or loading state
+  1. If _hydrated is false, do nothing — the store has not yet been populated from cookies. This prevents a flash redirect to /create-space on refresh when the user already has a space but the store has not hydrated yet.
+  2. If isPending is true, do nothing (spaces are still loading from the API)
+  3. If spaces is falsy, do nothing
+  4. If spaces list is empty and pathname is not "/create-space", call router.replace("/create-space") and return
+  5. If activeSpace is null, call setActiveSpace with the first space to auto-select it
+- Before hydration completes, the component returns null (renders nothing) to avoid showing stale or incorrect UI
+- After hydration, the component renders children normally
 
 ## Examples
-Used as a layout wrapper in `web/src/app/(app)/layout.tsx`:
-```
-<SpaceGuard>
-  {children}
-</SpaceGuard>
-```
+Used as a layout wrapper in web/src/app/(app)/layout.tsx, wrapping the page children with SpaceGuard.

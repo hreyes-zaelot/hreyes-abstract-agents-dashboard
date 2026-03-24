@@ -1206,8 +1206,12 @@
     },
     {
       "file_path": "web/src/app/(app)/providers.ab",
-      "dependencies": [],
+      "dependencies": [
+        "web/src/store/auth.ab",
+        "web/src/store/space.ab"
+      ],
       "action": "update",
+      "purpose": "Client-side React context providers wrapper for the (app) route group",
       "implementation_file": "web/src/app/(app)/providers"
     },
     {
@@ -1478,13 +1482,13 @@
       "file_path": "web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab",
       "dependencies": [
         "web/src/hooks/queries/useSpecPipeline.ab",
-        "web/src/components/molecules/PipelineSummaryRow/index.ab",
-        "web/src/components/molecules/PipelineStepsTable/index.ab",
-        "web/src/components/molecules/ExecutionReport/index.ab",
-        "web/src/components/atoms/Button/Button.ab"
+        "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/H2.ab",
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab"
       ],
       "action": "update",
-      "purpose": "Pipeline execution breakdown organism for Spec Detail Panel",
+      "purpose": "Pipeline breakdown organism showing pipeline steps, summary, and execution report for a spec",
       "implementation_file": "web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.tsx"
     },
     {
@@ -1553,8 +1557,11 @@
     },
     {
       "file_path": "web/src/components/organisms/PipelineBreakdown/__tests__/PipelineBreakdown.test.ab",
-      "dependencies": [],
+      "dependencies": [
+        "web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab"
+      ],
       "action": "update",
+      "purpose": "Unit tests for PipelineBreakdown organism",
       "implementation_file": "web/src/components/organisms/PipelineBreakdown/__tests__/PipelineBreakdown.test.tsx"
     },
     {
@@ -2282,7 +2289,7 @@
         "web/src/api/spaces/types.ab"
       ],
       "action": "update",
-      "purpose": "Zustand store for active space state with cookie persistence",
+      "purpose": "Zustand store for active space state with cookie persistence, using SSR-safe hydration pattern",
       "implementation_file": "web/src/store/space.test.ts"
     },
     {
@@ -2380,6 +2387,7 @@
         "web/src/store/space.ab"
       ],
       "action": "update",
+      "purpose": "Client-side guard that enforces space selection before rendering protected app routes",
       "implementation_file": "web/src/app/(app)/space-guard"
     },
     {
@@ -2388,6 +2396,7 @@
         "web/src/app/(app)/space-guard.ab"
       ],
       "action": "update",
+      "purpose": "Unit tests for SpaceGuard component",
       "implementation_file": "web/src/app/(app)/space-guard.test"
     },
     {

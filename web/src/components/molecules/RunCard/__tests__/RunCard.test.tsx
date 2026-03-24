@@ -12,12 +12,11 @@ const makeRun = (overrides: Partial<RunListItem> = {}): RunListItem => ({
   created_at: '2026-03-01T10:00:00Z',
   started_at: null,
   completed_at: null,
-  space_id: 'space-1',
   ...overrides,
 });
 
 describe('RunCard', () => {
-  it('renders run name and spec count', () => {
+  it('renders run name, status chip, spec count, and created date', () => {
     render(
       <RunCard
         run={makeRun()}
@@ -29,9 +28,11 @@ describe('RunCard', () => {
     expect(screen.getByTestId('run-card')).toBeInTheDocument();
     expect(screen.getByText('My Run')).toBeInTheDocument();
     expect(screen.getByText(/3 specs/)).toBeInTheDocument();
+    expect(screen.getByText('Draft')).toBeInTheDocument();
+    expect(screen.getByText(/Mar/)).toBeInTheDocument();
   });
 
-  it('shows play button for draft status', () => {
+  it('play button visible for draft status', () => {
     render(
       <RunCard
         run={makeRun({ status: 'draft' })}
@@ -43,7 +44,7 @@ describe('RunCard', () => {
     expect(screen.getByTestId('run-card-play-button')).toBeInTheDocument();
   });
 
-  it('shows play button for failed status', () => {
+  it('play button visible for failed status', () => {
     render(
       <RunCard
         run={makeRun({ status: 'failed' })}
@@ -55,7 +56,7 @@ describe('RunCard', () => {
     expect(screen.getByTestId('run-card-play-button')).toBeInTheDocument();
   });
 
-  it('shows active indicator for running status', () => {
+  it('play button hidden for running status', () => {
     render(
       <RunCard
         run={makeRun({ status: 'running' })}
@@ -70,7 +71,7 @@ describe('RunCard', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('does not show play or active indicator for completed', () => {
+  it('play button hidden for completed status', () => {
     render(
       <RunCard
         run={makeRun({ status: 'completed' })}
@@ -87,7 +88,21 @@ describe('RunCard', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('calls onCardClick with run id when card is clicked', async () => {
+  it('play button hidden for queued status', () => {
+    render(
+      <RunCard
+        run={makeRun({ status: 'queued' })}
+        onCardClick={vi.fn()}
+        onPlay={vi.fn()}
+        isPlayDisabled={false}
+      />
+    );
+    expect(
+      screen.queryByTestId('run-card-play-button')
+    ).not.toBeInTheDocument();
+  });
+
+  it('card click fires onCardClick', async () => {
     const user = userEvent.setup();
     const onCardClick = vi.fn();
     render(
@@ -102,7 +117,7 @@ describe('RunCard', () => {
     expect(onCardClick).toHaveBeenCalledWith('run-1');
   });
 
-  it('calls onPlay with run id when play button is clicked', async () => {
+  it('play click fires onPlay without bubbling', async () => {
     const user = userEvent.setup();
     const onPlay = vi.fn();
     const onCardClick = vi.fn();
@@ -117,6 +132,61 @@ describe('RunCard', () => {
     await user.click(screen.getByTestId('run-card-play-button'));
     expect(onPlay).toHaveBeenCalledWith('run-1');
     expect(onCardClick).not.toHaveBeenCalled();
+  });
+
+  it('duration displays when run has started_at', () => {
+    render(
+      <RunCard
+        run={makeRun({
+          status: 'completed',
+          started_at: '2026-03-01T10:00:00Z',
+          completed_at: '2026-03-01T10:03:42Z',
+        })}
+        onCardClick={vi.fn()}
+        onPlay={vi.fn()}
+        isPlayDisabled={false}
+      />
+    );
+    expect(screen.getByText('3m 42s')).toBeInTheDocument();
+  });
+
+  it('renders without crashing when run has null optional fields', () => {
+    const run = {
+      id: 'run-2',
+      name: null,
+      status: null,
+      created_at: null,
+      spec_count: null,
+      started_at: null,
+      completed_at: null,
+    } as unknown as RunListItem;
+    render(
+      <RunCard
+        run={run}
+        onCardClick={vi.fn()}
+        onPlay={vi.fn()}
+        isPlayDisabled={false}
+      />
+    );
+    expect(screen.getByTestId('run-card')).toBeInTheDocument();
+    expect(screen.getByText(/0 specs/)).toBeInTheDocument();
+  });
+
+  it('handles null status gracefully', () => {
+    const run = {
+      ...makeRun(),
+      status: null,
+    } as unknown as RunListItem;
+    render(
+      <RunCard
+        run={run}
+        onCardClick={vi.fn()}
+        onPlay={vi.fn()}
+        isPlayDisabled={false}
+      />
+    );
+    expect(screen.getByTestId('run-card')).toBeInTheDocument();
+    expect(screen.getByTestId('run-card-play-button')).toBeInTheDocument();
   });
 
   it('play button is disabled when isPlayDisabled is true', () => {

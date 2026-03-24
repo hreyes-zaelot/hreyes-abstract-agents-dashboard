@@ -53,8 +53,14 @@ Setup (before all scenarios):
 - Navigate to $E2E_BASE_URL/settings; use pwcli_wait_for to confirm settings page loads
 
 Teardown (after all scenarios):
-- Close the browser
+- Close the browser (always runs regardless of prior failures)
 - Remove screenshots and snapshots from $E2E_ARTIFACTS_DIR/space-settings/ if cleanup is configured
+
+## Implementation Notes
+- Script sources playwright-wrapper.sh for all browser interactions (pure bash, no TypeScript)
+- Use pwcli_wait_for for all dynamic assertions: settings form load, save mutation completion, element visibility checks
+- Scenario structure uses ordered functions with a FAILED flag; teardown always runs regardless of prior failures
+- Check browser console for errors (hydration warnings, runtime exceptions) as a standard verification step
 
 ## Steps
 
@@ -66,8 +72,8 @@ Teardown (after all scenarios):
 
 ### Scenario A-2: Update solution directory and save [AC3, AC6]
 1. Clear the solution directory input and type "/updated/project/path"
-2. Click the Save button; use waitForLoadState('networkidle') to wait for the request to complete
-3. Use pwcli_wait_for (up to 10s) to assert that "Settings saved" appears in the form text — this is the sole assertion for AC3; do NOT add a redundant pwcli eval check after pwcli_wait_for returns, because the success indicator auto-dismisses after 3s and a second eval would race the timer
+2. Click the Save button; wait for the save request to complete
+3. Wait (with retry, up to 10s) for "Settings saved" indicator to appear in the form text — this is the sole assertion for AC3; do NOT add a redundant check after the indicator is confirmed, because the success indicator auto-dismisses after 3s and a second check would race the timer
 
 ### Scenario B-1: Validation prevents saving with empty Space Name [AC7]
 1. Clear the Space Name input field so it is empty
@@ -75,9 +81,13 @@ Teardown (after all scenarios):
 3. Restore the Space Name to a valid value to leave the form in a clean state
 
 ### Scenario C-1: GitHub integration section is visible [AC4]
-1. Click the GitHub section navigation item to switch to GitHub settings
+1. Use pwcli_wait_for to assert the GitHub integration card is visible — no nav click needed, GitHubIntegration is rendered directly on the Space Settings page below SpaceSettingsForm
 2. Assert the GitHub integration card is visible
-3. Take outcome screenshot to $E2E_ARTIFACTS_DIR/space-settings/outcome.png
+3. Assert absent elements: no browser console errors at this checkpoint
+4. Take outcome screenshot to $E2E_ARTIFACTS_DIR/space-settings/outcome.png
+
+### Teardown
+1. Close the browser (always runs regardless of prior failures)
 
 ## Absent Elements
 - ConfirmDialog for GitHub disconnect must not be visible on settings page load
@@ -85,6 +95,7 @@ Teardown (after all scenarios):
 - No stale toast notifications should be visible after page load or after save
 - No loading spinners should remain after the settings page finishes loading
 - No error banners should be visible under normal conditions
+- No browser console errors (hydration warnings, runtime exceptions) at any checkpoint
 - No dev/debug artifacts (console overlays, debug panels) should be visible
 
 ## Artifacts

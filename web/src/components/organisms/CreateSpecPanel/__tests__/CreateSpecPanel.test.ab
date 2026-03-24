@@ -117,6 +117,21 @@ From Scratch mode (manual entry), and form submission payloads for both modes.
   - When: The mutation onSuccess callback fires
   - Then: Form fields are reset to empty (including branch selection and mode), onClose is called
 
+- Test: Renders without crashing when useBranches returns empty array
+  - Given: CreateSpecPanel in From Branch mode, useBranches returns empty data
+  - When: Branch dropdown is inspected
+  - Then: Dropdown renders with no options, no error thrown
+
+- Test: Renders without crashing when useSpecBranchFile returns null content
+  - Given: CreateSpecPanel in From Branch mode, branch selected, useSpecBranchFile data has null body content
+  - When: Fields are auto-populated
+  - Then: Content field receives empty string fallback, no error thrown
+
+- Test: Renders without crashing when useGitHubConnection returns no connection
+  - Given: useGitHubConnection returns undefined or isConnected=false with no selectedRepository
+  - When: Panel is opened
+  - Then: Mode selector is hidden, panel behaves as From Scratch only, no error thrown
+
 ## Test Framework
 Vitest + React Testing Library
 

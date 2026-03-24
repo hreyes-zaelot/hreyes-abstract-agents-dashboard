@@ -1,8 +1,8 @@
 {
   "step": "final_report",
-  "spec_id": "run-04-system-review-and-e2e-update",
-  "spec_name": "run-04-system-review-and-e2e-update.spec",
+  "spec_id": "run-05-standards-review-and-fixes",
+  "spec_name": "run-05-standards-review-and-fixes.spec",
   "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/run-04-system-review-and-e2e-update_run-04-system-review-and-e2e-update_from_run-03-runs-dashboard"
+  "branch_name": "spec/run-05-standards-review-and-fixes_run-05-standards-review-and-fixes_from_run-04-system-review-and-e2e-update"
 }

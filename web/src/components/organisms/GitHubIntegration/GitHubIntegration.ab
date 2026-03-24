@@ -21,6 +21,15 @@ GitHub connection status. Uses the Dropdown molecule for repository selection (n
 - Client component — 'use client' directive
 - data-testid="github-integration"
 
+### Defensive Data Access
+- The useGitHubConnection hook result must be null-checked before accessing fields: connection?.github_connected, connection?.selected_repository, connection?.username
+- The useRepositories hook result uses ?? [] for the repositories array fallback
+- Mutation states (isPending) must be checked before enabling/disabling buttons
+- All connection field access chains must use optional chaining to prevent crashes on page refresh with empty query caches
+
+### Dialog Pattern
+- ConfirmDialog uses conditional rendering pattern (not native dialog element) — rendered only when isDisconnectDialogOpen is true
+
 ### State Management
 - isDisconnectDialogOpen: boolean
 - selectedRepo: string | null
