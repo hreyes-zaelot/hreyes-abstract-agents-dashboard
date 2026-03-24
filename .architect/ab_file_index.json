@@ -2845,17 +2845,20 @@
     {
       "file_path": "terraform/main.tf.ab",
       "dependencies": [],
-      "action": "unchanged"
+      "action": "update",
+      "implementation_file": "terraform/main.tf"
     },
     {
       "file_path": "terraform/variables.tf.ab",
       "dependencies": [],
-      "action": "unchanged"
+      "action": "update",
+      "implementation_file": "terraform/variables.tf"
     },
     {
       "file_path": "terraform/providers.tf.ab",
       "dependencies": [],
-      "action": "unchanged"
+      "action": "update",
+      "implementation_file": "terraform/providers.tf"
     },
     {
       "file_path": "terraform/tfplan.ab",
