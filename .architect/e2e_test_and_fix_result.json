@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "skipped": true,
+  "total_scenarios": 0,
+  "passed_scenarios": 0,
+  "failed_scenarios": 0,
+  "failed_e2e_scenarios": [],
+  "ab_files_fixed": [],
+  "fixes_applied": [],
+  "summary": "No E2E scenarios cover the changed files (all changes are in terraform/ modules). Skipping E2E run.",
+  "next_step": null
+}
