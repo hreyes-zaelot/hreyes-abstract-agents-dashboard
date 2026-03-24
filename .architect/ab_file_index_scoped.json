@@ -1,0 +1,122 @@
+{
+  "total_files": 11,
+  "files": [
+    {
+      "file_path": "api/tests/test_github.ab",
+      "dependencies": [
+        "api/src/api/github_routes.ab",
+        "api/src/services/github_service.ab",
+        "api/src/schemas/github.ab",
+        "api/src/core/config.ab",
+        "api/src/repositories/spec_repository.ab",
+        "api/src/models/spec.ab",
+        "api/src/models/space.ab",
+        "api/src/repositories/space_repository.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for GitHub routes covering OAuth flow, repository operations, pipeline status, branch commits, and branch listing",
+      "implementation_file": "api/tests/test_github.py"
+    },
+    {
+      "file_path": "api/tests/test_auth.ab",
+      "dependencies": [
+        "api/src/app.ab",
+        "api/src/models/user.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for authentication endpoints (login, register, refresh)",
+      "implementation_file": "api/tests/test_auth.py"
+    },
+    {
+      "file_path": "api/src/core/config.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Application configuration dataclass with environment variable loading",
+      "implementation_file": "api/src/core/config.py"
+    },
+    {
+      "file_path": "api/src/api/routes.ab",
+      "dependencies": [
+        "api/src/api/auth_routes.ab",
+        "api/src/api/spec_routes.ab",
+        "api/src/api/github_routes.ab",
+        "api/src/api/space_routes.ab",
+        "api/src/api/run_routes.ab"
+      ],
+      "action": "update",
+      "purpose": "Main API blueprint that registers all sub-blueprints and the health endpoint",
+      "implementation_file": "api/src/api/routes.py"
+    },
+    {
+      "file_path": "api/tests/test_specs.ab",
+      "dependencies": [
+        "api/src/api/spec_routes.ab",
+        "api/src/services/spec_service.ab",
+        "api/src/repositories/spec_repository.ab",
+        "api/src/schemas/spec.ab",
+        "api/src/core/config.ab",
+        "api/src/models/space.ab",
+        "api/src/repositories/space_repository.ab"
+      ],
+      "action": "update",
+      "purpose": "Integration tests for spec endpoints",
+      "implementation_file": "api/tests/test_specs.py"
+    },
+    {
+      "file_path": "terraform/tfplan.ab",
+      "dependencies": [
+        "terraform/main.tf.ab",
+        "terraform/variables.tf.ab",
+        "terraform/providers.tf.ab"
+      ],
+      "action": "update",
+      "implementation_file": "terraform/tfplan"
+    },
+    {
+      "file_path": "api/src/app.ab",
+      "dependencies": [
+        "api/src/core/config.ab",
+        "api/src/core/database.ab",
+        "api/src/core/errors.ab",
+        "api/src/api/routes.ab"
+      ],
+      "action": "update",
+      "purpose": "Application factory that assembles and configures the Flask application",
+      "implementation_file": "api/src/app.py"
+    },
+    {
+      "file_path": "api/src/core/errors.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Custom domain exception classes for structured API error handling",
+      "implementation_file": "api/src/core/errors.py"
+    },
+    {
+      "file_path": "api/src/core/database.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "SQLAlchemy database instance and Base declarative model with audit columns",
+      "implementation_file": "api/src/core/database.py"
+    },
+    {
+      "file_path": "terraform/main.tf.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "terraform/main.tf"
+    },
+    {
+      "file_path": "api/src/services/run_executor_service.ab",
+      "dependencies": [
+        "api/src/repositories/run_repository.ab",
+        "api/src/repositories/spec_repository.ab",
+        "api/src/models/space.ab",
+        "api/src/services/github_service.ab",
+        "api/src/core/config.ab",
+        "api/src/core/errors.ab"
+      ],
+      "action": "update",
+      "purpose": "Handles run execution lifecycle — file writing, pipeline invocation, progress tracking",
+      "implementation_file": "api/src/services/run_executor_service.py"
+    }
+  ]
+}

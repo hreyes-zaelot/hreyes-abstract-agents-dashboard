@@ -15,7 +15,7 @@ handling. This is the single entry point for constructing the application instan
   2. Apply configuration from the AppConfig object (or load_config() if none provided)
   3. Initialize the database: call db.init_app(app)
   4. Run Alembic migrations programmatically (upgrade to head)
-  5. Register CORS with an origin regex matching localhost (any port)
+  5. Register CORS: if config.cors_origins is non-empty, parse it as a comma-separated list of origin strings and pass them as the origins parameter to CORS. If empty/unset, fall back to the localhost regex pattern matching any port.
   6. Initialize JWTManager with the app
   7. Register the api_bp blueprint
   8. Register centralized error handlers for domain exceptions
@@ -37,7 +37,7 @@ handling. This is the single entry point for constructing the application instan
 
 ## Implementation Notes
 - Alembic migrations run inside an app context so the database URL is available
-- CORS origin regex should match http://localhost with any port (e.g., http://localhost:3000)
+- Dual-mode CORS: when config.cors_origins is a non-empty string, split on commas, strip whitespace from each entry, and pass the resulting list as allowed origins. When config.cors_origins is empty (local dev), use the localhost regex re.compile(r"http://localhost(:\d+)?$"). This follows the Flask convention: localhost regex for dev, config-driven origins for production.
 - JWTManager reads jwt_secret_key and token expiry from the Flask app config
 - Error handlers catch the specific DomainError subclasses and return JSON, not HTML
 - In testing mode, migrations may be skipped or pointed at an in-memory/test database

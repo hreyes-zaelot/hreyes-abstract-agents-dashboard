@@ -1,5 +1,5 @@
 {
-  "total_files": 322,
+  "total_files": 326,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -2844,8 +2844,15 @@
     },
     {
       "file_path": "terraform/main.tf.ab",
-      "dependencies": [],
+      "dependencies": [
+        "terraform/variables.tf.ab",
+        "terraform/modules/vpc/main.tf.ab",
+        "terraform/modules/secrets-manager/main.tf.ab",
+        "terraform/modules/rds-aurora/main.tf.ab",
+        "terraform/modules/apprunner/main.tf.ab"
+      ],
       "action": "update",
+      "purpose": "Root orchestration — calls all modules and wires their outputs together",
       "implementation_file": "terraform/main.tf"
     },
     {
@@ -2869,6 +2876,26 @@
       ],
       "action": "update",
       "implementation_file": "terraform/tfplan"
+    },
+    {
+      "file_path": "terraform/modules/vpc/main.tf.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "terraform/modules/secrets-manager/main.tf.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "terraform/modules/rds-aurora/main.tf.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "terraform/modules/apprunner/main.tf.ab",
+      "dependencies": [],
+      "action": "unchanged"
     }
   ]
 }

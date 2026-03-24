@@ -30,6 +30,7 @@ Fields:
   - github_client_id: string, required (env: GITHUB_CLIENT_ID) — GitHub OAuth App client ID
   - github_client_secret: string, required (env: GITHUB_CLIENT_SECRET) — GitHub OAuth App client secret
   - github_redirect_uri: string, default "http://localhost:3000/api/github/callback" (env: GITHUB_REDIRECT_URI) — OAuth callback URL
+  - cors_origins: string, default "" (env: CORS_ORIGINS) — comma-separated list of allowed CORS origins (e.g., "https://abc123.us-east-1.awsapprunner.com"). When empty/unset, the application falls back to localhost-only CORS.
 
 ### Function: load_config() -> AppConfig
   - Reads each field from a corresponding environment variable (uppercased field name)
@@ -42,6 +43,7 @@ Fields:
   - github_client_id read from GITHUB_CLIENT_ID env var, required
   - github_client_secret read from GITHUB_CLIENT_SECRET env var, required
   - github_redirect_uri read from GITHUB_REDIRECT_URI env var, defaults to "http://localhost:3000/api/github/callback"
+  - cors_origins read from CORS_ORIGINS env var, defaults to "" (empty string)
 
 ## Dependencies
 None — this is a leaf module with no internal imports.
@@ -59,3 +61,4 @@ config = load_config()
 # config.specs_dir -> "../specs"
 # config.github_client_id -> "Iv1.abc123def456"
 # config.github_redirect_uri -> "http://localhost:3000/api/github/callback"
+# config.cors_origins -> "" (empty in dev, set in production)
