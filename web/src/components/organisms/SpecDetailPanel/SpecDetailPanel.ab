@@ -1,6 +1,6 @@
 # File: web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab
 # Purpose: Spec detail slide-in panel showing full spec information with branch commits, light theme
-# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/hooks/queries/useSpec.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/H3.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/api/specs/types.ab, web/src/components/organisms/BranchCommitsSection/index.ab, web/src/components/molecules/MarkdownRenderer/index.ab]
+# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/hooks/queries/useSpec.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/H3.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/api/specs/types.ab, web/src/components/organisms/BranchCommitsSection/index.ab, web/src/components/molecules/MarkdownRenderer/index.ab, web/src/hooks/mutations/useUpdateSpec.ab, web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab]
 
 ## Overview
 An organism that displays the full details of a spec in a slide-in panel. Structured into
@@ -31,16 +31,28 @@ metrics show "Pending". Client component.
 - web/src/components/atoms/Typography/Label.ab — metadata values
 - web/src/api/specs/types.ab — Spec, FigmaRef, PipelineStatus types
 - web/src/components/organisms/BranchCommitsSection/index.ab — BranchCommitsSection organism
-- web/src/components/molecules/MarkdownRenderer/index.ab — use MarkdownRenderer for spec content display
+- web/src/components/molecules/MarkdownRenderer/index.ab — use MarkdownRenderer for spec content display (view mode)
+- web/src/hooks/mutations/useUpdateSpec.ab — useUpdateSpec mutation hook for saving edits
+- web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab — use MarkdownEditor for spec content editing (edit mode)
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
 - Named arrow function export
 - `data-testid="spec-detail-panel"`
 
+### State Management
+- isEditing: boolean, default false — tracks whether the panel is in edit mode
+- editTitle: string — controlled state for the title input in edit mode, initialized from spec.title
+- editContent: string — controlled state for the content editor in edit mode, initialized from spec.content
+- editFigma: FigmaRef[] | null — controlled state for figma references in edit mode, initialized from spec.figma
+- When entering edit mode, local state is initialized from the current spec data
+- When canceling, local state is reset and isEditing is set to false
+- When saving, only changed fields are sent in the update request
+
 ### Hook Ordering
-- All hooks (useSpec) must be called before any conditional return
+- All hooks (useSpec, useUpdateSpec) must be called before any conditional return
 - useSpec(specId) — always called, enabled only when specId is truthy
+- useUpdateSpec() — always called, provides mutate and isPending
 
 ### Defensive Data Access
 - The useSpec hook result must be null-checked before accessing any spec fields
@@ -62,8 +74,10 @@ metrics show "Pending". Client component.
 - Spec ID: rendered as the panel title via SidePanel title prop
 - Creation date: Label atom showing formatted date, muted secondary color
 - Pipeline Status: use Chip atom with status mapped from pipeline_status. Use fallback: `spec?.pipeline_status ?? 'backlog'`
+- Edit button: when spec?.is_editable is true and isEditing is false, render an 'Edit' button (data-testid="spec-edit-button") in the header, next to the pipeline status chip. Uses secondary/ghost button style.
+- When isEditing is true: replace the Edit button with Save (data-testid="spec-save-button") and Cancel (data-testid="spec-cancel-button") buttons. Save uses primary/brand accent style, Cancel uses secondary/ghost style. Save button is disabled when useUpdateSpec.isPending.
 - Layout: horizontal flex, items centered, comfortable gap between metadata items
-- Metadata items (date, status chip) have consistent vertical alignment and balanced spacing — feel like a polished status bar, not randomly placed labels
+- Metadata items (date, status chip, edit/save/cancel buttons) have consistent vertical alignment and balanced spacing — feel like a polished status bar, not randomly placed labels
 
 ### Section 2 — Spec Detail
 - data-testid="spec-detail-content"
@@ -72,12 +86,12 @@ metrics show "Pending". Client component.
 - Vertical stack with comfortable gap containing:
 
 #### Title
-- Spec title rendered via H3 atom (no style prop — H3 does not accept style). Color inherited from container.
+- View mode: Spec title rendered via H3 atom (no style prop — H3 does not accept style). Color inherited from container.
+- Edit mode: Title rendered as an editable text input (data-testid="spec-edit-title-input"), controlled by editTitle state, initialized from spec.title. Input styled to match the H3 visual weight — same font size and weight as the heading.
 
 #### Content
-- Spec content rendered via MarkdownRenderer molecule with content={spec?.content ?? ''}
-- MarkdownRenderer provides professional prose display with proper headings, code blocks, lists, blockquotes, and links — dramatically better than the previous plain-text Body rendering
-- data-testid="spec-detail-markdown-content" on the MarkdownRenderer wrapper
+- View mode: Spec content rendered via MarkdownRenderer molecule with content={spec?.content ?? ''}. MarkdownRenderer provides professional prose display with proper headings, code blocks, lists, blockquotes, and links. data-testid="spec-detail-markdown-content" on the MarkdownRenderer wrapper.
+- Edit mode: Content rendered via MarkdownEditor molecule (data-testid="spec-edit-content"), controlled by editContent state, initialized from spec.content. Uses the same MarkdownEditor molecule as CreateSpecPanel for consistent editing experience.
 
 #### Branch
 - Label "Branch" in `--color-neutral-500`
@@ -91,11 +105,8 @@ metrics show "Pending". Client component.
 
 #### Figma References
 - data-testid="spec-detail-figma"
-- Only rendered when `spec.figma` is a non-empty array
-- Section heading: "Figma" via H2 (no style prop — H2 does not accept style). Apply dark text color to the figma container div so H2 inherits.
-- Renders each FigmaRef as a named external link in brand accent color, target="_blank"
-- Links have smooth hover transition — subtle underline appears on hover for clear interactive affordance, and a small external link indicator icon
-- Layout: vertical list, comfortable gap between links
+- View mode: Only rendered when `spec.figma` is a non-empty array. Section heading: "Figma" via H2. Renders each FigmaRef as a named external link in brand accent color, target="_blank". Links have smooth hover transition — subtle underline appears on hover, and a small external link indicator icon. Layout: vertical list, comfortable gap between links.
+- Edit mode: Figma references become editable — add/remove rows matching CreateSpecPanel pattern. Each row has name and URL inputs. An "Add Figma Reference" button allows adding new rows. Each row has a remove button. Controlled by editFigma state, initialized from spec.figma.
 
 ### Parent Branch Determination (for commit scoping)
 - When spec?.branch_name is truthy, determine the parent branch for scoped commit display:
@@ -114,6 +125,13 @@ metrics show "Pending". Client component.
 - When useSpec isLoading is true, show a loading indicator inside the panel
 - Loading skeleton uses light neutral tones (`--color-neutral-100`)
 - data-testid="spec-detail-loading"
+
+### Edit Mode Behavior
+- Entering edit mode: clicking the Edit button sets isEditing=true and initializes editTitle, editContent, and editFigma from the current spec data
+- Saving: clicking Save computes a diff — only sends fields that changed from the original spec data. Calls useUpdateSpec.mutate({ id: specId, data: changedFields }). On success callback, sets isEditing=false. The query invalidation in the hook handles data refresh.
+- Canceling: clicking Cancel resets editTitle, editContent, editFigma to original spec values and sets isEditing=false. No API call.
+- Branch name is NOT editable in edit mode (it's derived from the pipeline)
+- The Edit button is not rendered when spec?.is_editable is false (the spec is in a non-draft run)
 
 ### Visual Polish
 - Panel content layout:

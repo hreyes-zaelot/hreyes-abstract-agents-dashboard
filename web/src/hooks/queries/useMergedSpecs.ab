@@ -1,6 +1,6 @@
 # File: web/src/hooks/queries/useMergedSpecs.ab
 # Purpose: Orchestration hook that merges DB specs, folder specs, and completed index into a unified list
-# Dependencies: [web/src/hooks/queries/useSpecs.ab, web/src/hooks/queries/useSpecsFolder.ab, web/src/hooks/queries/useCompletedSpecs.ab, web/src/api/specs/index.ab]
+# Dependencies: [web/src/hooks/queries/useSpecs.ab, web/src/hooks/queries/useSpecsFolder.ab, web/src/hooks/queries/useCompletedSpecs.ab, web/src/api/specs/index.ab, web/src/store/space.ab]
 
 ## Overview
 Composes the three spec data sources (useSpecs for paginated DB data, useSpecsFolder
@@ -26,8 +26,16 @@ Returns an object with:
 - web/src/hooks/queries/useSpecsFolder.ab — useSpecsFolder hook for folder specs
 - web/src/hooks/queries/useCompletedSpecs.ab — useCompletedSpecs hook for completed spec IDs
 - web/src/api/specs/index.ab — MergedSpecListItem, FolderSpec, SpecListItem, DisplayPipelineStatus types
+- web/src/store/space.ab — useSpaceStore for reading activeSpace
 
 ## Implementation Notes
+
+### Space-Scoped Query Keys
+- Read activeSpace from useSpaceStore at the top of the hook
+- Extract spaceId = activeSpace?.id
+- Pass spaceId to each sub-hook: useSpecs(spaceId), useSpecsFolder(spaceId), useCompletedSpecs(spaceId)
+- This ensures TanStack Query treats each space as a distinct cache entry and automatically refetches when the active space changes
+- No changes to the merge logic or return value — only the sub-hook calls change
 
 ### Defensive Data Access
 - Each source query result must be null-checked before merging: specs.data?.pages ?? [], folderSpecs.data ?? [], completedIndex.data ?? {}

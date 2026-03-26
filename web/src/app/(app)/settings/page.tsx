@@ -22,7 +22,7 @@ const SettingsPage = () => {
 
       <div className="flex flex-1">
         {/* Left section nav */}
-        <nav style={{ width: '200px' }} className="flex-shrink-0 flex flex-col">
+        <nav className="w-48 flex-shrink-0 flex flex-col">
           {SECTIONS.map(section => {
             const isActive = activeSection === section.value;
             return (
@@ -52,7 +52,7 @@ const SettingsPage = () => {
                 {activeSpace ? (
                   <>
                     <SpaceSettingsForm space={activeSpace} />
-                    <div className="mt-10">
+                    <div className="mt-16">
                       <GitHubIntegration />
                     </div>
                   </>

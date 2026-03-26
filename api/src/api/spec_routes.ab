@@ -1,5 +1,5 @@
 # File: api/src/api/spec_routes.ab
-# Purpose: Flask Blueprint for spec endpoints (list, detail, create)
+# Purpose: Flask Blueprint for spec endpoints (list, detail, create, update)
 # Dependencies: [api/src/services/spec_service.ab, api/src/schemas/spec.ab]
 
 ## Overview
@@ -30,6 +30,14 @@ URL prefix: applied when registered (see routes.ab)
   - Calls spec_service.list_specs(owner_id, cursor, limit, space_id=space_id)
   - Returns serialized list of SpecListItemResponse with HTTP 200
 
+### Endpoint: PUT '/<spec_id>'
+  - Protected by @jwt_required()
+  - Parses request JSON body as UpdateSpecRequest schema
+  - Gets owner_id from get_jwt_identity()
+  - Reads space_id from the X-Space-Id request header (optional)
+  - Calls spec_service.update_spec(spec_id, owner_id, data, space_id=space_id)
+  - Returns serialized SpecDetailResponse with HTTP 200
+
 ### Endpoint: GET '/<spec_id>'
   - Protected by @jwt_required()
   - Gets owner_id from get_jwt_identity()
@@ -48,13 +56,14 @@ URL prefix: applied when registered (see routes.ab)
 
 ## Dependencies
 - api/src/services/spec_service.ab — business logic functions
-- api/src/schemas/spec.ab — CreateSpecRequest, FolderSpecResponse
+- api/src/schemas/spec.ab — CreateSpecRequest, UpdateSpecRequest, FolderSpecResponse
 
 ## Implementation Notes
 - space_id is read from request.headers.get('X-Space-Id') — returns None if not present
 - The X-Space-Id header is set by the frontend's apiFetch wrapper
 - Follow the same thin-handler pattern as auth_routes.ab
-- The '/folder' and '/completed' routes must be registered BEFORE '/<spec_id>'
+- The '/folder' and '/completed' routes must be registered BEFORE '/<spec_id>' and PUT '/<spec_id>'
+- PUT '/<spec_id>' registered alongside GET '/<spec_id>' (both use the same URL pattern, different HTTP methods)
 - POST handler does NOT write .spec files to disk or create branches — only creates a DB record
 - CreateSpecRequest no longer includes depends_on
 

@@ -1,0 +1,126 @@
+================================================================================
+ARCHITECT PIPELINE FINAL REPORT
+================================================================================
+Spec:      3ea02323-59c9-4140-bb24-4b34f826682a.spec
+Status:    SUCCESS
+Date:      2026-03-26T00:00:00Z
+================================================================================
+
+## SUMMARY
+
+Successfully fixed the bug where changing the active Space did not reload the
+specs list. The root cause was that TanStack Query cache keys for all spec-
+fetching hooks did not include the active space ID, causing stale cached data
+from the previous space to be served instead of refetching.
+
+The fix adds `spaceId` to all spec-related TanStack Query cache keys. Three
+leaf hooks (useSpecs, useSpecsFolder, useCompletedSpecs) now accept `spaceId`
+as a parameter. The orchestrator hook (useMergedSpecs) reads `activeSpace` from
+the Zustand space store and passes `spaceId` down to all sub-hooks.
+useSpecsPipelineData was also updated to accept `spaceId` as a second
+parameter, passed directly from the specs page. A `useEffect` was added to the
+specs page to reset the detail panel when the active space changes, preventing
+stale spec details from the previous space.
+
+================================================================================
+## PIPELINE STAGES
+================================================================================
+
+PLAN             ✓ SUCCESS
+  - Identified root cause: TanStack Query cache keys missing spaceId
+  - Files to modify: 9 (6 hooks/pages + 3 test files)
+  - Strategy: parameterize leaf hooks; orchestrator reads from Zustand store
+
+GENERATE AB      ✓ SUCCESS
+  - 9 AB files modified (0 created, 0 deleted)
+  - Added spaceId parameters, updated query keys, new space-scoped test cases
+
+TRANSLATE        ✓ SUCCESS
+  - 9 files translated from AB to TypeScript
+  - No translation errors
+
+REVIEW           - SKIPPED
+
+LINT             ⚠ PARTIAL (issues found, pipeline continued)
+  - 228 files scanned across api/, web/, terraform/
+  - 33 issues: 6 errors, 27 warnings
+  - Key issues:
+    · API: E402 import order in main.py and wsgi.py (pre-existing)
+    · API: Unused variable 'active_spec_id' in run_executor_service.py (pre-existing)
+    · Web: useExhaustiveDependencies on specs/page.tsx line 20 (introduced by fix)
+    · Web: noStaticElementInteractions on SpecCard.tsx (pre-existing)
+    · Web: noArrayIndexKey in SpecDetailPanel.tsx (pre-existing)
+  - Terraform: all checks passed
+
+TEST             ✓ SUCCESS
+  - 43 tests run, 43 passed, 0 failed
+  - 2 test fixes applied during test_and_fix:
+    · SpecDetailPanel now rendered conditionally (only when detailSpecId !== null)
+    · Column header query scoped with within(header) to avoid duplicate 'Title' matches
+
+INSTALL/START    ✓ SUCCESS (smoke-tested)
+
+E2E              ✓ SUCCESS (all scenarios passing)
+
+================================================================================
+## FILES CHANGED
+================================================================================
+
+Modified:
+  web/src/hooks/queries/useSpecs.ts
+  web/src/hooks/queries/useSpecsFolder.ts
+  web/src/hooks/queries/useCompletedSpecs.ts
+  web/src/hooks/queries/useMergedSpecs.ts
+  web/src/hooks/queries/useSpecsPipelineData.ts
+  web/src/app/(app)/specs/page.tsx
+  web/src/hooks/queries/__tests__/useMergedSpecs.test.ts
+  web/src/hooks/queries/__tests__/useSpecsPipelineData.test.ts
+  web/src/app/(app)/specs/page.test.tsx
+
+================================================================================
+## METRICS
+================================================================================
+
+Total tokens:    17,720,843
+  Input tokens:  16,640,960
+  Output tokens:    199,710 (880,173 cached)
+
+Token usage by skill:
+  translate_ab_to_code:    8,368,094
+  generate_ab_files:       2,436,071
+  plan:                    1,832,689
+  test_and_fix:            1,819,518
+  install_and_start:       1,254,244
+  lint_code:                 880,173
+  fix_compilation_errors:    662,478
+  e2e_test_and_fix:          467,576
+
+Estimated cost:  $17.06 USD
+
+================================================================================
+## ISSUES & RECOMMENDATIONS
+================================================================================
+
+Lint warnings to address (non-blocking, pre-existing or minor):
+  1. web/src/app/(app)/specs/page.tsx:20 — useExhaustiveDependencies: Hook
+     specifies more dependencies than necessary (activeSpace?.id). Consider
+     using activeSpace directly or restructuring the effect.
+  2. api/main.py + api/wsgi.py — E402 import order (move imports above
+     load_dotenv calls).
+  3. api/src/services/run_executor_service.py:220 — unused variable
+     'active_spec_id'.
+  4. web/src/components/molecules/SpecCard/SpecCard.tsx — Convert div to
+     semantic interactive element.
+  5. web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx — Use
+     unique keys instead of array index in figma reference list.
+
+================================================================================
+## CONCLUSION
+================================================================================
+
+The space-switching cache invalidation bug has been resolved. All 43 unit tests
+pass. E2E scenarios pass. The implementation is clean with no new critical
+issues introduced. Pre-existing lint warnings remain in unrelated files and do
+not affect the correctness of the fix.
+
+================================================================================

@@ -129,7 +129,7 @@ describe('SettingsPage', () => {
     render(<SettingsPage />);
     const nav = screen.getByTestId('settings-nav-space').closest('nav');
     expect(nav).toBeTruthy();
-    expect(nav?.style.width).toBe('200px');
+    expect(nav?.className).toMatch(/w-48/);
   });
 
   it('right content area has border separator and generous padding', () => {

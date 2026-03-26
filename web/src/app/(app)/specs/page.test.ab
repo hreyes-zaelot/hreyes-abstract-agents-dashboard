@@ -57,15 +57,22 @@ Verifies four-column layout (no Tokens/Cost columns) and polished layout spacing
 - Test: Fetches GitHub connection status
   - Unchanged
 
-- Test: Conditionally fetches pipeline data when connected
-  - Unchanged
+- Test: Conditionally fetches pipeline data when connected with spaceId
+  - Given: useGitHubConnection returns connected state, useSpaceStore returns activeSpace with id "space-abc"
+  - Then: useSpecsPipelineData is called with (true, "space-abc")
 
 - Test: Passes pipeline data to SpecsList
   - Unchanged
 
+- Test: Closes detail panel when activeSpace changes
+  - Given: detailSpecId is set (detail panel is open), useSpaceStore returns activeSpace with id "space-abc"
+  - When: activeSpace changes to id "space-xyz"
+  - Then: detailSpecId is reset to null, detail panel closes
+
 - Test: Specs list uses four-column layout without Tokens or Cost columns
   - Given: useMergedSpecs returning mock data with pipeline data
   - Then: SpecsList renders columns for spec identification, status, source, and actions — no Tokens or Cost columns are rendered
+  - IMPORTANT: Use `within(header)` to scope column header text queries (e.g., `within(header).getByText('Title')`). The CreateSpecPanel is always rendered and its form contains an InputField with label="Title", causing `screen.getByText('Title')` to find multiple elements.
 
 - Test: Light theme page styling
   - Unchanged
@@ -78,7 +85,9 @@ Verifies four-column layout (no Tokens/Cost columns) and polished layout spacing
 Vitest + React Testing Library
 
 ## Notes
-- Mock useMergedSpecs, useSpec, useCreateSpec hooks
+- Mock useMergedSpecs, useSpec, useCreateSpec, useUpdateSpec hooks
 - Mock useGitHubConnection, useSpecsPipelineData hooks
 - Mock useSpaceStore — test both with activeSpace = { id: "test-space-id", name: "Test Space", ... } and with activeSpace = null
 - Pipeline data fixtures include total_tokens and total_cost_usd but these columns are no longer displayed
+- Mock spec data should include is_editable field for SpecDetailPanel rendering
+- SpecDetailPanel manages its own edit state — page tests only verify the panel renders correctly

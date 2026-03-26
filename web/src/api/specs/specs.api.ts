@@ -5,6 +5,7 @@ import type {
   FolderSpec,
   Spec,
   SpecListItem,
+  UpdateSpecRequest,
 } from './types';
 
 export const getSpecs = async (
@@ -34,3 +35,12 @@ export const getSpecsFolder = async (): Promise<ApiResponse<FolderSpec[]>> =>
 
 export const getCompletedSpecs = async (): Promise<ApiResponse<string[]>> =>
   apiFetch<string[]>('/api/specs/completed');
+
+export const updateSpec = async (
+  id: string,
+  body: UpdateSpecRequest
+): Promise<ApiResponse<Spec>> =>
+  apiFetch<Spec>(`/api/specs/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(body),
+  });

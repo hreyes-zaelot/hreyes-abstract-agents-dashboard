@@ -37,6 +37,16 @@ class SpecListItemResponse(BaseModel):
     space_id: str | None = None
 
 
+class UpdateSpecRequest(BaseModel):
+    """Input schema for partially updating an existing spec."""
+
+    title: str | None = Field(None, min_length=1, max_length=255)
+    content: str | None = Field(None, min_length=1)
+    figma: list[FigmaRef] | None = None
+    sort: int | None = None
+    branch_name: str | None = None
+
+
 class SpecDetailResponse(SpecListItemResponse):
     """Full spec representation including content and pipeline details."""
 
@@ -44,6 +54,7 @@ class SpecDetailResponse(SpecListItemResponse):
     figma: list[FigmaRef] | None
     sort: int | None
     depends_on: str | None
+    is_editable: bool = False
 
 
 class FolderSpecResponse(BaseModel):

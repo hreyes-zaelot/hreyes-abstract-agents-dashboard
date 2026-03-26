@@ -5,6 +5,7 @@ import type { Editor } from '@tiptap/react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Fragment, useEffect, useRef } from 'react';
+import { Markdown } from 'tiptap-markdown';
 import { Label } from '@/components/atoms/Typography';
 
 export interface MarkdownEditorProps {
@@ -108,20 +109,23 @@ export const MarkdownEditor = ({
   valueRef.current = value;
 
   const editor = useEditor({
-    extensions: [StarterKit, Link.configure({ openOnClick: false })],
+    extensions: [StarterKit, Link.configure({ openOnClick: false }), Markdown],
     content: value || '',
     editable: !disabled,
     onUpdate: ({ editor: updated }) => {
-      const html = updated.getHTML();
-      if (html !== valueRef.current) {
-        onChange(html);
+      const markdown = updated.storage.markdown.getMarkdown() as string;
+      if (markdown !== valueRef.current) {
+        onChange(markdown);
       }
     },
   });
 
   useEffect(() => {
-    if (editor && editor.getHTML() !== value) {
-      editor.commands.setContent(value || '');
+    if (editor) {
+      const currentMarkdown = editor.storage.markdown.getMarkdown() as string;
+      if (currentMarkdown !== value) {
+        editor.commands.setContent(value || '');
+      }
     }
   }, [editor, value]);
 

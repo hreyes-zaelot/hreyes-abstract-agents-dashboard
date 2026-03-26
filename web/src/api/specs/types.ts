@@ -31,6 +31,7 @@ export interface Spec extends SpecListItem {
   figma: FigmaRef[] | null;
   sort: number | null;
   depends_on: string | null;
+  is_editable: boolean;
 }
 
 export interface FolderSpec {
@@ -51,6 +52,14 @@ export interface MergedSpecListItem {
 export interface CreateSpecRequest {
   title: string;
   content: string;
+  figma?: FigmaRef[] | null;
+  sort?: number | null;
+  branch_name?: string | null;
+}
+
+export interface UpdateSpecRequest {
+  title?: string;
+  content?: string;
   figma?: FigmaRef[] | null;
   sort?: number | null;
   branch_name?: string | null;

@@ -15,6 +15,7 @@ from src.core.database import db
 from src.models.space import Space, SpaceMember
 from src.models.spec import Spec
 from src.models.user import User
+from src.repositories import run_repository
 
 
 @pytest.fixture
@@ -577,3 +578,214 @@ def test_list_completed_specs_missing_file(
 def test_list_completed_specs_requires_auth(client: FlaskClient) -> None:
     response = client.get("/api/specs/completed")
     assert response.status_code == 401
+
+
+# ---------------------------------------------------------------------------
+# PUT /api/specs/<spec_id>
+# ---------------------------------------------------------------------------
+
+
+def test_update_spec_success_when_not_in_run(
+    app, client: FlaskClient, space_headers: dict, seed_user, seed_space
+) -> None:
+    """PUT /api/specs/<id> updates title and content when spec has no run."""
+    # Create a spec
+    resp = client.post(
+        "/api/specs",
+        json={"title": "Original", "content": "Original content"},
+        headers=space_headers,
+    )
+    assert resp.status_code == 201
+    spec_id = resp.get_json()["id"]
+
+    # Update it
+    resp = client.put(
+        f"/api/specs/{spec_id}",
+        json={"title": "Updated Title", "content": "Updated content"},
+        headers=space_headers,
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["title"] == "Updated Title"
+    assert data["content"] == "Updated content"
+    assert data["is_editable"] is True
+
+
+def test_update_spec_in_draft_run(
+    app, client: FlaskClient, space_headers: dict, seed_user, seed_space
+) -> None:
+    """PUT /api/specs/<id> succeeds when spec is assigned to a draft run."""
+    resp = client.post(
+        "/api/specs",
+        json={"title": "Draft Spec", "content": "Content"},
+        headers=space_headers,
+    )
+    spec_id = resp.get_json()["id"]
+
+    with app.app_context():
+        run = run_repository.create_run(name="Draft Run", space_id=str(seed_space.id))
+        run_repository.set_run_specs(run.id, [spec_id])
+
+    resp = client.put(
+        f"/api/specs/{spec_id}",
+        json={"title": "Updated Draft"},
+        headers=space_headers,
+    )
+    assert resp.status_code == 200
+    assert resp.get_json()["title"] == "Updated Draft"
+
+
+def test_update_spec_rejects_running_run(
+    app, client: FlaskClient, space_headers: dict, seed_user, seed_space
+) -> None:
+    """PUT /api/specs/<id> returns 400 when spec is in a running run."""
+    resp = client.post(
+        "/api/specs",
+        json={"title": "Running Spec", "content": "Content"},
+        headers=space_headers,
+    )
+    spec_id = resp.get_json()["id"]
+
+    with app.app_context():
+        run = run_repository.create_run(name="Running Run", space_id=str(seed_space.id))
+        run_repository.set_run_specs(run.id, [spec_id])
+        run_repository.update_run(run.id, status="running")
+
+    resp = client.put(
+        f"/api/specs/{spec_id}",
+        json={"title": "Should Fail"},
+        headers=space_headers,
+    )
+    assert resp.status_code == 400
+    assert "cannot be edited" in resp.get_json()["message"]
+
+
+def test_update_spec_rejects_completed_run(
+    app, client: FlaskClient, space_headers: dict, seed_user, seed_space
+) -> None:
+    """PUT /api/specs/<id> returns 400 when spec is in a completed run."""
+    resp = client.post(
+        "/api/specs",
+        json={"title": "Completed Spec", "content": "Content"},
+        headers=space_headers,
+    )
+    spec_id = resp.get_json()["id"]
+
+    with app.app_context():
+        run = run_repository.create_run(
+            name="Completed Run", space_id=str(seed_space.id)
+        )
+        run_repository.set_run_specs(run.id, [spec_id])
+        run_repository.update_run(run.id, status="completed")
+
+    resp = client.put(
+        f"/api/specs/{spec_id}",
+        json={"title": "Should Fail"},
+        headers=space_headers,
+    )
+    assert resp.status_code == 400
+
+
+def test_update_spec_partial_update_preserves_other_fields(
+    app, client: FlaskClient, space_headers: dict, seed_user, seed_space
+) -> None:
+    """PUT /api/specs/<id> with only title leaves content unchanged."""
+    resp = client.post(
+        "/api/specs",
+        json={"title": "Original", "content": "Original content"},
+        headers=space_headers,
+    )
+    spec_id = resp.get_json()["id"]
+
+    resp = client.put(
+        f"/api/specs/{spec_id}",
+        json={"title": "Updated"},
+        headers=space_headers,
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["title"] == "Updated"
+    assert data["content"] == "Original content"
+
+
+def test_update_spec_not_found(
+    client: FlaskClient, space_headers: dict
+) -> None:
+    """PUT /api/specs/<id> returns 404 for non-existent spec."""
+    resp = client.put(
+        "/api/specs/00000000-0000-0000-0000-000000000000",
+        json={"title": "New Title"},
+        headers=space_headers,
+    )
+    assert resp.status_code == 404
+
+
+def test_update_spec_requires_auth(client: FlaskClient) -> None:
+    """PUT /api/specs/<id> returns 401 without auth."""
+    resp = client.put(
+        "/api/specs/00000000-0000-0000-0000-000000000000",
+        json={"title": "New Title"},
+    )
+    assert resp.status_code == 401
+
+
+# ---------------------------------------------------------------------------
+# GET /api/specs/<id> — is_editable field
+# ---------------------------------------------------------------------------
+
+
+def test_get_spec_is_editable_true_when_no_run(
+    app, client: FlaskClient, space_headers: dict, seed_user, seed_space
+) -> None:
+    """GET /api/specs/<id> returns is_editable=True when spec has no run."""
+    resp = client.post(
+        "/api/specs",
+        json={"title": "No Run Spec", "content": "Content"},
+        headers=space_headers,
+    )
+    spec_id = resp.get_json()["id"]
+
+    resp = client.get(f"/api/specs/{spec_id}", headers=space_headers)
+    assert resp.status_code == 200
+    assert resp.get_json()["is_editable"] is True
+
+
+def test_get_spec_is_editable_true_when_draft_run(
+    app, client: FlaskClient, space_headers: dict, seed_user, seed_space
+) -> None:
+    """GET /api/specs/<id> returns is_editable=True when spec is in a draft run."""
+    resp = client.post(
+        "/api/specs",
+        json={"title": "Draft Run Spec", "content": "Content"},
+        headers=space_headers,
+    )
+    spec_id = resp.get_json()["id"]
+
+    with app.app_context():
+        run = run_repository.create_run(name="Draft Run", space_id=str(seed_space.id))
+        run_repository.set_run_specs(run.id, [spec_id])
+
+    resp = client.get(f"/api/specs/{spec_id}", headers=space_headers)
+    assert resp.status_code == 200
+    assert resp.get_json()["is_editable"] is True
+
+
+def test_get_spec_is_editable_false_when_running_run(
+    app, client: FlaskClient, space_headers: dict, seed_user, seed_space
+) -> None:
+    """GET /api/specs/<id> returns is_editable=False when spec is in a running run."""
+    resp = client.post(
+        "/api/specs",
+        json={"title": "Running Run Spec", "content": "Content"},
+        headers=space_headers,
+    )
+    spec_id = resp.get_json()["id"]
+
+    with app.app_context():
+        run = run_repository.create_run(name="Running Run", space_id=str(seed_space.id))
+        run_repository.set_run_specs(run.id, [spec_id])
+        run_repository.update_run(run.id, status="running")
+
+    resp = client.get(f"/api/specs/{spec_id}", headers=space_headers)
+    assert resp.status_code == 200
+    assert resp.get_json()["is_editable"] is False

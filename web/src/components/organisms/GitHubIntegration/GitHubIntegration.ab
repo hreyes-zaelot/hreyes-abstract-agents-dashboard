@@ -41,27 +41,28 @@ GitHub connection status. Uses the Dropdown molecule for repository selection (n
 
 #### 2. Not Connected State
 - Section heading: "GitHub Connection"
-- Description paragraph: `--color-neutral-500` text
-- Gap between heading and paragraph: `--spacing-4`
-- Gap between paragraph and card: `--spacing-6`
-- Connection card: white background, `--color-neutral-200` 1px border, `--radius-lg`, `--spacing-5` padding, horizontal flex
-- Card contents:
-  - GitHub icon: 32px, `--color-neutral-500`
-  - Gap: `--spacing-3`
-  - Text: "Connect to GitHub" in `--color-neutral-700` with `--font-weight-semibold`, caption "Authorize read access to your repository contents" in `--color-neutral-500`
-  - Button atom (variant primary), margin-left auto, label "Connect"
+- Description paragraph: muted secondary text color
+- Tight gap between heading and paragraph — related text group, use compact spacing
+- Generous gap between paragraph and connection card — this is a content-to-interactive boundary, needs notable breathing room to separate descriptive text from the card
+- Connection card: surface background, subtle neutral border, large border radius, generous internal padding with slightly more horizontal padding than vertical for balanced horizontal layout feel
+- Card contents (horizontal flex row):
+  - GitHub icon: 32px, muted icon color
+  - Comfortable gap between icon and text — enough to feel distinct but still grouped
+  - Text: "Connect to GitHub" in strong readable color with semibold weight, caption "Authorize read access to your repository contents" in muted secondary color
+  - Button atom (variant primary), pushed to far right via auto margin, maintaining balanced rhythm even on wide cards
 
 #### 3. Connected State
-- Connection status card (same card styling):
-  - GitHub icon: 32px, `--color-neutral-500`
-  - Text: "Connected as {username}" in `--color-neutral-700` `--font-weight-semibold`, caption in `--color-neutral-500`
-  - Button atom (variant secondary), margin-left auto, label "Disconnect"
-- Below card with `--spacing-6` gap: Repository Selection
+- Connection status card (same card styling as above):
+  - GitHub icon: 32px, muted icon color
+  - Text: "Connected as {username}" in strong readable color with semibold weight, caption in muted secondary color
+  - Button atom (variant secondary), pushed to far right via auto margin
+- Below card: Repository Selection — this is a distinct section boundary (not a sibling element gap), use very generous vertical separation to clearly communicate two separate concerns
   - Use Label atom: "Repository"
+  - Tight gap between label and dropdown — closely related form elements
   - Use Dropdown molecule showing repositories from useRepositories
   - Dropdown placeholder: "Select a repository"
   - Dropdown supports search/filter, keyboard navigation, outside-click-to-close
-  - When repository selected: success indicator text in green below dropdown
+  - When repository selected: success indicator text in green below dropdown, with tight spacing to the dropdown since it's directly related feedback
   - Selected repo stored via useSelectRepository mutation
 
 ### Disconnect Flow

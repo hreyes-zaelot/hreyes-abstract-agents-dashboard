@@ -5,6 +5,6 @@ meta:
 
 exports:
   - source: ./specs.api
-    named: [getSpecs, getSpec, createSpec, getSpecsFolder, getCompletedSpecs]
+    named: [getSpecs, getSpec, createSpec, updateSpec, getSpecsFolder, getCompletedSpecs]
   - source: ./types
-    named: [PipelineStatus, DisplayPipelineStatus, InnerStep, SpecListItem, Spec, FigmaRef, FolderSpec, MergedSpecListItem, CreateSpecRequest]
+    named: [PipelineStatus, DisplayPipelineStatus, InnerStep, SpecListItem, Spec, FigmaRef, FolderSpec, MergedSpecListItem, CreateSpecRequest, UpdateSpecRequest]

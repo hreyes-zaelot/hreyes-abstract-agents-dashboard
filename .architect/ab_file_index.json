@@ -1,5 +1,5 @@
 {
-  "total_files": 330,
+  "total_files": 332,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -939,7 +939,9 @@
         "web/src/components/atoms/Typography/Label.ab",
         "web/src/api/specs/types.ab",
         "web/src/components/organisms/BranchCommitsSection/index.ab",
-        "web/src/components/molecules/MarkdownRenderer/index.ab"
+        "web/src/components/molecules/MarkdownRenderer/index.ab",
+        "web/src/hooks/mutations/useUpdateSpec.ab",
+        "web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab"
       ],
       "action": "update",
       "purpose": "Spec detail slide-in panel showing full spec information with branch commits, light theme",
@@ -958,6 +960,7 @@
       "file_path": "api/src/services/spec_service.ab",
       "dependencies": [
         "api/src/repositories/spec_repository.ab",
+        "api/src/repositories/run_repository.ab",
         "api/src/schemas/spec.ab",
         "api/src/core/errors.ab"
       ],
@@ -979,7 +982,7 @@
         "api/src/schemas/spec.ab"
       ],
       "action": "update",
-      "purpose": "Flask Blueprint for spec endpoints (list, detail, create)",
+      "purpose": "Flask Blueprint for spec endpoints (list, detail, create, update)",
       "implementation_file": "api/src/api/spec_routes.py"
     },
     {
@@ -1016,7 +1019,8 @@
       "file_path": "api/src/repositories/spec_repository.ab",
       "dependencies": [
         "api/src/models/spec.ab",
-        "api/src/core/database.ab"
+        "api/src/core/database.ab",
+        "api/src/core/errors.ab"
       ],
       "action": "update",
       "purpose": "Data access layer for Spec model",
@@ -1031,7 +1035,8 @@
         "api/src/schemas/spec.ab",
         "api/src/core/config.ab",
         "api/src/models/space.ab",
-        "api/src/repositories/space_repository.ab"
+        "api/src/repositories/space_repository.ab",
+        "api/src/repositories/run_repository.ab"
       ],
       "action": "update",
       "purpose": "Integration tests for spec endpoints",
@@ -1251,7 +1256,8 @@
         "web/src/hooks/queries/useSpecs.ab",
         "web/src/hooks/queries/useSpecsFolder.ab",
         "web/src/hooks/queries/useCompletedSpecs.ab",
-        "web/src/api/specs/index.ab"
+        "web/src/api/specs/index.ab",
+        "web/src/store/space.ab"
       ],
       "action": "update",
       "purpose": "Orchestration hook that merges DB specs, folder specs, and completed index into a unified list",
@@ -2942,6 +2948,24 @@
       "action": "update",
       "purpose": "Unit tests for MarkdownRenderer molecule",
       "implementation_file": "web/src/components/molecules/MarkdownRenderer/__tests__/MarkdownRenderer.test.tsx"
+    },
+    {
+      "file_path": "web/src/hooks/mutations/useUpdateSpec.ab",
+      "dependencies": [
+        "web/src/api/specs/index.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query mutation hook for updating a spec",
+      "implementation_file": "web/src/hooks/mutations/useUpdateSpec.ts"
+    },
+    {
+      "file_path": "web/src/hooks/mutations/__tests__/useUpdateSpec.test.ab",
+      "dependencies": [
+        "web/src/hooks/mutations/useUpdateSpec.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for useUpdateSpec mutation hook",
+      "implementation_file": "web/src/hooks/mutations/__tests__/useUpdateSpec.test.ts"
     }
   ]
 }

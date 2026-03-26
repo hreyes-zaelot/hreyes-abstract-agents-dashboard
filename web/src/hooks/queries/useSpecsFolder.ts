@@ -2,9 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import type { FolderSpec } from '@/api/specs';
 import { getSpecsFolder } from '@/api/specs';
 
-export const useSpecsFolder = () =>
+export const useSpecsFolder = (spaceId: string | undefined) =>
   useQuery<FolderSpec[]>({
-    queryKey: ['specs', 'folder'],
+    queryKey: ['specs', 'folder', spaceId],
     queryFn: async () => {
       const res = await getSpecsFolder();
       if (!res.ok || res.data === null) {

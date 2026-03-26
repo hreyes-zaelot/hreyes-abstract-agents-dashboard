@@ -59,9 +59,10 @@ tests:
   - name: layout has two columns with proper styling
     arrange: render SettingsPage
     assert:
-      - left column has fixed width for nav
+      - left column nav has fixed width via Tailwind class w-48 (check className contains "w-48", NOT style.width)
       - right column has flex-grow and generous padding
       - left border separator between columns
+    implementation_note: The nav uses Tailwind class w-48 for fixed width. Never check style.width for Tailwind-based widths — always check className.
 
   - name: has correct data-testid
     arrange: render SettingsPage

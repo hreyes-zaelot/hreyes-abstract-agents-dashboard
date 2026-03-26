@@ -1,6 +1,6 @@
 # File: api/tests/test_specs.ab
 # Purpose: Integration tests for spec endpoints
-# Dependencies: [api/src/api/spec_routes.ab, api/src/services/spec_service.ab, api/src/repositories/spec_repository.ab, api/src/schemas/spec.ab, api/src/core/config.ab, api/src/models/space.ab, api/src/repositories/space_repository.ab]
+# Dependencies: [api/src/api/spec_routes.ab, api/src/services/spec_service.ab, api/src/repositories/spec_repository.ab, api/src/schemas/spec.ab, api/src/core/config.ab, api/src/models/space.ab, api/src/repositories/space_repository.ab, api/src/repositories/run_repository.ab]
 
 ## Overview
 Integration tests for spec API endpoints. Updated to include space scoping via X-Space-Id header.
@@ -81,6 +81,56 @@ Spec creation no longer writes .spec files to disk. depends_on is not accepted d
 ## Test Framework
 Pytest with Flask test client
 
+- Test: PUT /api/specs/<spec_id> updates spec successfully when not in a run
+  - Given: Authenticated client, Space exists, spec created with no run assignment
+  - When: PUT /api/specs/<spec_id> with {"title": "Updated Title", "content": "Updated content"}
+  - Then: Response is 200, body contains updated title and content, other fields unchanged
+
+- Test: PUT /api/specs/<spec_id> updates spec in a draft run
+  - Given: Authenticated client, spec created and assigned to a run with status 'draft'
+  - When: PUT /api/specs/<spec_id> with {"title": "New Title"}
+  - Then: Response is 200, title is updated
+
+- Test: PUT /api/specs/<spec_id> rejects update when spec is in a running run
+  - Given: Authenticated client, spec created and assigned to a run with status 'running'
+  - When: PUT /api/specs/<spec_id> with {"title": "New Title"}
+  - Then: Response is 400, error message indicates spec cannot be edited
+
+- Test: PUT /api/specs/<spec_id> rejects update when spec is in a completed run
+  - Given: Authenticated client, spec created and assigned to a run with status 'completed'
+  - When: PUT /api/specs/<spec_id> with {"title": "New Title"}
+  - Then: Response is 400, error message indicates spec cannot be edited
+
+- Test: PUT /api/specs/<spec_id> partial update only changes specified fields
+  - Given: Authenticated client, spec exists with title="Original" and content="Original content"
+  - When: PUT /api/specs/<spec_id> with {"title": "Updated"} (no content field)
+  - Then: Response is 200, title is "Updated", content remains "Original content"
+
+- Test: PUT /api/specs/<spec_id> with non-existent ID returns 404
+  - Given: Authenticated client
+  - When: PUT /api/specs/<non-existent-id> with {"title": "New Title"}
+  - Then: Response is 404
+
+- Test: PUT /api/specs/<spec_id> without auth returns 401
+  - Given: No authentication token
+  - When: PUT /api/specs/<spec_id> with {"title": "New Title"}
+  - Then: Response is 401
+
+- Test: GET /api/specs/<id> returns is_editable=true when spec has no run
+  - Given: Authenticated client, spec exists with no run assignment
+  - When: GET /api/specs/<spec_id>
+  - Then: Response is 200, body contains is_editable=true
+
+- Test: GET /api/specs/<id> returns is_editable=true when spec is in a draft run
+  - Given: Authenticated client, spec assigned to a draft run
+  - When: GET /api/specs/<spec_id>
+  - Then: Response is 200, body contains is_editable=true
+
+- Test: GET /api/specs/<id> returns is_editable=false when spec is in a non-draft run
+  - Given: Authenticated client, spec assigned to a running run
+  - When: GET /api/specs/<spec_id>
+  - Then: Response is 200, body contains is_editable=false
+
 ## Notes
 - Test fixtures now create a Space and include X-Space-Id header in requests
 - For space scoping tests: create two spaces, add user as member of both, verify isolation
@@ -89,3 +139,5 @@ Pytest with Flask test client
 - depends_on is not accepted in CreateSpecRequest; verify it is ignored if sent
 - branch_name can be optionally set during creation (for "From Branch" specs) or omitted (for "From Scratch" specs)
 - Use SQLAlchemy 2.x API for database assertions
+- For update tests: use run_repository to create runs and assign specs to them for editability testing
+- Run status values: 'draft', 'running', 'completed', 'failed'

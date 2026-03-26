@@ -1,0 +1,26 @@
+# File: web/src/hooks/mutations/useUpdateSpec.ab
+# Purpose: TanStack Query mutation hook for updating a spec
+# Dependencies: [web/src/api/specs/index.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useMutation to update an existing spec.
+On success, invalidates both the specs list query cache and the individual spec
+detail query cache to refresh data across all views.
+
+## Interface
+
+### Hook: useUpdateSpec
+Returns: UseMutationResult for updating a spec
+
+## Dependencies
+- web/src/api/specs/index.ab — updateSpec API function, UpdateSpecRequest type
+
+## Implementation Notes
+- Uses useMutation with mutationFn that accepts { id: string; data: UpdateSpecRequest }
+- mutationFn calls updateSpec(variables.id, variables.data)
+- onSuccess: invalidates both ['specs'] query key (list refresh) and ['spec', variables.id] query key (detail refresh) via useQueryClient
+- Follows the same pattern as useCreateSpec but with the additional detail query invalidation
+
+## Examples
+# const { mutate, isPending } = useUpdateSpec()
+# mutate({ id: "spec-123", data: { title: "Updated Title", content: "New content" } })

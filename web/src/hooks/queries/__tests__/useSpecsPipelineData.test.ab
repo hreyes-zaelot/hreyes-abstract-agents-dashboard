@@ -19,9 +19,19 @@ and correct shape of the returned pipeline data map including token/cost fields.
   - Then: data is a Record with keys 'sp-01' and 'sp-02', sp-01 has total_tokens=6559721 and total_cost_usd=4.69, sp-02 has total_tokens=null and total_cost_usd=null
 
 - Test: Disabled when enabled is false
-  - Given: enabled is false
+  - Given: enabled is false, spaceId is "space-abc"
   - When: The hook is rendered
   - Then: The query does not execute, isLoading is false (or isFetching is false), data is undefined
+
+- Test: Query key includes spaceId
+  - Given: enabled is true, spaceId is "space-abc"
+  - When: The hook is rendered
+  - Then: The query uses key ['github', 'pipeline', 'specs', 'space-abc']
+
+- Test: Query key includes undefined when spaceId is undefined
+  - Given: enabled is true, spaceId is undefined
+  - When: The hook is rendered
+  - Then: The query uses key ['github', 'pipeline', 'specs', undefined]
 
 - Test: Data is keyed by spec_id
   - Given: The API returns entries for spec IDs 'sp-01', 'sp-03', 'sp-07'
@@ -35,3 +45,4 @@ Vitest + React Testing Library
 - Use renderHook from @testing-library/react with a QueryClientProvider wrapper
 - Mock the getSpecsPipelineData API function to control responses
 - Each test provides controlled mock return data including the new total_tokens and total_cost_usd fields
+- All test calls pass spaceId as the second argument to useSpecsPipelineData

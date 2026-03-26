@@ -34,12 +34,21 @@ Fields:
   - created_at: str (ISO 8601 formatted datetime)
   - owner_id: str
 
+### Schema: UpdateSpecRequest
+Fields:
+  - title: str | None, optional (min_length=1, max_length=255 when provided)
+  - content: str | None, optional (min_length=1 when provided)
+  - figma: list[FigmaRef] | None, optional
+  - sort: int | None, optional
+  - branch_name: str | None, optional
+
 ### Schema: SpecDetailResponse (extends SpecListItemResponse)
 Fields (in addition to SpecListItemResponse):
   - content: str
   - figma: list[FigmaRef] | None
   - sort: int | None
   - depends_on: str | None
+  - is_editable: bool, default False
 
 ### Schema: FolderSpecResponse
 Fields:
@@ -57,6 +66,8 @@ None — pure data schemas.
 - depends_on remains in SpecDetailResponse for display purposes (existing specs may have it)
 - space_id comes from X-Space-Id header, not request body
 - branch_name is optional (str | None, default None) to support "From Scratch" specs
+- UpdateSpecRequest: all fields optional for partial update support; validation constraints apply only when field is provided (not None)
+- is_editable on SpecDetailResponse: computed server-side based on run assignment status; tells the frontend whether the Edit button should be shown
 
 ## Examples
 # SpecListItemResponse(id="...", title="Auth", space_id="770e...", pipeline_status=None, ...)

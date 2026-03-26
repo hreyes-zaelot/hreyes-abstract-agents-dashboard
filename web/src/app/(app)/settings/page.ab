@@ -52,17 +52,20 @@ Client component under the (app) route group.
 
 #### Right Column (Content Area)
 - flex-grow to fill remaining width
-- Generous internal padding on all sides for visual quality
+- Spacious internal padding on all sides — generous enough for settings forms to breathe without feeling cramped; use notably more padding than a typical card or panel to convey premium, open feel
 - Left border separator in subtle neutral tone
 - Renders the active section content based on activeSection state
 
 ### Section Rendering (when activeSection is 'space')
 - Section heading "Space Settings" using H2-level text, strong weight, readable heading color
-- Deliberate bottom spacing below section heading to separate it from the first form
+- Moderate bottom spacing below section heading — enough to establish clear hierarchy between the heading and the first form, but not so much that they feel disconnected
 - If activeSpace is null, render a loading indicator or an informational empty state (e.g., "No space selected") instead of passing null to SpaceSettingsForm — this prevents crashes when the space store has not yet loaded
 - When activeSpace is available, render SpaceSettingsForm organism, passing space={activeSpace}
-- Below SpaceSettingsForm: GitHubIntegration organism with larger vertical gap between the two organisms to create clear section separation
-- The vertical rhythm within the content area should feel varied: tighter spacing within each form section, larger spacing between distinct sections (SpaceSettingsForm vs GitHubIntegration)
+- Below SpaceSettingsForm: GitHubIntegration organism with very generous vertical gap — this is the largest spacing on the page, clearly communicating that these are two distinct feature sections rather than parts of the same form. The gap should be significantly larger than any intra-section spacing.
+- **Vertical rhythm principle**: the content area uses three tiers of spacing:
+  1. **Tight** — within each organism's form fields and related element groups
+  2. **Moderate** — between the section heading and the first organism
+  3. **Very generous** — between the two distinct organisms (SpaceSettingsForm and GitHubIntegration), creating an unmistakable visual section boundary
 
 ### Visual Quality
 - All text uses readable contrast: headings in strong neutral color, secondary/helper text in muted neutral color

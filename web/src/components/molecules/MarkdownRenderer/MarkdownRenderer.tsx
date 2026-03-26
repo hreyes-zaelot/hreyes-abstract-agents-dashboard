@@ -1,6 +1,8 @@
 'use client';
 
 import ReactMarkdown from 'react-markdown';
+import rehypeRaw from 'rehype-raw';
+import remarkGfm from 'remark-gfm';
 
 export interface MarkdownRendererProps {
   content: string;
@@ -15,6 +17,8 @@ export const MarkdownRenderer = ({
     <div data-testid="markdown-renderer" className={className}>
       {content?.trim() ? (
         <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          rehypePlugins={[rehypeRaw]}
           components={{
             h1: ({ children }) => (
               <h1
@@ -60,6 +64,51 @@ export const MarkdownRenderer = ({
               >
                 {children}
               </h3>
+            ),
+            h4: ({ children }) => (
+              <h4
+                style={{
+                  fontSize: '1rem',
+                  fontWeight: '600',
+                  lineHeight: '1.25',
+                  marginTop: '0.875rem',
+                  marginBottom: '0.25rem',
+                  color: 'var(--color-neutral-800)',
+                  fontFamily: 'var(--font-sans)',
+                }}
+              >
+                {children}
+              </h4>
+            ),
+            h5: ({ children }) => (
+              <h5
+                style={{
+                  fontSize: '0.875rem',
+                  fontWeight: '600',
+                  lineHeight: '1.25',
+                  marginTop: '0.75rem',
+                  marginBottom: '0.25rem',
+                  color: 'var(--color-neutral-800)',
+                  fontFamily: 'var(--font-sans)',
+                }}
+              >
+                {children}
+              </h5>
+            ),
+            h6: ({ children }) => (
+              <h6
+                style={{
+                  fontSize: '0.75rem',
+                  fontWeight: '600',
+                  lineHeight: '1.25',
+                  marginTop: '0.75rem',
+                  marginBottom: '0.25rem',
+                  color: 'var(--color-neutral-800)',
+                  fontFamily: 'var(--font-sans)',
+                }}
+              >
+                {children}
+              </h6>
             ),
             p: ({ children }) => (
               <p
@@ -192,6 +241,68 @@ export const MarkdownRenderer = ({
             ),
             em: ({ children }) => (
               <em style={{ fontStyle: 'italic' }}>{children}</em>
+            ),
+            del: ({ children }) => (
+              <del style={{ textDecoration: 'line-through', opacity: 0.6 }}>
+                {children}
+              </del>
+            ),
+            img: ({ src, alt }) => (
+              // biome-ignore lint/performance/noImgElement: markdown content rendering
+              <img
+                src={src}
+                alt={alt ?? ''}
+                style={{ maxWidth: '100%', height: 'auto' }}
+              />
+            ),
+            table: ({ children }) => (
+              <table
+                style={{
+                  width: '100%',
+                  borderCollapse: 'collapse',
+                  marginBottom: '0.75rem',
+                  fontSize: '0.875rem',
+                }}
+              >
+                {children}
+              </table>
+            ),
+            thead: ({ children }) => (
+              <thead style={{ backgroundColor: 'var(--color-neutral-50)' }}>
+                {children}
+              </thead>
+            ),
+            tbody: ({ children }) => <tbody>{children}</tbody>,
+            tr: ({ children }) => (
+              <tr
+                style={{
+                  borderBottom: '1px solid var(--color-neutral-200)',
+                }}
+              >
+                {children}
+              </tr>
+            ),
+            th: ({ children }) => (
+              <th
+                style={{
+                  padding: '8px 12px',
+                  fontWeight: '600',
+                  textAlign: 'left',
+                  borderBottom: '2px solid var(--color-neutral-200)',
+                }}
+              >
+                {children}
+              </th>
+            ),
+            td: ({ children }) => (
+              <td
+                style={{
+                  padding: '8px 12px',
+                  textAlign: 'left',
+                }}
+              >
+                {children}
+              </td>
             ),
           }}
         >

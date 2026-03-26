@@ -1,6 +1,6 @@
 # File: api/src/services/spec_service.ab
 # Purpose: Business logic for spec operations including DB record creation
-# Dependencies: [api/src/repositories/spec_repository.ab, api/src/schemas/spec.ab, api/src/core/errors.ab]
+# Dependencies: [api/src/repositories/spec_repository.ab, api/src/repositories/run_repository.ab, api/src/schemas/spec.ab, api/src/core/errors.ab]
 
 ## Overview
 Contains business logic for spec CRUD operations. Delegates data access to the
@@ -24,10 +24,21 @@ file is written to disk (file writing happens at Run execution time).
   - Emits audit log at info level
   - Returns SpecDetailResponse with space_id included
 
+### Function: update_spec(spec_id: str, owner_id: str, data: UpdateSpecRequest, space_id: str | None = None) -> SpecDetailResponse
+  - Fetches spec by ID via spec_repository.find_by_id; raises ResourceNotFoundError if not found
+  - Checks editability: calls run_repository.find_spec_run_assignment(spec_id)
+    - If no run assignment → editable
+    - If assigned to a run → access the run's status via the RunSpec relationship; if status is 'draft' → editable; otherwise raises BadRequestError('Spec cannot be edited while assigned to a non-draft run')
+  - Builds kwargs dict from non-None fields in data
+  - Calls spec_repository.update_spec(spec_id, **kwargs)
+  - Emits audit log at info level
+  - Returns SpecDetailResponse with is_editable computed
+
 ### Function: get_spec(spec_id: str, owner_id: str) -> SpecDetailResponse
   - Fetches spec by ID via the repository
   - Raises ResourceNotFoundError if not found
-  - Returns full detail response
+  - Computes is_editable: checks run assignment via run_repository.find_spec_run_assignment(spec_id); if no assignment → True, if assigned and run status is 'draft' → True, else False
+  - Returns full detail response with is_editable included
 
 ### Function: list_specs(owner_id: str, cursor: str | None, limit: int, space_id: str | None = None) -> list[SpecListItemResponse]
   - Delegates to repository list_by_owner with space_id parameter
@@ -42,9 +53,10 @@ file is written to disk (file writing happens at Run execution time).
   - Pure file-reading operation
 
 ## Dependencies
-- api/src/repositories/spec_repository.ab — create_spec, find_by_id, list_by_owner
-- api/src/schemas/spec.ab — CreateSpecRequest, SpecDetailResponse, SpecListItemResponse, FolderSpecResponse
-- api/src/core/errors.ab — ResourceNotFoundError
+- api/src/repositories/spec_repository.ab — create_spec, find_by_id, list_by_owner, update_spec
+- api/src/repositories/run_repository.ab — find_spec_run_assignment for editability check
+- api/src/schemas/spec.ab — CreateSpecRequest, UpdateSpecRequest, SpecDetailResponse, SpecListItemResponse, FolderSpecResponse
+- api/src/core/errors.ab — ResourceNotFoundError, BadRequestError
 - api/src/core/config.ab — load_config to get specs_folder_dir, completed_specs_path
 
 ## Implementation Notes
@@ -56,6 +68,9 @@ file is written to disk (file writing happens at Run execution time).
 - list_specs now passes space_id to the repository for filtering
 - Pipeline-derived fields hardcoded to None/0/0.0 for now
 - Audit logging at service layer per Flask conventions
+- update_spec checks editability before applying changes — the check uses run_repository.find_spec_run_assignment to get the RunSpec, then accesses run_spec.run.status to determine if the run is in draft
+- is_editable is computed in get_spec (and update_spec response) using the same logic: no run assignment → True, draft run → True, else False
+- _compute_is_editable helper function encapsulates the editability check logic, shared by get_spec and update_spec
 
 ## Examples
 # result = create_spec(owner_id="550e...", data=CreateSpecRequest(title="Auth", content="..."), space_id="770e...")

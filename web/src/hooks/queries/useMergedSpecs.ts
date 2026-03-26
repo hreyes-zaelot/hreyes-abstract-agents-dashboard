@@ -1,13 +1,17 @@
 import { useMemo } from 'react';
 import type { MergedSpecListItem } from '@/api/specs';
+import { useSpaceStore } from '@/store/space';
 import { useCompletedSpecs } from './useCompletedSpecs';
 import { useSpecs } from './useSpecs';
 import { useSpecsFolder } from './useSpecsFolder';
 
 export const useMergedSpecs = () => {
-  const specsQuery = useSpecs();
-  const specsFolderQuery = useSpecsFolder();
-  const completedSpecsQuery = useCompletedSpecs();
+  const { activeSpace } = useSpaceStore();
+  const spaceId = activeSpace?.id;
+
+  const specsQuery = useSpecs(spaceId);
+  const specsFolderQuery = useSpecsFolder(spaceId);
+  const completedSpecsQuery = useCompletedSpecs(spaceId);
 
   const { dbSpecPages, folderOnlySpecs } = useMemo(() => {
     const completedSet = new Set<string>(

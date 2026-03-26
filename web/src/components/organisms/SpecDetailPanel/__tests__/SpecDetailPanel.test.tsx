@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Spec } from '@/api/specs';
 import { SpecDetailPanel } from '../SpecDetailPanel';
@@ -7,9 +8,30 @@ vi.mock('@/hooks/queries/useSpec', () => ({
   useSpec: vi.fn(),
 }));
 
+vi.mock('@/hooks/mutations/useUpdateSpec', () => ({
+  useUpdateSpec: vi.fn(),
+}));
+
 vi.mock('@/components/molecules/MarkdownRenderer', () => ({
   MarkdownRenderer: ({ content }: { content: string }) => (
     <div data-testid="markdown-renderer" data-content={content} />
+  ),
+}));
+
+vi.mock('@/components/molecules/MarkdownEditor', () => ({
+  MarkdownEditor: ({
+    value,
+    onChange,
+  }: {
+    value: string;
+    onChange: (v: string) => void;
+  }) => (
+    <textarea
+      data-testid="mock-markdown-editor"
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      readOnly={false}
+    />
   ),
 }));
 
@@ -29,7 +51,15 @@ vi.mock('@/components/organisms/BranchCommitsSection', () => ({
   ),
 }));
 
+import { useUpdateSpec } from '@/hooks/mutations/useUpdateSpec';
 import { useSpec } from '@/hooks/queries/useSpec';
+
+const mockMutate = vi.fn();
+
+const defaultUseUpdateSpec = {
+  mutate: mockMutate,
+  isPending: false,
+};
 
 const mockSpec: Spec = {
   id: 'spec-123',
@@ -47,18 +77,29 @@ const mockSpec: Spec = {
   depends_on: null,
   space_id: null,
   run_id: null,
+  is_editable: false,
+};
+
+const setupMocks = (
+  specOverrides: Partial<Spec> = {},
+  updateOverrides = {}
+) => {
+  vi.mocked(useSpec).mockReturnValue({
+    data: { ...mockSpec, ...specOverrides },
+    isLoading: false,
+  } as unknown as ReturnType<typeof useSpec>);
+  vi.mocked(useUpdateSpec).mockReturnValue({
+    ...defaultUseUpdateSpec,
+    ...updateOverrides,
+  } as unknown as ReturnType<typeof useUpdateSpec>);
 };
 
 describe('SpecDetailPanel', () => {
   it('renders Spec Detail section with title, content, branch, depends_on, and figma', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: {
-        ...mockSpec,
-        depends_on: 'sp-100',
-        figma: [{ name: 'Design', url: 'https://figma.com/abc' }],
-      },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
+    setupMocks({
+      depends_on: 'sp-100',
+      figma: [{ name: 'Design', url: 'https://figma.com/abc' }],
+    });
 
     render(
       <SpecDetailPanel
@@ -79,10 +120,7 @@ describe('SpecDetailPanel', () => {
   });
 
   it('spec content is rendered via MarkdownRenderer not Body', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: { ...mockSpec, content: '# Hello\n\nSome **bold** text' },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
+    setupMocks({ content: '# Hello\n\nSome **bold** text' });
 
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
 
@@ -95,10 +133,7 @@ describe('SpecDetailPanel', () => {
   });
 
   it('branch renders as clickable link when non-null', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: { ...mockSpec, branch_name: 'feature/sp-123' },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
+    setupMocks({ branch_name: 'feature/sp-123' });
 
     render(
       <SpecDetailPanel
@@ -116,22 +151,15 @@ describe('SpecDetailPanel', () => {
   });
 
   it('branch renders em-dash when null', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: { ...mockSpec, branch_name: null },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
+    setupMocks({ branch_name: null });
 
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
 
-    // Em-dash character
     expect(screen.getByText('—')).toBeInTheDocument();
   });
 
   it('renders BranchCommitsSection when branch_name exists', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: { ...mockSpec, branch_name: 'feature/sp-123' },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
+    setupMocks({ branch_name: 'feature/sp-123' });
 
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
 
@@ -141,10 +169,7 @@ describe('SpecDetailPanel', () => {
   });
 
   it('renders empty state when branch_name is null', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: { ...mockSpec, branch_name: null },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
+    setupMocks({ branch_name: null });
 
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
 
@@ -157,10 +182,7 @@ describe('SpecDetailPanel', () => {
   });
 
   it('does not render depends_on row when null', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: { ...mockSpec, depends_on: null },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
+    setupMocks({ depends_on: null });
 
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
 
@@ -168,13 +190,7 @@ describe('SpecDetailPanel', () => {
   });
 
   it('passes parentBranch=main to BranchCommitsSection when branch has no _from_ suffix', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: {
-        ...mockSpec,
-        branch_name: 'spec/sp-15-auth-flow_sp-15-auth-flow',
-      },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
+    setupMocks({ branch_name: 'spec/sp-15-auth-flow_sp-15-auth-flow' });
 
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
 
@@ -183,15 +199,11 @@ describe('SpecDetailPanel', () => {
   });
 
   it('renders Figma references as external links', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: {
-        ...mockSpec,
-        figma: [
-          { name: 'Design overview', url: 'https://figma.com/design/abc123' },
-        ],
-      },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
+    setupMocks({
+      figma: [
+        { name: 'Design overview', url: 'https://figma.com/design/abc123' },
+      ],
+    });
 
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
 
@@ -209,6 +221,9 @@ describe('SpecDetailPanel', () => {
       data: undefined,
       isLoading: true,
     } as unknown as ReturnType<typeof useSpec>);
+    vi.mocked(useUpdateSpec).mockReturnValue(
+      defaultUseUpdateSpec as unknown as ReturnType<typeof useUpdateSpec>
+    );
 
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
 
@@ -216,10 +231,7 @@ describe('SpecDetailPanel', () => {
   });
 
   it('handles spec with null branch_name without crashing', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: { ...mockSpec, branch_name: null },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
+    setupMocks({ branch_name: null });
 
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
 
@@ -230,10 +242,7 @@ describe('SpecDetailPanel', () => {
   });
 
   it('handles spec with null pipeline_status using fallback', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: { ...mockSpec, pipeline_status: null },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
+    setupMocks({ pipeline_status: null });
 
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
 
@@ -241,15 +250,10 @@ describe('SpecDetailPanel', () => {
   });
 
   it('derives parent branch from _from_ suffix in branch_name', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: {
-        ...mockSpec,
-        branch_name:
-          'spec/sp-02-dashboard_sp-02-dashboard_from_sp-01-auth-flow',
-        depends_on: 'sp-01',
-      },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
+    setupMocks({
+      branch_name: 'spec/sp-02-dashboard_sp-02-dashboard_from_sp-01-auth-flow',
+      depends_on: 'sp-01',
+    });
 
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
 
@@ -258,15 +262,123 @@ describe('SpecDetailPanel', () => {
   });
 
   it('does not pass parentBranch when branch_name is null', () => {
-    vi.mocked(useSpec).mockReturnValue({
-      data: { ...mockSpec, branch_name: null },
-      isLoading: false,
-    } as unknown as ReturnType<typeof useSpec>);
+    setupMocks({ branch_name: null });
 
     render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
 
     expect(
       screen.queryByTestId('branch-commits-section')
     ).not.toBeInTheDocument();
+  });
+
+  // Edit mode tests
+
+  it('Edit button renders when is_editable is true', () => {
+    setupMocks({ is_editable: true });
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    expect(screen.getByTestId('spec-edit-button')).toBeInTheDocument();
+  });
+
+  it('Edit button does not render when is_editable is false', () => {
+    setupMocks({ is_editable: false });
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    expect(screen.queryByTestId('spec-edit-button')).not.toBeInTheDocument();
+  });
+
+  it('clicking Edit enters edit mode with editable fields', async () => {
+    const user = userEvent.setup();
+    setupMocks({
+      is_editable: true,
+      title: 'My Spec',
+      content: 'Some content',
+    });
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    await user.click(screen.getByTestId('spec-edit-button'));
+
+    expect(screen.getByTestId('spec-edit-title-input')).toHaveValue('My Spec');
+    expect(screen.getByTestId('spec-edit-content')).toBeInTheDocument();
+    expect(screen.getByTestId('spec-save-button')).toBeInTheDocument();
+    expect(screen.getByTestId('spec-cancel-button')).toBeInTheDocument();
+    expect(screen.queryByTestId('spec-edit-button')).not.toBeInTheDocument();
+  });
+
+  it('Cancel exits edit mode without saving', async () => {
+    const user = userEvent.setup();
+    setupMocks({ is_editable: true });
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    await user.click(screen.getByTestId('spec-edit-button'));
+    await user.click(screen.getByTestId('spec-cancel-button'));
+
+    expect(
+      screen.queryByTestId('spec-edit-title-input')
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('spec-edit-button')).toBeInTheDocument();
+    expect(mockMutate).not.toHaveBeenCalled();
+  });
+
+  it('Save calls useUpdateSpec mutation with only changed fields', async () => {
+    const user = userEvent.setup();
+    setupMocks({
+      is_editable: true,
+      title: 'Original',
+      content: 'Original content',
+    });
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    await user.click(screen.getByTestId('spec-edit-button'));
+
+    const titleInput = screen.getByTestId('spec-edit-title-input');
+    await user.clear(titleInput);
+    await user.type(titleInput, 'Updated');
+
+    await user.click(screen.getByTestId('spec-save-button'));
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'spec-123',
+        data: expect.objectContaining({ title: 'Updated' }),
+      }),
+      expect.any(Object)
+    );
+  });
+
+  it('Save button is disabled while mutation is pending', async () => {
+    const user = userEvent.setup();
+    setupMocks({ is_editable: true }, { isPending: true });
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    // Manually set editing state by clicking Edit — but isPending from the start
+    // We need to get into edit mode first, so we need isPending=false initially
+    // Instead, let's render with isPending initially false to enter edit mode
+    vi.mocked(useUpdateSpec).mockReturnValue({
+      mutate: mockMutate,
+      isPending: false,
+    } as unknown as ReturnType<typeof useUpdateSpec>);
+
+    const { rerender } = render(
+      <SpecDetailPanel specId="spec-123" onClose={vi.fn()} />
+    );
+
+    await user.click(screen.getByTestId('spec-edit-button'));
+
+    // Now simulate isPending=true
+    vi.mocked(useUpdateSpec).mockReturnValue({
+      mutate: mockMutate,
+      isPending: true,
+    } as unknown as ReturnType<typeof useUpdateSpec>);
+
+    rerender(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    expect(screen.getByTestId('spec-save-button')).toBeDisabled();
   });
 });

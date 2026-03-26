@@ -10,7 +10,9 @@ describe('MarkdownRenderer', () => {
 
   it('renders heading elements from markdown heading syntax', () => {
     render(
-      <MarkdownRenderer content="# Main Heading\n## Sub Heading\n### Third Heading" />
+      <MarkdownRenderer
+        content={'# Main Heading\n## Sub Heading\n### Third Heading'}
+      />
     );
     expect(
       screen.getByRole('heading', { name: 'Main Heading', level: 1 })
@@ -47,13 +49,15 @@ describe('MarkdownRenderer', () => {
   });
 
   it('renders unordered lists from markdown list syntax', () => {
-    render(<MarkdownRenderer content="- Item one\n- Item two\n- Item three" />);
+    render(
+      <MarkdownRenderer content={'- Item one\n- Item two\n- Item three'} />
+    );
     expect(screen.getByRole('list')).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 
   it('renders ordered lists from numbered markdown syntax', () => {
-    render(<MarkdownRenderer content="1. First\n2. Second\n3. Third" />);
+    render(<MarkdownRenderer content={'1. First\n2. Second\n3. Third'} />);
     const container = screen.getByTestId('markdown-renderer');
     const ol = container.querySelector('ol');
     expect(ol).not.toBeNull();
@@ -105,5 +109,67 @@ describe('MarkdownRenderer', () => {
   it('applies optional className to the container', () => {
     render(<MarkdownRenderer content="text" className="custom-class" />);
     expect(screen.getByTestId('markdown-renderer')).toHaveClass('custom-class');
+  });
+
+  it('renders nested lists properly', () => {
+    render(
+      <MarkdownRenderer
+        content={'- Parent\n  - Child\n  - Child 2\n- Parent 2'}
+      />
+    );
+    const container = screen.getByTestId('markdown-renderer');
+    const outerUl = container.querySelector('ul');
+    expect(outerUl).not.toBeNull();
+    const nestedUl = outerUl?.querySelector('ul');
+    expect(nestedUl).not.toBeNull();
+  });
+
+  it('renders blockquote containing multiple paragraphs', () => {
+    render(
+      <MarkdownRenderer content={'> First paragraph\n>\n> Second paragraph'} />
+    );
+    const container = screen.getByTestId('markdown-renderer');
+    const blockquote = container.querySelector('blockquote');
+    expect(blockquote).not.toBeNull();
+    const paragraphs = blockquote?.querySelectorAll('p');
+    expect(paragraphs?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('renders mixed content in a single pass', () => {
+    render(
+      <MarkdownRenderer
+        content={
+          '# Title\n\nA paragraph.\n\n- Item 1\n- Item 2\n\n> A quote\n\n```\ncode block\n```'
+        }
+      />
+    );
+    const container = screen.getByTestId('markdown-renderer');
+    expect(
+      screen.getByRole('heading', { name: 'Title', level: 1 })
+    ).toBeInTheDocument();
+    expect(screen.getByText('A paragraph.')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(container.querySelector('blockquote')).not.toBeNull();
+    expect(container.querySelector('pre')).not.toBeNull();
+    expect(container.querySelector('code')).not.toBeNull();
+  });
+
+  it('renders raw HTML content via rehype-raw for backward compatibility', () => {
+    render(
+      <MarkdownRenderer content="<strong>Bold HTML</strong> and <em>italic HTML</em>" />
+    );
+    const container = screen.getByTestId('markdown-renderer');
+    const strong = container.querySelector('strong');
+    const em = container.querySelector('em');
+    expect(strong?.textContent).toContain('Bold HTML');
+    expect(em?.textContent).toContain('italic HTML');
+  });
+
+  it('renders GFM strikethrough syntax', () => {
+    render(<MarkdownRenderer content="This is ~~deleted~~ text" />);
+    const container = screen.getByTestId('markdown-renderer');
+    const del = container.querySelector('del');
+    expect(del).not.toBeNull();
+    expect(del?.textContent).toContain('deleted');
   });
 });

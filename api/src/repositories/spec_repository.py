@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import cast
 
 from src.core.database import db
+from src.core.errors import ResourceNotFoundError
 from src.models.spec import Spec
 
 
@@ -31,6 +32,19 @@ def create_spec(
         space_id=space_id,
     )
     db.session.add(spec)
+    db.session.commit()
+    return spec
+
+
+def update_spec(spec_id: str, **kwargs: object) -> Spec:
+    """Update fields on a spec and return the updated instance."""
+    spec = find_by_id(spec_id)
+    if spec is None:
+        raise ResourceNotFoundError(f"Spec {spec_id} not found")
+
+    for key, value in kwargs.items():
+        setattr(spec, key, value)
+
     db.session.commit()
     return spec
 

@@ -34,6 +34,14 @@ functions:
     returns: Promise<ApiResponse<FolderSpec[]>>
     implementation: GET request to "/specs/folder". Returns parsed array of FolderSpec. No parameters needed.
 
+  updateSpec:
+    description: Update an existing spec by ID.
+    params:
+      id: string
+      body: UpdateSpecRequest
+    returns: Promise<ApiResponse<Spec>>
+    implementation: PUT request to "/specs/{id}" with JSON body. Returns parsed Spec with 200 status.
+
   getCompletedSpecs:
     description: Fetch list of completed spec IDs from the index file.
     params: (none)
@@ -41,6 +49,6 @@ functions:
     implementation: GET request to "/specs/completed". Returns parsed array of strings. No parameters needed.
 
 notes:
-  - Uses project-level fetch wrapper (get, post from ../fetch).
+  - Uses project-level fetch wrapper (get, post, put from ../fetch).
   - All request/response payloads use snake_case field names matching the API wire format.
   - The fetch wrapper handles Authorization header attachment and error normalization.

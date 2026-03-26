@@ -27,9 +27,12 @@ describe('useSpecsPipelineData', () => {
       () => new Promise(() => {})
     );
 
-    const { result } = renderHook(() => useSpecsPipelineData(true), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHook(
+      () => useSpecsPipelineData(true, 'space-abc'),
+      {
+        wrapper: createWrapper(),
+      }
+    );
 
     expect(result.current.isLoading).toBe(true);
     expect(result.current.data).toBeUndefined();
@@ -60,9 +63,12 @@ describe('useSpecsPipelineData', () => {
       data: mockData,
     });
 
-    const { result } = renderHook(() => useSpecsPipelineData(true), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHook(
+      () => useSpecsPipelineData(true, 'space-abc'),
+      {
+        wrapper: createWrapper(),
+      }
+    );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.data?.['sp-01']).toBeDefined();
@@ -75,9 +81,12 @@ describe('useSpecsPipelineData', () => {
   });
 
   it('disabled when enabled is false', async () => {
-    const { result } = renderHook(() => useSpecsPipelineData(false), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHook(
+      () => useSpecsPipelineData(false, 'space-abc'),
+      {
+        wrapper: createWrapper(),
+      }
+    );
 
     expect(result.current.isLoading).toBe(false);
     expect(result.current.isFetching).toBe(false);
@@ -116,9 +125,12 @@ describe('useSpecsPipelineData', () => {
       data: mockData,
     });
 
-    const { result } = renderHook(() => useSpecsPipelineData(true), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHook(
+      () => useSpecsPipelineData(true, 'space-abc'),
+      {
+        wrapper: createWrapper(),
+      }
+    );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     const keys = Object.keys(result.current.data ?? {});
@@ -126,5 +138,51 @@ describe('useSpecsPipelineData', () => {
     expect(keys).toContain('sp-03');
     expect(keys).toContain('sp-07');
     expect(keys).toHaveLength(3);
+  });
+
+  it('query key includes spaceId', () => {
+    vi.mocked(getSpecsPipelineData).mockImplementation(
+      () => new Promise(() => {})
+    );
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    renderHook(() => useSpecsPipelineData(true, 'space-abc'), { wrapper });
+
+    const cache = queryClient.getQueryCache().findAll();
+    const query = cache.find(
+      q =>
+        JSON.stringify(q.queryKey) ===
+        JSON.stringify(['github', 'pipeline', 'specs', 'space-abc'])
+    );
+    expect(query).toBeDefined();
+  });
+
+  it('query key includes undefined when spaceId is undefined', () => {
+    vi.mocked(getSpecsPipelineData).mockImplementation(
+      () => new Promise(() => {})
+    );
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    renderHook(() => useSpecsPipelineData(true, undefined), { wrapper });
+
+    const cache = queryClient.getQueryCache().findAll();
+    const query = cache.find(
+      q =>
+        JSON.stringify(q.queryKey) ===
+        JSON.stringify(['github', 'pipeline', 'specs', undefined])
+    );
+    expect(query).toBeDefined();
   });
 });

@@ -3,20 +3,46 @@
 # Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab]
 
 ## Overview
-Unit tests for the SidePanel molecule component. Updated for light theme styling,
-refined slide-in animation, smooth backdrop transitions, and proper internal structure.
+Unit tests for the SidePanel molecule component. Tests the always-in-DOM rendering strategy
+with CSS transition-based slide animation, light theme styling, backdrop transitions,
+pointer-event toggling, and accessibility attributes.
 
 ## Test Cases
 
-- Test: Renders nothing when isOpen is false
+- Test: Panel is in DOM but translated off-screen when closed
   - Given: SidePanel is rendered with isOpen={false}
   - When: The DOM is inspected
-  - Then: No panel element is present (data-testid="side-panel" not found)
+  - Then: The element with data-testid="side-panel" exists in the DOM, and the panel inner div has the translate-x-full class (off-screen to the right)
+
+- Test: Container has pointer-events-none when closed
+  - Given: SidePanel is rendered with isOpen={false}
+  - When: The outermost container is inspected
+  - Then: It has pointer-events-none class so it does not block interaction with underlying content
+
+- Test: Container has aria-hidden true when closed
+  - Given: SidePanel is rendered with isOpen={false}
+  - When: The outermost container is inspected
+  - Then: It has aria-hidden="true"
+
+- Test: Backdrop has zero opacity when closed
+  - Given: SidePanel is rendered with isOpen={false}
+  - When: The backdrop element is inspected
+  - Then: The backdrop has opacity-0 class
 
 - Test: Renders panel content when isOpen is true
   - Given: SidePanel is rendered with isOpen={true} and children text "Panel Content"
   - When: The DOM is inspected
-  - Then: The text "Panel Content" is visible
+  - Then: The text "Panel Content" is visible and the panel inner div has translate-x-0 class (visible position)
+
+- Test: Container has pointer-events-auto when open
+  - Given: SidePanel is rendered with isOpen={true}
+  - When: The outermost container is inspected
+  - Then: It has pointer-events-auto class so interaction is enabled
+
+- Test: Container has aria-hidden false when open
+  - Given: SidePanel is rendered with isOpen={true}
+  - When: The outermost container is inspected
+  - Then: It has aria-hidden="false"
 
 - Test: Calls onClose when close button is clicked
   - Given: SidePanel is rendered with isOpen={true} and an onClose mock
@@ -53,15 +79,15 @@ refined slide-in animation, smooth backdrop transitions, and proper internal str
   - When: The header area is inspected
   - Then: It has a bottom border for visual separation
 
-- Test: Panel has slide-in transform transition
-  - Given: SidePanel is rendered with isOpen={true}
-  - When: The panel element's styles are inspected
-  - Then: A transform transition is applied with exponential deceleration easing
+- Test: Panel has transform transition classes in both open and closed states
+  - Given: SidePanel is rendered with isOpen={false}, then re-rendered with isOpen={true}
+  - When: The panel element's classes are inspected in both states
+  - Then: Transition-transform classes are present in both states, enabling smooth CSS transitions between open and closed
 
-- Test: Backdrop has opacity transition
-  - Given: SidePanel is rendered with isOpen={true}
-  - When: The backdrop element's styles are inspected
-  - Then: An opacity transition is applied for smooth fade-in
+- Test: Backdrop has opacity transition classes in both open and closed states
+  - Given: SidePanel is rendered with isOpen={false}, then re-rendered with isOpen={true}
+  - When: The backdrop element's classes are inspected in both states
+  - Then: Transition-opacity classes are present in both states, with opacity-0 when closed and visible opacity when open
 
 ## Test Framework
 Vitest + React Testing Library
@@ -70,3 +96,4 @@ Vitest + React Testing Library
 - Use userEvent for click interactions
 - Mock Button atom if needed to simplify tests
 - Query by role and aria-label for the close button
+- The panel is always in the DOM — tests should never assert that the panel element is null

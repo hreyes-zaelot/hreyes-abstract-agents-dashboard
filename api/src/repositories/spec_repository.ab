@@ -1,6 +1,6 @@
 # File: api/src/repositories/spec_repository.ab
 # Purpose: Data access layer for Spec model
-# Dependencies: [api/src/models/spec.ab, api/src/core/database.ab]
+# Dependencies: [api/src/models/spec.ab, api/src/core/database.ab, api/src/core/errors.ab]
 
 ## Overview
 Provides data access functions for the Spec model. All queries automatically filter
@@ -20,6 +20,12 @@ queries the specs table — services must go through this repository.
   - Filters: deleted_at IS NULL
   - Returns the Spec instance if found, None otherwise
 
+### Function: update_spec(spec_id: str, **kwargs) -> Spec
+  - Fetches the spec by ID with deleted_at IS NULL filter
+  - Updates the provided keyword arguments on the model attributes
+  - Commits and returns the updated Spec instance
+  - Raises ResourceNotFoundError if not found
+
 ### Function: list_by_owner(owner_id: str, cursor: str | None = None, limit: int = 20, space_id: str | None = None) -> list[Spec]
   - Returns specs owned by the given user, ordered by created_at DESC
   - Filters: deleted_at IS NULL, owner_id matches
@@ -31,11 +37,13 @@ queries the specs table — services must go through this repository.
 ## Dependencies
 - api/src/models/spec.ab — the Spec ORM model
 - api/src/core/database.ab — the db session for queries and commits
+- api/src/core/errors.ab — ResourceNotFoundError for update_spec
 
 ## Implementation Notes
 - Every query must include a filter for deleted_at IS NULL
 - Session commit happens inside create_spec
 - branch_name and space_id are passed directly to the Spec constructor
+- update_spec follows the same pattern as run_repository.update_run: fetch by ID, apply kwargs, commit, return
 - list_by_owner uses cursor-based pagination (keyset pagination)
 - When space_id is None, no space filtering is applied (backward compatible)
 

@@ -80,7 +80,39 @@ Unit tests for the MarkdownEditor molecule component, including toolbar and edit
 ## Test Framework
 Vitest + React Testing Library
 
+- Test: Bullet list toolbar button produces markdown list syntax in onChange
+  - Given: MarkdownEditor is mounted with onChange mock
+  - When: The Bullet list toolbar button is clicked and text "item one" is typed, then Enter is pressed and "item two" is typed
+  - Then: onChange is called with markdown content containing `- ` list item syntax (e.g., `- item one\n- item two`)
+
+- Test: Blockquote toolbar button produces markdown blockquote syntax in onChange
+  - Given: MarkdownEditor is mounted with onChange mock
+  - When: The Blockquote toolbar button is clicked and text "a quote" is typed
+  - Then: onChange is called with markdown content containing `> ` blockquote syntax
+
+- Test: Ordered list toolbar button produces markdown numbered list syntax in onChange
+  - Given: MarkdownEditor is mounted with onChange mock
+  - When: The Numbered list toolbar button is clicked and text "first" is typed, then Enter is pressed and "second" is typed
+  - Then: onChange is called with markdown content containing `1. ` numbered list syntax
+
+- Test: Value prop with markdown bullet list syntax renders as visual list in editor
+  - Given: MarkdownEditor with value="- apple\n- banana\n- cherry"
+  - When: The editor content area is inspected
+  - Then: The content is rendered as a visual bullet list (ul with li elements), not as raw text with dashes
+
+- Test: Value prop with markdown blockquote syntax renders as visual blockquote in editor
+  - Given: MarkdownEditor with value="> This is a quote"
+  - When: The editor content area is inspected
+  - Then: The content is rendered as a visual blockquote element, not as raw text with `>` prefix
+
+- Test: Markdown round-trip preserves list and blockquote formatting
+  - Given: MarkdownEditor with value containing markdown lists and blockquotes
+  - When: The editor renders the content and onChange is triggered (e.g., by appending text)
+  - Then: The onChange output contains equivalent markdown syntax for lists and blockquotes, not HTML or raw text
+
 ## Notes
 - Mock TipTap editor if needed for unit test isolation
 - Use data-testid attributes for querying: 'markdown-editor', 'markdown-editor-toolbar', 'markdown-editor-content'
 - Use userEvent for clicking toolbar buttons and typing
+- The new tests verify the tiptap-markdown extension integration for proper markdown serialization and deserialization
+- CRITICAL: JSX string attributes do NOT process escape sequences. Always use JSX expression syntax `value={"...\n..."}` instead of `value="...\n..."` when the value contains escape sequences like `\n`. Plain JSX string attributes pass literal backslash-n characters, not actual newlines.

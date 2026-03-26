@@ -26,6 +26,7 @@ in a horizontal toolbar above the editor content area. Client component.
 - @tiptap/starter-kit — provides bold, italic, strike, code, codeBlock, bulletList, orderedList, heading, blockquote extensions (external package)
 - @tiptap/extension-link — link insertion extension, not included in starter-kit (external package)
 - @tiptap/pm — ProseMirror utilities (external package)
+- tiptap-markdown — TipTap extension that bridges markdown ↔ ProseMirror, enabling markdown-aware content serialization and deserialization (external package)
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
@@ -35,9 +36,11 @@ in a horizontal toolbar above the editor content area. Client component.
 - `data-testid="markdown-editor-content"` on the editor content area
 
 ### TipTap Setup
-- Create editor instance using useEditor hook with extensions: StarterKit (configures heading, bold, italic, strike, code, codeBlock, bulletList, orderedList, blockquote), Link extension
-- On mount or when value prop changes externally, update editor content (avoid infinite loop by comparing current editor content with prop value)
-- On editor change via onUpdate callback, call onChange with markdown string output
+- Create editor instance using useEditor hook with extensions: StarterKit (configures heading, bold, italic, strike, code, codeBlock, bulletList, orderedList, blockquote), Link extension, and the Markdown extension from tiptap-markdown
+- The Markdown extension must be included in the extensions array so TipTap can parse markdown content into ProseMirror nodes and serialize ProseMirror state back to markdown strings
+- StarterKit configuration must explicitly enable all required node/mark extensions — verify that bulletList, orderedList, blockquote, heading, bold, italic, strike, code, and codeBlock are not accidentally disabled
+- On mount or when value prop changes externally, update editor content — the markdown extension ensures that markdown strings passed to the editor are parsed into proper ProseMirror nodes (not inserted as raw text)
+- On editor change via onUpdate callback, serialize to markdown using the markdown extension storage (e.g., editor.storage.markdown.getMarkdown()) and call onChange with the resulting markdown string — do NOT use editor.getHTML() as that produces HTML instead of markdown
 
 ### Toolbar
 - Exactly 10 buttons organized into 4 logical groups separated by subtle vertical dividers:
@@ -85,9 +88,9 @@ in a horizontal toolbar above the editor content area. Client component.
 - Editor is not editable when disabled
 
 ### Controlled Behavior
-- On mount, set editor content from value prop
-- When value prop changes externally, update editor content if it differs from current
-- On editor content change (onUpdate), serialize to markdown and call onChange
+- On mount, set editor content from value prop — the markdown extension parses the markdown string into ProseMirror document structure
+- When value prop changes externally, update editor content if it differs from current — compare current markdown output (via editor.storage.markdown.getMarkdown()) with the incoming value to avoid infinite loops
+- On editor content change (onUpdate), serialize to markdown via editor.storage.markdown.getMarkdown() and call onChange — this ensures all block-level formatting (lists, blockquotes, headings, code blocks) is properly represented as markdown syntax in the output
 
 ## Examples
 # <MarkdownEditor value={content} onChange={setContent} label="Spec" />

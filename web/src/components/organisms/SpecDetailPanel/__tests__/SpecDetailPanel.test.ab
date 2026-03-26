@@ -68,6 +68,36 @@ layout with light theme, Pending metric state, and proper contrast.
   - When: The panel is inspected
   - Then: BranchCommitsSection is not rendered, no parentBranch is computed
 
+- Test: Edit button renders when is_editable is true
+  - Given: SpecDetailPanel with specId="123" and useSpec returning a mock Spec with is_editable=true
+  - When: The header is inspected
+  - Then: An Edit button (data-testid="spec-edit-button") is visible
+
+- Test: Edit button does not render when is_editable is false
+  - Given: SpecDetailPanel with specId="123" and useSpec returning a mock Spec with is_editable=false
+  - When: The header is inspected
+  - Then: No Edit button is present
+
+- Test: Clicking Edit enters edit mode with editable fields
+  - Given: SpecDetailPanel with specId="123", spec with is_editable=true, title="My Spec", content="Some content"
+  - When: User clicks the Edit button
+  - Then: Title input (data-testid="spec-edit-title-input") appears with value "My Spec", content editor (data-testid="spec-edit-content") appears with content "Some content", Save and Cancel buttons appear, Edit button disappears
+
+- Test: Cancel exits edit mode without saving
+  - Given: SpecDetailPanel in edit mode
+  - When: User clicks Cancel (data-testid="spec-cancel-button")
+  - Then: Edit mode exits, view mode is restored, useUpdateSpec.mutate was NOT called
+
+- Test: Save calls useUpdateSpec mutation with correct data
+  - Given: SpecDetailPanel in edit mode, user changed title from "Original" to "Updated"
+  - When: User clicks Save (data-testid="spec-save-button")
+  - Then: useUpdateSpec.mutate is called with { id: "123", data: { title: "Updated" } } (only changed fields)
+
+- Test: Save button is disabled while mutation is pending
+  - Given: SpecDetailPanel in edit mode, useUpdateSpec.isPending=true
+  - When: The Save button is inspected
+  - Then: Save button is disabled
+
 ## Test Framework
 Vitest + React Testing Library
 
@@ -98,7 +128,9 @@ Vitest + React Testing Library
 
 ## Notes
 - Mock useSpec hook with vi.mock()
+- Mock useUpdateSpec hook with vi.mock() — provide mock mutate function and isPending state
 - Mock BranchCommitsSection component with vi.mock() to verify props without rendering internals
 - Mock MarkdownRenderer component with vi.mock() to verify it receives the correct content prop without rendering its internals
-- Provide a complete mock Spec object for loaded state tests
+- Mock MarkdownEditor component with vi.mock() for edit mode tests
+- Provide a complete mock Spec object for loaded state tests — include is_editable: true/false as needed
 - Defensive access tests must verify no crashes when spec fields are null/undefined

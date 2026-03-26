@@ -8,7 +8,7 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 from pydantic import ValidationError
 
-from src.schemas.spec import CreateSpecRequest
+from src.schemas.spec import CreateSpecRequest, UpdateSpecRequest
 from src.services import spec_service
 
 spec_bp = Blueprint("specs", __name__)
@@ -85,6 +85,48 @@ def list_completed_specs_route() -> tuple[Any, int]:
     """Return list of completed spec IDs (200)."""
     results = spec_service.list_completed_specs()
     return jsonify(results), 200
+
+
+@spec_bp.put("/<spec_id>")
+@jwt_required()
+def update_spec(spec_id: str) -> tuple[Any, int]:
+    """Update an existing spec and return the full detail response (200)."""
+    body = request.get_json(force=False)
+    if body is None:
+        return (
+            jsonify(
+                {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Request body must be JSON",
+                    "details": None,
+                }
+            ),
+            400,
+        )
+
+    try:
+        payload = UpdateSpecRequest(**body)
+    except ValidationError as exc:
+        details = [
+            {"field": err["loc"][0], "error": err["msg"]}
+            for err in exc.errors()
+            if err["loc"]
+        ]
+        return (
+            jsonify(
+                {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Invalid input",
+                    "details": details,
+                }
+            ),
+            422,
+        )
+
+    owner_id = get_jwt_identity()
+    space_id: str | None = request.headers.get("X-Space-Id")
+    result = spec_service.update_spec(spec_id, owner_id, payload, space_id=space_id)
+    return jsonify(result.model_dump()), 200
 
 
 @spec_bp.get("/<spec_id>")

@@ -4,6 +4,7 @@ export {
   getSpec,
   getSpecs,
   getSpecsFolder,
+  updateSpec,
 } from './specs.api';
 export type {
   CreateSpecRequest,
@@ -14,4 +15,5 @@ export type {
   PipelineStatus,
   Spec,
   SpecListItem,
+  UpdateSpecRequest,
 } from './types';

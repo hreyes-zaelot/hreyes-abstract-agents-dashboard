@@ -3,6 +3,7 @@ import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FolderSpec, SpecListItem } from '@/api/specs';
+import { useSpaceStore } from '@/store/space';
 import { useCompletedSpecs } from '../useCompletedSpecs';
 import { useMergedSpecs } from '../useMergedSpecs';
 import { useSpecs } from '../useSpecs';
@@ -11,6 +12,7 @@ import { useSpecsFolder } from '../useSpecsFolder';
 vi.mock('../useSpecs');
 vi.mock('../useSpecsFolder');
 vi.mock('../useCompletedSpecs');
+vi.mock('@/store/space');
 
 const makeWrapper = () => {
   const queryClient = new QueryClient();
@@ -73,11 +75,31 @@ const mockUseCompletedSpecs = (data: string[] | undefined, overrides = {}) =>
     ...overrides,
   } as unknown as ReturnType<typeof useCompletedSpecs>);
 
+const mockUseSpaceStore = (spaceId: string | undefined) =>
+  vi.mocked(useSpaceStore).mockReturnValue({
+    activeSpace: spaceId
+      ? {
+          id: spaceId,
+          name: 'Test Space',
+          solution_directory: null,
+          pipeline_entry_point: null,
+          environment_activation_command: null,
+          selected_repository: null,
+          created_at: '',
+          updated_at: '',
+        }
+      : null,
+    _hydrated: true,
+    setActiveSpace: vi.fn(),
+    clearActiveSpace: vi.fn(),
+  } as unknown as ReturnType<typeof useSpaceStore>);
+
 describe('useMergedSpecs', () => {
   beforeEach(() => {
     mockUseSpecs([]);
     mockUseSpecsFolder([]);
     mockUseCompletedSpecs([]);
+    mockUseSpaceStore('space-abc');
   });
 
   it('merges DB and folder specs, deduplicating by ID', () => {
@@ -317,5 +339,42 @@ describe('useMergedSpecs', () => {
     expect(result.current.folderOnlySpecs).toHaveLength(0);
     expect(result.current.isLoading).toBe(false);
     expect(result.current.isError).toBe(false);
+  });
+
+  it('reads activeSpace from space store and passes spaceId to sub-hooks', () => {
+    mockUseSpaceStore('space-abc');
+
+    renderHook(() => useMergedSpecs(), { wrapper: makeWrapper() });
+
+    expect(vi.mocked(useSpecs)).toHaveBeenCalledWith('space-abc');
+    expect(vi.mocked(useSpecsFolder)).toHaveBeenCalledWith('space-abc');
+    expect(vi.mocked(useCompletedSpecs)).toHaveBeenCalledWith('space-abc');
+  });
+
+  it('passes undefined spaceId when activeSpace is null', () => {
+    mockUseSpaceStore(undefined);
+
+    renderHook(() => useMergedSpecs(), { wrapper: makeWrapper() });
+
+    expect(vi.mocked(useSpecs)).toHaveBeenCalledWith(undefined);
+    expect(vi.mocked(useSpecsFolder)).toHaveBeenCalledWith(undefined);
+    expect(vi.mocked(useCompletedSpecs)).toHaveBeenCalledWith(undefined);
+  });
+
+  it('when activeSpace changes sub-hooks receive the new spaceId', () => {
+    mockUseSpaceStore('space-abc');
+
+    const { rerender } = renderHook(() => useMergedSpecs(), {
+      wrapper: makeWrapper(),
+    });
+
+    expect(vi.mocked(useSpecs)).toHaveBeenCalledWith('space-abc');
+
+    mockUseSpaceStore('space-xyz');
+    rerender();
+
+    expect(vi.mocked(useSpecs)).toHaveBeenCalledWith('space-xyz');
+    expect(vi.mocked(useSpecsFolder)).toHaveBeenCalledWith('space-xyz');
+    expect(vi.mocked(useCompletedSpecs)).toHaveBeenCalledWith('space-xyz');
   });
 });

@@ -8,18 +8,20 @@ specs. Supports cursor-based pagination for infinite scroll.
 
 ## Interface
 
-### Hook: useSpecs
+### Hook: useSpecs(spaceId: string | undefined)
 Returns: UseInfiniteQueryResult with pages of SpecListItem[]
 
 ## Dependencies
 - web/src/api/specs/index.ab — getSpecs API function, SpecListItem type
 
 ## Implementation Notes
-- Uses useInfiniteQuery with queryKey ['specs', 'db']
+- Accepts a spaceId parameter (string | undefined) to scope the query cache per space
+- Uses useInfiniteQuery with queryKey ['specs', 'db', spaceId] — the spaceId as the third element ensures TanStack Query treats each space as a distinct cache entry and refetches when the space changes
+- The query key type is (string | undefined)[] to accommodate undefined spaceId
 - queryFn calls getSpecs with cursor from pageParam
 - getNextPageParam: extracts the created_at of the last item in the last page as the cursor for the next page; returns undefined if the page is empty or has fewer items than the limit (no more pages)
 - initialPageParam is undefined (no cursor for first page)
 
 ## Examples
-# const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useSpecs()
+# const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useSpecs(activeSpace?.id)
 # data.pages is SpecListItem[][] — each page is an array of specs

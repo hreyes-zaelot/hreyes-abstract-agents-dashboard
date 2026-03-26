@@ -30,14 +30,16 @@ Client component.
 - Named arrow function export: `export const SidePanel = (props: SidePanelProps) => { ... }`
 - `data-testid="side-panel"`
 
+### Always-in-DOM Rendering Strategy
+- The panel is ALWAYS rendered in the DOM regardless of isOpen state — never conditionally return null
+- When isOpen is false: outermost container has pointer-events-none, aria-hidden="true"; panel inner div is translated off-screen to the right (translate-x-full); backdrop has opacity 0
+- When isOpen is true: outermost container has pointer-events-auto, aria-hidden="false"; panel inner div is at its visible position (translate-x-0); backdrop fades to visible opacity
+- This strategy enables CSS transitions to animate the open/close — the DOM must be present for transitions to work
+
 ### Layout
 - Fixed position overlay on the right side of the screen, full height
 - Default variant: comfortable width (approximately 480px / `--spacing` equivalent or max-w)
 - Half variant: approximately 50% screen width
-- Panel slides in from the right with a smooth transform translateX animation
-- Slide-in uses exponential deceleration easing for a natural, refined motion feel
-- Animation duration: normal (~250ms) — long enough to feel intentional but not sluggish
-- When isOpen is false, panel is translated off-screen to the right (not rendered in DOM or translated away)
 
 ### Header
 - Horizontal flex container with items centered vertically, justify between
@@ -68,12 +70,11 @@ Client component.
 - All text defaults to dark content color for proper contrast against white panel surface
 
 ### Animation Refinement
-- Slide-in: uses ease-out-quart deceleration curve consistently for a natural, confident entrance
-- Duration: normal (~250ms) — snappy but perceptible
-- Exit: slightly faster (~200ms) with ease-in curve so the panel leaves quickly
+- Panel slide: transition on transform property. Entry uses ease-out-quart deceleration for a natural, confident entrance at normal duration (~250ms). Exit uses ease-in at slightly faster duration (~200ms) so the panel leaves quickly.
 - Transform-only animation (translateX) for 60fps performance
-- Backdrop fade and panel slide are synchronized for a cohesive open/close choreography
+- Backdrop: transition on opacity property, synchronized with panel slide at normal duration
+- Both panel and backdrop transitions are always present in the DOM (classes applied regardless of open/close state) so CSS can animate between states
+- The isOpen prop toggles the target state classes (translate-x-0 vs translate-x-full, opacity visible vs opacity-0) — the browser handles the interpolation via the always-present transition declarations
 
 ### Hooks ordering
-- All hooks must be called before any conditional return
-- If isOpen is false, return null after all hook calls
+- All hooks must be called unconditionally — there is no conditional return since the panel is always in the DOM

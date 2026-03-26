@@ -95,7 +95,7 @@ export const GitHubIntegration = () => {
             className="text-sm"
             style={{
               color: 'var(--color-neutral-500)',
-              marginTop: 'var(--spacing-4)',
+              marginTop: 'var(--spacing-2)',
             }}
           >
             Connect your GitHub account to view pipeline status and branch
@@ -109,8 +109,8 @@ export const GitHubIntegration = () => {
               gap: 'var(--spacing-3)',
               border: '1px solid var(--color-neutral-200)',
               borderRadius: 'var(--radius-lg)',
-              padding: 'var(--spacing-5)',
-              marginTop: 'var(--spacing-6)',
+              padding: 'var(--spacing-4) var(--spacing-6)',
+              marginTop: 'var(--spacing-8)',
             }}
           >
             <GitHubIcon />
@@ -146,7 +146,7 @@ export const GitHubIntegration = () => {
               gap: 'var(--spacing-3)',
               border: '1px solid var(--color-neutral-200)',
               borderRadius: 'var(--radius-lg)',
-              padding: 'var(--spacing-5)',
+              padding: 'var(--spacing-4) var(--spacing-6)',
               marginTop: 'var(--spacing-4)',
             }}
           >
@@ -186,7 +186,7 @@ export const GitHubIntegration = () => {
           <div
             className="flex flex-col"
             style={{
-              marginTop: 'var(--spacing-6)',
+              marginTop: 'var(--spacing-10)',
               gap: '8px',
             }}
           >

@@ -22,6 +22,8 @@ rules. Client component.
 ## Dependencies
 - web/src/app/globals.css.ab — design tokens for typography and color
 - react-markdown — markdown to React element parser (external package)
+- remark-gfm — remark plugin for GitHub Flavored Markdown support (strikethrough, tables, task lists, autolinks) (external package)
+- rehype-raw — rehype plugin that parses raw HTML embedded in markdown, providing backward compatibility with content stored as HTML before the editor fix (external package)
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
@@ -30,7 +32,9 @@ rules. Client component.
 
 ### Markdown Parsing
 - Use react-markdown to parse the content prop into React elements
-- Pass custom component overrides to style each element type
+- Pass remark-gfm as a remark plugin to enable GFM features (strikethrough with ~~text~~, tables, task lists, autolinks)
+- Pass rehype-raw as a rehype plugin to handle any raw HTML embedded in markdown content — this provides backward compatibility with content that may have been stored as HTML before the editor markdown serialization fix
+- Pass custom component overrides to style each element type — overrides must be defined for ALL block and inline element types: h1, h2, h3, h4, h5, h6, p, pre, code, blockquote, ul, ol, li, a, hr, strong, em, del, img, table, thead, tbody, tr, th, td
 - If content is empty or whitespace-only, render the container with no children
 
 ### Prose Styling (Light Theme)
@@ -90,6 +94,16 @@ All styling targets a light background context (white panel). Text uses dark neu
 #### Bold and Italic
 - Bold: semibold to bold weight, inherits surrounding color
 - Italic: italic style, inherits surrounding color
+
+#### Strikethrough (GFM)
+- Line-through text decoration, inherits surrounding color
+- Slightly muted opacity to visually de-emphasize deleted content
+
+#### Tables (GFM)
+- Full width with border-collapse
+- Header cells: semibold weight, subtle background tint, bottom border
+- Body cells: comfortable padding, subtle bottom border between rows
+- Text alignment: left-aligned by default
 
 ### Container Styling
 - The outer container applies the prose styling context

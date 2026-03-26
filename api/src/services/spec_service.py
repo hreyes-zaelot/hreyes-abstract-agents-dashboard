@@ -9,16 +9,25 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from src.core.config import load_config
-from src.core.errors import ResourceNotFoundError
-from src.repositories import spec_repository
+from src.core.errors import BadRequestError, ResourceNotFoundError
+from src.repositories import run_repository, spec_repository
 from src.schemas.spec import (
     CreateSpecRequest,
     FolderSpecResponse,
     SpecDetailResponse,
     SpecListItemResponse,
+    UpdateSpecRequest,
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _compute_is_editable(spec_id: str) -> bool:
+    """Return True when the spec is editable (no run or draft run only)."""
+    run_spec = run_repository.find_spec_run_assignment(spec_id)
+    if run_spec is None:
+        return True
+    return run_spec.run.status == "draft"
 
 
 def create_spec(
@@ -67,6 +76,68 @@ def create_spec(
         figma=spec.figma,
         sort=spec.sort,
         depends_on=spec.depends_on,
+        is_editable=True,
+    )
+
+
+def update_spec(
+    spec_id: str,
+    owner_id: str,
+    data: UpdateSpecRequest,
+    space_id: str | None = None,
+) -> SpecDetailResponse:
+    """Update an existing spec after checking editability.
+
+    Raises ResourceNotFoundError if the spec does not exist.
+    Raises BadRequestError if the spec is assigned to a non-draft run.
+    """
+    spec = spec_repository.find_by_id(spec_id)
+    if spec is None:
+        raise ResourceNotFoundError(f"Spec {spec_id} not found")
+
+    run_spec = run_repository.find_spec_run_assignment(spec_id)
+    if run_spec is not None and run_spec.run.status != "draft":
+        raise BadRequestError("Spec cannot be edited while assigned to a non-draft run")
+
+    kwargs: dict = {}
+    if data.title is not None:
+        kwargs["title"] = data.title
+    if data.content is not None:
+        kwargs["content"] = data.content
+    if data.figma is not None:
+        kwargs["figma"] = [f.model_dump() for f in data.figma]
+    if data.sort is not None:
+        kwargs["sort"] = data.sort
+    if data.branch_name is not None:
+        kwargs["branch_name"] = data.branch_name
+
+    updated = spec_repository.update_spec(spec_id, **kwargs)
+
+    logger.info(
+        "action=update resource=spec resource_id=%s actor_id=%s timestamp=%s",
+        updated.id,
+        owner_id,
+        datetime.now(UTC).isoformat(),
+    )
+
+    is_editable = _compute_is_editable(spec_id)
+
+    return SpecDetailResponse(
+        id=updated.id,
+        title=updated.title,
+        content=updated.content,
+        branch_name=updated.branch_name,
+        pipeline_status=None,
+        iteration_count=0,
+        inner_steps_count=0,
+        cost=0.0,
+        created_at=updated.created_at.isoformat(),
+        owner_id=updated.owner_id,
+        space_id=updated.space_id,
+        figma=updated.figma,
+        sort=updated.sort,
+        depends_on=updated.depends_on,
+        is_editable=is_editable,
     )
 
 
@@ -78,6 +149,8 @@ def get_spec(spec_id: str, owner_id: str) -> SpecDetailResponse:
     spec = spec_repository.find_by_id(spec_id)
     if spec is None:
         raise ResourceNotFoundError(f"Spec {spec_id} not found")
+
+    is_editable = _compute_is_editable(spec_id)
 
     return SpecDetailResponse(
         id=spec.id,
@@ -94,6 +167,7 @@ def get_spec(spec_id: str, owner_id: str) -> SpecDetailResponse:
         figma=spec.figma,
         sort=spec.sort,
         depends_on=spec.depends_on,
+        is_editable=is_editable,
     )
 
 

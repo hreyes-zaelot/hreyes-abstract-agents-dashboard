@@ -9,14 +9,15 @@ and total_cost_usd from the final_report.
 
 ## Interface
 
-### Hook: useSpecsPipelineData(enabled: boolean)
+### Hook: useSpecsPipelineData(enabled: boolean, spaceId: string | undefined)
 Returns: UseQueryResult with Record<string, PipelineListData> data
 
 ## Dependencies
 - web/src/api/github/index.ab — getSpecsPipelineData API function, PipelineListData type
 
 ## Implementation Notes
-- Uses useQuery with queryKey ['github', 'pipeline', 'specs']
+- Accepts a second parameter spaceId (string | undefined) to scope the query cache per space
+- Uses useQuery with queryKey ['github', 'pipeline', 'specs', spaceId]
 - queryFn calls getSpecsPipelineData()
 - enabled: controlled by the enabled boolean prop — only fetches when enabled is true
 - staleTime set to 30 seconds (30000 ms) — pipeline data changes frequently during active runs
@@ -24,7 +25,7 @@ Returns: UseQueryResult with Record<string, PipelineListData> data
 - The PipelineListData type now includes total_tokens (number | null) and total_cost_usd (number | null) — no logic change needed in the hook, the API response shape drives the type
 
 ## Examples
-# const { data, isLoading } = useSpecsPipelineData(isGitHubConnected)
+# const { data, isLoading } = useSpecsPipelineData(isGitHubConnected, activeSpace?.id)
 # data is Record<string, PipelineListData> | undefined
 # data['sp-01'] gives { step: 'plan', status: 'in_progress', iteration: 2, total_tokens: 6559721, total_cost_usd: 4.69 }
 # data['sp-02'] gives { step: 'generate_ab_files', status: 'RUNNING', iteration: 1, total_tokens: null, total_cost_usd: null }

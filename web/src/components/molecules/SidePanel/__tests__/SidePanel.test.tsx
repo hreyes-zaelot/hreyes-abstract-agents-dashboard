@@ -4,13 +4,48 @@ import { describe, expect, it, vi } from 'vitest';
 import { SidePanel } from '../SidePanel';
 
 describe('SidePanel', () => {
-  it('Renders nothing when isOpen is false', () => {
-    const { container } = render(
+  it('Panel is in DOM but translated off-screen when closed', () => {
+    render(
       <SidePanel isOpen={false} onClose={vi.fn()}>
         Panel Content
       </SidePanel>
     );
-    expect(container.querySelector('[data-testid="side-panel"]')).toBeNull();
+    const sidePanel = screen.getByTestId('side-panel');
+    expect(sidePanel).toBeInTheDocument();
+    const innerPanel = sidePanel.querySelector('.translate-x-full');
+    expect(innerPanel).not.toBeNull();
+  });
+
+  it('Container has pointer-events-none when closed', () => {
+    render(
+      <SidePanel isOpen={false} onClose={vi.fn()}>
+        Content
+      </SidePanel>
+    );
+    expect(screen.getByTestId('side-panel')).toHaveClass('pointer-events-none');
+  });
+
+  it('Container has aria-hidden true when closed', () => {
+    render(
+      <SidePanel isOpen={false} onClose={vi.fn()}>
+        Content
+      </SidePanel>
+    );
+    expect(screen.getByTestId('side-panel')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+  });
+
+  it('Backdrop has zero opacity when closed', () => {
+    render(
+      <SidePanel isOpen={false} onClose={vi.fn()}>
+        Content
+      </SidePanel>
+    );
+    const sidePanel = screen.getByTestId('side-panel');
+    const backdrop = sidePanel.querySelector('.opacity-0');
+    expect(backdrop).not.toBeNull();
   });
 
   it('Renders panel content when isOpen is true', () => {
@@ -20,6 +55,30 @@ describe('SidePanel', () => {
       </SidePanel>
     );
     expect(screen.getByText('Panel Content')).toBeInTheDocument();
+    const sidePanel = screen.getByTestId('side-panel');
+    const innerPanel = sidePanel.querySelector('.translate-x-0');
+    expect(innerPanel).not.toBeNull();
+  });
+
+  it('Container has pointer-events-auto when open', () => {
+    render(
+      <SidePanel isOpen={true} onClose={vi.fn()}>
+        Content
+      </SidePanel>
+    );
+    expect(screen.getByTestId('side-panel')).toHaveClass('pointer-events-auto');
+  });
+
+  it('Container has aria-hidden false when open', () => {
+    render(
+      <SidePanel isOpen={true} onClose={vi.fn()}>
+        Content
+      </SidePanel>
+    );
+    expect(screen.getByTestId('side-panel')).toHaveAttribute(
+      'aria-hidden',
+      'false'
+    );
   });
 
   it('Calls onClose when close button is clicked', async () => {
@@ -42,9 +101,8 @@ describe('SidePanel', () => {
         Content
       </SidePanel>
     );
-    // The backdrop is the first child of the fixed container
-    const panel = screen.getByTestId('side-panel');
-    const backdrop = panel.firstChild as HTMLElement;
+    const sidePanel = screen.getByTestId('side-panel');
+    const backdrop = sidePanel.firstChild as HTMLElement;
     await user.click(backdrop);
     expect(onClose).toHaveBeenCalledOnce();
   });
@@ -55,8 +113,8 @@ describe('SidePanel', () => {
         Content
       </SidePanel>
     );
-    const panel = screen.getByTestId('side-panel');
-    const innerPanel = panel.querySelector('.w-1\\/2');
+    const sidePanel = screen.getByTestId('side-panel');
+    const innerPanel = sidePanel.querySelector('.w-1\\/2');
     expect(innerPanel).not.toBeNull();
   });
 
@@ -66,8 +124,8 @@ describe('SidePanel', () => {
         Content
       </SidePanel>
     );
-    const panel = screen.getByTestId('side-panel');
-    const body = panel.querySelector('.overflow-y-auto');
+    const sidePanel = screen.getByTestId('side-panel');
+    const body = sidePanel.querySelector('.overflow-y-auto');
     expect(body).not.toBeNull();
   });
 
@@ -86,8 +144,8 @@ describe('SidePanel', () => {
         Content
       </SidePanel>
     );
-    const panel = screen.getByTestId('side-panel');
-    const surface = panel.querySelector('.bg-white');
+    const sidePanel = screen.getByTestId('side-panel');
+    const surface = sidePanel.querySelector('.bg-white');
     expect(surface).not.toBeNull();
   });
 
@@ -102,28 +160,43 @@ describe('SidePanel', () => {
     expect(header?.getAttribute('style')).toContain('border-bottom');
   });
 
-  it('Panel has slide-in transform transition', () => {
-    render(
+  it('Panel has transform transition classes in both open and closed states', () => {
+    const { rerender } = render(
+      <SidePanel isOpen={false} onClose={vi.fn()}>
+        Content
+      </SidePanel>
+    );
+    let sidePanel = screen.getByTestId('side-panel');
+    expect(sidePanel.querySelector('.transition-transform')).not.toBeNull();
+
+    rerender(
       <SidePanel isOpen={true} onClose={vi.fn()}>
         Content
       </SidePanel>
     );
-    const panel = screen.getByTestId('side-panel');
-    // Inner panel div should have transition-transform class
-    const innerPanel = panel.querySelector('.transition-transform');
-    expect(innerPanel).not.toBeNull();
-    expect(innerPanel?.className).toContain('duration-normal');
-    expect(innerPanel?.className).toContain('ease-out-quart');
+    sidePanel = screen.getByTestId('side-panel');
+    expect(sidePanel.querySelector('.transition-transform')).not.toBeNull();
   });
 
-  it('Backdrop has opacity transition', () => {
-    render(
+  it('Backdrop has opacity transition classes in both open and closed states', () => {
+    const { rerender } = render(
+      <SidePanel isOpen={false} onClose={vi.fn()}>
+        Content
+      </SidePanel>
+    );
+    let sidePanel = screen.getByTestId('side-panel');
+    let backdrop = sidePanel.querySelector('.transition-opacity');
+    expect(backdrop).not.toBeNull();
+    expect(backdrop).toHaveClass('opacity-0');
+
+    rerender(
       <SidePanel isOpen={true} onClose={vi.fn()}>
         Content
       </SidePanel>
     );
-    const panel = screen.getByTestId('side-panel');
-    const backdrop = panel.querySelector('.transition-opacity');
+    sidePanel = screen.getByTestId('side-panel');
+    backdrop = sidePanel.querySelector('.transition-opacity');
     expect(backdrop).not.toBeNull();
+    expect(backdrop).not.toHaveClass('opacity-0');
   });
 });

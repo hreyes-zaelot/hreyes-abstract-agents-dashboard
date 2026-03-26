@@ -80,7 +80,34 @@ Unit tests for the MarkdownRenderer molecule component, verifying that markdown 
 ## Test Framework
 Vitest + React Testing Library
 
+- Test: Renders nested lists properly
+  - Given: MarkdownRenderer with content="- Parent\n  - Child\n  - Child 2\n- Parent 2"
+  - When: The DOM is inspected
+  - Then: A nested ul structure is present with a child ul inside the first li
+
+- Test: Renders blockquote containing multiple paragraphs
+  - Given: MarkdownRenderer with content="> First paragraph\n>\n> Second paragraph"
+  - When: The DOM is inspected
+  - Then: A blockquote element containing two paragraph elements is present
+
+- Test: Renders mixed content in a single pass
+  - Given: MarkdownRenderer with content="# Title\n\nA paragraph.\n\n- Item 1\n- Item 2\n\n> A quote\n\n```\ncode block\n```"
+  - When: The DOM is inspected
+  - Then: An h1, a paragraph, a ul with two li elements, a blockquote, and a pre/code block are all present
+
+- Test: Renders raw HTML content via rehype-raw for backward compatibility
+  - Given: MarkdownRenderer with content="<strong>Bold HTML</strong> and <em>italic HTML</em>"
+  - When: The DOM is inspected
+  - Then: A strong element with "Bold HTML" and an em element with "italic HTML" are present
+
+- Test: Renders GFM strikethrough syntax
+  - Given: MarkdownRenderer with content="This is ~~deleted~~ text"
+  - When: The DOM is inspected
+  - Then: A del element containing "deleted" is present
+
 ## Notes
 - Use render and screen from React Testing Library
 - Query by role (heading, list, link, code) and by text content
 - No mocks needed — this is a presentational component with no hooks
+- The new tests verify rehype-raw (backward compatibility with HTML content) and remark-gfm (strikethrough) plugin integration
+- CRITICAL: JSX string attributes do NOT process escape sequences. Always use JSX expression syntax `content={"...\n..."}` instead of `content="...\n..."` when the content contains escape sequences like `\n`. Plain JSX string attributes pass literal backslash-n, which the markdown parser treats as text, not line separators.

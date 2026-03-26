@@ -9,19 +9,20 @@ Custom hook that wraps TanStack Query's useQuery to fetch specs parsed from the
 
 ## Interface
 
-### Hook: useSpecsFolder
+### Hook: useSpecsFolder(spaceId: string | undefined)
 Returns: UseQueryResult<FolderSpec[]>
 
 ## Dependencies
 - web/src/api/specs/index.ab — getSpecsFolder API function, FolderSpec type
 
 ## Implementation Notes
-- Uses useQuery with queryKey ['specs', 'folder']
+- Accepts a spaceId parameter (string | undefined) to scope the query cache per space
+- Uses useQuery with queryKey ['specs', 'folder', spaceId]
 - queryFn calls getSpecsFolder() and extracts the data from the ApiResponse
 - staleTime set to 30 seconds — folder specs rarely change
 - enabled: true always (no conditional fetching)
 - This is a thin wrapper — the merge logic lives in useMergedSpecs
 
 ## Examples
-# const { data, isLoading, isError } = useSpecsFolder()
+# const { data, isLoading, isError } = useSpecsFolder(activeSpace?.id)
 # data is FolderSpec[] — each item has id, title, sort

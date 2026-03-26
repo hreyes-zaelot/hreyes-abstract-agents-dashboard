@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { H1 } from '@/components/atoms/Typography';
 import { CreateSpecPanel } from '@/components/organisms/CreateSpecPanel';
@@ -16,6 +16,10 @@ const SpecsPage = () => {
   const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
 
   const { activeSpace } = useSpaceStore();
+
+  useEffect(() => {
+    setDetailSpecId(null);
+  }, [activeSpace?.id]);
 
   const {
     dbSpecPages,
@@ -33,7 +37,7 @@ const SpecsPage = () => {
   const selectedRepository = githubConnection?.selected_repository;
   const hasSelectedRepo = Boolean(selectedRepository);
 
-  useSpecsPipelineData(isConnected && hasSelectedRepo);
+  useSpecsPipelineData(isConnected && hasSelectedRepo, activeSpace?.id);
 
   if (isLoading) {
     return (
@@ -203,12 +207,14 @@ const SpecsPage = () => {
         />
       )}
 
-      <SpecDetailPanel
-        specId={detailSpecId}
-        onClose={() => setDetailSpecId(null)}
-        isGitHubConnected={isConnected && hasSelectedRepo}
-        repositoryFullName={selectedRepository}
-      />
+      {detailSpecId !== null && (
+        <SpecDetailPanel
+          specId={detailSpecId}
+          onClose={() => setDetailSpecId(null)}
+          isGitHubConnected={isConnected && hasSelectedRepo}
+          repositoryFullName={selectedRepository}
+        />
+      )}
 
       <CreateSpecPanel
         isOpen={isCreatePanelOpen}

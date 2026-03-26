@@ -6,6 +6,8 @@
 Unit tests for the useMergedSpecs hook. Validates the core merge, deduplication,
 status derivation, ordering, and graceful degradation logic. Updated to reflect
 removed iteration_count and inner_steps_count from MergedSpecListItem.
+Now also verifies that the hook reads activeSpace from the space store and passes
+spaceId to each sub-hook for space-scoped cache keys.
 
 ## Test Cases
 
@@ -94,11 +96,27 @@ removed iteration_count and inner_steps_count from MergedSpecListItem.
   - When: The hook merges
   - Then: s2 is deduplicated, s3 and s4 appear in folderOnlySpecs, s3 uses fallback for missing title, no error thrown
 
+- Test: Reads activeSpace from space store and passes spaceId to sub-hooks
+  - Given: useSpaceStore returns activeSpace with id "space-abc"
+  - When: The hook is rendered
+  - Then: useSpecs is called with "space-abc", useSpecsFolder is called with "space-abc", useCompletedSpecs is called with "space-abc"
+
+- Test: Passes undefined spaceId when activeSpace is null
+  - Given: useSpaceStore returns activeSpace=null
+  - When: The hook is rendered
+  - Then: useSpecs is called with undefined, useSpecsFolder is called with undefined, useCompletedSpecs is called with undefined
+
+- Test: When activeSpace changes, sub-hooks receive the new spaceId
+  - Given: useSpaceStore initially returns activeSpace with id "space-abc"
+  - When: activeSpace changes to id "space-xyz" and the hook re-renders
+  - Then: useSpecs is called with "space-xyz", useSpecsFolder is called with "space-xyz", useCompletedSpecs is called with "space-xyz"
+
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - Use renderHook from @testing-library/react with a QueryClientProvider wrapper
 - Mock the three underlying hooks (useSpecs, useSpecsFolder, useCompletedSpecs) to control their return values
+- Mock useSpaceStore to control activeSpace — test with activeSpace = { id: "space-abc", ... } and activeSpace = null
 - Each test provides controlled mock return values for the three hooks
 - Focus on the merge algorithm correctness — this is the most business-critical test file in the feature

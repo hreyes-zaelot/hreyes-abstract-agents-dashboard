@@ -8,19 +8,20 @@ spec IDs from the completed_specs.json index file via the GET /specs/completed e
 
 ## Interface
 
-### Hook: useCompletedSpecs
+### Hook: useCompletedSpecs(spaceId: string | undefined)
 Returns: UseQueryResult<string[]>
 
 ## Dependencies
 - web/src/api/specs/index.ab — getCompletedSpecs API function
 
 ## Implementation Notes
-- Uses useQuery with queryKey ['specs', 'completed']
+- Accepts a spaceId parameter (string | undefined) to scope the query cache per space
+- Uses useQuery with queryKey ['specs', 'completed', spaceId]
 - queryFn calls getCompletedSpecs() and extracts the data from the ApiResponse
 - staleTime set to 30 seconds — completed index rarely changes mid-session
 - enabled: true always (no conditional fetching)
 - This is a thin wrapper — status derivation logic lives in useMergedSpecs
 
 ## Examples
-# const { data, isLoading, isError } = useCompletedSpecs()
+# const { data, isLoading, isError } = useCompletedSpecs(activeSpace?.id)
 # data is string[] — array of completed spec UUIDs

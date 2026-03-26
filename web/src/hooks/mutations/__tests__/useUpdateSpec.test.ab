@@ -1,0 +1,37 @@
+# File: web/src/hooks/mutations/__tests__/useUpdateSpec.test.ab
+# Purpose: Unit tests for useUpdateSpec mutation hook
+# Dependencies: [web/src/hooks/mutations/useUpdateSpec.ab]
+
+## Overview
+Unit tests for the useUpdateSpec hook. Verifies it calls the updateSpec API with
+correct arguments and invalidates both list and detail query caches on success.
+
+## Test Cases
+
+- Test: Calls updateSpec API with correct id and data
+  - Given: useUpdateSpec hook is rendered
+  - When: mutate is called with { id: "spec-123", data: { title: "Updated" } }
+  - Then: updateSpec API function is called with ("spec-123", { title: "Updated" })
+
+- Test: Invalidates ['specs'] query key on success
+  - Given: useUpdateSpec hook is rendered
+  - When: mutation succeeds
+  - Then: queryClient.invalidateQueries is called with { queryKey: ['specs'] }
+
+- Test: Invalidates ['spec', id] query key on success
+  - Given: useUpdateSpec hook is rendered
+  - When: mutation with id="spec-123" succeeds
+  - Then: queryClient.invalidateQueries is called with { queryKey: ['spec', 'spec-123'] }
+
+- Test: Returns mutation state (isPending, isError)
+  - Given: useUpdateSpec hook is rendered
+  - When: mutation is in progress
+  - Then: isPending is true; after completion, isPending is false
+
+## Test Framework
+Vitest + React Testing Library (renderHook)
+
+## Notes
+- Mock the updateSpec API function from web/src/api/specs/index
+- Mock useQueryClient to verify invalidation calls
+- Follow the same testing patterns as useCreateSpec tests

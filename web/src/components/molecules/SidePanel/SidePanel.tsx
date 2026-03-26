@@ -19,24 +19,23 @@ export const SidePanel = ({
   title,
   variant = 'default',
 }: SidePanelProps) => {
-  if (!isOpen) return null;
-
   const panelWidth = variant === 'half' ? 'w-1/2' : 'w-120';
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end"
+      className={`fixed inset-0 z-50 flex justify-end ${isOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
       data-testid="side-panel"
+      aria-hidden={isOpen ? 'false' : 'true'}
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/40 transition-opacity duration-normal ease-out-quart"
+        className={`absolute inset-0 bg-black/60 transition-opacity duration-normal ease-out-quart ${isOpen ? 'opacity-100' : 'opacity-0'}`}
         onClick={onClose}
         aria-hidden="true"
       />
       {/* Panel */}
       <div
-        className={`relative flex flex-col bg-white h-full shadow-panel transition-transform duration-normal ease-out-quart translate-x-0 ${panelWidth}`}
+        className={`relative flex flex-col bg-white h-full ${panelWidth} transition-transform duration-normal ease-out-quart ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
         style={{
           boxShadow:
             '-2px 0 8px 0 rgba(0,0,0,0.06), -8px 0 32px 0 rgba(0,0,0,0.10)',
@@ -52,21 +51,18 @@ export const SidePanel = ({
           }}
         >
           {title && <H2 weight="semibold">{title}</H2>}
-          <Button
-            variant="icon"
-            onClick={onClose}
-            aria-label="Close panel"
-            className="ml-auto"
-          >
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4"
-              viewBox="0 0 16 16"
-              fill="currentColor"
-            >
-              <path d="M12.192 3.808a.6.6 0 0 0-.849 0L8 7.151 4.657 3.808a.6.6 0 0 0-.849.849L7.151 8l-3.343 3.343a.6.6 0 0 0 .849.849L8 8.849l3.343 3.343a.6.6 0 0 0 .849-.849L8.849 8l3.343-3.343a.6.6 0 0 0 0-.849Z" />
-            </svg>
-          </Button>
+          <div className="ml-auto">
+            <Button variant="icon" onClick={onClose} aria-label="Close panel">
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+              >
+                <path d="M12.192 3.808a.6.6 0 0 0-.849 0L8 7.151 4.657 3.808a.6.6 0 0 0-.849.849L7.151 8l-3.343 3.343a.6.6 0 0 0 .849.849L8 8.849l3.343 3.343a.6.6 0 0 0 .849-.849L8.849 8l3.343-3.343a.6.6 0 0 0 0-.849Z" />
+              </svg>
+            </Button>
+          </div>
         </div>
         {/* Body */}
         <div

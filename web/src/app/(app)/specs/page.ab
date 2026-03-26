@@ -51,7 +51,8 @@ switching spaces triggers a data refetch.
 - Transitions between loading, empty, and populated states should be smooth — skeleton-to-content crossfade for a polished data arrival
 
 ### GitHub Integration Data Fetching
-- Unchanged
+- useSpecsPipelineData is called with activeSpace?.id as the second argument: useSpecsPipelineData(isConnected && hasSelectedRepo, activeSpace?.id)
+- This ensures pipeline data cache is also space-scoped
 
 ### Layout
 - Page-level padding: consistent horizontal and vertical padding matching the design system page rhythm
@@ -64,6 +65,10 @@ switching spaces triggers a data refetch.
 - Panel open/close transitions use smooth exponential easing with state-change duration for slide-in/out
 - Respect prefers-reduced-motion: disable slide animations when user prefers reduced motion
 
+### Space Change Side Effects
+- When activeSpace?.id changes, reset detailSpecId to null — this closes any open detail panel so the user doesn't see a spec detail from the previous space
+- Implemented as a useEffect watching activeSpace?.id
+
 ### Handler Mapping
 - onCreateClick: sets isCreatePanelOpen to true
 - onCreatePanelClose: sets isCreatePanelOpen to false
@@ -72,7 +77,7 @@ switching spaces triggers a data refetch.
 
 ### Panel Rendering
 - CreateSpecPanel: spaceName={activeSpace?.name ?? ""} (passes current space name)
-- SpecDetailPanel: opened when detailSpecId is set
+- SpecDetailPanel: render CONDITIONALLY — only when detailSpecId is not null (i.e., `{detailSpecId !== null && <SpecDetailPanel ... />}`). This ensures the panel's data-testid is absent from the DOM when no spec is selected, which is the expected behavior after closing or when activeSpace changes.
 - SpecsList: receives specs data (with empty-array fallback applied), pipeline data, onDetailOpen callback — no onCardClick for selection
 
 ## Examples

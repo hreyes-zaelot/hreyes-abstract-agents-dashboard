@@ -2,15 +2,15 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import type { SpecListItem } from '@/api/specs';
 import { getSpecs } from '@/api/specs';
 
-export const useSpecs = () =>
+export const useSpecs = (spaceId: string | undefined) =>
   useInfiniteQuery<
     SpecListItem[],
     Error,
     { pages: SpecListItem[][] },
-    string[],
+    (string | undefined)[],
     string | undefined
   >({
-    queryKey: ['specs', 'db'],
+    queryKey: ['specs', 'db', spaceId],
     queryFn: async ({ pageParam }) => {
       const res = await getSpecs(pageParam);
       if (!res.ok || res.data === null) {

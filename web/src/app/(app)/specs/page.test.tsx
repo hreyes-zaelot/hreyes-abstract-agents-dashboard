@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { MergedSpecListItem } from '@/api/specs';
@@ -14,6 +14,10 @@ vi.mock('@/hooks/queries/useSpec', () => ({
 
 vi.mock('@/hooks/mutations/useCreateSpec', () => ({
   useCreateSpec: vi.fn(),
+}));
+
+vi.mock('@/hooks/mutations/useUpdateSpec', () => ({
+  useUpdateSpec: vi.fn(),
 }));
 
 vi.mock('@/hooks/queries/useGitHubConnection', () => ({
@@ -37,6 +41,7 @@ vi.mock('@/store/space', () => ({
 }));
 
 import { useCreateSpec } from '@/hooks/mutations/useCreateSpec';
+import { useUpdateSpec } from '@/hooks/mutations/useUpdateSpec';
 import { useBranches } from '@/hooks/queries/useBranches';
 import { useGitHubConnection } from '@/hooks/queries/useGitHubConnection';
 import { useMergedSpecs } from '@/hooks/queries/useMergedSpecs';
@@ -158,6 +163,10 @@ const setupDefaultMocks = () => {
     isLoading: false,
     isError: false,
   } as unknown as ReturnType<typeof useSpecBranchFile>);
+  vi.mocked(useUpdateSpec).mockReturnValue({
+    mutate: vi.fn(),
+    isPending: false,
+  } as unknown as ReturnType<typeof useUpdateSpec>);
   vi.mocked(useSpaceStore).mockReturnValue({
     activeSpace: mockActiveSpace,
     setActiveSpace: vi.fn(),
@@ -292,7 +301,7 @@ describe('SpecsPage', () => {
     expect(vi.mocked(useGitHubConnection)).toHaveBeenCalled();
   });
 
-  it('conditionally fetches pipeline data when connected', () => {
+  it('conditionally fetches pipeline data when connected with spaceId', () => {
     setupDefaultMocks();
     vi.mocked(useGitHubConnection).mockReturnValue({
       data: {
@@ -303,8 +312,34 @@ describe('SpecsPage', () => {
       isLoading: false,
       isError: false,
     } as unknown as ReturnType<typeof useGitHubConnection>);
+    vi.mocked(useSpaceStore).mockReturnValue({
+      activeSpace: { ...mockActiveSpace, id: 'space-abc' },
+      setActiveSpace: vi.fn(),
+      clearActiveSpace: vi.fn(),
+    } as ReturnType<typeof useSpaceStore>);
     render(<SpecsPage />);
-    expect(vi.mocked(useSpecsPipelineData)).toHaveBeenCalledWith(true);
+    expect(vi.mocked(useSpecsPipelineData)).toHaveBeenCalledWith(
+      true,
+      'space-abc'
+    );
+  });
+
+  it('closes detail panel when activeSpace changes', async () => {
+    const user = userEvent.setup();
+    setupDefaultMocks();
+    const { rerender } = render(<SpecsPage />);
+
+    await user.click(screen.getByTestId('spec-card-id'));
+    expect(screen.getByTestId('spec-detail-panel')).toBeInTheDocument();
+
+    vi.mocked(useSpaceStore).mockReturnValue({
+      activeSpace: { ...mockActiveSpace, id: 'space-xyz' },
+      setActiveSpace: vi.fn(),
+      clearActiveSpace: vi.fn(),
+    } as ReturnType<typeof useSpaceStore>);
+    rerender(<SpecsPage />);
+
+    expect(screen.queryByTestId('spec-detail-panel')).not.toBeInTheDocument();
   });
 
   it('page header has horizontal layout with title and Create button', () => {
@@ -315,6 +350,13 @@ describe('SpecsPage', () => {
     expect(header.className).toMatch(/justify-between/);
   });
 
+  it('page header has proper spacing from specs list', () => {
+    setupDefaultMocks();
+    render(<SpecsPage />);
+    const header = screen.getByTestId('specs-page-header');
+    expect(header.className).toMatch(/mb-/);
+  });
+
   it('specs list uses four-column layout without Tokens or Cost columns', () => {
     setupDefaultMocks();
     render(<SpecsPage />);
@@ -322,9 +364,9 @@ describe('SpecsPage', () => {
     expect(header).toBeInTheDocument();
     expect(header).not.toHaveTextContent('Tokens');
     expect(header).not.toHaveTextContent('Cost');
-    expect(screen.getByText('Spec ID')).toBeInTheDocument();
-    expect(screen.getByText('Title')).toBeInTheDocument();
-    expect(screen.getByText('Status')).toBeInTheDocument();
-    expect(screen.getByText('Date')).toBeInTheDocument();
+    expect(within(header).getByText('Spec ID')).toBeInTheDocument();
+    expect(within(header).getByText('Title')).toBeInTheDocument();
+    expect(within(header).getByText('Status')).toBeInTheDocument();
+    expect(within(header).getByText('Date')).toBeInTheDocument();
   });
 });
