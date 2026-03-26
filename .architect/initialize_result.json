@@ -1,4 +1,4 @@
 {
-  "solution_dir": "./aws-test/abstract-agents-dashboard",
+  "solution_dir": "./dashboard",
   "next_step": "load_specs"
 }
