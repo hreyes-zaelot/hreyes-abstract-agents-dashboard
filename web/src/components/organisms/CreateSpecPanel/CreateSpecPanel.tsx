@@ -109,14 +109,14 @@ export const CreateSpecPanel = ({
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const figmas =
+    const figma =
       figmaEntries.length > 0
         ? figmaEntries.map(fe => ({ name: fe.name, url: fe.url }))
         : null;
     const payload =
       creationMode === 'from-branch'
-        ? { title, content, branch_name: selectedBranch, figma: figmas }
-        : { title, content, figma: figmas };
+        ? { title, content, branch_name: selectedBranch, figma }
+        : { title, content, figma };
 
     mutate(payload, {
       onSuccess: () => {
@@ -150,7 +150,7 @@ export const CreateSpecPanel = ({
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            marginBottom: '16px',
+            marginBottom: 'var(--spacing-4, 16px)',
           }}
         >
           <span style={{ color: 'var(--color-neutral-500)' }}>
@@ -165,7 +165,11 @@ export const CreateSpecPanel = ({
         {isGitHubConnected && (
           <div
             data-testid="create-spec-mode-selector"
-            style={{ marginBottom: '16px' }}
+            style={{
+              marginBottom: 'var(--spacing-5, 20px)',
+              paddingBottom: 'var(--spacing-4, 16px)',
+              borderBottom: '1px solid var(--color-neutral-100)',
+            }}
           >
             <SegmentedControl
               options={MODE_OPTIONS}
@@ -179,13 +183,12 @@ export const CreateSpecPanel = ({
         )}
 
         <form onSubmit={handleSubmit}>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div
+            style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+          >
             {/* From Branch Mode */}
             {creationMode === 'from-branch' && (
-              <div
-                data-testid="create-spec-branch-section"
-                style={{ marginBottom: '16px' }}
-              >
+              <div data-testid="create-spec-branch-section">
                 <Dropdown
                   data-testid="create-spec-branch-dropdown"
                   options={branchOptions}
@@ -202,11 +205,24 @@ export const CreateSpecPanel = ({
                     data-testid="create-spec-branch-file-loading"
                     style={{
                       marginTop: '8px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
                       color: 'var(--color-neutral-500)',
-                      fontSize: '14px',
+                      fontSize: '13px',
                     }}
                   >
-                    Loading spec file...
+                    <div
+                      style={{
+                        width: '12px',
+                        height: '12px',
+                        borderRadius: '50%',
+                        border: '2px solid var(--color-neutral-300)',
+                        borderTopColor: 'var(--color-primary-400)',
+                        animation: 'spin 0.8s linear infinite',
+                      }}
+                    />
+                    Detecting spec file...
                   </div>
                 )}
 
@@ -216,12 +232,45 @@ export const CreateSpecPanel = ({
                   selectedBranch && (
                     <div
                       data-testid="create-spec-branch-file-found"
-                      style={{ marginTop: '16px' }}
+                      style={{
+                        marginTop: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        padding: '8px 12px',
+                        borderRadius: '6px',
+                        backgroundColor: 'var(--color-success-50, #f0fdf4)',
+                        border: '1px solid var(--color-success-200, #bbf7d0)',
+                      }}
                     >
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        aria-hidden="true"
+                        style={{ flexShrink: 0 }}
+                      >
+                        <circle
+                          cx="7"
+                          cy="7"
+                          r="6"
+                          stroke="#16a34a"
+                          strokeWidth="1.5"
+                        />
+                        <path
+                          d="M4.5 7l2 2 3-3"
+                          stroke="#16a34a"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
                       <span
                         style={{
-                          color: 'var(--color-neutral-500)',
-                          fontSize: '12px',
+                          color: '#15803d',
+                          fontSize: '13px',
+                          fontFamily: 'monospace',
                         }}
                       >
                         {`Found: ${branchFileData.file_path ?? ''}`}
@@ -234,15 +283,58 @@ export const CreateSpecPanel = ({
                   <div
                     data-testid="create-spec-branch-file-not-found"
                     style={{
-                      marginTop: '8px',
-                      color: 'var(--color-neutral-400)',
+                      marginTop: '12px',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '8px',
+                      padding: '10px 12px',
+                      borderRadius: '6px',
+                      backgroundColor: 'var(--color-neutral-50)',
+                      border: '1px solid var(--color-neutral-200)',
                     }}
                   >
-                    <Body as="span">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 14 14"
+                      fill="none"
+                      aria-hidden="true"
+                      style={{ flexShrink: 0, marginTop: '1px' }}
+                    >
+                      <circle
+                        cx="7"
+                        cy="7"
+                        r="6"
+                        stroke="var(--color-neutral-400)"
+                        strokeWidth="1.5"
+                      />
+                      <line
+                        x1="7"
+                        y1="5"
+                        x2="7"
+                        y2="8"
+                        stroke="var(--color-neutral-400)"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                      <circle
+                        cx="7"
+                        cy="9.5"
+                        r="0.75"
+                        fill="var(--color-neutral-400)"
+                      />
+                    </svg>
+                    <span
+                      style={{
+                        color: 'var(--color-neutral-500)',
+                        fontSize: '13px',
+                        lineHeight: '1.5',
+                      }}
+                    >
                       No spec file found on this branch. You can still create a
                       spec manually by switching to &apos;From Scratch&apos;
                       mode.
-                    </Body>
+                    </span>
                   </div>
                 )}
               </div>
@@ -258,7 +350,7 @@ export const CreateSpecPanel = ({
 
             <div
               data-testid="create-spec-content"
-              style={{ marginTop: '16px' }}
+              style={{ minHeight: '200px' }}
             >
               <MarkdownEditor
                 label="Spec"
@@ -268,25 +360,30 @@ export const CreateSpecPanel = ({
             </div>
 
             {/* Figma Section */}
-            <div
-              data-testid="create-spec-figma-section"
-              style={{ marginTop: '16px' }}
-            >
-              <Body weight="medium">Figma</Body>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={handleAddFigma}
-                data-testid="create-spec-add-figma"
+            <div data-testid="create-spec-figma-section">
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  marginBottom: '8px',
+                }}
               >
-                Add Figma file
-              </Button>
+                <Body weight="medium">Figma</Body>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={handleAddFigma}
+                  data-testid="create-spec-add-figma"
+                >
+                  Add Figma file
+                </Button>
+              </div>
               <div
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '12px',
-                  marginTop: '12px',
                 }}
               >
                 {figmaEntries.map(entry => (
@@ -335,7 +432,7 @@ export const CreateSpecPanel = ({
               <p
                 data-testid="create-spec-error"
                 style={{
-                  marginTop: '8px',
+                  margin: 0,
                   color: 'var(--color-danger-600)',
                   fontSize: '13px',
                 }}
@@ -352,7 +449,7 @@ export const CreateSpecPanel = ({
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '12px',
-                marginTop: '16px',
+                paddingTop: '8px',
               }}
             >
               <Button

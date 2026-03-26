@@ -87,7 +87,12 @@ presentational row; only the Spec ID is clickable (for DB specs). Tokens and Cos
 - Test: DB spec ID shows interactive affordance
   - Given: A SpecCard with source='db'
   - When: The Spec ID element is inspected
-  - Then: The Spec ID has a link-like primary color and cursor pointer, indicating clickability
+  - Then: The Spec ID has a link-like brand accent color and cursor pointer, indicating clickability
+
+- Test: Spec ID uses monospace font styling
+  - Given: A SpecCard with source='db'
+  - When: The Spec ID element is inspected
+  - Then: The Spec ID text uses a monospace font family for identifier distinction
 
 ## Test Framework
 Vitest + React Testing Library

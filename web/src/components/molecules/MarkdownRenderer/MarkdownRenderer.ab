@@ -1,0 +1,101 @@
+# File: web/src/components/molecules/MarkdownRenderer/MarkdownRenderer.ab
+# Purpose: Markdown content renderer molecule that parses and displays formatted markdown with professional typography
+# Dependencies: [web/src/app/globals.css.ab]
+
+## Overview
+A presentational molecule that accepts a markdown string and renders it as formatted, styled HTML.
+Uses a markdown parsing library (react-markdown) to convert markdown syntax into semantic HTML
+elements. Designed for light-theme contexts (white SidePanel backgrounds). Provides comprehensive
+prose styling for headings, paragraphs, code blocks, lists, blockquotes, links, and horizontal
+rules. Client component.
+
+## Interface
+
+### Props
+  - content: string — raw markdown string to parse and render
+  - className?: string — optional additional class name for the outer container
+
+### Named Exports
+  - MarkdownRenderer
+  - MarkdownRendererProps (TypeScript interface)
+
+## Dependencies
+- web/src/app/globals.css.ab — design tokens for typography and color
+- react-markdown — markdown to React element parser (external package)
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export: `export const MarkdownRenderer = (props: MarkdownRendererProps) => { ... }`
+- `data-testid="markdown-renderer"` on the outer container
+
+### Markdown Parsing
+- Use react-markdown to parse the content prop into React elements
+- Pass custom component overrides to style each element type
+- If content is empty or whitespace-only, render the container with no children
+
+### Prose Styling (Light Theme)
+All styling targets a light background context (white panel). Text uses dark neutral tones for high readability.
+
+#### Headings
+- H1: largest prose heading size, heavy weight, tight line-height, generous top margin for clear section breaks, small bottom margin for proximity to following content. Dark text color for maximum contrast.
+- H2: medium-large size, heavy weight, generous top margin, small bottom margin. Dark text.
+- H3: medium size, semibold weight, moderate top margin. Dark text.
+- All headings use the project typeface (Instrument Sans)
+
+#### Paragraphs
+- Comfortable line-height (around 1.6-1.7) for easy reading
+- Moderate bottom margin to create vertical rhythm between paragraphs
+- Text color: secondary content tone for comfortable reading without harsh contrast
+
+#### Code Blocks (fenced)
+- Container: subtle dark neutral background tone, standard rounding, comfortable padding
+- Font: monospace system font stack
+- Text: small body size, comfortable line-height
+- Horizontal overflow: auto with scrollbar for long lines
+- Bottom margin consistent with paragraphs
+
+#### Inline Code
+- Subtle neutral background with slight rounding
+- Small horizontal padding for visual breathing room
+- Monospace font, slightly smaller than surrounding text
+
+#### Blockquotes
+- Left border accent using the brand gold color (primary-400)
+- Left padding to offset content from the border
+- Text color: slightly muted compared to body text
+- Italic styling for visual differentiation
+- Bottom margin consistent with other block elements
+
+#### Unordered Lists
+- Disc markers
+- Comfortable left indent
+- Moderate vertical gap between list items
+- List item text uses same line-height as paragraphs
+
+#### Ordered Lists
+- Decimal markers
+- Same indent, gap, and text treatment as unordered lists
+- Tabular numbers for clean alignment of multi-digit markers
+
+#### Links
+- Brand accent color (slightly deeper gold for readability on light backgrounds)
+- Underline on hover for clear interactive affordance
+- Smooth color transition on hover
+
+#### Horizontal Rules
+- Thin neutral line
+- Generous vertical margins to create clear content separation
+- No heavy styling — subtle divider
+
+#### Bold and Italic
+- Bold: semibold to bold weight, inherits surrounding color
+- Italic: italic style, inherits surrounding color
+
+### Container Styling
+- The outer container applies the prose styling context
+- Optional className prop is merged with the base container class
+- No outer margin — the parent controls placement
+
+## Examples
+# <MarkdownRenderer content="# Hello\n\nThis is **bold** and `code`." />
+# <MarkdownRenderer content={spec.content} className="mt-4" />

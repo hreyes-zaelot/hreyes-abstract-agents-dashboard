@@ -30,20 +30,25 @@ export const SidePanel = ({
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/20 transition-opacity duration-normal ease-out-quart"
+        className="absolute inset-0 bg-black/40 transition-opacity duration-normal ease-out-quart"
         onClick={onClose}
         aria-hidden="true"
       />
       {/* Panel */}
       <div
         className={`relative flex flex-col bg-white h-full shadow-panel transition-transform duration-normal ease-out-quart translate-x-0 ${panelWidth}`}
+        style={{
+          boxShadow:
+            '-2px 0 8px 0 rgba(0,0,0,0.06), -8px 0 32px 0 rgba(0,0,0,0.10)',
+        }}
       >
         {/* Header */}
         <div
-          className="flex items-center justify-between px-6 py-4"
+          className="flex items-center justify-between px-6 py-5"
           style={{
             borderBottom: '1px solid var(--color-neutral-200)',
-            color: 'var(--color-neutral-700)',
+            color: 'var(--color-neutral-800)',
+            backgroundColor: 'var(--color-neutral-50)',
           }}
         >
           {title && <H2 weight="semibold">{title}</H2>}
@@ -64,7 +69,15 @@ export const SidePanel = ({
           </Button>
         </div>
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-4">{children}</div>
+        <div
+          className="flex-1 overflow-y-auto px-6 py-5"
+          style={{
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'var(--color-neutral-300) transparent',
+          }}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );

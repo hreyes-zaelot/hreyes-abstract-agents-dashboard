@@ -166,21 +166,23 @@ Uses the useCreateSpec mutation hook. Client component.
 
 ### Visual Polish
 - Mode selector placement:
-  - SegmentedControl positioned with intentional spacing below the space context row and above the form fields
-  - Clear visual grouping — mode selector reads as a form-level control, not a field
+  - SegmentedControl positioned with generous spacing below the space context row and above the form fields — it reads as a primary form-level control, not a buried option
+  - Clear visual separation from both the space row above and the form fields below — the mode selector is visually "above" the form, like a tab bar
 - Form layout refinements:
-  - Consistent vertical rhythm between all form fields in both From Branch and From Scratch modes
-  - MarkdownEditor given generous vertical space — minimum height that feels intentional, not cramped
-  - Figma section entries have comfortable spacing between rows
+  - Consistent vertical rhythm between all form fields using the design token spacing scale — each field group has the same gap for visual predictability
+  - MarkdownEditor section has generous spacing above and below — it is the visual centerpiece of the form, given room to breathe
+  - MarkdownEditor minimum height feels intentional — a real editing canvas, not a cramped textarea
+  - Figma section entries have comfortable spacing between rows with clean alignment between name/link fields and remove buttons
 - Branch dropdown refinements:
   - Dropdown has smooth open/close animation
   - Search input within the dropdown has immediate focus on open
   - Branch list items have smooth hover transitions
-- File preview:
-  - "Found:" file path label styled as a subtle success indicator with muted green tone
-  - "Not found" message styled as a designed informational state, not plain text
+- File detection states:
+  - "Found:" file path label styled as a subtle success indicator — light green-tinted background container with success-toned text and a small check icon, not plain text
+  - "Not found" message styled as a designed informational state — light neutral background container with muted text and an info icon, inviting the user to switch modes
 - Action buttons:
-  - Cancel and Create buttons have consistent sizing and spacing
+  - Cancel and Create buttons have strong visual differentiation — Create button is clearly primary (brand accent, filled), Cancel is clearly secondary (ghost/outline style)
+  - Consistent sizing and comfortable gap between buttons
   - Create button loading state shows a smooth spinner transition
 - Interactive states:
   - All form fields, dropdowns, and buttons have smooth hover, focus-visible, and active transitions

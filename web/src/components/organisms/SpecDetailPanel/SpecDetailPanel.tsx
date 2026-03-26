@@ -4,6 +4,7 @@ import type { FigmaRef, PipelineStatus } from '@/api/specs';
 import type { ChipProps } from '@/components/atoms/Chip';
 import { Chip } from '@/components/atoms/Chip';
 import { Body, H2, H3, Label } from '@/components/atoms/Typography';
+import { MarkdownRenderer } from '@/components/molecules/MarkdownRenderer';
 import { SidePanel } from '@/components/molecules/SidePanel';
 import { BranchCommitsSection } from '@/components/organisms/BranchCommitsSection';
 import { useSpec } from '@/hooks/queries/useSpec';
@@ -146,9 +147,9 @@ export const SpecDetailPanel = ({
               <H3>{spec.title}</H3>
 
               {/* Content */}
-              <span style={{ color: 'var(--color-neutral-600)' }}>
-                <Body>{spec.content}</Body>
-              </span>
+              <div data-testid="spec-detail-markdown-content">
+                <MarkdownRenderer content={spec?.content ?? ''} />
+              </div>
 
               {/* Branch */}
               <div>

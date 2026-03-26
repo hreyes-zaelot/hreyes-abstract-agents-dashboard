@@ -22,6 +22,16 @@ Unit tests for the MarkdownEditor molecule component, including toolbar and edit
   - When: The toolbar buttons are counted
   - Then: Exactly 10 buttons are present in the toolbar
 
+- Test: Toolbar buttons are organized into groups with separators
+  - Given: MarkdownEditor is mounted
+  - When: The toolbar is inspected for separator elements
+  - Then: Three separator elements (data-testid="toolbar-separator") are present between the 4 button groups
+
+- Test: Active toolbar button shows bottom border accent
+  - Given: MarkdownEditor is mounted with bold text selected
+  - When: The Bold toolbar button is inspected
+  - Then: It has a visually distinct active state with bottom border accent indicating active formatting
+
 - Test: Calls onChange when content is edited
   - Given: MarkdownEditor with onChange mock
   - When: Text is typed into the editor content area
@@ -62,10 +72,10 @@ Unit tests for the MarkdownEditor molecule component, including toolbar and edit
   - When: The editor content area is focused
   - Then: The outer container border changes to primary accent color, consistent with InputField styling
 
-- Test: Active toolbar button has highlighted background
+- Test: Active toolbar button has highlighted background and accent
   - Given: MarkdownEditor is mounted with bold text selected
   - When: The Bold toolbar button is inspected
-  - Then: It has a highlighted background indicating active formatting state
+  - Then: It has a highlighted background and bottom border accent indicating active formatting state
 
 ## Test Framework
 Vitest + React Testing Library

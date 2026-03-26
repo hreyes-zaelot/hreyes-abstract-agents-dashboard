@@ -1,8 +1,8 @@
 {
   "step": "final_report",
-  "spec_id": "run-07-run-feature-fixes",
-  "spec_name": "run-07-run-feature-fixes.spec",
+  "spec_id": "fc3203c0-6ab5-439b-9dcd-b065e7c8e7fb",
+  "spec_name": "fc3203c0-6ab5-439b-9dcd-b065e7c8e7fb.spec",
   "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/run-07-run-feature-fixes_run-07-run-feature-fixes_from_run-06-ui-polish-and-executor-fix"
+  "branch_name": "spec/fc3203c0-6ab5-439b-9dcd-b065e7c8e7fb_fc3203c0-6ab5-439b-9dcd-b065e7c8e7fb"
 }

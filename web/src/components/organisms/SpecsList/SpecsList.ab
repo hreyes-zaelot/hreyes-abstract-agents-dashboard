@@ -47,12 +47,12 @@ Light theme. Client component.
 
 ### Header Row
 - Sticky at top of the scrollable container
-- Background: subtle elevated surface tone for clear separation from content rows
+- Background: subtle elevated surface tone — very light warm neutral that differentiates from white content rows
 - Padding: compact vertical, comfortable horizontal
-- Border-bottom: thin solid line in a muted neutral tone for clean visual separation
-- Text: muted secondary color, small label size, uppercase, medium weight — refined and understated
+- Border-bottom: thin solid line in a muted neutral tone for clean visual separation from the first data row
+- Text: muted secondary color, small label size, uppercase, medium weight, with subtle letter-spacing (tracked slightly wider) — refined, understated column labels that read as structural guides, not content
 - Columns: Spec ID, Title, Status, Date (four columns only — Tokens and Cost columns removed)
-- Smooth shadow appears beneath the header when content scrolls underneath for depth cue
+- Smooth shadow appears beneath the header when content scrolls underneath — subtle depth cue that reinforces the sticky behavior without feeling heavy
 - data-testid="specs-list-header"
 
 ### Layout
@@ -81,8 +81,9 @@ Light theme. Client component.
 
 ### Loading State
 - When isFetchingNextPage is true, shows a loading indicator below the sentinel
-- Loading indicator: subtle pulsing skeleton rows that match the grid column layout for visual continuity
+- Loading indicator: subtle pulsing skeleton rows that match the four-column grid layout and approximate SpecCard row dimensions — column widths, heights, and spacing mirror real rows for visual continuity
 - Smooth fade-in entrance for loading indicator to avoid jarring appearance
+- Skeleton-to-content crossfade: when real data arrives, skeletons smoothly transition out
 - data-testid="specs-list-loading"
 
 ### Infinite Scroll Polish
@@ -92,9 +93,13 @@ Light theme. Client component.
 
 ### Folder-Only Section Polish
 - Folder-only specs below the sentinel have the same visual treatment as DB specs — consistent row height, grid alignment, and hover states
-- If both DB specs and folder-only specs are present, a subtle visual separator (thin muted line or extra spacing) distinguishes the two sections
+- If both DB specs and folder-only specs are present, a clean visual separator distinguishes the two sections — slightly more spacing than between regular rows, creating a clear visual break without a heavy divider line
 
 ### Empty State
 - When both the flattened DB specs array AND folderOnlySpecs are empty, shows a designed empty state — not a plain text placeholder
-- Centered content with muted icon and descriptive text, inviting the user to create their first spec
+- Centered content area with generous vertical padding:
+  - Muted icon or illustration at a meaningful size (not tiny)
+  - Descriptive heading: "No specs yet"
+  - Supporting text: inviting message encouraging the user to create their first spec
+  - Subtle, inviting composition — the empty state teaches the interface and makes creating a first spec feel natural
 - data-testid="specs-list-empty"

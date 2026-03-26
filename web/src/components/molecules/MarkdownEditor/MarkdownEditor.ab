@@ -40,29 +40,35 @@ in a horizontal toolbar above the editor content area. Client component.
 - On editor change via onUpdate callback, call onChange with markdown string output
 
 ### Toolbar
-- Exactly 10 buttons in this order: Heading, Bold, Italic, Strikethrough, Code, Code block, Bullet list, Numbered list, Link, Blockquote
+- Exactly 10 buttons organized into 4 logical groups separated by subtle vertical dividers:
+  - Group 1 (Heading): Heading
+  - Group 2 (Text Formatting): Bold, Italic, Strikethrough
+  - Group 3 (Code): Code, Code block
+  - Group 4 (Block & Inline): Bullet list, Numbered list, Link, Blockquote
+- Each group is a flex row with small internal gap between buttons
+- Between groups: a thin vertical divider element (1px wide, subtle neutral tone, reduced height to not touch top/bottom edges) — data-testid="toolbar-separator" on each separator
 - No other formatting options available
 - Each button toggles the corresponding TipTap extension command
-- Consistent button sizes — all toolbar buttons have uniform dimensions for visual alignment
-- Active state visually indicated with highlighted background using a light neutral shade — clear active formatting indicator
-- Smooth hover transitions on all toolbar buttons: background-color transition with fast duration for instant feedback
-- Layout: horizontal flex row, small gap between buttons
+- Consistent button sizes — all toolbar buttons have uniform dimensions with generous touch targets (at least 32px square for comfortable clicking)
+- Active state: strong visual differentiation — not just a background highlight but a bottom border accent in brand gold color combined with a slightly elevated background tone, making the active format instantly scannable
+- Hover state: subtle background shift to a light warm neutral, with smooth transition using fast duration
+- Layout: horizontal flex row wrapping the 4 groups, comfortable gap between groups
 - Buttons are small text buttons with caption font size
 - Toolbar has subtle border-bottom separating it from the content area
 - Toolbar padding: comfortable horizontal and vertical padding
 
 ### Editor Area
 - Renders below the toolbar within the same bordered container
-- Minimum height: generous for comfortable editing
+- Minimum height: generous for comfortable editing — noticeably taller than default to feel like a real editing canvas, not a cramped text input
 - Full width, vertically scrollable if content exceeds height
 - Comfortable padding for a spacious typing feel
-- Refined line-height for improved readability while typing — slightly more generous than default body text
-- Font size: body text size
+- Line-height: 1.65 — generous for comfortable markdown authoring, slightly above body default
+- Font: Instrument Sans (project typeface), body text size
 - Text color: primary content color
 
 ### Outer Container Styling
-- Subtle neutral border
-- Focus-within border: primary accent color — matches InputField focus ring behavior for consistency across form elements
+- Subtle neutral border at rest
+- Focus-within: stronger border in brand gold accent (visually 2px effect) for a confident, intentional focus state — matches InputField focus ring behavior for form consistency
 - Focus-within ring: visible focus ring, offset from border, consistent with InputField styling
 - Standard input rounding
 - Background: white

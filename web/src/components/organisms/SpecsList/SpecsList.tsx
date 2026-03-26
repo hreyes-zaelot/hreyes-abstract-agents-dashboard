@@ -30,12 +30,15 @@ export const SpecsList = ({
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
 
-    const observer = new IntersectionObserver(entries => {
-      const entry = entries[0];
-      if (entry?.isIntersecting && hasNextPage && !isFetchingNextPage) {
-        fetchNextPage();
-      }
-    });
+    const observer = new IntersectionObserver(
+      entries => {
+        const entry = entries[0];
+        if (entry?.isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: '200px' }
+    );
 
     observer.observe(sentinel);
     return () => observer.disconnect();
@@ -56,10 +59,12 @@ export const SpecsList = ({
           backgroundColor: 'var(--color-neutral-50)',
           borderBottom: '1px solid var(--color-neutral-200)',
           color: 'var(--color-neutral-500)',
-          fontSize: 'var(--font-size-label, 11px)',
+          fontSize: '11px',
           textTransform: 'uppercase',
           fontWeight: '500',
+          letterSpacing: '0.05em',
           zIndex: 1,
+          boxShadow: '0 1px 0 0 var(--color-neutral-200)',
         }}
       >
         <span>Spec ID</span>
@@ -76,41 +81,41 @@ export const SpecsList = ({
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '48px 16px',
-            gap: '12px',
+            padding: '64px 16px',
+            gap: '16px',
             color: 'var(--color-neutral-400)',
           }}
         >
           <svg
-            width="40"
-            height="40"
-            viewBox="0 0 40 40"
+            width="48"
+            height="48"
+            viewBox="0 0 48 48"
             fill="none"
             aria-hidden="true"
           >
             <rect
-              x="4"
-              y="8"
-              width="32"
-              height="24"
-              rx="3"
+              x="6"
+              y="10"
+              width="36"
+              height="28"
+              rx="4"
               stroke="currentColor"
               strokeWidth="2"
             />
             <line
-              x1="10"
-              y1="16"
-              x2="30"
-              y2="16"
+              x1="12"
+              y1="19"
+              x2="36"
+              y2="19"
               stroke="currentColor"
               strokeWidth="2"
               strokeLinecap="round"
             />
             <line
-              x1="10"
-              y1="22"
-              x2="22"
-              y2="22"
+              x1="12"
+              y1="26"
+              x2="28"
+              y2="26"
               stroke="currentColor"
               strokeWidth="2"
               strokeLinecap="round"
@@ -119,14 +124,23 @@ export const SpecsList = ({
           <p
             style={{
               margin: 0,
-              fontWeight: '500',
-              color: 'var(--color-neutral-500)',
+              fontSize: '16px',
+              fontWeight: '600',
+              color: 'var(--color-neutral-600)',
             }}
           >
             No specs yet
           </p>
-          <p style={{ margin: 0, fontSize: '14px' }}>
-            Create your first spec to get started.
+          <p
+            style={{
+              margin: 0,
+              fontSize: '14px',
+              color: 'var(--color-neutral-400)',
+              maxWidth: '320px',
+              textAlign: 'center',
+            }}
+          >
+            Create your first spec to start building something great.
           </p>
         </div>
       )}

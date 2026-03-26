@@ -1,0 +1,118 @@
+{
+  "started_at": "2026-03-26T12:39:42.804035",
+  "completed_at": "2026-03-26T12:47:32.060399",
+  "duration_seconds": 469.256364,
+  "status": "success",
+  "solution_dir": "/Users/ramiro/Projects/Zaelot Tools/abstract-agents/dashboard",
+  "specs_processed": [],
+  "stages": [
+    {
+      "stage_name": "Initialization",
+      "status": "success",
+      "started_at": "2026-03-26T12:39:42.821131",
+      "completed_at": "2026-03-26T12:39:42.821212",
+      "duration_seconds": 8.1e-05,
+      "details": {},
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Load Specifications",
+      "status": "success",
+      "started_at": "2026-03-26T12:39:42.826007",
+      "completed_at": "2026-03-26T12:39:42.866006",
+      "duration_seconds": 0.039999,
+      "details": {
+        "specs_count": 27
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Load Current State",
+      "status": "success",
+      "started_at": "2026-03-26T12:39:53.833286",
+      "completed_at": "2026-03-26T12:39:54.314660",
+      "duration_seconds": 0.481374,
+      "details": {
+        "ab_files": 330,
+        "templates": 117,
+        "technologies": [
+          "api_python",
+          "api_flask",
+          "api_postgresql",
+          "api_python-postgresql",
+          "api_oauth",
+          "api_github",
+          "terraform_terraform-aws",
+          "web_typescript",
+          "web_react",
+          "web_nextjs",
+          "web_design-system",
+          "web_impeccable",
+          "web_playwright-cli",
+          "web_oauth",
+          "web_github"
+        ]
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Load External Context",
+      "status": "success",
+      "started_at": "2026-03-26T12:39:58.980363",
+      "completed_at": "2026-03-26T12:40:02.631038",
+      "duration_seconds": 3.650675,
+      "details": {
+        "figma_sources": 0
+      },
+      "errors": [],
+      "tokens": 0
+    },
+    {
+      "stage_name": "Install & Start (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-26T12:40:02.632126",
+      "completed_at": "2026-03-26T12:46:00.824198",
+      "duration_seconds": 358.192072,
+      "details": {},
+      "errors": [],
+      "tokens": 571499
+    },
+    {
+      "stage_name": "E2E Test & Fix (Iteration 2)",
+      "status": "success",
+      "started_at": "2026-03-26T12:46:05.213765",
+      "completed_at": "2026-03-26T12:46:39.829599",
+      "duration_seconds": 34.615834,
+      "details": {},
+      "errors": [],
+      "tokens": 84128
+    },
+    {
+      "stage_name": "Generate Final Report",
+      "status": "success",
+      "started_at": "2026-03-26T12:46:48.029669",
+      "completed_at": "2026-03-26T12:47:29.084215",
+      "duration_seconds": 41.054546,
+      "details": {},
+      "errors": [],
+      "tokens": 123222
+    }
+  ],
+  "files_created": [],
+  "files_updated": [],
+  "git_branch": null,
+  "token_usage": {
+    "input": 765237,
+    "output": 13612,
+    "total": 778849
+  },
+  "summary": "\u2705 Pipeline completed successfully!\n\nProcessed 0 spec file(s)\nCreated 0 file(s)\nUpdated 0 file(s)\nExecuted 7 stage(s)",
+  "tokens_by_skill": {
+    "install_and_start": 571499,
+    "e2e_test_and_fix": 84128,
+    "final_report": 123222
+  }
+}

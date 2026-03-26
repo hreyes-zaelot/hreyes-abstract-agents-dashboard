@@ -4,7 +4,7 @@ import Link from '@tiptap/extension-link';
 import type { Editor } from '@tiptap/react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { Label } from '@/components/atoms/Typography';
 
 export interface MarkdownEditorProps {
@@ -84,6 +84,19 @@ const TOOLBAR_BUTTONS: ToolbarButton[] = [
   },
 ];
 
+// Groups: [Heading] | [Bold, Italic, Strikethrough] | [Code, Code block] | [Bullet list, Numbered list, Link, Blockquote]
+const TOOLBAR_GROUPS: ToolbarButton[][] = [
+  [TOOLBAR_BUTTONS[0]],
+  [TOOLBAR_BUTTONS[1], TOOLBAR_BUTTONS[2], TOOLBAR_BUTTONS[3]],
+  [TOOLBAR_BUTTONS[4], TOOLBAR_BUTTONS[5]],
+  [
+    TOOLBAR_BUTTONS[6],
+    TOOLBAR_BUTTONS[7],
+    TOOLBAR_BUTTONS[8],
+    TOOLBAR_BUTTONS[9],
+  ],
+];
+
 export const MarkdownEditor = ({
   value,
   onChange,
@@ -133,21 +146,35 @@ export const MarkdownEditor = ({
       <div className="border border-neutral-200 rounded-md bg-white transition-colors duration-fast ease-out-quart focus-within:border-primary-400 focus-within:ring-2 focus-within:ring-primary-400 focus-within:ring-offset-1">
         <div
           data-testid="markdown-editor-toolbar"
-          className="flex flex-row gap-1 px-2 py-1.5 border-b border-neutral-200"
+          className="flex flex-row items-center gap-1 px-2 py-1.5 border-b border-neutral-200"
         >
-          {TOOLBAR_BUTTONS.map(btn => (
-            <button
-              key={btn.label}
-              type="button"
-              onClick={() => editor && btn.command(editor)}
-              className={`text-caption h-6 px-1.5 rounded cursor-pointer transition-colors duration-fast ease-out-quart${
-                editor && btn.isActive(editor)
-                  ? ' bg-neutral-100 text-neutral-900'
-                  : ' text-neutral-600 hover:bg-neutral-100'
-              }`}
-            >
-              {btn.label}
-            </button>
+          {TOOLBAR_GROUPS.map((group, groupIdx) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: stable toolbar group order
+            <Fragment key={groupIdx}>
+              <div className="flex flex-row gap-0.5">
+                {group.map(btn => (
+                  <button
+                    key={btn.label}
+                    type="button"
+                    onClick={() => editor && btn.command(editor)}
+                    className={`text-caption h-6 px-1.5 rounded cursor-pointer transition-colors duration-fast ease-out-quart${
+                      editor && btn.isActive(editor)
+                        ? ' bg-neutral-100 text-neutral-900 border-b-2 border-primary-400'
+                        : ' text-neutral-600 hover:bg-neutral-100'
+                    }`}
+                  >
+                    {btn.label}
+                  </button>
+                ))}
+              </div>
+              {groupIdx < TOOLBAR_GROUPS.length - 1 && (
+                <div
+                  data-testid="toolbar-separator"
+                  aria-hidden="true"
+                  className="w-px mx-1 self-stretch bg-neutral-200"
+                />
+              )}
+            </Fragment>
           ))}
         </div>
         <div

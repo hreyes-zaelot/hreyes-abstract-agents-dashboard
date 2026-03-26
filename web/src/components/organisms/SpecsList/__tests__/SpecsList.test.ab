@@ -79,7 +79,7 @@ Vitest + React Testing Library
 - Test: Loading indicator uses skeleton rows matching grid layout
   - Given: SpecsList with isFetchingNextPage={true}
   - When: The loading indicator is inspected
-  - Then: Skeleton rows match the four-column grid template for visual continuity
+  - Then: Skeleton rows match the four-column grid template and approximate SpecCard row dimensions for visual continuity
 
 - Test: Folder-only specs have consistent visual treatment with DB specs
   - Given: SpecsList with DB specs and folder-only specs

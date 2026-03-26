@@ -1,6 +1,6 @@
 # File: web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.ab
 # Purpose: Spec detail slide-in panel showing full spec information with branch commits, light theme
-# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/hooks/queries/useSpec.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/H3.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/api/specs/types.ab, web/src/components/organisms/BranchCommitsSection/index.ab]
+# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/hooks/queries/useSpec.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/H3.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/api/specs/types.ab, web/src/components/organisms/BranchCommitsSection/index.ab, web/src/components/molecules/MarkdownRenderer/index.ab]
 
 ## Overview
 An organism that displays the full details of a spec in a slide-in panel. Structured into
@@ -27,10 +27,11 @@ metrics show "Pending". Client component.
 - web/src/components/atoms/Chip/Chip.ab — use Chip for pipeline status display
 - web/src/components/atoms/Typography/H2.ab — section headings
 - web/src/components/atoms/Typography/H3.ab — spec title heading
-- web/src/components/atoms/Typography/Body.ab — content text
+- web/src/components/atoms/Typography/Body.ab — metadata text (no longer used for main content display)
 - web/src/components/atoms/Typography/Label.ab — metadata values
 - web/src/api/specs/types.ab — Spec, FigmaRef, PipelineStatus types
 - web/src/components/organisms/BranchCommitsSection/index.ab — BranchCommitsSection organism
+- web/src/components/molecules/MarkdownRenderer/index.ab — use MarkdownRenderer for spec content display
 
 ## Implementation Notes
 - Client component — `'use client'` directive at top of file
@@ -59,20 +60,24 @@ metrics show "Pending". Client component.
 - data-testid="spec-detail-header"
 - Light background (white), dark text for proper contrast
 - Spec ID: rendered as the panel title via SidePanel title prop
-- Creation date: Label atom showing formatted date, `--color-neutral-500`
+- Creation date: Label atom showing formatted date, muted secondary color
 - Pipeline Status: use Chip atom with status mapped from pipeline_status. Use fallback: `spec?.pipeline_status ?? 'backlog'`
-- Layout: horizontal flex, items centered, gap `--spacing-3` (12px)
+- Layout: horizontal flex, items centered, comfortable gap between metadata items
+- Metadata items (date, status chip) have consistent vertical alignment and balanced spacing — feel like a polished status bar, not randomly placed labels
 
 ### Section 2 — Spec Detail
 - data-testid="spec-detail-content"
-- Section heading: "Spec Detail" via H2 (no style prop — H2 does not accept style). Apply `--color-neutral-700` to the section container div so H2 and H3 inherit the color.
-- Vertical stack with `--spacing-3` gap containing:
+- Section heading: "Spec Detail" via H2 (no style prop — H2 does not accept style). Apply dark text color to the section container div so H2 and H3 inherit. Heading has subtle bottom spacing to create a clear section anchor.
+- Generous gap from Section 1 — the spec detail section starts with clear breathing room from the header metadata
+- Vertical stack with comfortable gap containing:
 
 #### Title
 - Spec title rendered via H3 atom (no style prop — H3 does not accept style). Color inherited from container.
 
 #### Content
-- Spec content rendered via Body atom (no style prop — Body does not accept style). Wrap in `<span style={{ color: 'var(--color-neutral-600)' }}>` to override the inherited neutral-700.
+- Spec content rendered via MarkdownRenderer molecule with content={spec?.content ?? ''}
+- MarkdownRenderer provides professional prose display with proper headings, code blocks, lists, blockquotes, and links — dramatically better than the previous plain-text Body rendering
+- data-testid="spec-detail-markdown-content" on the MarkdownRenderer wrapper
 
 #### Branch
 - Label "Branch" in `--color-neutral-500`
@@ -87,9 +92,10 @@ metrics show "Pending". Client component.
 #### Figma References
 - data-testid="spec-detail-figma"
 - Only rendered when `spec.figma` is a non-empty array
-- Section heading: "Figma" via H2 (no style prop — H2 does not accept style). Apply `--color-neutral-700` to the figma container div so H2 inherits.
-- Renders each FigmaRef as a named external link: `--color-primary-500`, target="_blank"
-- Layout: vertical list, gap `--spacing-2` (8px)
+- Section heading: "Figma" via H2 (no style prop — H2 does not accept style). Apply dark text color to the figma container div so H2 inherits.
+- Renders each FigmaRef as a named external link in brand accent color, target="_blank"
+- Links have smooth hover transition — subtle underline appears on hover for clear interactive affordance, and a small external link indicator icon
+- Layout: vertical list, comfortable gap between links
 
 ### Parent Branch Determination (for commit scoping)
 - When spec?.branch_name is truthy, determine the parent branch for scoped commit display:
@@ -100,7 +106,7 @@ metrics show "Pending". Client component.
 - If spec?.branch_name is null/undefined, parentBranch is not computed
 
 ### Section 3 — Branch Commits
-- Gap `--spacing-6` from preceding section
+- Generous gap from preceding section — clear visual separation indicating a new content zone
 - If spec.branch_name is null: render muted text "No branch is associated with this spec." in `--color-neutral-400`
 - If spec.branch_name is truthy: render BranchCommitsSection with specId prop and parentBranch prop (the determined parent branch from above)
 

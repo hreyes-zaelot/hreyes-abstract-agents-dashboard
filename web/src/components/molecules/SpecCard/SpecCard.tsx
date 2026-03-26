@@ -35,7 +35,7 @@ export const SpecCard = ({ spec, onIdClick }: SpecCardProps) => {
     <div
       data-testid="spec-card"
       data-source={!isDb ? 'folder-only' : undefined}
-      className="transition-colors duration-fast ease-out-quart hover:bg-neutral-50"
+      className="group transition-colors duration-fast ease-out-quart hover:bg-neutral-50"
       style={{
         display: 'grid',
         gridTemplateColumns: '80px 1fr 120px 120px',
@@ -43,6 +43,17 @@ export const SpecCard = ({ spec, onIdClick }: SpecCardProps) => {
         padding: '12px 16px',
         backgroundColor: '#ffffff',
         borderBottom: '1px solid var(--color-neutral-100)',
+        borderLeft: '2px solid transparent',
+        transition:
+          'background-color 80ms ease-out, border-left-color 80ms ease-out',
+      }}
+      onMouseEnter={e => {
+        (e.currentTarget as HTMLDivElement).style.borderLeftColor =
+          'var(--color-primary-300)';
+      }}
+      onMouseLeave={e => {
+        (e.currentTarget as HTMLDivElement).style.borderLeftColor =
+          'transparent';
       }}
     >
       {/* Spec ID */}
@@ -89,7 +100,8 @@ export const SpecCard = ({ spec, onIdClick }: SpecCardProps) => {
           overflow: 'hidden',
           whiteSpace: 'nowrap',
           textOverflow: 'ellipsis',
-          color: 'var(--color-neutral-700)',
+          color: 'var(--color-neutral-800)',
+          fontWeight: 500,
         }}
       >
         <Body as="span">{spec?.title ?? ''}</Body>
@@ -102,7 +114,7 @@ export const SpecCard = ({ spec, onIdClick }: SpecCardProps) => {
 
       {/* Date */}
       <div data-testid="spec-card-date">
-        <Label style={{ color: 'var(--color-neutral-700)' }}>
+        <Label style={{ color: 'var(--color-neutral-500)' }}>
           {spec.created_at !== null ? formatDate(spec.created_at) : '\u2014'}
         </Label>
       </div>

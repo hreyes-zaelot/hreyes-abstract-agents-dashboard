@@ -14,9 +14,9 @@ Verifies four-column layout (no Tokens/Cost columns) and polished layout spacing
   - Given: useMergedSpecs returning mock data, space store with active space
   - Then: "Specs" title, Create button, specs list visible
 
-- Test: Renders loading state when queries are pending
+- Test: Renders content-shaped loading skeleton when queries are pending
   - Given: useMergedSpecs isPending=true, useGitHubConnection isPending=true, useSpecsPipelineData isPending=true (simulates empty cache on page refresh)
-  - Then: Loading state displayed occupying the full content area, no crash
+  - Then: Loading skeleton displayed matching specs list layout (header + row shapes), occupying the full content area, no crash
 
 - Test: Renders error state on DB fetch failure
   - Given: useMergedSpecs isError=true
@@ -24,7 +24,7 @@ Verifies four-column layout (no Tokens/Cost columns) and polished layout spacing
 
 - Test: Renders designed empty state when specs list is empty
   - Given: useMergedSpecs returns empty array
-  - Then: Empty state displays an encouraging message and a prominent Create button (not bare placeholder text)
+  - Then: Empty state displays an encouraging message, a meaningful heading, and a prominent Create button CTA (not bare placeholder text)
 
 - Test: Does not crash when activeSpace is null
   - Given: useSpaceStore returns activeSpace=null

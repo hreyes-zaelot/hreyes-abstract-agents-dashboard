@@ -1,55 +1,48 @@
 {
-  "spec_name": "run-07-run-feature-fixes.spec",
+  "spec_name": "fc3203c0-6ab5-439b-9dcd-b065e7c8e7fb.spec",
   "timestamp": "2026-03-26T00:00:00Z",
   "status": "SUCCESS",
-  "summary": "Successfully implemented all six run feature fixes: available specs filter, depends_on_spec_id feature with Starting From selector, pipeline entry point fix, settings form saved values, branch-based status detection, and duration computation fixes. All 115 unit tests passing.",
+  "summary": "UI polish pass on Spec Screen and Markdown Editor completed successfully. All 68 unit tests pass, both projects installed and smoke-tested, lint issues resolved. Single iteration.",
   "metrics": {
     "iterations": 1,
-    "ab_files_created": 3,
-    "ab_files_modified": 24,
-    "code_files_generated": 27,
-    "tests_run": 115,
-    "tests_passed": 115,
-    "total_tokens": 15200292,
-    "input_tokens": 14865977,
-    "output_tokens": 130499,
+    "ab_files_created": 0,
+    "ab_files_modified": 17,
+    "code_files_generated": 9,
+    "tests_run": 68,
+    "tests_passed": 68,
+    "total_tokens": 8729006,
+    "input_tokens": 8304956,
+    "output_tokens": 118626,
     "tokens_by_skill": {
-      "plan": 891554,
-      "generate_ab_files": 889235,
-      "translate_ab_to_code": 12806881,
-      "lint_code": 203816,
-      "fix_compilation_errors": 98732,
-      "test_and_fix": 120081,
-      "install_and_start": 106345,
-      "e2e_test_and_fix": 83648
+      "plan": 1222805,
+      "generate_ab_files": 1005081,
+      "translate_ab_to_code": 5554798,
+      "lint_code": 305424,
+      "fix_compilation_errors": 98704,
+      "test_and_fix": 283586,
+      "install_and_start": 152498,
+      "e2e_test_and_fix": 106110
     },
-    "total_cost_usd": 13.047393349999995
+    "total_cost_usd": 9.46007145
   },
   "stages": {
     "planning": "success",
     "generation": "success",
     "translation": "success",
     "review": "skipped",
-    "linting": "partial",
+    "linting": "success",
+    "compilation_check": "success",
     "testing": "success",
     "install_and_start": "success",
     "e2e_testing": "skipped"
   },
   "issues": [
-    "Lint: api/src/services/run_executor_service.py:220 \u2014 unused variable active_spec_id (F841)",
-    "Lint: api/main.py and api/wsgi.py \u2014 E402 module-level imports not at top of file (pre-existing)",
-    "Lint: api/tests/test_runs.py \u2014 E501 long lines and I001 unsorted imports (style only)",
-    "Lint: web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx \u2014 useEffect dependency array warnings",
-    "E2E: No .spec.sh files found; E2E scenario .ab file not yet translated to runnable script"
+    "Lint: 30 issues found (19 errors, 11 warnings) \u2014 all resolved by fix_compilation_errors stage",
+    "E2E: No *.spec.sh files found under tests/e2e/ \u2014 skipped",
+    "Pre-existing biome warnings in out-of-scope files (non-null assertions, exhaustive deps) \u2014 not addressed"
   ],
-  "recommendations": [
-    "Run ruff check --fix api/ to auto-fix import sorting in test_runs.py",
-    "Remove or use unused variable active_spec_id in run_executor_service.py:220",
-    "Refine useEffect dependency array in SpaceSettingsForm.tsx to use specific space properties",
-    "Translate web/tests/e2e/user-creates-and-views-run.spec.sh.ab to a runnable E2E script",
-    "Consider adding tests/e2e/ directory to the shell translation pass in future runs"
-  ],
+  "recommendations": [],
   "needs_human_review": false,
-  "report_file": "comments/run-07-run-feature-fixes.spec_20260326_000000.txt",
+  "report_file": "comments/fc3203c0-6ab5-439b-9dcd-b065e7c8e7fb.spec_20260326_000000.txt",
   "next_step": null
 }

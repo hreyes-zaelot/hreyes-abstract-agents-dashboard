@@ -86,6 +86,15 @@ describe('MarkdownEditor', () => {
     expect(toolbar.querySelectorAll('button')).toHaveLength(10);
   });
 
+  it('toolbar buttons are organized into groups with separators', () => {
+    render(<MarkdownEditor value="" onChange={vi.fn()} />);
+    const toolbar = screen.getByTestId('markdown-editor-toolbar');
+    const separators = toolbar.querySelectorAll(
+      '[data-testid="toolbar-separator"]'
+    );
+    expect(separators).toHaveLength(3);
+  });
+
   it('calls onChange when content is edited', () => {
     const onChange = vi.fn();
     render(<MarkdownEditor value="" onChange={onChange} />);

@@ -938,7 +938,8 @@
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/components/atoms/Typography/Label.ab",
         "web/src/api/specs/types.ab",
-        "web/src/components/organisms/BranchCommitsSection/index.ab"
+        "web/src/components/organisms/BranchCommitsSection/index.ab",
+        "web/src/components/molecules/MarkdownRenderer/index.ab"
       ],
       "action": "update",
       "purpose": "Spec detail slide-in panel showing full spec information with branch commits, light theme",
@@ -1628,7 +1629,7 @@
       "file_path": "api/src/services/github_service.ab",
       "dependencies": [],
       "action": "update",
-      "purpose": "Service encapsulating all GitHub API interaction for OAuth, repository listing, pipeline status, branch commit retrieval, branch listing, and branch existence checking",
+      "purpose": "Service encapsulating all GitHub API interaction for OAuth, repository listing, pipeline status, branch commit retrieval, and branch listing",
       "implementation_file": "api/src/services/github_service.py"
     },
     {
@@ -1794,9 +1795,7 @@
         "web/src/components/molecules/CommitRow/index.ab",
         "web/src/components/molecules/Dropdown/index.ab",
         "web/src/components/molecules/RunCard/index.ab",
-        "web/src/components/molecules/PipelineSummaryRow/index.ab",
-        "web/src/components/molecules/PipelineStepsTable/index.ab",
-        "web/src/components/molecules/ExecutionReport/index.ab"
+        "web/src/components/molecules/MarkdownRenderer/index.ab"
       ],
       "action": "update",
       "purpose": "Level-aggregation barrel for all molecule components",
@@ -2279,8 +2278,7 @@
         "web/src/components/atoms/Button/Button.ab",
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/hooks/mutations/useSpaceActions.ab",
-        "web/src/api/spaces/types.ab",
-        "web/src/store/space.ab"
+        "web/src/api/spaces/types.ab"
       ],
       "action": "update",
       "purpose": "Space configuration form with four fields and save action",
@@ -2448,7 +2446,6 @@
       "dependencies": [
         "api/src/models/run.ab",
         "api/src/models/run_spec.ab",
-        "api/src/models/spec.ab",
         "api/src/core/database.ab"
       ],
       "action": "update",
@@ -2570,11 +2567,9 @@
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/components/atoms/Typography/Label.ab",
         "web/src/components/atoms/Button/Button.ab",
-        "web/src/components/molecules/Dropdown/Dropdown.ab",
         "web/src/hooks/queries/useRun.ab",
         "web/src/hooks/queries/useRunProgress.ab",
         "web/src/hooks/queries/useAvailableSpecs.ab",
-        "web/src/hooks/queries/useCompletedRunSpecs.ab",
         "web/src/hooks/mutations/useRunActions.ab",
         "web/src/api/runs/types.ab"
       ],
@@ -2633,12 +2628,10 @@
       "dependencies": [
         "web/src/components/molecules/SidePanel/SidePanel.ab",
         "web/src/components/molecules/InputField/InputField.ab",
-        "web/src/components/molecules/Dropdown/Dropdown.ab",
         "web/src/components/atoms/Button/Button.ab",
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/components/atoms/Typography/Label.ab",
         "web/src/hooks/queries/useAvailableSpecs.ab",
-        "web/src/hooks/queries/useCompletedRunSpecs.ab",
         "web/src/hooks/mutations/useRunActions.ab",
         "web/src/api/runs/types.ab",
         "web/src/api/specs/types.ab"
@@ -2654,8 +2647,7 @@
         "web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab",
         "web/src/components/molecules/RunCard/RunCard.ab",
         "web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab",
-        "web/src/components/organisms/LogViewerModal/LogViewerModal.ab",
-        "web/src/hooks/queries/useCompletedRunSpecs.ab"
+        "web/src/components/organisms/LogViewerModal/LogViewerModal.ab"
       ],
       "action": "update",
       "purpose": "An authenticated user creates a run with specs and views the run detail",
@@ -2736,8 +2728,7 @@
       "file_path": "api/src/models/run.ab",
       "dependencies": [
         "api/src/core/database.ab",
-        "api/src/models/space.ab",
-        "api/src/models/spec.ab"
+        "api/src/models/space.ab"
       ],
       "action": "update",
       "purpose": "SQLAlchemy ORM model for the runs table",
@@ -2773,8 +2764,7 @@
       "dependencies": [
         "api/src/api/run_routes.ab",
         "api/src/models/run.ab",
-        "api/src/models/run_spec.ab",
-        "api/src/models/spec.ab"
+        "api/src/models/run_spec.ab"
       ],
       "action": "update",
       "purpose": "Integration tests for run endpoints",
@@ -2927,29 +2917,31 @@
       "action": "unchanged"
     },
     {
-      "file_path": "web/src/hooks/queries/useCompletedRunSpecs.ab",
+      "file_path": "web/src/components/molecules/MarkdownRenderer/index.ab",
       "dependencies": [
-        "web/src/api/runs/index.ab",
-        "web/src/store/space.ab"
+        "web/src/components/molecules/MarkdownRenderer/MarkdownRenderer.ab"
       ],
       "action": "update",
-      "purpose": "TanStack Query hook for fetching completed run specs usable as starting points"
+      "purpose": "Barrel export for MarkdownRenderer molecule",
+      "implementation_file": "web/src/components/molecules/MarkdownRenderer/index.ts"
     },
     {
-      "file_path": "web/src/hooks/queries/__tests__/useCompletedRunSpecs.test.ab",
+      "file_path": "web/src/components/molecules/MarkdownRenderer/MarkdownRenderer.ab",
       "dependencies": [
-        "web/src/hooks/queries/useCompletedRunSpecs.ab"
+        "web/src/app/globals.css.ab"
       ],
-      "action": "create",
-      "purpose": "Unit tests for useCompletedRunSpecs hook"
+      "action": "update",
+      "purpose": "Markdown content renderer molecule that parses and displays formatted markdown with professional typography",
+      "implementation_file": "web/src/components/molecules/MarkdownRenderer/MarkdownRenderer.tsx"
     },
     {
-      "file_path": "api/migrations/versions/add_depends_on_spec_id_to_runs.ab",
+      "file_path": "web/src/components/molecules/MarkdownRenderer/__tests__/MarkdownRenderer.test.ab",
       "dependencies": [
-        "api/migrations/versions/6acdf9813027_create_runs_and_run_specs_tables.ab"
+        "web/src/components/molecules/MarkdownRenderer/MarkdownRenderer.ab"
       ],
-      "action": "create",
-      "purpose": "Alembic migration adding depends_on_spec_id column to the runs table"
+      "action": "update",
+      "purpose": "Unit tests for MarkdownRenderer molecule",
+      "implementation_file": "web/src/components/molecules/MarkdownRenderer/__tests__/MarkdownRenderer.test.tsx"
     }
   ]
 }

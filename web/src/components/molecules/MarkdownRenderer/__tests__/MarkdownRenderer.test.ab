@@ -1,0 +1,86 @@
+# File: web/src/components/molecules/MarkdownRenderer/__tests__/MarkdownRenderer.test.ab
+# Purpose: Unit tests for MarkdownRenderer molecule
+# Dependencies: [web/src/components/molecules/MarkdownRenderer/MarkdownRenderer.ab]
+
+## Overview
+Unit tests for the MarkdownRenderer molecule component, verifying that markdown input is parsed and rendered as structured HTML with proper semantic elements.
+
+## Test Cases
+
+- Test: Renders heading elements from markdown heading syntax
+  - Given: MarkdownRenderer with content="# Main Heading\n## Sub Heading\n### Third Heading"
+  - When: The DOM is inspected
+  - Then: An h1 with "Main Heading", h2 with "Sub Heading", and h3 with "Third Heading" are present
+
+- Test: Renders paragraph text from plain markdown
+  - Given: MarkdownRenderer with content="This is a paragraph."
+  - When: The DOM is inspected
+  - Then: A paragraph element containing "This is a paragraph." is present
+
+- Test: Renders fenced code blocks with pre and code elements
+  - Given: MarkdownRenderer with content containing a fenced code block (triple backticks)
+  - When: The DOM is inspected
+  - Then: A pre element containing a code element is present with the code content
+
+- Test: Renders inline code with code element
+  - Given: MarkdownRenderer with content="Use `const x = 1` in your code"
+  - When: The DOM is inspected
+  - Then: An inline code element containing "const x = 1" is present
+
+- Test: Renders unordered lists from markdown list syntax
+  - Given: MarkdownRenderer with content="- Item one\n- Item two\n- Item three"
+  - When: The DOM is inspected
+  - Then: A ul element with three li children is present
+
+- Test: Renders ordered lists from numbered markdown syntax
+  - Given: MarkdownRenderer with content="1. First\n2. Second\n3. Third"
+  - When: The DOM is inspected
+  - Then: An ol element with three li children is present
+
+- Test: Renders blockquotes from markdown blockquote syntax
+  - Given: MarkdownRenderer with content="> This is a quote"
+  - When: The DOM is inspected
+  - Then: A blockquote element containing "This is a quote" is present
+
+- Test: Renders links from markdown link syntax
+  - Given: MarkdownRenderer with content="Visit [Example](https://example.com)"
+  - When: The DOM is inspected
+  - Then: An anchor element with href="https://example.com" and text "Example" is present
+
+- Test: Renders horizontal rules from markdown syntax
+  - Given: MarkdownRenderer with content="Above\n\n---\n\nBelow"
+  - When: The DOM is inspected
+  - Then: An hr element is present between content
+
+- Test: Renders bold and italic text
+  - Given: MarkdownRenderer with content="This is **bold** and *italic* text"
+  - When: The DOM is inspected
+  - Then: A strong element with "bold" and an em element with "italic" are present
+
+- Test: Handles empty content gracefully
+  - Given: MarkdownRenderer with content=""
+  - When: The DOM is inspected
+  - Then: The container is rendered with data-testid="markdown-renderer" but contains no content elements
+
+- Test: Handles null-like content without crashing
+  - Given: MarkdownRenderer with content that is an empty string
+  - When: The component renders
+  - Then: No runtime error occurs
+
+- Test: Applies optional className to the container
+  - Given: MarkdownRenderer with content="text" and className="custom-class"
+  - When: The container is inspected
+  - Then: The container element has the "custom-class" class applied
+
+- Test: Container has data-testid attribute
+  - Given: MarkdownRenderer is mounted
+  - When: The DOM is inspected
+  - Then: An element with data-testid="markdown-renderer" is present
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use render and screen from React Testing Library
+- Query by role (heading, list, link, code) and by text content
+- No mocks needed — this is a presentational component with no hooks

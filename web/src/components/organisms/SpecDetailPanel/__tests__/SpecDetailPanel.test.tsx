@@ -7,6 +7,12 @@ vi.mock('@/hooks/queries/useSpec', () => ({
   useSpec: vi.fn(),
 }));
 
+vi.mock('@/components/molecules/MarkdownRenderer', () => ({
+  MarkdownRenderer: ({ content }: { content: string }) => (
+    <div data-testid="markdown-renderer" data-content={content} />
+  ),
+}));
+
 vi.mock('@/components/organisms/BranchCommitsSection', () => ({
   BranchCommitsSection: ({
     specId,
@@ -66,10 +72,26 @@ describe('SpecDetailPanel', () => {
     expect(content).toBeInTheDocument();
     expect(screen.getByText('Spec Detail')).toBeInTheDocument();
     expect(screen.getByText('My Spec')).toBeInTheDocument();
-    expect(screen.getByText('Spec body text')).toBeInTheDocument();
+    expect(screen.getByTestId('markdown-renderer')).toBeInTheDocument();
     expect(screen.getByText('feature/sp-123')).toBeInTheDocument();
     expect(screen.getByText('sp-100')).toBeInTheDocument();
     expect(screen.getByText('Design')).toBeInTheDocument();
+  });
+
+  it('spec content is rendered via MarkdownRenderer not Body', () => {
+    vi.mocked(useSpec).mockReturnValue({
+      data: { ...mockSpec, content: '# Hello\n\nSome **bold** text' },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useSpec>);
+
+    render(<SpecDetailPanel specId="spec-123" onClose={vi.fn()} />);
+
+    const renderer = screen.getByTestId('markdown-renderer');
+    expect(renderer).toBeInTheDocument();
+    expect(renderer).toHaveAttribute(
+      'data-content',
+      '# Hello\n\nSome **bold** text'
+    );
   });
 
   it('branch renders as clickable link when non-null', () => {

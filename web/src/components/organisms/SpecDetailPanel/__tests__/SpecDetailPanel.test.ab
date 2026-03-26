@@ -8,10 +8,15 @@ layout with light theme, Pending metric state, and proper contrast.
 
 ## Test Cases
 
-- Test: Renders Spec Detail section with title, content, branch, depends_on, and figma
+- Test: Renders Spec Detail section with title, content via MarkdownRenderer, branch, depends_on, and figma
   - Given: SpecDetailPanel with specId="123" and useSpec returning a mock Spec with all fields populated
   - When: The content section is inspected (data-testid="spec-detail-content")
-  - Then: "Spec Detail" heading is visible, H3 shows the spec title, Body shows content, branch link visible, depends_on link visible, figma link visible
+  - Then: "Spec Detail" heading is visible, H3 shows the spec title, MarkdownRenderer renders the content (data-testid="spec-detail-markdown-content" or "markdown-renderer" present), branch link visible, depends_on link visible, figma link visible
+
+- Test: Spec content is rendered via MarkdownRenderer not Body
+  - Given: SpecDetailPanel with specId="123" and useSpec returning a mock Spec with content="# Hello\n\nSome **bold** text"
+  - When: The content area is inspected
+  - Then: MarkdownRenderer component is present and receives the spec content string as its content prop
 
 - Test: Branch renders as clickable link when non-null
   - Given: SpecDetailPanel with a loaded spec with branch_name="feature/sp-123" and repositoryFullName="org/repo"
@@ -94,5 +99,6 @@ Vitest + React Testing Library
 ## Notes
 - Mock useSpec hook with vi.mock()
 - Mock BranchCommitsSection component with vi.mock() to verify props without rendering internals
+- Mock MarkdownRenderer component with vi.mock() to verify it receives the correct content prop without rendering its internals
 - Provide a complete mock Spec object for loaded state tests
 - Defensive access tests must verify no crashes when spec fields are null/undefined

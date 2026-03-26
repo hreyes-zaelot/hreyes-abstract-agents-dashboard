@@ -145,6 +145,16 @@ Vitest + React Testing Library
   - When: The layout is inspected
   - Then: SegmentedControl is visually grouped as a form-level control with intentional spacing above and below
 
+- Test: Branch file found state shows success indicator container
+  - Given: CreateSpecPanel in From Branch mode, branch selected, useSpecBranchFile returns data
+  - When: The file detection area is inspected (data-testid="create-spec-branch-file-found")
+  - Then: The found message appears within a styled container (not bare text)
+
+- Test: Branch file not found state shows informational container
+  - Given: CreateSpecPanel in From Branch mode, branch selected, useSpecBranchFile returns no data
+  - When: The file detection area is inspected (data-testid="create-spec-branch-file-not-found")
+  - Then: The not-found message appears within a styled container with informational tone
+
 ## Notes
 - Mock useCreateSpec hook with vi.mock()
 - Mock useGitHubConnection hook to control connected/disconnected state

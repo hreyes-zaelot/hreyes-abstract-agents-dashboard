@@ -41,30 +41,38 @@ Client component.
 
 ### Header
 - Horizontal flex container with items centered vertically, justify between
-- Left side: title text rendered via H2 typography atom (if title prop provided). Do NOT pass `style` prop to H2 (H2Props does not accept it). Apply color to the header container div instead so it is inherited.
+- Left side: title text rendered via H2 typography atom (if title prop provided). Do NOT pass `style` prop to H2 (H2Props does not accept it). Apply color to the header container div instead so it is inherited. Title weight should feel commanding — bold presence.
 - Right side: close button (X) using Button atom with variant="icon"
-- Close button has `aria-label="Close panel"`, with comfortable padding for easy touch targeting
-- Padding: generous horizontal and vertical padding
-- Border-bottom: subtle separator between header and body
+- Close button has `aria-label="Close panel"`, with comfortable padding for easy touch targeting. Smooth hover state: subtle background circle appears on hover with fast transition.
+- Padding: generous horizontal and vertical padding — slightly more generous than body padding to create a clear header zone
+- Border-bottom: subtle separator between header and body, with a gentle gradient-like transition feel (the header has a barely perceptible warm tint compared to the pure white body)
 
 ### Body
 - Below the header, fills remaining height
 - Vertically scrollable if content exceeds available height (overflow-y auto)
 - Padding: generous horizontal and vertical padding
 - Content never touches the panel edges
+- Scrollbar styling: thin, subtle neutral-tinted scrollbar that blends with the panel. On WebKit/Blink: narrow width, light track, neutral-300 thumb with rounding. Scrollbar appears only on hover or active scroll for a cleaner resting state.
 
 ### Backdrop
 - Semi-transparent overlay behind the panel, covers the rest of the screen
 - Smooth opacity transition — fades in when panel opens, fades out when closing, with normal duration
 - Clicking the backdrop calls onClose
-- Background: dark overlay with low opacity
+- Background: dark overlay with moderate opacity — darker than a typical modal backdrop to strongly focus attention on the panel content. Not fully opaque, but enough to dim the background decisively.
 
 ### Styling
 - Panel surface: white background (light theme) — ensures strong contrast against the main content area
-- Shadow: elevated panel shadow on the left edge for depth separation
+- Shadow: refined panel shadow on the left edge — multi-layered for realistic depth (a subtle close shadow + a broader diffuse shadow) without feeling heavy
 - Z-index: high enough to overlay page content
 - Border: none (shadow provides visual separation)
 - All text defaults to dark content color for proper contrast against white panel surface
+
+### Animation Refinement
+- Slide-in: uses ease-out-quart deceleration curve consistently for a natural, confident entrance
+- Duration: normal (~250ms) — snappy but perceptible
+- Exit: slightly faster (~200ms) with ease-in curve so the panel leaves quickly
+- Transform-only animation (translateX) for 60fps performance
+- Backdrop fade and panel slide are synchronized for a cohesive open/close choreography
 
 ### Hooks ordering
 - All hooks must be called before any conditional return

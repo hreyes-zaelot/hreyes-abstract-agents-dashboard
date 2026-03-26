@@ -79,7 +79,8 @@ Chip text at 10px maps to Tailwind's built-in `text-xs` (12px) — closest match
 - `@utility ease-out-quart { transition-timing-function: var(--ease-out-quart); }`
 
 ### Neutral Palette Coverage
-The neutral palette covers stops 50, 100, 200, 300, 400, 500, 600, 700, 800, 950. Add missing stop:
+The neutral palette covers stops 50, 100, 200, 300, 400, 500, 600, 700, 800, 950. Add missing stops:
+- `--color-neutral-850: #131313` — between 800 and 900, used for code block backgrounds in light-themed prose areas
 - `--color-neutral-900: #121212` — near-black for deep backgrounds
 
 ### Typography Line-Height Companions (inside `@theme`)

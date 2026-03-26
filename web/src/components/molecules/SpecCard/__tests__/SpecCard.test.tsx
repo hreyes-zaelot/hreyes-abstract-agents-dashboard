@@ -141,4 +141,11 @@ describe('SpecCard', () => {
     expect(style).toContain('primary');
     expect(style).toContain('pointer');
   });
+
+  it('Spec ID uses monospace font styling', () => {
+    render(<SpecCard spec={mockDbSpec} onIdClick={vi.fn()} />);
+    const idEl = screen.getByTestId('spec-card-id');
+    const style = idEl.getAttribute('style') ?? '';
+    expect(style).toContain('monospace');
+  });
 });

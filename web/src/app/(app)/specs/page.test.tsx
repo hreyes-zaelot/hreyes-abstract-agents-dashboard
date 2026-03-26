@@ -314,4 +314,17 @@ describe('SpecsPage', () => {
     expect(header.className).toMatch(/flex/);
     expect(header.className).toMatch(/justify-between/);
   });
+
+  it('specs list uses four-column layout without Tokens or Cost columns', () => {
+    setupDefaultMocks();
+    render(<SpecsPage />);
+    const header = screen.getByTestId('specs-list-header');
+    expect(header).toBeInTheDocument();
+    expect(header).not.toHaveTextContent('Tokens');
+    expect(header).not.toHaveTextContent('Cost');
+    expect(screen.getByText('Spec ID')).toBeInTheDocument();
+    expect(screen.getByText('Title')).toBeInTheDocument();
+    expect(screen.getByText('Status')).toBeInTheDocument();
+    expect(screen.getByText('Date')).toBeInTheDocument();
+  });
 });

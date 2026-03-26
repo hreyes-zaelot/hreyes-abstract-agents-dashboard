@@ -47,14 +47,14 @@ folder-only specs (display-only with em-dash placeholders). Light theme. Client 
 
 ### Columns (left to right)
 1. **Spec ID** (flexible small):
-   - When spec.source is 'db': Clickable text, rendered via Body atom. Triggers onIdClick. Link-like primary color appearance. Cursor: pointer. Monospace font. Clear interactive affordance — underline on hover to reinforce clickability.
+   - When spec.source is 'db': Clickable text, rendered via Body atom. Triggers onIdClick. Link-like brand accent color appearance. Cursor: pointer. Monospace font for identifier feel — distinct from Title column's proportional font. Clear interactive affordance — underline on hover to reinforce clickability with smooth color transition.
    - When spec.source is 'folder-only': Plain text via Body atom. NOT clickable, muted text color. Monospace font.
    - Truncated with ellipsis if needed
    - data-testid="spec-card-id"
 
 2. **Title** (takes remaining space):
    - Body atom showing spec.title
-   - Text color: primary content color
+   - Text color: primary content color, medium weight for clear visual prominence — the title should be the most readable column at a glance
    - Truncated with ellipsis (overflow hidden, no-wrap, text-overflow ellipsis)
    - data-testid="spec-card-title"
 
@@ -63,17 +63,19 @@ folder-only specs (display-only with em-dash placeholders). Light theme. Client 
    - 'backlog' → { chipStatus: 'backlog', label: 'Backlog' }
    - 'done' → { chipStatus: 'done', label: 'Done' }
    - Access: `statusConfig[spec.pipeline_status]`
+   - Chip is vertically centered within the row for precise alignment
 
 4. **Date** (medium fixed):
-   - When spec.created_at is not null: Label atom showing formatted readable date
+   - When spec.created_at is not null: Label atom showing formatted readable date, subtle secondary text color — the date is supporting metadata, not primary content
    - When spec.created_at is null: Label atom showing em-dash
    - data-testid="spec-card-date"
 
 ### Styling
 - Background: white
-- Border-bottom: subtle row separator using light neutral border
+- Border-bottom: very subtle row separator — barely visible neutral border that only becomes apparent when scanning the list. Creates clean visual rhythm without heavy lines.
 - Border-radius: none (cards are stacked in a list)
-- Smooth hover transition: background subtly shifts to a light neutral shade on hover, with fast transition duration
+- Hover state: refined background transition to a warm neutral tint, with a very subtle left-border accent in brand gold that appears on hover — a premium "selection indicator" feel. Smooth transition using fast duration for instant, responsive feedback.
+- Comfortable vertical padding that creates a row height between cramped and sparse — enough to breathe without wasting vertical space in the data-dense list
 - Light theme: white background, dark text
 
 ### Accessibility

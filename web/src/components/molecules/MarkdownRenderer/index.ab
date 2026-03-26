@@ -1,0 +1,17 @@
+# File: web/src/components/molecules/MarkdownRenderer/index.ab
+# Purpose: Barrel export for MarkdownRenderer molecule
+# Dependencies: [web/src/components/molecules/MarkdownRenderer/MarkdownRenderer.ab]
+
+## Overview
+Re-exports the MarkdownRenderer component and its props type for convenient imports.
+
+## Interface
+### Named Exports
+  - MarkdownRenderer (re-export from MarkdownRenderer.ab)
+  - MarkdownRendererProps (re-export from MarkdownRenderer.ab)
+
+## Dependencies
+- web/src/components/molecules/MarkdownRenderer/MarkdownRenderer.ab
+
+## Implementation Notes
+- Single-line named re-exports from './MarkdownRenderer'
