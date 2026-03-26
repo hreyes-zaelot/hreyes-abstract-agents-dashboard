@@ -41,4 +41,20 @@ describe('BrandPanel', () => {
     render(<BrandPanel />);
     expect(screen.getByTestId('brand-panel')).toBeInTheDocument();
   });
+
+  it('panel fills its container height', () => {
+    render(<BrandPanel />);
+    const panel = screen.getByTestId('brand-panel');
+    expect(panel).toHaveClass('h-screen');
+    expect(panel).toHaveClass('justify-center');
+  });
+
+  it('logo and product name have proper spacing alignment', () => {
+    render(<BrandPanel />);
+    const logoText = screen.getByText('SR');
+    const logoRow = logoText.closest('div')?.parentElement;
+    expect(logoRow).toHaveClass('flex');
+    expect(logoRow).toHaveClass('items-center');
+    expect(logoRow).toHaveClass('gap-3');
+  });
 });

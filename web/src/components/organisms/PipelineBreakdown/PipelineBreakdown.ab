@@ -74,3 +74,28 @@ error, and empty states. Light theme. Client component.
 ### Empty/Fallback State
 - When specId is null or pipeline data is unavailable, show a muted fallback message
 - data-testid="pipeline-breakdown-empty"
+
+### Visual Polish
+- Breakdown section layout:
+  - Clear visual hierarchy from summary row at top, through steps table, to execution report at bottom
+  - Each subsection has intentional spacing — summary row breathes above the steps table
+  - Steps table has consistent row heights and clean column alignment
+- Summary row placement:
+  - Summary metrics displayed in a compact horizontal arrangement
+  - Subtle background or border treatment distinguishing the summary from the steps table
+  - Metric values have consistent typography — numbers aligned, labels uniform
+- Steps table integration:
+  - Step rows have alternating subtle background tints for scanability
+  - The current/in-progress step has a highlighted row treatment (subtle accent border or background)
+  - Failed steps have a clear error indicator without being visually overwhelming
+  - Pending steps use muted text and dash placeholders that align with the filled values above
+- Execution report section:
+  - Visually separated from the steps table with a section divider or increased spacing
+  - Report content has comfortable padding and readable typography
+  - Fallback "No execution report available" styled as a designed empty state
+- Loading state:
+  - Skeleton shapes match the real layout — summary bar skeleton, step row skeletons
+  - Smooth pulsing animation on all skeleton elements
+- Interactive states:
+  - Retry button on error state has smooth hover and focus transitions
+  - Step rows with expandable content animate open/close smoothly

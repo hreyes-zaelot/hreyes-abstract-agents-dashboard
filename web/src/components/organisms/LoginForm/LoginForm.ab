@@ -140,3 +140,26 @@ behavior:
     1. Call mutation.mutate with { email, password }
     2. Success/error handling is defined in useMutation onSuccess/onError callbacks
   form_disabled: all inputs and buttons disabled while mutation isPending is true
+
+visual_polish:
+  form_field_spacing:
+    - Intentional vertical rhythm between form sections using consistent spacing scale
+    - Slightly larger gap between the header section and form fields than between individual fields
+    - Compact gap between fields within the form_fields group for visual cohesion
+  submit_button_placement:
+    - Clear visual separation between the last form field and the sign-in button
+    - Sign-in button anchored with breathing room above, creating a distinct action zone
+  error_banner_transition:
+    - Error message appears with a smooth fade-and-slide-down entrance animation
+    - Uses fast transition duration for immediate feedback feel
+    - Height animates from zero using grid-template-rows technique to avoid layout jumps
+    - Error text fades in slightly after the container expands for a polished sequence
+  interactive_states:
+    - All interactive elements (inputs, buttons, links) have smooth hover, focus-visible, and active transitions
+    - Focus rings: visible, offset, high-contrast, consistent across all focusable elements
+    - Sign-in button has subtle scale feedback on press
+    - Password visibility toggle has smooth icon crossfade
+  overall_consistency:
+    - All spacing values drawn from the design system spacing scale
+    - Typography sizes and weights align with the design system type ramp
+    - Color usage follows the semantic palette — no one-off color values

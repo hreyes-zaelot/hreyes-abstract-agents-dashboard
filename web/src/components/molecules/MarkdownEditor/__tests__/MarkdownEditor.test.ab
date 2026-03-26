@@ -3,7 +3,7 @@
 # Dependencies: [web/src/components/molecules/MarkdownEditor/MarkdownEditor.ab]
 
 ## Overview
-Unit tests for the MarkdownEditor molecule component.
+Unit tests for the MarkdownEditor molecule component, including toolbar and editor chrome refinements.
 
 ## Test Cases
 
@@ -46,6 +46,26 @@ Unit tests for the MarkdownEditor molecule component.
   - Given: MarkdownEditor with value="" and placeholder="Write something..."
   - When: The editor content area is inspected
   - Then: Placeholder text "Write something..." is visible
+
+- Test: Toolbar buttons have consistent sizes
+  - Given: MarkdownEditor is mounted
+  - When: The toolbar button dimensions are inspected
+  - Then: All 10 buttons have uniform dimensions
+
+- Test: Toolbar buttons have smooth hover transitions
+  - Given: MarkdownEditor is mounted
+  - When: A toolbar button's styles are inspected
+  - Then: A background-color transition is applied with fast duration
+
+- Test: Outer container border matches InputField focus ring on focus-within
+  - Given: MarkdownEditor is mounted
+  - When: The editor content area is focused
+  - Then: The outer container border changes to primary accent color, consistent with InputField styling
+
+- Test: Active toolbar button has highlighted background
+  - Given: MarkdownEditor is mounted with bold text selected
+  - When: The Bold toolbar button is inspected
+  - Then: It has a highlighted background indicating active formatting state
 
 ## Test Framework
 Vitest + React Testing Library

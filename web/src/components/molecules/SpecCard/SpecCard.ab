@@ -1,20 +1,18 @@
 # File: web/src/components/molecules/SpecCard/SpecCard.ab
 # Purpose: Spec card row component displaying spec summary columns in CSS Grid
-# Dependencies: [web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Typography/Body.ab, web/src/api/specs/types.ab, web/src/api/github/types.ab, web/src/app/globals.css.ab]
+# Dependencies: [web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Typography/Body.ab, web/src/api/specs/types.ab, web/src/app/globals.css.ab]
 
 ## Overview
-A CSS Grid row that displays a spec's summary information in six columns: Spec ID, Title, Status,
-Tokens, Cost, and Date. The card is a purely presentational row with no click interaction for
-selection. The Spec ID is clickable to open the detail panel (for DB specs). Handles both
-DB-sourced specs (ID clickable) and folder-only specs (display-only with em-dash placeholders).
-Light theme. Client component.
+A CSS Grid row that displays a spec's summary information in four columns: Spec ID, Title, Status,
+and Date. The card is a purely presentational row with no click interaction for selection. The Spec ID
+is clickable to open the detail panel (for DB specs). Handles both DB-sourced specs (ID clickable) and
+folder-only specs (display-only with em-dash placeholders). Light theme. Client component.
 
 ## Interface
 
 ### Props
   - spec: MergedSpecListItem — the merged spec data to display
   - onIdClick: (specId: string) => void — called when the Spec ID is clicked (detail panel)
-  - pipelineData?: PipelineListData | undefined — pipeline data from GitHub for token/cost display
 
 ### Named Exports
   - SpecCard
@@ -25,7 +23,6 @@ Light theme. Client component.
 - web/src/components/atoms/Typography/Label.ab — use Label for column values
 - web/src/components/atoms/Typography/Body.ab — use Body for Spec ID and Title text
 - web/src/api/specs/types.ab — MergedSpecListItem, DisplayPipelineStatus types
-- web/src/api/github/types.ab — PipelineListData type
 - web/src/app/globals.css.ab — design tokens
 
 ## Implementation Notes
@@ -33,65 +30,50 @@ Light theme. Client component.
 - Named arrow function export: `export const SpecCard = (props: SpecCardProps) => { ... }`
 - `data-testid="spec-card"`
 - When spec.source is 'folder-only', add `data-source="folder-only"` attribute to the card element
+- The pipelineData prop has been removed — Tokens and Cost columns are no longer displayed
+- Remove any imports related to PipelineListData, github types, or token/cost formatting utilities
 
 ### Defensive Data Access
 - All spec fields rendered in the card must use fallbacks: spec?.title ?? '', spec?.created_at, spec?.branch_name
 - Pipeline status chip must use spec.pipeline_status ?? 'backlog' so a missing status defaults to backlog appearance
 - The depends_on field must be safely accessed with optional chaining
-- GitHub branch data (pipelineData) may be null or undefined when no connection exists; all pipelineData access must be guarded
 
 ### Layout
 - CSS Grid row matching the table header column definitions
-- grid-template-columns: 80px 1fr 100px 100px 80px 100px
+- grid-template-columns: four columns — Spec ID (flexible small), Title (takes remaining space), Status (medium fixed), Date (medium fixed)
 - Items aligned center vertically
-- Padding: `--spacing-3` (12px) vertical, `--spacing-4` (16px) horizontal
-- The card is a plain `<div>` with no click handler, no role="button", no tabIndex, no cursor:pointer, no hover state
+- Padding: comfortable vertical and horizontal padding
+- Smooth hover transition on the card row — subtle background color change on hover with fast transition duration for instant feedback
 
 ### Columns (left to right)
-1. **Spec ID** (80px):
-   - When spec.source is 'db': Clickable text, rendered via Body atom. Triggers onIdClick. Text color: `--color-primary-500` (link-like appearance). Cursor: pointer. Monospace font.
-   - When spec.source is 'folder-only': Plain text via Body atom. NOT clickable, text color: `--color-neutral-500`. Monospace font.
+1. **Spec ID** (flexible small):
+   - When spec.source is 'db': Clickable text, rendered via Body atom. Triggers onIdClick. Link-like primary color appearance. Cursor: pointer. Monospace font. Clear interactive affordance — underline on hover to reinforce clickability.
+   - When spec.source is 'folder-only': Plain text via Body atom. NOT clickable, muted text color. Monospace font.
    - Truncated with ellipsis if needed
    - data-testid="spec-card-id"
 
-2. **Title** (1fr, flexible):
+2. **Title** (takes remaining space):
    - Body atom showing spec.title
-   - Text color: `--color-neutral-700`
-   - Truncated with ellipsis (overflow hidden, white-space nowrap, text-overflow ellipsis)
+   - Text color: primary content color
+   - Truncated with ellipsis (overflow hidden, no-wrap, text-overflow ellipsis)
    - data-testid="spec-card-title"
 
-3. **Status** (100px):
+3. **Status** (medium fixed):
    - Use Chip atom with status mapped from spec.pipeline_status
    - 'backlog' → { chipStatus: 'backlog', label: 'Backlog' }
    - 'done' → { chipStatus: 'done', label: 'Done' }
    - Access: `statusConfig[spec.pipeline_status]`
 
-4. **Tokens** (100px):
-   - When pipelineData is defined AND pipelineData.total_tokens is not null: Label atom showing compactly formatted number (e.g., "6.5M", "494K", "1,234")
-   - When pipelineData is defined AND pipelineData.total_tokens is null: Label atom showing "Pending" in `--color-neutral-400` italic
-   - When pipelineData is undefined AND spec has no branch (source='folder-only' or no pipeline data available): Label atom showing '—' (em-dash) in `--color-neutral-400`
-   - data-testid="spec-card-tokens"
-
-5. **Cost** (80px):
-   - When pipelineData is defined AND pipelineData.total_cost_usd is not null: Label atom showing formatted $X.XX
-   - When pipelineData is defined AND pipelineData.total_cost_usd is null: Label atom showing "Pending" in `--color-neutral-400` italic
-   - When pipelineData is undefined: Label atom showing '—' (em-dash) in `--color-neutral-400`
-   - data-testid="spec-card-cost"
-
-6. **Date** (100px):
+4. **Date** (medium fixed):
    - When spec.created_at is not null: Label atom showing formatted readable date
-   - When spec.created_at is null: Label atom showing '—' (em-dash)
+   - When spec.created_at is null: Label atom showing em-dash
    - data-testid="spec-card-date"
-
-### Token Formatting Helper
-- Compact format: >= 1,000,000 → "X.XM", >= 1,000 → "XXXK", < 1,000 → plain number
-- Example: 6559721 → "6.6M", 494199 → "494K", 500 → "500"
 
 ### Styling
 - Background: white
-- Border-bottom: 1px solid `--color-neutral-100` (subtle row separator)
+- Border-bottom: subtle row separator using light neutral border
 - Border-radius: none (cards are stacked in a list)
-- No hover state (card is not interactive)
+- Smooth hover transition: background subtly shifts to a light neutral shade on hover, with fast transition duration
 - Light theme: white background, dark text
 
 ### Accessibility

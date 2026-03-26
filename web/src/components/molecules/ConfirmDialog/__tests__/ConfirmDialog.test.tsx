@@ -66,7 +66,7 @@ describe('ConfirmDialog', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
-  it('destructive variant renders confirm button with destructive styling', () => {
+  it('destructive variant renders red confirm button', () => {
     render(<ConfirmDialog {...defaultProps} variant="destructive" />);
     const confirmBtn = screen.getByRole('button', { name: /confirm/i });
     expect(confirmBtn.getAttribute('style') ?? '').toMatch(/danger|red/i);
@@ -93,5 +93,22 @@ describe('ConfirmDialog', () => {
   it('has correct data-testid', () => {
     render(<ConfirmDialog {...defaultProps} />);
     expect(screen.getByTestId('confirm-dialog')).toBeInTheDocument();
+  });
+
+  it('dialog box has open transition', () => {
+    render(<ConfirmDialog {...defaultProps} />);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.className).toContain('transition-all');
+    expect(dialog.className).toContain('duration-normal');
+  });
+
+  it('backdrop has smooth opacity transition', () => {
+    render(<ConfirmDialog {...defaultProps} />);
+    const backdrop = screen
+      .getByTestId('confirm-dialog')
+      .querySelector('[aria-hidden="true"]');
+    expect(backdrop).not.toBeNull();
+    expect(backdrop?.className).toContain('transition-opacity');
+    expect(backdrop?.className).toContain('duration-normal');
   });
 });

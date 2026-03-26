@@ -108,3 +108,25 @@ metrics show "Pending". Client component.
 - When useSpec isLoading is true, show a loading indicator inside the panel
 - Loading skeleton uses light neutral tones (`--color-neutral-100`)
 - data-testid="spec-detail-loading"
+
+### Visual Polish
+- Panel content layout:
+  - Refined spacing between the header, spec detail section, and branch commits section
+  - Each section has intentional breathing room — neither cramped nor overly sparse
+  - Metadata items (date, status chip, branch) have consistent inline spacing
+- BranchCommitsSection integration:
+  - Clean visual transition from spec detail content to the commits section
+  - Section divider or spacing that clearly delineates spec metadata from commit history
+- Pipeline breakdown section (when rendered via BranchCommitsSection):
+  - Metrics and commit rows have consistent alignment and rhythm
+  - Summary bar visually anchored at the top of the commits area
+- Loading state:
+  - Skeleton shapes match the real content layout — header skeleton, metadata skeleton rows, commits skeleton
+  - Smooth pulsing animation on skeleton elements
+  - Skeleton-to-content crossfade for a polished data arrival transition
+- Empty state:
+  - "No branch" message styled as a designed empty state, not plain text
+  - Muted icon or illustration paired with descriptive text
+- Interactive states:
+  - Branch link and depends-on link have smooth hover color transitions
+  - Figma external links show subtle arrow icon on hover indicating external navigation

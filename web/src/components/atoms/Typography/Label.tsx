@@ -6,7 +6,6 @@ export interface LabelProps<T extends ElementType = 'span'> {
   children: React.ReactNode;
   weight?: 'regular' | 'medium' | 'semibold' | 'bold';
   as?: T;
-  className?: string;
 }
 
 const weightClasses = {
@@ -20,13 +19,13 @@ export const Label = <T extends ElementType = 'span'>({
   children,
   weight = 'semibold',
   as: Tag = 'span' as T,
-  className,
   ...rest
-}: LabelProps<T> & Omit<ComponentPropsWithoutRef<T>, keyof LabelProps<T>>) => {
+}: LabelProps<T> &
+  Omit<ComponentPropsWithoutRef<T>, keyof LabelProps<T> | 'className'>) => {
   const Component = Tag as ElementType;
   return (
     <Component
-      className={`text-label leading-none ${weightClasses[weight]}${className ? ` ${className}` : ''}`}
+      className={`text-label leading-none tracking-wide ${weightClasses[weight]}`}
       {...rest}
     >
       {children}

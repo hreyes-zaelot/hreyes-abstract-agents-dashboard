@@ -50,6 +50,16 @@ Unit tests for the Sidebar organism verifying navigation items, logo, active sta
 ## Test Framework
 Vitest + React Testing Library
 
+- Test: Sidebar sections have consistent vertical rhythm
+  - Given: Sidebar is rendered
+  - When: The layout structure is inspected
+  - Then: Logo, nav section, space selector, and user section have intentional spacing between them
+
+- Test: Nav buttons have smooth hover transitions
+  - Given: Sidebar is rendered with pathname "/specs"
+  - When: A non-active nav button is hovered
+  - Then: Background color transition is applied smoothly
+
 ## Notes
 - Mock next/navigation, next/link, auth store
 - Mock SpaceSelector to render div with data-testid="space-selector"

@@ -16,10 +16,15 @@ Unit tests for the Display component verifying correct element rendering, class 
   - When: The heading element's classes are inspected
   - Then: The element has the display font-size class and bold font-weight class
 
-- Test: Applies leading-tight line-height class
+- Test: Applies intentional line-height class for display size
   - Given: Display is rendered with children "Hero Text"
   - When: The heading element's classes are inspected
-  - Then: The element has the tight line-height class
+  - Then: The element has the tight line-height class appropriate for display-scale text
+
+- Test: Applies tightened letter-spacing for display size
+  - Given: Display is rendered with children "Hero Text"
+  - When: The heading element's classes are inspected
+  - Then: The element has a negative tracking class for tighter letter spacing at display size
 
 - Test: Renders children text content
   - Given: Display is rendered with children "SpecRun Platform"
@@ -50,6 +55,11 @@ Unit tests for the Display component verifying correct element rendering, class 
   - Given: Display is rendered
   - When: The element's color style or class is inspected
   - Then: The text color is set to currentColor (inherited)
+
+- Test: Uses only design tokens for typographic values
+  - Given: Display is rendered with default props
+  - When: The heading element's classes are inspected
+  - Then: Font size, weight, line height, and letter spacing all reference design token-derived classes
 
 ## Test Framework
 Vitest + React Testing Library

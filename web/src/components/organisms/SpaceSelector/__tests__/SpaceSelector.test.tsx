@@ -11,8 +11,14 @@ vi.mock('@/hooks/queries/useSpaces', () => ({
 }));
 
 const mockPush = vi.fn();
+const mockReplace = vi.fn();
+let mockPathnameValue = '/specs';
+let mockSearchParamsValue = '';
+
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: mockPush }),
+  useRouter: () => ({ push: mockPush, replace: mockReplace }),
+  usePathname: () => mockPathnameValue,
+  useSearchParams: () => new URLSearchParams(mockSearchParamsValue),
 }));
 
 import { useSpaces } from '@/hooks/queries/useSpaces';
@@ -53,6 +59,8 @@ const setupSpaces = (spaces: (typeof spaceA)[]) => {
 describe('SpaceSelector', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockPathnameValue = '/specs';
+    mockSearchParamsValue = '';
     setupStore(spaceA);
     setupSpaces([spaceA, spaceB]);
   });
@@ -98,12 +106,33 @@ describe('SpaceSelector', () => {
     );
   });
 
-  it('clicking a space switches active space', async () => {
+  it('active space has checkmark in dropdown', async () => {
+    setupStore(spaceA);
+    setupSpaces([spaceA, spaceB]);
+    const user = userEvent.setup();
+    render(<SpaceSelector />);
+    await user.click(screen.getByTestId('space-selector-trigger'));
+    // The checkmark SVG is rendered next to Space A (the active space)
+    const dropdown = screen.getByTestId('space-selector-dropdown');
+    // Active space row contains an SVG checkmark path
+    const spaceAButtons = Array.from(
+      dropdown.querySelectorAll('button')
+    ).filter(btn => btn.textContent?.includes('Space A'));
+    expect(spaceAButtons.length).toBeGreaterThan(0);
+    expect(spaceAButtons[0].querySelector('svg')).toBeInTheDocument();
+  });
+
+  it('clicking a space switches active space and updates URL', async () => {
+    mockPathnameValue = '/specs';
+    mockSearchParamsValue = 'space=space-a';
     const user = userEvent.setup();
     render(<SpaceSelector />);
     await user.click(screen.getByTestId('space-selector-trigger'));
     await user.click(screen.getByText('Space B'));
     expect(mockSetActiveSpace).toHaveBeenCalledWith(spaceB);
+    expect(mockReplace).toHaveBeenCalledWith(
+      expect.stringContaining('space=space-b')
+    );
   });
 
   it('closes dropdown after selecting a space', async () => {
@@ -172,5 +201,66 @@ describe('SpaceSelector', () => {
     render(<SpaceSelector />);
     await user.click(screen.getByTestId('space-selector-trigger'));
     expect(screen.getByTestId('space-selector-dropdown')).toBeInTheDocument();
+  });
+
+  it('router.replace called with updated ?space= param when space is selected', async () => {
+    mockPathnameValue = '/specs';
+    mockSearchParamsValue = 'tab=active';
+    setupSpaces([spaceA, makeSpace('space-123', 'Space 123')]);
+    const space123 = makeSpace('space-123', 'Space 123');
+    setupSpaces([spaceA, space123]);
+    const user = userEvent.setup();
+    render(<SpaceSelector />);
+    await user.click(screen.getByTestId('space-selector-trigger'));
+    await user.click(screen.getByText('Space 123'));
+    expect(mockReplace).toHaveBeenCalledWith(
+      expect.stringMatching(/tab=active/)
+    );
+    expect(mockReplace).toHaveBeenCalledWith(
+      expect.stringMatching(/space=space-123/)
+    );
+  });
+
+  it('router.replace replaces existing ?space= param', async () => {
+    mockPathnameValue = '/specs';
+    mockSearchParamsValue = 'space=old-id';
+    setupSpaces([spaceA, makeSpace('new-id', 'New Space')]);
+    const user = userEvent.setup();
+    render(<SpaceSelector />);
+    await user.click(screen.getByTestId('space-selector-trigger'));
+    await user.click(screen.getByText('New Space'));
+    expect(mockReplace).toHaveBeenCalledWith('/specs?space=new-id');
+  });
+
+  it('URL sync works when no existing query params', async () => {
+    mockPathnameValue = '/runs';
+    mockSearchParamsValue = '';
+    setupSpaces([spaceA, makeSpace('space-456', 'Space 456')]);
+    const user = userEvent.setup();
+    render(<SpaceSelector />);
+    await user.click(screen.getByTestId('space-selector-trigger'));
+    await user.click(screen.getByText('Space 456'));
+    expect(mockReplace).toHaveBeenCalledWith('/runs?space=space-456');
+  });
+
+  it('long space names truncate with ellipsis in trigger', () => {
+    const longNameSpace = makeSpace(
+      'long-id',
+      'This Is A Very Long Space Name That Should Be Truncated'
+    );
+    setupStore(longNameSpace);
+    render(<SpaceSelector />);
+    const trigger = screen.getByTestId('space-selector-trigger');
+    const nameSpan = trigger.querySelector('span[style*="text-overflow"]');
+    expect(nameSpan).toBeInTheDocument();
+  });
+
+  it('dropdown opens upward from trigger', async () => {
+    const user = userEvent.setup();
+    render(<SpaceSelector />);
+    await user.click(screen.getByTestId('space-selector-trigger'));
+    const dropdown = screen.getByTestId('space-selector-dropdown');
+    // Dropdown is positioned with bottom: 100% meaning it opens upward
+    expect(dropdown).toHaveStyle({ bottom: '100%' });
   });
 });

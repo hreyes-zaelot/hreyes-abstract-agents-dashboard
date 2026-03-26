@@ -38,41 +38,43 @@ stacking. Generic over option value type. Client component.
 - highlightedIndex: number (index of keyboard-highlighted option in filtered list)
 
 ### Trigger Element
-- Styled consistently with InputField molecule: same height (`--spacing-10` / 40px), border (1px solid `--color-neutral-200`), border-radius (`rounded-lg`), padding (`--spacing-3` horizontal)
+- Styled consistently with InputField molecule: same height, border, border-radius, padding
 - Background: white
-- Text: selected option label in `--color-neutral-700`, or placeholder in `--color-neutral-400`
-- Right side: chevron-down icon that rotates when open
+- Text: selected option label in primary content color, or placeholder in muted text color
+- Right side: chevron-down icon that rotates smoothly when open — rotation transition with fast duration
 - On click (when not disabled): toggles isOpen
-- When disabled: `--color-neutral-300` text, `--color-neutral-100` background, cursor not-allowed
+- When disabled: muted text, light neutral background, cursor not-allowed
 - data-testid="dropdown-trigger"
 
 ### Dropdown Menu
 - Positioned absolutely below the trigger, full width of trigger
 - Background: white
-- Border: 1px solid `--color-neutral-200`
-- Border-radius: `rounded-lg`
-- Shadow: `--shadow-card`
-- Z-index: z-50 (above page content)
-- Max height: 240px, overflow-y auto for scrolling
+- Subtle neutral border
+- Standard large rounding
+- Card shadow for elevation
+- Z-index: high enough to overlay page content (use fixed positioning or top-layer to escape overflow clipping)
+- Max height with overflow-y auto for scrolling
 - data-testid="dropdown-menu"
+- **Open/close animation**: combined fade and vertical translate — menu fades in while sliding down slightly from above. Fast duration for snappy feel. No animation on close (immediate hide).
 
 ### Search Input (when searchable=true)
 - Rendered at the top of the dropdown menu, inside the menu container
 - Sticky position within the scrolling container
-- Padding: `--spacing-3`
-- Border-bottom: 1px solid `--color-neutral-100`
+- Comfortable padding
+- Subtle bottom border separating search from options
 - Placeholder: "Search..."
+- Refined border and focus treatment matching the design system — consistent focus ring on the search input
 - Filters options by label (case-insensitive includes match)
 - Auto-focused when menu opens
 - data-testid="dropdown-search"
 - IMPORTANT: The search input must have `onKeyDown={handleKeyDown}` so that keyboard events (including Escape) are handled when focus is inside the input. Without this, Escape pressed while the search input is focused will not close the menu.
 
 ### Option Items
-- Padding: `--spacing-2` vertical, `--spacing-3` horizontal
-- Hover state: `--color-neutral-50` background
-- Highlighted (keyboard): `--color-neutral-100` background
-- Selected state: `--color-primary-50` background, checkmark icon on right
-- Text: Body atom, `--color-neutral-700`
+- Comfortable vertical and horizontal padding
+- Smooth hover transition: background shifts to a very light neutral shade with fast duration
+- Highlighted (keyboard): slightly more prominent neutral background
+- Selected state: primary tinted background, checkmark icon on right
+- Text: Body atom, primary content color
 - On click: calls onChange with option value, closes menu, clears search
 - data-testid="dropdown-option"
 

@@ -10,7 +10,6 @@ export type {
   DisplayPipelineStatus,
   FigmaRef,
   FolderSpec,
-  InnerStep,
   MergedSpecListItem,
   PipelineStatus,
   Spec,

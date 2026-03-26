@@ -13,9 +13,10 @@ const mockReplace = vi.fn();
 vi.mock('next/navigation', () => ({
   usePathname: vi.fn(),
   useRouter: () => ({ replace: mockReplace }),
+  useSearchParams: vi.fn(),
 }));
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useSpaces } from '@/hooks/queries/useSpaces';
 import { useSpaceStore } from '@/store/space';
 import { SpaceGuard } from './space-guard';
@@ -39,6 +40,7 @@ const setupSpaceGuard = ({
   isPending = false,
   pathname = '/specs',
   _hydrated = true,
+  searchParams = null as string | null,
 } = {}) => {
   vi.mocked(useSpaceStore).mockReturnValue({
     activeSpace,
@@ -51,6 +53,9 @@ const setupSpaceGuard = ({
     isPending,
   } as unknown as ReturnType<typeof useSpaces>);
   vi.mocked(usePathname).mockReturnValue(pathname);
+  vi.mocked(useSearchParams).mockReturnValue({
+    get: (key: string) => (key === 'space' ? searchParams : null),
+  } as unknown as ReturnType<typeof useSearchParams>);
 };
 
 describe('SpaceGuard', () => {
@@ -141,6 +146,57 @@ describe('SpaceGuard', () => {
       activeSpace: null,
       spaces: [spaceA, spaceB],
       _hydrated: true,
+    });
+    render(
+      <SpaceGuard>
+        <div>Content</div>
+      </SpaceGuard>
+    );
+    expect(mockSetActiveSpace).toHaveBeenCalledWith(spaceA);
+  });
+
+  it('URL space param selects matching space', () => {
+    const spaceA = makeSpace('space-a-id', 'Space A');
+    const spaceB = makeSpace('space-b-id', 'Space B');
+    setupSpaceGuard({
+      activeSpace: null,
+      spaces: [spaceA, spaceB],
+      _hydrated: true,
+      searchParams: 'space-b-id',
+    });
+    render(
+      <SpaceGuard>
+        <div>Content</div>
+      </SpaceGuard>
+    );
+    expect(mockSetActiveSpace).toHaveBeenCalledWith(spaceB);
+  });
+
+  it('URL space param takes precedence over cookie space', () => {
+    const spaceA = makeSpace('space-a-id', 'Space A');
+    const spaceB = makeSpace('space-b-id', 'Space B');
+    setupSpaceGuard({
+      activeSpace: spaceA,
+      spaces: [spaceA, spaceB],
+      _hydrated: true,
+      searchParams: 'space-b-id',
+    });
+    render(
+      <SpaceGuard>
+        <div>Content</div>
+      </SpaceGuard>
+    );
+    expect(mockSetActiveSpace).toHaveBeenCalledWith(spaceB);
+  });
+
+  it('URL space param with non-matching ID falls back to first space', () => {
+    const spaceA = makeSpace('space-a-id', 'Space A');
+    const spaceB = makeSpace('space-b-id', 'Space B');
+    setupSpaceGuard({
+      activeSpace: null,
+      spaces: [spaceA, spaceB],
+      _hydrated: true,
+      searchParams: 'nonexistent-id',
     });
     render(
       <SpaceGuard>

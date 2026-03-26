@@ -42,84 +42,38 @@ export const GitHubIntegration = () => {
     useDisconnectGitHub();
   const { mutate: selectRepo } = useSelectRepository();
 
-  const repoOptions = (repos ?? []).map(repo => ({
+  const repoOptions = repos.map(repo => ({
     value: repo.full_name,
     label: repo.full_name,
   }));
 
   if (isLoading) {
     return (
-      <div
-        data-testid="github-integration"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'var(--spacing-4)',
-        }}
-      >
+      <div data-testid="github-integration" className="flex flex-col gap-4">
+        {/* Skeleton heading */}
         <div
-          className="animate-pulse"
-          style={{
-            height: '24px',
-            width: '192px',
-            borderRadius: '4px',
-            backgroundColor: 'var(--color-neutral-200)',
-          }}
+          className="animate-pulse rounded bg-neutral-200"
+          style={{ height: '24px', width: '192px' }}
         />
-        <div
-          style={{
-            display: 'flex',
-            gap: 'var(--spacing-3)',
-            borderRadius: 'var(--radius-lg)',
-            border: '1px solid var(--color-neutral-200)',
-            backgroundColor: 'white',
-            padding: 'var(--spacing-5)',
-          }}
-        >
+        {/* Skeleton card */}
+        <div className="flex gap-3 rounded-lg border border-neutral-200 bg-white p-5">
           <div
-            className="animate-pulse"
-            style={{
-              height: '32px',
-              width: '32px',
-              borderRadius: '4px',
-              backgroundColor: 'var(--color-neutral-200)',
-            }}
+            className="animate-pulse rounded bg-neutral-200"
+            style={{ height: '32px', width: '32px' }}
           />
-          <div
-            style={{
-              display: 'flex',
-              flex: 1,
-              flexDirection: 'column',
-              gap: '8px',
-            }}
-          >
+          <div className="flex flex-1 flex-col gap-2">
             <div
-              className="animate-pulse"
-              style={{
-                height: '16px',
-                width: '160px',
-                borderRadius: '4px',
-                backgroundColor: 'var(--color-neutral-200)',
-              }}
+              className="animate-pulse rounded bg-neutral-200"
+              style={{ height: '16px', width: '160px' }}
             />
             <div
-              className="animate-pulse"
-              style={{
-                height: '12px',
-                width: '224px',
-                borderRadius: '4px',
-                backgroundColor: 'var(--color-neutral-200)',
-              }}
+              className="animate-pulse rounded bg-neutral-200"
+              style={{ height: '12px', width: '224px' }}
             />
           </div>
           <div
-            className="animate-pulse"
-            style={{
-              height: '32px',
-              width: '80px',
-              borderRadius: '4px',
-              backgroundColor: 'var(--color-neutral-200)',
-            }}
+            className="animate-pulse rounded bg-neutral-200"
+            style={{ height: '32px', width: '80px' }}
           />
         </div>
       </div>
@@ -129,11 +83,8 @@ export const GitHubIntegration = () => {
   return (
     <div data-testid="github-integration">
       <h2
-        style={{
-          fontWeight: 600,
-          color: 'var(--color-neutral-700)',
-          fontSize: 'var(--font-size-h2)',
-        }}
+        className="text-h2 font-semibold"
+        style={{ color: 'var(--color-neutral-700)' }}
       >
         GitHub Connection
       </h2>
@@ -141,6 +92,7 @@ export const GitHubIntegration = () => {
       {!isConnected ? (
         <>
           <p
+            className="text-sm"
             style={{
               color: 'var(--color-neutral-500)',
               marginTop: 'var(--spacing-4)',
@@ -150,40 +102,28 @@ export const GitHubIntegration = () => {
             information for your specs directly in the dashboard.
           </p>
 
+          {/* Not-connected card */}
           <div
+            className="flex items-center rounded-lg border bg-white"
             style={{
-              display: 'flex',
-              alignItems: 'center',
               gap: 'var(--spacing-3)',
-              borderRadius: 'var(--radius-lg)',
               border: '1px solid var(--color-neutral-200)',
-              backgroundColor: 'white',
+              borderRadius: 'var(--radius-lg)',
               padding: 'var(--spacing-5)',
               marginTop: 'var(--spacing-6)',
             }}
           >
             <GitHubIcon />
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '2px',
-              }}
-            >
+            <div className="flex flex-col" style={{ gap: '2px' }}>
               <span
-                style={{
-                  color: 'var(--color-neutral-700)',
-                  fontWeight: 600,
-                  fontSize: '14px',
-                }}
+                className="font-semibold text-sm"
+                style={{ color: 'var(--color-neutral-700)' }}
               >
                 Connect to GitHub
               </span>
               <span
-                style={{
-                  color: 'var(--color-neutral-500)',
-                  fontSize: 'var(--font-size-caption)',
-                }}
+                className="text-caption"
+                style={{ color: 'var(--color-neutral-500)' }}
               >
                 Authorize read access to your repository contents
               </span>
@@ -199,40 +139,34 @@ export const GitHubIntegration = () => {
         </>
       ) : (
         <>
+          {/* Connected card */}
           <div
+            className="flex items-center rounded-lg border bg-white"
             style={{
-              display: 'flex',
-              alignItems: 'center',
               gap: 'var(--spacing-3)',
-              borderRadius: 'var(--radius-lg)',
               border: '1px solid var(--color-neutral-200)',
-              backgroundColor: 'white',
+              borderRadius: 'var(--radius-lg)',
               padding: 'var(--spacing-5)',
               marginTop: 'var(--spacing-4)',
             }}
           >
             <GitHubIcon />
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '2px',
-              }}
-            >
+            <div className="flex flex-col" style={{ gap: '2px' }}>
               <span
-                style={{
-                  color: 'var(--color-neutral-700)',
-                  fontWeight: 600,
-                  fontSize: '14px',
-                }}
+                className="flex items-center gap-2 font-semibold text-sm"
+                style={{ color: 'var(--color-neutral-700)' }}
               >
+                {/* Green status dot */}
+                <span
+                  data-testid="github-connected-indicator"
+                  className="h-2 w-2 shrink-0 rounded-full bg-green-500"
+                  aria-hidden="true"
+                />
                 {`Connected as ${username ?? ''}`}
               </span>
               <span
-                style={{
-                  color: 'var(--color-neutral-500)',
-                  fontSize: 'var(--font-size-caption)',
-                }}
+                className="text-caption"
+                style={{ color: 'var(--color-neutral-500)' }}
               >
                 Repository access authorized
               </span>
@@ -241,6 +175,7 @@ export const GitHubIntegration = () => {
               variant="secondary"
               style={{ marginLeft: 'auto' }}
               disabled={isDisconnecting}
+              loading={isDisconnecting}
               onClick={() => setIsDisconnectDialogOpen(true)}
             >
               Disconnect
@@ -249,10 +184,9 @@ export const GitHubIntegration = () => {
 
           {/* Repository Selection */}
           <div
+            className="flex flex-col"
             style={{
               marginTop: 'var(--spacing-6)',
-              display: 'flex',
-              flexDirection: 'column',
               gap: '8px',
             }}
           >
@@ -266,10 +200,8 @@ export const GitHubIntegration = () => {
             />
             {currentRepo && (
               <span
-                style={{
-                  color: 'var(--color-success-500)',
-                  fontSize: '12px',
-                }}
+                className="text-xs"
+                style={{ color: 'var(--color-success-500)' }}
               >
                 Repository selected
               </span>

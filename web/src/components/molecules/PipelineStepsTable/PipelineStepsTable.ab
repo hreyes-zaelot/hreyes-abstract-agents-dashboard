@@ -1,0 +1,68 @@
+# File: web/src/components/molecules/PipelineStepsTable/PipelineStepsTable.ab
+# Purpose: Table molecule displaying pipeline steps with status, timing, and expandable error details
+# Dependencies: [web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/app/globals.css.ab]
+
+## Overview
+A table molecule that renders the list of pipeline steps in a structured table layout. Each row
+shows step name, status indicator, duration, and token count. Failed steps can expand to show
+error detail. Light theme. Client component.
+
+## Interface
+
+### Props
+  - steps: PipelineStep[] — array of pipeline step objects
+  - pipelineComplete: boolean — whether the pipeline has finished
+
+### Named Exports
+  - PipelineStepsTable
+  - PipelineStepsTableProps (TypeScript interface)
+
+## Dependencies
+- web/src/components/atoms/Chip/Chip.ab — use Chip for step status
+- web/src/components/atoms/Typography/Body.ab — for step names and error messages
+- web/src/components/atoms/Typography/Label.ab — for timing and token values
+- web/src/app/globals.css.ab — design tokens
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export
+- `data-testid="pipeline-steps-table"`
+
+### Table Layout
+- Vertical stack of step rows
+- Consistent border treatment between rows — subtle neutral bottom border on each row for clean separation
+- No outer border on the table itself (parent provides container)
+
+### Step Row
+- Horizontal flex layout with items centered vertically
+- Comfortable vertical and horizontal padding
+- Smooth hover transition: background subtly shifts to a very light neutral shade with fast duration
+- data-testid="pipeline-step-row"
+
+### Row Content (left to right)
+1. **Status Indicator**: small colored dot or Chip — aligned vertically with step name
+2. **Step Name**: Body atom, primary content color, semibold weight
+3. **Duration**: Label atom, muted text color
+4. **Tokens**: Label atom, muted text color, comma-formatted. "Pending" when null and pipeline incomplete.
+5. **Expand Toggle** (for failed steps): clickable chevron/arrow indicator
+
+### Error Detail Expansion (for failed steps)
+- Expandable section below the step row
+- Smooth expand animation using grid-template-rows transition (0fr to 1fr pattern) — not direct height animation
+- Normal duration for layout change animation
+- Light neutral background with subtle border
+- Standard rounding
+- Comfortable padding
+- Shows error message text in error color
+- data-testid="pipeline-step-error"
+
+### Styling
+- Background: white (transparent, inherits)
+- Status indicator alignment: vertically centered relative to step name text
+- Error detail expansion is smooth and does not cause layout jank
+
+## Examples
+```
+<PipelineStepsTable steps={pipelineSteps} pipelineComplete={false} />
+<PipelineStepsTable steps={completedSteps} pipelineComplete={true} />
+```

@@ -17,11 +17,17 @@ describe('H2', () => {
     expect(heading).toHaveClass('font-semibold');
   });
 
-  it('applies leading-tight line-height class', () => {
+  it('applies intentional line-height class for section-heading size', () => {
     render(<H2>Section Title</H2>);
     expect(screen.getByRole('heading', { level: 2 })).toHaveClass(
-      'leading-tight'
+      'leading-snug'
     );
+  });
+
+  it('applies tightened letter-spacing for section-heading size', () => {
+    render(<H2>Section Title</H2>);
+    const heading = screen.getByRole('heading', { level: 2 });
+    expect(heading).toHaveClass('tracking-tight');
   });
 
   it('weight prop overrides default semibold weight', () => {

@@ -6,6 +6,7 @@
 Unit tests for the Specs Dashboard page. Updated to mock space store with active space.
 No selection state tests — the page no longer manages selectedSpecId for Run creation.
 Covers defensive access patterns: null activeSpace, empty caches, pending/error states.
+Verifies four-column layout (no Tokens/Cost columns) and polished layout spacing.
 
 ## Test Cases
 
@@ -15,11 +16,15 @@ Covers defensive access patterns: null activeSpace, empty caches, pending/error 
 
 - Test: Renders loading state when queries are pending
   - Given: useMergedSpecs isPending=true, useGitHubConnection isPending=true, useSpecsPipelineData isPending=true (simulates empty cache on page refresh)
-  - Then: Loading state displayed, no crash
+  - Then: Loading state displayed occupying the full content area, no crash
 
 - Test: Renders error state on DB fetch failure
   - Given: useMergedSpecs isError=true
-  - Then: Error state displayed
+  - Then: Error state displayed with descriptive message and retry action
+
+- Test: Renders designed empty state when specs list is empty
+  - Given: useMergedSpecs returns empty array
+  - Then: Empty state displays an encouraging message and a prominent Create button (not bare placeholder text)
 
 - Test: Does not crash when activeSpace is null
   - Given: useSpaceStore returns activeSpace=null
@@ -58,8 +63,16 @@ Covers defensive access patterns: null activeSpace, empty caches, pending/error 
 - Test: Passes pipeline data to SpecsList
   - Unchanged
 
+- Test: Specs list uses four-column layout without Tokens or Cost columns
+  - Given: useMergedSpecs returning mock data with pipeline data
+  - Then: SpecsList renders columns for spec identification, status, source, and actions — no Tokens or Cost columns are rendered
+
 - Test: Light theme page styling
   - Unchanged
+
+- Test: Page header has proper spacing from specs list
+  - Given: Page is rendered with specs data
+  - Then: The header area (title + button) has deliberate vertical separation from the list content below
 
 ## Test Framework
 Vitest + React Testing Library
@@ -68,4 +81,4 @@ Vitest + React Testing Library
 - Mock useMergedSpecs, useSpec, useCreateSpec hooks
 - Mock useGitHubConnection, useSpecsPipelineData hooks
 - Mock useSpaceStore — test both with activeSpace = { id: "test-space-id", name: "Test Space", ... } and with activeSpace = null
-- Pipeline data fixtures include total_tokens and total_cost_usd
+- Pipeline data fixtures include total_tokens and total_cost_usd but these columns are no longer displayed

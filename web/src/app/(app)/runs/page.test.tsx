@@ -78,7 +78,6 @@ const setupMocks = (
       created_at: string;
       started_at: null;
       completed_at: null;
-      space_id: string;
     }>;
     isPending?: boolean;
     isError?: boolean;
@@ -127,7 +126,6 @@ describe('RunsPage', () => {
           created_at: '2026-03-01T10:00:00Z',
           started_at: null,
           completed_at: null,
-          space_id: 'space-1',
         },
       ],
     });
@@ -135,10 +133,40 @@ describe('RunsPage', () => {
     expect(screen.getByText('My Run')).toBeInTheDocument();
   });
 
-  it('shows empty state when no runs', () => {
+  it('shows designed empty state when no runs', () => {
     setupMocks({ runs: [] });
     render(<RunsPage />);
     expect(screen.getByTestId('runs-empty-state')).toBeInTheDocument();
+  });
+
+  it('empty state shows "No runs yet" primary message', () => {
+    setupMocks({ runs: [] });
+    render(<RunsPage />);
+    expect(screen.getByText('No runs yet')).toBeInTheDocument();
+  });
+
+  it('empty state shows supportive secondary message', () => {
+    setupMocks({ runs: [] });
+    render(<RunsPage />);
+    expect(screen.getByText(/create your first run/i)).toBeInTheDocument();
+  });
+
+  it('empty state has a prominent Create Run action button', () => {
+    setupMocks({ runs: [] });
+    render(<RunsPage />);
+    const emptyState = screen.getByTestId('runs-empty-state');
+    const buttons = emptyState.querySelectorAll('button');
+    expect(
+      Array.from(buttons).some(b => b.textContent?.includes('Create Run'))
+    ).toBe(true);
+  });
+
+  it('empty state content is vertically centered', () => {
+    setupMocks({ runs: [] });
+    render(<RunsPage />);
+    const emptyState = screen.getByTestId('runs-empty-state');
+    expect(emptyState.className).toMatch(/justify-center/);
+    expect(emptyState.className).toMatch(/items-center/);
   });
 
   it('does not crash when activeSpace is null', () => {
@@ -171,6 +199,7 @@ describe('RunsPage', () => {
     setupMocks({ isError: true });
     render(<RunsPage />);
     expect(screen.getByText(/failed to load runs/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
   });
 
   it('defensively accesses useRunProgress result', () => {
@@ -184,7 +213,6 @@ describe('RunsPage', () => {
           created_at: '2026-03-01T10:00:00Z',
           started_at: null,
           completed_at: null,
-          space_id: 'space-1',
         },
       ],
     });
@@ -222,7 +250,6 @@ describe('RunsPage', () => {
           created_at: '2026-03-01T10:00:00Z',
           started_at: null,
           completed_at: null,
-          space_id: 'space-1',
         },
       ],
     });
@@ -243,7 +270,6 @@ describe('RunsPage', () => {
           created_at: '2026-03-01T10:00:00Z',
           started_at: null,
           completed_at: null,
-          space_id: 'space-1',
         },
       ],
     });
@@ -268,7 +294,6 @@ describe('RunsPage', () => {
           created_at: '2026-03-01T10:00:00Z',
           started_at: null,
           completed_at: null,
-          space_id: 'space-1',
         },
       ],
     });

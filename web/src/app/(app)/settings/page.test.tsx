@@ -65,6 +65,18 @@ describe('SettingsPage', () => {
     );
   });
 
+  it('active nav item has primary border accent styling', () => {
+    render(<SettingsPage />);
+    const navItem = screen.getByTestId('settings-nav-space');
+    expect(navItem.className).toMatch(/border-primary-400/);
+  });
+
+  it('nav item has transition classes for hover state', () => {
+    render(<SettingsPage />);
+    const navItem = screen.getByTestId('settings-nav-space');
+    expect(navItem.className).toMatch(/transition-colors/);
+  });
+
   it('renders SpaceSettingsForm with active space', () => {
     render(<SettingsPage />);
     expect(screen.getByTestId('space-settings-form-mock')).toBeInTheDocument();
@@ -106,18 +118,33 @@ describe('SettingsPage', () => {
     expect(screen.getByText('No space selected')).toBeInTheDocument();
   });
 
-  it('section heading shows "Space Settings"', () => {
+  it('section heading shows "Space Settings" as an h2', () => {
     render(<SettingsPage />);
-    const headings = screen.getAllByText('Space Settings');
-    expect(headings.length).toBeGreaterThanOrEqual(1);
-    const h2 = headings.find(el => el.tagName === 'H2');
-    expect(h2).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Space Settings', level: 2 })
+    ).toBeInTheDocument();
   });
 
-  it('layout has two columns with left nav at 200px', () => {
+  it('layout has two columns with left nav at fixed width', () => {
     render(<SettingsPage />);
     const nav = screen.getByTestId('settings-nav-space').closest('nav');
     expect(nav).toBeTruthy();
     expect(nav?.style.width).toBe('200px');
+  });
+
+  it('right content area has border separator and generous padding', () => {
+    render(<SettingsPage />);
+    const nav = screen.getByTestId('settings-nav-space').closest('nav');
+    const contentArea = nav?.nextElementSibling as HTMLElement | null;
+    expect(contentArea?.className).toMatch(/border-l/);
+    expect(contentArea?.className).toMatch(/p-8/);
+  });
+
+  it('page heading has generous bottom spacing from content columns', () => {
+    render(<SettingsPage />);
+    const h1Wrapper = screen
+      .getByRole('heading', { name: /^settings$/i, level: 1 })
+      .closest('div');
+    expect(h1Wrapper?.className).toMatch(/mb-/);
   });
 });

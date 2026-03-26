@@ -84,14 +84,11 @@ export const RunCard = ({
   };
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
+    <button
+      type="button"
       data-testid="run-card"
       onClick={handleCardClick}
-      onKeyDown={e => {
-        if (e.key === 'Enter' || e.key === ' ') handleCardClick();
-      }}
+      className="transition-colors duration-fast ease-out-quart hover:border-neutral-300 hover:bg-neutral-50"
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -101,18 +98,9 @@ export const RunCard = ({
         border: '1px solid var(--color-neutral-200)',
         borderRadius: 'var(--radius-lg)',
         cursor: 'pointer',
-        transition: 'border-color 0.15s',
         width: '100%',
         textAlign: 'left',
       }}
-      onMouseEnter={e =>
-        ((e.currentTarget as HTMLDivElement).style.borderColor =
-          'var(--color-neutral-300)')
-      }
-      onMouseLeave={e =>
-        ((e.currentTarget as HTMLDivElement).style.borderColor =
-          'var(--color-neutral-200)')
-      }
     >
       {/* Left section */}
       <div
@@ -197,6 +185,6 @@ export const RunCard = ({
           />
         )}
       </div>
-    </div>
+    </button>
   );
 };

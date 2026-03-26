@@ -9,7 +9,7 @@ import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
-from src.core.errors import BadRequestError, ResourceNotFoundError, ValidationDomainError
+from src.core.errors import BadRequestError, ResourceNotFoundError
 from src.models.space import Space
 from src.repositories import run_repository, spec_repository
 from src.schemas.run import RunLogResponse, RunProgressResponse
@@ -76,8 +76,9 @@ def execute_run(run_id: str) -> None:
 
     # Fetch run specs in order
     run_specs = run_repository.get_run_specs(run_id)
-    solution_dir = space.solution_directory
-    specs_dir = Path(solution_dir) / "specs"
+    # Resolve to absolute path immediately so all downstream paths are consistent
+    abs_solution_dir = str(Path(space.solution_directory).resolve())
+    specs_dir = Path(abs_solution_dir) / "specs"
     specs_dir.mkdir(parents=True, exist_ok=True)
 
     # Write .spec files for each spec
@@ -116,28 +117,27 @@ def execute_run(run_id: str) -> None:
     # Build pipeline command
     spec_ids_param = ",".join(rs.spec_id for rs in run_specs)
     pipeline_entry = space.pipeline_entry_point
-    pipeline_dir = str(Path(pipeline_entry).parent)
+    # repo_root is the grandparent of the entry point file
+    # e.g. if entry_point=/repo/architect/main.py, repo_root=/repo
+    repo_root = str(Path(pipeline_entry).parent.parent)
     env_cmd = space.environment_activation_command or "true"
-    debug_log = str(Path(solution_dir) / ".architect" / "debug.log")
+    debug_log = str(Path(abs_solution_dir) / ".architect" / "debug.log")
 
     # Ensure .architect directory exists for the log file
-    debug_log_dir = Path(solution_dir) / ".architect"
+    debug_log_dir = Path(abs_solution_dir) / ".architect"
     debug_log_dir.mkdir(parents=True, exist_ok=True)
 
     cmd = (
-        f"cd {shlex.quote(pipeline_dir)} && {env_cmd} && "
-        f"python architect/.main.py {shlex.quote(solution_dir)} --auto --spec-id={spec_ids_param} "
+        f"cd {shlex.quote(repo_root)} && {env_cmd} && "
+        f"python architect/main.py {shlex.quote(abs_solution_dir)} --auto --spec-id={spec_ids_param} "
         f"2>&1 | tee {shlex.quote(debug_log)}"
     )
 
-    # Spawn non-blocking subprocess — redirect to debug.log so early failures are captured
-    log_file = open(debug_log, "a", encoding="utf-8")  # noqa: SIM115
+    # Spawn non-blocking subprocess — command already pipes output to debug.log via tee
     subprocess.Popen(
         cmd,
         shell=True,
         executable="/bin/bash",
-        stdout=log_file,
-        stderr=log_file,
     )
 
     # Transition to running

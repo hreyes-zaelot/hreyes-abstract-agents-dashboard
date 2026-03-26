@@ -131,13 +131,14 @@ export const Chip = ({
   children,
 }: ChipProps) => {
   const disabledClasses = disabled ? ' opacity-50 pointer-events-none' : '';
+  const transitionClasses = 'transition-colors duration-fast ease-out-quart';
 
   if (STEP_STATUSES.has(status)) {
     const styles = stepStatusStyles[status as StepStatus];
     return (
       <span
         data-testid="chip"
-        className={`inline-flex items-center rounded-full py-1 px-3 text-xs font-semibold ${styles.container} ${styles.text}${disabledClasses}`}
+        className={`inline-flex items-center rounded-full py-1 px-3 text-caption font-semibold ${transitionClasses} ${styles.container} ${styles.text}${disabledClasses}`}
       >
         {children}
       </span>
@@ -150,7 +151,7 @@ export const Chip = ({
   return (
     <span
       data-testid="chip"
-      className={`inline-flex items-center gap-1.5 rounded-full ${styles.container} ${styles.text} py-1.5 px-2${selected ? ` ${borderWidth}` : ''}${disabledClasses}`}
+      className={`inline-flex items-center gap-1.5 rounded-full ${transitionClasses} ${styles.container} ${styles.text} py-1.5 px-2${selected ? ` ${borderWidth}` : ''}${disabledClasses}`}
     >
       <span
         className={`h-1.5 w-1.5 rounded-full ${styles.dot}`}

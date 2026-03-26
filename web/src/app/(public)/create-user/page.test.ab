@@ -14,3 +14,7 @@ tests:
   - name: exports correct metadata title
     arrange: import metadata from page module
     assert: metadata.title equals "Create Account | SpecRun"
+
+  - name: page does not introduce extra wrapper elements that break auth layout centering
+    arrange: render Create User page
+    assert: the CreateUserForm is rendered directly without additional margin or padding wrappers at the page level

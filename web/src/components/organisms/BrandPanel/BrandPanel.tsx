@@ -1,7 +1,7 @@
 export const BrandPanel = () => (
   <div
     data-testid="brand-panel"
-    className="relative flex h-screen w-full flex-col justify-center overflow-hidden bg-primary-400 p-12 gap-8"
+    className="relative flex h-screen w-full flex-col justify-center overflow-hidden bg-primary-400 p-12"
   >
     {/* Decorative circles */}
     <div
@@ -25,7 +25,7 @@ export const BrandPanel = () => (
       </div>
 
       {/* Headline */}
-      <div>
+      <div className="leading-tight">
         <p className="text-display font-bold text-neutral-950 leading-tight">
           QA testing,
         </p>
@@ -50,7 +50,7 @@ export const BrandPanel = () => (
           <li key={item} className="flex items-center gap-2">
             <svg
               aria-hidden="true"
-              className="h-4 w-4 text-green-600 flex-shrink-0"
+              className="h-4 w-4 shrink-0 text-green-600"
               viewBox="0 0 16 16"
               fill="currentColor"
             >
@@ -61,12 +61,12 @@ export const BrandPanel = () => (
         ))}
       </ul>
 
-      {/* Stats card */}
+      {/* Stats card — gentle fade-up entrance */}
       <div
-        className="flex w-[300px] items-center gap-3 rounded-xl bg-white p-4"
+        className="flex w-[300px] items-center gap-3 rounded-xl bg-white p-4 animate-[fadeUp_0.6s_ease-out_0.2s_both]"
         style={{ boxShadow: 'var(--shadow-card)' }}
       >
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-50">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50">
           <span className="text-xl" role="img" aria-label="lightning">
             ⚡
           </span>

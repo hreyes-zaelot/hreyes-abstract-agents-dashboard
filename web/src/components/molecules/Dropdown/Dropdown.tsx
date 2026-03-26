@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Label } from '@/components/atoms/Typography';
 
 export interface DropdownProps<T> {
   options: Array<{ value: T; label: string }>;
@@ -92,11 +93,10 @@ export const Dropdown = <T extends string | number>({
   return (
     <div data-testid="dropdown" ref={containerRef} className="relative">
       {label && (
-        <div
-          className="mb-1 text-sm font-medium"
-          style={{ color: 'var(--color-neutral-700)' }}
-        >
-          {label}
+        <div className="mb-1.5 text-neutral-500">
+          <Label as="span" weight="medium">
+            {label}
+          </Label>
         </div>
       )}
       <button
@@ -108,22 +108,15 @@ export const Dropdown = <T extends string | number>({
         disabled={disabled}
         onClick={handleTriggerClick}
         onKeyDown={handleKeyDown}
-        className="flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition-colors"
-        style={{
-          height: '40px',
-          borderColor: 'var(--color-neutral-200)',
-          backgroundColor: disabled ? 'var(--color-neutral-100)' : '#ffffff',
-          color: selectedLabel
-            ? disabled
-              ? 'var(--color-neutral-300)'
-              : 'var(--color-neutral-700)'
-            : 'var(--color-neutral-400)',
-          cursor: disabled ? 'not-allowed' : 'pointer',
-        }}
+        className={`flex h-11 w-full items-center justify-between rounded-md border px-3 py-2.5 text-sm transition-colors duration-fast ease-out-quart focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-1 ${
+          disabled
+            ? 'bg-neutral-100 text-neutral-300 cursor-not-allowed border-neutral-200'
+            : `bg-white border-neutral-200 hover:border-neutral-400 cursor-pointer focus:border-primary-400 ${selectedLabel ? 'text-neutral-700' : 'text-neutral-400'}`
+        }`}
       >
         <span className="truncate">{selectedLabel ?? placeholder}</span>
         <svg
-          className={`ml-2 h-4 w-4 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`ml-2 h-4 w-4 shrink-0 transition-transform duration-fast ease-out-quart${isOpen ? ' rotate-180' : ''}`}
           viewBox="0 0 16 16"
           fill="currentColor"
           aria-hidden="true"
@@ -136,17 +129,11 @@ export const Dropdown = <T extends string | number>({
         <div
           data-testid="dropdown-menu"
           role="listbox"
-          className="absolute z-50 mt-1 w-full rounded-lg border bg-white shadow-card overflow-y-auto"
-          style={{
-            maxHeight: '240px',
-            borderColor: 'var(--color-neutral-200)',
-          }}
+          className="absolute z-50 mt-1 w-full rounded-lg border border-neutral-200 bg-white shadow-card overflow-y-auto animate-in fade-in translate-y-0 opacity-100"
+          style={{ maxHeight: '240px' }}
         >
           {searchable && (
-            <div
-              className="sticky top-0 border-b bg-white p-3"
-              style={{ borderColor: 'var(--color-neutral-100)' }}
-            >
+            <div className="sticky top-0 border-b border-neutral-100 bg-white p-3">
               <input
                 ref={searchInputRef}
                 data-testid="dropdown-search"
@@ -158,8 +145,7 @@ export const Dropdown = <T extends string | number>({
                   setHighlightedIndex(0);
                 }}
                 onKeyDown={handleKeyDown}
-                className="w-full text-sm outline-none"
-                style={{ color: 'var(--color-neutral-700)' }}
+                className="w-full text-sm text-neutral-700 outline-none focus-visible:outline-none"
               />
             </div>
           )}
@@ -178,16 +164,14 @@ export const Dropdown = <T extends string | number>({
                   if (e.key === 'Enter' || e.key === ' ')
                     handleOptionClick(option.value);
                 }}
-                className="flex cursor-pointer items-center justify-between px-3 py-2 text-sm"
-                style={{
-                  backgroundColor: isSelected
-                    ? 'var(--color-primary-50)'
-                    : isHighlighted
-                      ? 'var(--color-neutral-100)'
-                      : 'transparent',
-                  color: 'var(--color-neutral-700)',
-                }}
                 onMouseEnter={() => setHighlightedIndex(index)}
+                className={`flex cursor-pointer items-center justify-between px-3 py-2 text-sm text-neutral-700 transition-colors duration-fast ease-out-quart ${
+                  isSelected
+                    ? 'bg-primary-50'
+                    : isHighlighted
+                      ? 'bg-neutral-100'
+                      : 'hover:bg-neutral-50'
+                }`}
               >
                 <span>{option.label}</span>
                 {isSelected && (
@@ -204,10 +188,7 @@ export const Dropdown = <T extends string | number>({
             );
           })}
           {filteredOptions.length === 0 && (
-            <div
-              className="px-3 py-2 text-sm"
-              style={{ color: 'var(--color-neutral-400)' }}
-            >
+            <div className="px-3 py-2 text-sm text-neutral-400">
               No options found
             </div>
           )}

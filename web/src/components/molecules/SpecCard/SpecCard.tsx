@@ -1,6 +1,5 @@
 'use client';
 
-import type { PipelineListData } from '@/api/github';
 import type { DisplayPipelineStatus, MergedSpecListItem } from '@/api/specs';
 import type { ChipProps } from '@/components/atoms/Chip';
 import { Chip } from '@/components/atoms/Chip';
@@ -9,7 +8,6 @@ import { Body, Label } from '@/components/atoms/Typography';
 export interface SpecCardProps {
   spec: MergedSpecListItem;
   onIdClick: (specId: string) => void;
-  pipelineData?: PipelineListData | undefined;
 }
 
 interface StatusConfig {
@@ -22,8 +20,6 @@ const statusConfig: Record<DisplayPipelineStatus, StatusConfig> = {
   done: { chipStatus: 'done', label: 'Done' },
 };
 
-const formatCurrency = (value: number): string => `$${value.toFixed(2)}`;
-
 const formatDate = (isoString: string): string =>
   new Date(isoString).toLocaleDateString('en-US', {
     year: 'numeric',
@@ -31,13 +27,7 @@ const formatDate = (isoString: string): string =>
     day: 'numeric',
   });
 
-const formatTokensCompact = (n: number): string => {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${Math.round(n / 1_000)}K`;
-  return String(n);
-};
-
-export const SpecCard = ({ spec, onIdClick, pipelineData }: SpecCardProps) => {
+export const SpecCard = ({ spec, onIdClick }: SpecCardProps) => {
   const isDb = spec.source === 'db';
   const config = statusConfig[spec.pipeline_status ?? 'backlog'];
 
@@ -45,9 +35,10 @@ export const SpecCard = ({ spec, onIdClick, pipelineData }: SpecCardProps) => {
     <div
       data-testid="spec-card"
       data-source={!isDb ? 'folder-only' : undefined}
+      className="transition-colors duration-fast ease-out-quart hover:bg-neutral-50"
       style={{
         display: 'grid',
-        gridTemplateColumns: '80px 1fr 100px 100px 80px 100px',
+        gridTemplateColumns: '80px 1fr 120px 120px',
         alignItems: 'center',
         padding: '12px 16px',
         backgroundColor: '#ffffff',
@@ -59,8 +50,9 @@ export const SpecCard = ({ spec, onIdClick, pipelineData }: SpecCardProps) => {
         <button
           type="button"
           data-testid="spec-card-id"
+          className="hover:underline"
           style={{
-            color: 'var(--color-primary-500)',
+            color: 'var(--color-primary-400)',
             cursor: 'pointer',
             fontFamily: 'monospace',
             background: 'none',
@@ -108,61 +100,9 @@ export const SpecCard = ({ spec, onIdClick, pipelineData }: SpecCardProps) => {
         <Chip status={config.chipStatus}>{config.label}</Chip>
       </div>
 
-      {/* Tokens */}
-      <div data-testid="spec-card-tokens">
-        {pipelineData !== undefined ? (
-          pipelineData.total_tokens !== null ? (
-            <Label style={{ color: 'var(--color-neutral-700)' }}>
-              {formatTokensCompact(pipelineData.total_tokens)}
-            </Label>
-          ) : (
-            <Label
-              style={{
-                color: 'var(--color-neutral-400)',
-                fontStyle: 'italic',
-              }}
-            >
-              Pending
-            </Label>
-          )
-        ) : (
-          <Label style={{ color: 'var(--color-neutral-400)' }}>
-            {'\u2014'}
-          </Label>
-        )}
-      </div>
-
-      {/* Cost */}
-      <div data-testid="spec-card-cost">
-        {pipelineData !== undefined ? (
-          pipelineData.total_cost_usd !== null ? (
-            <Label style={{ color: 'var(--color-neutral-700)' }}>
-              {formatCurrency(pipelineData.total_cost_usd)}
-            </Label>
-          ) : (
-            <Label
-              style={{
-                color: 'var(--color-neutral-400)',
-                fontStyle: 'italic',
-              }}
-            >
-              Pending
-            </Label>
-          )
-        ) : (
-          <Label style={{ color: 'var(--color-neutral-400)' }}>
-            {'\u2014'}
-          </Label>
-        )}
-      </div>
-
       {/* Date */}
       <div data-testid="spec-card-date">
-        <Label
-          style={{
-            color: 'var(--color-neutral-700)',
-          }}
-        >
+        <Label style={{ color: 'var(--color-neutral-700)' }}>
           {spec.created_at !== null ? formatDate(spec.created_at) : '\u2014'}
         </Label>
       </div>

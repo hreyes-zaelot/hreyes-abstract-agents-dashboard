@@ -62,6 +62,16 @@ polling behavior, auto-scroll, and cleanup on unmount.
 ## Test Framework
 Vitest + React Testing Library
 
+- Test: Modal opens with smooth transition
+  - Given: isOpen changes from false to true
+  - When: The modal appears
+  - Then: Backdrop and panel have entrance animation applied (scale and fade)
+
+- Test: Log content uses monospace font with comfortable line-height
+  - Given: Modal is open with log content
+  - When: The log display area is inspected
+  - Then: Text is rendered in a monospace font with line-height suitable for log readability
+
 ## Notes
 - Mock useRunLog hook
 - Mock scrollTo and scroll properties for auto-scroll tests

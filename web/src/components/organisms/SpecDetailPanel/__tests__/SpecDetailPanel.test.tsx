@@ -40,6 +40,7 @@ const mockSpec: Spec = {
   sort: null,
   depends_on: null,
   space_id: null,
+  run_id: null,
 };
 
 describe('SpecDetailPanel', () => {

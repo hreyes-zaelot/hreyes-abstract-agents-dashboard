@@ -14,9 +14,9 @@ describe('Body', () => {
     expect(container.querySelector('p')).toHaveClass('font-normal');
   });
 
-  it('applies leading-tight line-height class', () => {
+  it('applies relaxed line-height class for comfortable body text reading', () => {
     const { container } = render(<Body>Some text</Body>);
-    expect(container.querySelector('p')).toHaveClass('leading-tight');
+    expect(container.querySelector('p')).toHaveClass('leading-relaxed');
   });
 
   it('weight prop overrides default regular weight with bold', () => {

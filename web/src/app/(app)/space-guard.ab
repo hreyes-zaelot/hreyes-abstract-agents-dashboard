@@ -1,31 +1,37 @@
 # File: web/src/app/(app)/space-guard.ab
-# Purpose: Client-side guard that enforces space selection before rendering protected app routes
+# Purpose: Client-side guard that enforces space selection before rendering protected app routes, with URL-based space resolution
 # Dependencies: [web/src/hooks/queries/useSpaces.ab, web/src/store/space.ab]
 
 ## Overview
-A "use client" wrapper component that sits above all protected app routes. On mount and whenever its dependencies change, it runs a side effect to ensure the user has a valid active space. It handles three states: pre-hydration (store not yet populated from cookies), no spaces exist (redirect to onboarding), and spaces exist but none is active (auto-select the first one).
+A "use client" wrapper component that sits above all protected app routes. On mount and whenever its dependencies change, it runs a side effect to ensure the user has a valid active space. Supports URL-driven space selection via `?space=<id>` query parameter, which takes precedence over cookie values on page load. Handles three states: pre-hydration (store not yet populated from cookies), no spaces exist (redirect to onboarding), and spaces exist but none is active (auto-select the first one).
 
 ## Interface
 - SpaceGuard — exported named component; wraps protected content and manages space initialization logic transparently
   - Props: children (the child tree to wrap)
 
 ## Dependencies
-- next/navigation — useRouter (for router.replace redirects), usePathname (to avoid redirect loops)
+- next/navigation — useRouter (for router.replace redirects), usePathname (to avoid redirect loops), useSearchParams (to read ?space= query parameter)
 - react — useEffect, ReactNode
 - @/hooks/queries/useSpaces — useSpaces hook providing spaces data and isPending flag
 - @/store/space — useSpaceStore hook providing activeSpace, setActiveSpace, and _hydrated flag
 
 ## Implementation Notes
 - Declared with "use client" directive
-- The useEffect runs when any of its dependencies change (spaces, isPending, activeSpace, pathname, router, setActiveSpace, _hydrated)
+- Reads the `space` query parameter from useSearchParams() on each render
+- The useEffect runs when any of its dependencies change (spaces, isPending, activeSpace, pathname, router, setActiveSpace, _hydrated, searchParams)
 - Guard logic order:
   1. If _hydrated is false, do nothing — the store has not yet been populated from cookies. This prevents a flash redirect to /create-space on refresh when the user already has a space but the store has not hydrated yet.
   2. If isPending is true, do nothing (spaces are still loading from the API)
   3. If spaces is falsy, do nothing
   4. If spaces list is empty and pathname is not "/create-space", call router.replace("/create-space") and return
-  5. If activeSpace is null, call setActiveSpace with the first space to auto-select it
+  5. **URL space resolution:** If the `space` search param exists, find a matching space in the spaces list by ID. If found and it differs from activeSpace, call setActiveSpace with the matched space (this also writes the cookie). If not found, fall through to the default behavior below.
+  6. If activeSpace is null, call setActiveSpace with the first space to auto-select it
+- URL space param takes precedence over cookie value on page load/refresh — the cookie is updated as a side effect via setActiveSpace
+- If the URL space ID does not match any of the user's spaces, it is ignored and the guard falls back to cookie/auto-select behavior
 - Before hydration completes, the component returns null (renders nothing) to avoid showing stale or incorrect UI
 - After hydration, the component renders children normally
+- Loading indicators during the guard phase should be minimal to prevent layout shifts
 
 ## Examples
 Used as a layout wrapper in web/src/app/(app)/layout.tsx, wrapping the page children with SpaceGuard.
+URL-driven usage: navigating to /specs?space=abc123 will activate space abc123 if it belongs to the user.

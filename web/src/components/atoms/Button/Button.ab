@@ -32,6 +32,14 @@ A reusable button component supporting multiple visual variants, disabled state,
 - Button width is sized to content by default (not full-width)
 - When `fullWidth` is true, button stretches to 100% width of its container
 
+### Transitions & Interactive Polish
+- All variants apply a smooth color transition on hover and active states using fast duration and exponential ease-out (quart-style) easing
+- Transition targets: background-color, text color, border-color, and box-shadow
+- Focus-visible ring: consistent across all variants — visible outline with offset from the element, high contrast against both light and dark backgrounds
+- Hover state: subtle background shift appropriate to each variant's palette
+- Active/pressed state: slightly deeper background shift to provide tactile feedback
+- Padding and font-size per variant are reviewed and intentional — primary/secondary use the same generous padding; icon variant uses equal padding on all sides for square shape
+
 ### Text Rendering (Typography Retrofit)
 - All button text children are wrapped in a Body component with `as="span"` (inline, not block `<p>`)
 - Text weight per variant:

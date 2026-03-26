@@ -30,16 +30,13 @@ export const SidePanel = ({
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/20"
+        className="absolute inset-0 bg-black/20 transition-opacity duration-normal ease-out-quart"
         onClick={onClose}
         aria-hidden="true"
       />
       {/* Panel */}
       <div
-        className={`relative flex flex-col bg-white h-full ${panelWidth}`}
-        style={{
-          boxShadow: 'var(--shadow-panel, -4px 0 16px rgba(0,0,0,0.08))',
-        }}
+        className={`relative flex flex-col bg-white h-full shadow-panel transition-transform duration-normal ease-out-quart translate-x-0 ${panelWidth}`}
       >
         {/* Header */}
         <div

@@ -6,19 +6,38 @@ export const metadata: Metadata = {
 };
 
 const SummaryPage = () => (
-  <div className="flex flex-col gap-8 p-6 lg:p-8">
-    <header>
+  <div className="flex flex-col px-6 pt-10 pb-8 md:px-12">
+    <header
+      data-testid="summary-header"
+      className="border-b border-neutral-200 pb-8 mb-10"
+    >
       <H1>Summary</H1>
-      <Body>Space overview and context will appear here.</Body>
+      <div className="mt-2">
+        <Body>Space overview and context will appear here.</Body>
+      </div>
     </header>
-    <section>
-      <H2>Activity</H2>
-      <Body>Recent activity across this space will be displayed here.</Body>
-    </section>
-    <section>
-      <H2>Key Metrics</H2>
-      <Body>Key metrics and statistics will be shown here.</Body>
-    </section>
+
+    <div className="flex flex-col gap-6">
+      <section
+        data-testid="activity-section"
+        className="rounded-xl bg-neutral-50 shadow-card p-6"
+      >
+        <H2>Activity</H2>
+        <div className="mt-3">
+          <Body>Recent activity across this space will be displayed here.</Body>
+        </div>
+      </section>
+
+      <section
+        data-testid="metrics-section"
+        className="rounded-xl bg-neutral-50 shadow-card p-6"
+      >
+        <H2>Key Metrics</H2>
+        <div className="mt-3">
+          <Body>Key metrics and statistics will be shown here.</Body>
+        </div>
+      </section>
+    </div>
   </div>
 );
 

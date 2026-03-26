@@ -32,7 +32,8 @@ interface LabelProps<T extends ElementType = 'span'> {
 - Renders the element specified by `as` prop (default `span`)
 - IMPORTANT: To avoid TypeScript generic JSX resolution errors, assign `const Component = Tag as ElementType` inside the function body and render `<Component>` instead of `<Tag>` directly
 - Typography: `--font-size-label` (11px), default `--font-weight-semibold` (600)
-- Line height: `leading-none` (line-height: 1) — differs from all other Typography components which use `leading-tight`
+- Line height: minimal (1.0) — intentionally compact for label/caption use where vertical space is constrained; differs from other Typography components which use more relaxed line heights
+- Letter spacing: slightly widened (positive tracking) to improve legibility at the small label size — small text benefits from looser letter spacing to prevent characters from crowding together
 - Color: `currentColor` (inherits from parent)
 - Weight prop maps to: regular → `font-normal`, medium → `font-medium`, semibold → `font-semibold`, bold → `font-bold`
 - Compose classes with template literals (no cn/clsx)

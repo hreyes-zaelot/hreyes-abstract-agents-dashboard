@@ -16,8 +16,10 @@ export const NavButton = ({ icon, label, href, isActive }: NavButtonProps) => (
     href={href}
     data-testid={`nav-button-${label.toLowerCase()}`}
     data-active={isActive ? 'true' : undefined}
-    className={`relative flex h-10 w-full items-center gap-3 rounded-lg px-3 active:opacity-80 ${
-      isActive ? 'bg-neutral-700 text-white' : 'bg-transparent text-neutral-400'
+    className={`relative flex h-10 w-full items-center gap-3 rounded-lg px-3 transition-colors duration-fast ease-out-quart active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-1 ${
+      isActive
+        ? 'bg-neutral-700 text-white hover:bg-neutral-600'
+        : 'bg-transparent text-neutral-400 hover:bg-neutral-100'
     }`}
   >
     {isActive && (
@@ -28,16 +30,14 @@ export const NavButton = ({ icon, label, href, isActive }: NavButtonProps) => (
     )}
     <span
       aria-hidden="true"
-      className="flex h-[14px] w-[14px] shrink-0 items-center justify-center"
+      className="flex h-3.5 w-3.5 shrink-0 items-center justify-center"
     >
       {icon}
     </span>
-    <Body
-      as="span"
-      weight={isActive ? 'semibold' : 'regular'}
-      className="text-caption"
-    >
-      {label}
-    </Body>
+    <span className="text-caption">
+      <Body as="span" weight={isActive ? 'semibold' : 'regular'}>
+        {label}
+      </Body>
+    </span>
   </Link>
 );

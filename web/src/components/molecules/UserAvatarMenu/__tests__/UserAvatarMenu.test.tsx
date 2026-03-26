@@ -81,7 +81,7 @@ describe('UserAvatarMenu', () => {
     expect(mockPush).toHaveBeenCalledWith('/login');
   });
 
-  it('clicking outside the menu closes it', async () => {
+  it('clicking outside closes menu', async () => {
     setupLoggedIn();
     const user = userEvent.setup();
     render(<UserAvatarMenu />);
@@ -91,7 +91,7 @@ describe('UserAvatarMenu', () => {
     expect(screen.queryByTestId('avatar-menu')).not.toBeInTheDocument();
   });
 
-  it('pressing Escape closes the menu', async () => {
+  it('pressing Escape closes menu', async () => {
     setupLoggedIn();
     const user = userEvent.setup();
     render(<UserAvatarMenu />);
@@ -101,18 +101,51 @@ describe('UserAvatarMenu', () => {
     expect(screen.queryByTestId('avatar-menu')).not.toBeInTheDocument();
   });
 
-  it('when not logged in, renders Login button instead of avatar', () => {
+  it('when not logged in, renders Login button', () => {
     setupLoggedOut();
     render(<UserAvatarMenu />);
     expect(screen.queryByTestId('user-avatar')).not.toBeInTheDocument();
     expect(screen.getByText('Login')).toBeInTheDocument();
   });
 
-  it('clicking Login button navigates to /login', async () => {
+  it('clicking Login navigates to /login', async () => {
     setupLoggedOut();
     const user = userEvent.setup();
     render(<UserAvatarMenu />);
     await user.click(screen.getByTestId('login-button'));
     expect(mockPush).toHaveBeenCalledWith('/login');
+  });
+
+  it('menu has fade+scale open animation classes', async () => {
+    setupLoggedIn();
+    const user = userEvent.setup();
+    render(<UserAvatarMenu />);
+    await user.click(screen.getByTestId('user-avatar'));
+    const menu = screen.getByTestId('avatar-menu');
+    expect(menu.className).toContain('transition-all');
+    expect(menu.className).toContain('duration-fast');
+  });
+
+  it('menu items have smooth hover transitions', async () => {
+    setupLoggedIn();
+    const user = userEvent.setup();
+    render(<UserAvatarMenu />);
+    await user.click(screen.getByTestId('user-avatar'));
+    const menu = screen.getByTestId('avatar-menu');
+    const buttons = menu.querySelectorAll('button');
+    for (const btn of buttons) {
+      expect(btn.className).toContain('transition-colors');
+      expect(btn.className).toContain('duration-fast');
+    }
+  });
+
+  it('visual separator exists between profile info and logout action', async () => {
+    setupLoggedIn();
+    const user = userEvent.setup();
+    render(<UserAvatarMenu />);
+    await user.click(screen.getByTestId('user-avatar'));
+    const menu = screen.getByTestId('avatar-menu');
+    const divider = menu.querySelector('hr');
+    expect(divider).toBeInTheDocument();
   });
 });

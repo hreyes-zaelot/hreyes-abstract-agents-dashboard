@@ -35,20 +35,26 @@ value. Client component.
 - Gap: 0 (segments are adjacent)
 
 ### Segment
-- Padding: `--spacing-2` vertical (8px), `--spacing-4` horizontal (16px)
-- Border-radius: `rounded-md` (slightly smaller than container)
+- Padding: compact vertical and horizontal spacing proportional to the label text size
+- Border-radius: slightly smaller than container for an inset pill feel
 - Cursor: pointer
-- Transition: background-color 150ms ease
+- Smooth transition on background-color, box-shadow, and text color using fast duration and exponential ease-out (quart-style) easing — creates a polished sliding/morphing feel when switching segments
 
 ### Selected Segment
-- Background: white
-- Text: `--color-neutral-700`, `--font-weight-medium`
-- Shadow: subtle (0 1px 2px rgba(0,0,0,0.06)) for elevated appearance
+- Background: elevated surface color (white or equivalent)
+- Text: strong foreground color with medium weight for emphasis
+- Shadow: subtle elevation shadow for a "floating tab" appearance
+- The transition between selected and unselected creates a smooth sliding indicator effect
 
 ### Unselected Segment
 - Background: transparent
-- Text: `--color-neutral-500`
-- Hover: `--color-neutral-50` background
+- Text: secondary/muted foreground color for clear hierarchy against the selected segment
+- Hover: subtle background tint to indicate interactivity
+- Active/pressed: slightly deeper tint for tactile feedback
+
+### Focus-Visible States
+- Each segment button has a visible focus-visible ring with offset, high contrast against both the container background and the segment surface
+- Focus ring is consistent with the Button component's focus-visible treatment
 
 ### Click Behavior
 - Clicking the unselected segment calls onChange with that segment's value

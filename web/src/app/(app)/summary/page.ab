@@ -3,7 +3,7 @@ meta:
   name: Summary page
   route: /summary
   directive: server component
-  description: Summary Screen — the default landing page for a Space. Renders placeholder content for space header, activity summary, and key metrics sections. No data fetching or interactivity yet.
+  description: Summary Screen — the default landing page for a Space. Renders polished placeholder content for space header, activity summary, and key metrics sections. Content is placeholder but layout, spacing, and visual rhythm are production-quality.
   dependencies:
     - web/src/components/atoms/Typography/H1.ab
     - web/src/components/atoms/Typography/H2.ab
@@ -15,25 +15,49 @@ metadata:
 
 layout:
   container:
-    padding: `--spacing-6` all sides on mobile, `--spacing-8` all sides on desktop (lg breakpoint)
+    padding: page-level horizontal padding on mobile, wider horizontal padding on desktop (responsive)
+    vertical-padding: generous top padding to give the heading breathing room, moderate bottom padding
     display: flex column
-    gap: `--spacing-8` between sections
+    gap: varied vertical spacing between sections — larger gap after header, moderate gap between content sections (avoid uniform spacing)
 
   sections:
     - section: Space Header
       element: header region
+      visual-intent:
+        - acts as the page's primary landmark; should feel authoritative and spacious
+        - bottom border separator in subtle neutral tone to delineate header from content
+        - extra bottom padding below the header to create deliberate separation
       content:
         - use H1 with text "Summary"
-        - use Body with placeholder text "Space overview and context will appear here."
+        - use Body with placeholder text "Space overview and context will appear here." in secondary text color
+        - the Body text should have a slight top offset from the H1 to establish typographic hierarchy
 
     - section: Activity Summary
       element: section region
+      visual-intent:
+        - elevated surface card with subtle shadow and rounded corners
+        - internal padding that creates comfortable whitespace around content
+        - the card background should use an off-white surface color (never pure white)
       content:
         - use H2 with text "Activity"
-        - use Body with placeholder text "Recent activity across this space will be displayed here."
+        - use Body with placeholder text "Recent activity across this space will be displayed here." in secondary text color
+        - moderate vertical gap between H2 and Body text
+        - placeholder text styled to feel intentional — secondary text color, not gray-on-gray
 
     - section: Key Metrics
       element: section region
+      visual-intent:
+        - elevated surface card matching Activity Summary's card treatment for consistency
+        - same internal padding, shadow, and border radius as Activity card
       content:
         - use H2 with text "Key Metrics"
-        - use Body with placeholder text "Key metrics and statistics will be shown here."
+        - use Body with placeholder text "Key metrics and statistics will be shown here." in secondary text color
+        - same typographic spacing as Activity section for visual consistency
+
+implementation-notes:
+  - Use design tokens for all spacing, color, and shadow values — no arbitrary values
+  - Vertical rhythm should feel intentional: header section gets the most breathing room, content cards have consistent but tighter internal rhythm
+  - Cards use token-based border-radius and elevation shadow
+  - All text uses accessible contrast ratios; placeholder body text uses secondary text color, never low-contrast gray
+  - No pure black or pure white anywhere — use tinted neutrals from the design token palette
+  - The page should feel designed even with placeholder content — spacing and card treatment signal a finished layout

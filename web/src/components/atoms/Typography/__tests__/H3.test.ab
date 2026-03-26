@@ -17,6 +17,31 @@ Unit tests for the H3 component verifying correct element rendering, text conten
   - When: The DOM is queried by role "heading" with level 3
   - Then: An h3 element is present in the document
 
+- Test: Applies text-h3 and font-semibold classes by default
+  - Given: H3 is rendered with children "Subtitle"
+  - When: The heading element's classes are inspected
+  - Then: The element has the h3 font-size class and semibold font-weight class
+
+- Test: Applies intentional line-height class for subtitle size
+  - Given: H3 is rendered
+  - When: The heading element's classes are inspected
+  - Then: The element has the snug line-height class appropriate for subtitle-level headings
+
+- Test: Applies tightened letter-spacing for subtitle size
+  - Given: H3 is rendered with children "Subtitle"
+  - When: The heading element's classes are inspected
+  - Then: The element has a negative tracking class for tighter letter spacing at subtitle size
+
+- Test: Weight prop overrides default semibold weight
+  - Given: H3 is rendered with weight="bold"
+  - When: The heading element's classes are inspected
+  - Then: The element has font-bold class instead of font-semibold
+
+- Test: Polymorphic as prop changes rendered element
+  - Given: H3 is rendered with as="h4"
+  - When: The rendered output is inspected
+  - Then: An h4 element is rendered instead of h3
+
 - Test: Applies data-testid when provided
   - Given: H3 is rendered with data-testid="my-heading"
   - When: The DOM is queried by test ID "my-heading"

@@ -49,7 +49,7 @@ tests:
 
   - name: destructive variant renders red confirm button
     arrange: render ConfirmDialog with isOpen=true, variant="destructive"
-    assert: confirm button has destructive styling
+    assert: confirm button has destructive styling with clear visual weight
 
   - name: default variant renders primary confirm button
     arrange: render ConfirmDialog with isOpen=true, variant="default"
@@ -64,3 +64,11 @@ tests:
   - name: has correct data-testid
     arrange: render ConfirmDialog with isOpen=true
     assert: element with data-testid "confirm-dialog" exists
+
+  - name: dialog box has open transition
+    arrange: render ConfirmDialog with isOpen=true
+    assert: the dialog panel element has a combined scale and opacity transition applied for smooth open animation
+
+  - name: backdrop has smooth opacity transition
+    arrange: render ConfirmDialog with isOpen=true
+    assert: the backdrop element has an opacity transition for a polished fade-in

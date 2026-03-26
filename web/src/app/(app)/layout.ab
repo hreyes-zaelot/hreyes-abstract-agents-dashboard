@@ -17,7 +17,7 @@ layout:
     children:
       - Sidebar component (fixed width left, dark theme)
       - main content area (flex-grow, flex column, min-h-screen, overflow auto, light background) containing {children} slot
-    wrapped_in: Providers > SpaceGuard
+    wrapped_in: Providers > Suspense > SpaceGuard
 
 implementation_notes: |
   Since this is a server component but TanStack Query requires a client-side QueryClientProvider,
@@ -35,15 +35,22 @@ implementation_notes: |
   - While loading spaces (isPending), renders a loading indicator or children normally
   - SpaceGuard wraps {children} and renders them when space check passes
 
-  The AppLayout server component wraps children with Providers, then renders
+  **CRITICAL**: SpaceGuard uses useSearchParams() which requires a Suspense boundary.
+  Wrap SpaceGuard in <Suspense> inside the layout — otherwise Next.js static generation fails.
+  Import Suspense from 'react': import { Suspense, type ReactNode } from 'react'
+
+  The AppLayout server component wraps children with Providers > Suspense > SpaceGuard, then renders
   a flex row container with Sidebar on the left and a main content area on the right.
 
   **Light theme main content area:**
   - White background
   - Dark text for proper contrast
-  - Consistent padding: `--spacing-6` on desktop, `--spacing-4` on mobile
+  - Consistent padding on desktop and reduced padding on mobile
+  - Seamless transition between sidebar and main content — no visible seam or gap at the boundary
+  - Main content area uses overflow auto to handle long content without affecting the sidebar
 
   The Sidebar component remains dark-themed. Only the main content area is light.
+  The flex container should have no gap between sidebar and main to avoid a visual seam.
 
 props:
   children: ReactNode

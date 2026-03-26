@@ -18,4 +18,11 @@ describe('Create User page', () => {
   it('exports correct metadata title', () => {
     expect(metadata.title).toBe('Create Account | SpecRun');
   });
+
+  it('page does not introduce extra wrapper elements that break auth layout centering', () => {
+    const { container } = render(<CreateUserPage />);
+    const createUserForm = screen.getByTestId('create-user-form-mock');
+    // Should not be wrapped in a div with extra margin/padding — direct render
+    expect(container.firstChild).toBe(createUserForm);
+  });
 });

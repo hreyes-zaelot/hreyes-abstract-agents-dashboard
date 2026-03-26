@@ -75,7 +75,7 @@ scenario_absent_initial() {
     return 1
   fi
 
-  # No loading spinners or error banners
+  # No loading spinners
   ABSENT_SPINNER=$(pwcli eval "!!document.querySelector('[data-testid=spec-detail-loading]')")
   if echo "$ABSENT_SPINNER" | grep -qw 'true'; then
     echo "[user-views-specs] FAIL: ABSENT - loading spinner visible on initial load" >&2
@@ -83,6 +83,7 @@ scenario_absent_initial() {
     return 1
   fi
 
+  # No error banners
   ABSENT_ERROR=$(pwcli eval "!!document.querySelector('[data-testid=create-spec-error]')")
   if echo "$ABSENT_ERROR" | grep -qw 'true'; then
     echo "[user-views-specs] FAIL: ABSENT - error banner visible on initial load" >&2
@@ -111,7 +112,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# Scenario A: Specs list displays correctly (AC1, AC2)
+# Scenario A: Specs list displays correctly (AC1, AC2, AC2b)
 # ---------------------------------------------------------------------------
 
 scenario_a() {
@@ -133,13 +134,30 @@ scenario_a() {
     return 1
   fi
 
-  # AC2: Card shows Backlog status
+  # AC2: Card shows Backlog status chip (pipeline status always Backlog in test env)
   HAS_BACKLOG=$(pwcli eval "!!document.querySelector('[data-testid=spec-card]')?.textContent?.includes('Backlog')")
   if ! echo "$HAS_BACKLOG" | grep -qw 'true'; then
     echo "[user-views-specs] FAIL: AC2 - card does not show Backlog status" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-ac2-chip.png"
     return 1
   fi
+
+  # AC2b: No Tokens column visible on spec cards
+  HAS_TOKENS_COL=$(pwcli eval "!!document.querySelector('[data-testid=spec-card-tokens]')")
+  if echo "$HAS_TOKENS_COL" | grep -qw 'true'; then
+    echo "[user-views-specs] FAIL: AC2b - spec-card-tokens column should not be present" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-ac2b-tokens.png"
+    return 1
+  fi
+
+  # AC2b: No Cost column visible on spec cards
+  HAS_COST_COL=$(pwcli eval "!!document.querySelector('[data-testid=spec-card-cost]')")
+  if echo "$HAS_COST_COL" | grep -qw 'true'; then
+    echo "[user-views-specs] FAIL: AC2b - spec-card-cost column should not be present" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a-ac2b-cost.png"
+    return 1
+  fi
+
   return 0
 }
 

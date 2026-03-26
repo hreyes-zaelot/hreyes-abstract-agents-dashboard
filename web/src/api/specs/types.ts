@@ -7,16 +7,10 @@ export type PipelineStatus =
 
 export type DisplayPipelineStatus = 'done' | 'backlog';
 
-export interface InnerStep {
-  name: string;
-  status: string;
-  cost: number;
-}
-
 export interface SpecListItem {
   id: string;
   title: string;
-  pipeline_status: string | null;
+  pipeline_status: PipelineStatus | null;
   iteration_count: number;
   inner_steps_count: number;
   cost: number;
@@ -24,6 +18,7 @@ export interface SpecListItem {
   owner_id: string;
   branch_name: string | null;
   space_id: string | null;
+  run_id: string | null;
 }
 
 export interface FigmaRef {
@@ -48,7 +43,6 @@ export interface MergedSpecListItem {
   id: string;
   title: string;
   pipeline_status: DisplayPipelineStatus;
-  cost: number | null;
   created_at: string | null;
   owner_id: string | null;
   source: 'db' | 'folder-only';

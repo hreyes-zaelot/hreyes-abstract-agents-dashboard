@@ -5,6 +5,7 @@ meta:
   description: Full-screen two-column layout for authentication pages. Left column shows BrandPanel, right column centers the page content.
   dependencies:
     - web/src/components/organisms/BrandPanel/BrandPanel.ab
+    - "@tanstack/react-query"
 
 layout:
   container:
@@ -25,8 +26,23 @@ layout:
     align_items: center
     justify_content: center
     background: white
-    padding: 24px (for small screens)
+    padding: comfortable padding for small screens to prevent content touching edges
     children: renders {children} slot
+    max_width_constraint: content area within right column should have a max-width to prevent overly wide forms on ultra-wide screens
+
+implementation_notes: |
+  **CRITICAL**: This layout must include a QueryClientProvider wrapping all children.
+  Auth page components (e.g. LoginForm) use useMutation from @tanstack/react-query.
+  Add 'use client' directive, import QueryClient and QueryClientProvider, instantiate
+  queryClient outside the component (module scope), and wrap the layout in QueryClientProvider.
+
+  Polish refinements:
+  - The layout wrapper provides a clean, centered composition for auth pages
+  - Right column centers content both vertically and horizontally
+  - Content within the right column should be constrained to a comfortable reading/form width
+  - Background treatment: left column uses brand dark background (via BrandPanel), right column uses clean white
+  - No visual seam between columns — the flex container has no gap
+  - On mobile (below lg breakpoint), only the right column is visible, providing a clean single-column auth experience
 
 props:
   children: ReactNode (page content)

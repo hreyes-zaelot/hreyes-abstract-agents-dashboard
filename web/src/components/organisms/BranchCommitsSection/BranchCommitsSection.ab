@@ -76,6 +76,27 @@ interface BranchCommitsSectionProps {
   - stepTokens: data.summary.tokens_by_skill?.[commit.parsed_step_name ?? ''] ?? null
   - pipelineComplete: data.summary.pipeline_complete
 
+### Visual Polish
+- Commits list layout:
+  - Consistent vertical spacing between commit rows — each row has the same height and padding
+  - Commit rows have subtle hover feedback (gentle background tint) for interactivity cue
+  - Timeline visual connector (thin vertical line or dots) linking commit rows for chronological flow
+- MetricsSummaryBar integration:
+  - Summary bar has a clean visual anchor at the top of the section with a subtle bottom border or shadow
+  - Metrics values within the bar have consistent typography and alignment
+  - Smooth transition when metrics update from "Pending" to actual values
+- CommitRow spacing:
+  - Each CommitRow has identical padding and internal layout for visual consistency
+  - Expandable commit rows animate their detail card open/close with a smooth height transition
+  - Detail card slides in with subtle easing, not an abrupt appearance
+- Loading state:
+  - Skeleton rows pulse with smooth animation and match the height/width of real commit rows
+  - MetricsSummaryBar in loading state shows skeleton shapes matching its real metric cells
+  - Smooth crossfade from skeleton to real content when data arrives
+- Empty state:
+  - "No commits yet" displayed as a designed empty state with muted icon and descriptive text
+  - Visually consistent with other empty states across the application
+
 ## Examples
 ```
 <BranchCommitsSection specId="sp-01" />

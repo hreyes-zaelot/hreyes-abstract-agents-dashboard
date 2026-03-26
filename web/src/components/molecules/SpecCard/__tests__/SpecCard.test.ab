@@ -4,20 +4,30 @@
 
 ## Overview
 Unit tests for the SpecCard molecule component, covering both DB-sourced and folder-only spec behavior,
-CSS Grid layout, Tokens/Cost columns, Pending and em-dash states, and light theme. The card is a
-non-interactive presentational row; only the Spec ID is clickable (for DB specs).
+four-column CSS Grid layout, hover transition, and light theme. The card is a non-interactive
+presentational row; only the Spec ID is clickable (for DB specs). Tokens and Cost columns have been removed.
 
 ## Test Cases
 
-- Test: DB spec renders all six columns with values
-  - Given: A SpecCard with a mock MergedSpecListItem (source='db', all fields populated) and pipelineData with total_tokens=6559721, total_cost_usd=4.69
+- Test: DB spec renders all four columns with values
+  - Given: A SpecCard with a mock MergedSpecListItem (source='db', all fields populated)
   - When: The DOM is inspected
-  - Then: Spec ID, Title, pipeline status chip, Tokens (formatted compact), Cost ($4.69), and Date are all visible
+  - Then: Spec ID, Title, pipeline status chip, and Date are all visible
 
-- Test: Folder-only spec renders em-dash for cost and date
-  - Given: A SpecCard with a mock MergedSpecListItem (source='folder-only', cost/date null) and pipelineData=undefined
+- Test: No Tokens or Cost columns are rendered
+  - Given: A SpecCard with a mock MergedSpecListItem (source='db', all fields populated)
   - When: The DOM is inspected
-  - Then: data-testid="spec-card-cost" and "spec-card-date" display '—', "spec-card-tokens" displays '—'
+  - Then: No element with data-testid="spec-card-tokens" or data-testid="spec-card-cost" exists
+
+- Test: Grid template has four columns
+  - Given: A SpecCard rendered in the DOM
+  - When: The card element's grid template is inspected
+  - Then: The grid has exactly four column definitions — flexible small, remaining space, medium fixed, medium fixed
+
+- Test: Folder-only spec renders em-dash for date
+  - Given: A SpecCard with a mock MergedSpecListItem (source='folder-only', date null)
+  - When: The DOM is inspected
+  - Then: data-testid="spec-card-date" displays em-dash
 
 - Test: Folder-only spec ID is not clickable
   - Given: A SpecCard with source='folder-only' and onIdClick mock
@@ -44,31 +54,6 @@ non-interactive presentational row; only the Spec ID is clickable (for DB specs)
   - When: The chip is inspected
   - Then: Chip shows "Backlog" text
 
-- Test: Formats cost as currency
-  - Given: A SpecCard with pipelineData.total_cost_usd=12.5
-  - When: The cost column is inspected
-  - Then: The cost is displayed as "$12.50"
-
-- Test: Formats tokens compactly — millions
-  - Given: A SpecCard with pipelineData.total_tokens=6559721
-  - When: The tokens column is inspected
-  - Then: Tokens displayed as "6.6M"
-
-- Test: Formats tokens compactly — thousands
-  - Given: A SpecCard with pipelineData.total_tokens=494199
-  - When: The tokens column is inspected
-  - Then: Tokens displayed as "494K"
-
-- Test: Shows "Pending" when pipelineData has null total_tokens (pipeline running)
-  - Given: A SpecCard with pipelineData={step:'plan', status:'RUNNING', iteration:1, total_tokens:null, total_cost_usd:null}
-  - When: The tokens and cost columns are inspected
-  - Then: Both show "Pending" text
-
-- Test: Shows em-dash when pipelineData is undefined (no branch)
-  - Given: A SpecCard with pipelineData=undefined
-  - When: The tokens and cost columns are inspected
-  - Then: Both show '—' character
-
 - Test: Title is truncated with ellipsis
   - Given: A SpecCard with a very long title
   - When: The title cell is inspected
@@ -89,15 +74,20 @@ non-interactive presentational row; only the Spec ID is clickable (for DB specs)
   - When: The chip is inspected
   - Then: Chip defaults to 'Backlog' appearance, no error thrown
 
-- Test: Renders without crashing when spec has null branch_name
-  - Given: A SpecCard with spec.branch_name = null, pipelineData = undefined
-  - When: The DOM is inspected
-  - Then: Tokens and Cost columns show em-dash, no error thrown
-
 - Test: Renders without crashing when spec has null optional fields
   - Given: A SpecCard with spec where title, created_at, and depends_on are null or undefined
   - When: The DOM is inspected
   - Then: Component renders with fallback values, no error thrown
+
+- Test: Card row has smooth hover transition
+  - Given: A SpecCard rendered in the DOM
+  - When: The card element's styles are inspected
+  - Then: A background-color transition is applied with fast duration for smooth hover feedback
+
+- Test: DB spec ID shows interactive affordance
+  - Given: A SpecCard with source='db'
+  - When: The Spec ID element is inspected
+  - Then: The Spec ID has a link-like primary color and cursor pointer, indicating clickability
 
 ## Test Framework
 Vitest + React Testing Library
@@ -106,3 +96,4 @@ Vitest + React Testing Library
 - Use userEvent for click interactions
 - Provide complete mock MergedSpecListItem objects for both 'db' and 'folder-only' sources
 - Use data-testid attributes for querying specific columns
+- pipelineData prop no longer exists — do not pass it in tests

@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { PipelineListData } from '@/api/github';
 import type { MergedSpecListItem } from '@/api/specs';
 import { SpecsList } from '../SpecsList';
 
@@ -9,7 +8,6 @@ const mockDbSpec1: MergedSpecListItem = {
   id: 'spec-001',
   title: 'First Spec',
   pipeline_status: 'backlog',
-  cost: 5.0,
   created_at: '2026-03-20T10:00:00Z',
   owner_id: 'owner-001',
   source: 'db',
@@ -19,7 +17,6 @@ const mockDbSpec2: MergedSpecListItem = {
   id: 'spec-002',
   title: 'Second Spec',
   pipeline_status: 'done',
-  cost: 10.0,
   created_at: '2026-03-21T10:00:00Z',
   owner_id: 'owner-001',
   source: 'db',
@@ -29,7 +26,6 @@ const mockFolderSpec1: MergedSpecListItem = {
   id: 'folder-001',
   title: 'Folder Spec',
   pipeline_status: 'backlog',
-  cost: null,
   created_at: null,
   owner_id: null,
   source: 'folder-only',
@@ -39,7 +35,6 @@ const mockFolderSpec2: MergedSpecListItem = {
   id: 'folder-002',
   title: 'Folder Spec 2',
   pipeline_status: 'backlog',
-  cost: null,
   created_at: null,
   owner_id: null,
   source: 'folder-only',
@@ -70,16 +65,21 @@ afterAll(() => {
 });
 
 describe('SpecsList', () => {
-  it('renders CSS Grid header with correct columns', () => {
+  it('renders CSS Grid header with correct four columns', () => {
     render(<SpecsList {...defaultProps} specs={[[mockDbSpec1]]} />);
     const header = screen.getByTestId('specs-list-header');
     expect(header).toBeInTheDocument();
     expect(screen.getByText('Spec ID')).toBeInTheDocument();
     expect(screen.getByText('Title')).toBeInTheDocument();
     expect(screen.getByText('Status')).toBeInTheDocument();
-    expect(screen.getByText('Tokens')).toBeInTheDocument();
-    expect(screen.getByText('Cost')).toBeInTheDocument();
     expect(screen.getByText('Date')).toBeInTheDocument();
+  });
+
+  it('header does not contain Tokens or Cost columns', () => {
+    render(<SpecsList {...defaultProps} specs={[[mockDbSpec1]]} />);
+    const header = screen.getByTestId('specs-list-header');
+    expect(header).not.toHaveTextContent('Tokens');
+    expect(header).not.toHaveTextContent('Cost');
   });
 
   it('renders a SpecCard for each DB spec', () => {
@@ -153,37 +153,6 @@ describe('SpecsList', () => {
     expect(position).toBeTruthy();
   });
 
-  it('passes correct pipelineData to each SpecCard', () => {
-    const mockPipelineData: PipelineListData = {
-      step: 'plan',
-      status: 'success',
-      iteration: 2,
-      total_tokens: 494199,
-      total_cost_usd: 0.5,
-    };
-    render(
-      <SpecsList
-        {...defaultProps}
-        specs={[[mockDbSpec1]]}
-        pipelineDataMap={{ 'spec-001': mockPipelineData }}
-      />
-    );
-    // The tokens column should show the formatted value
-    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('494K');
-  });
-
-  it('specs without pipeline data get undefined — shows em-dash', () => {
-    render(
-      <SpecsList
-        {...defaultProps}
-        specs={[[mockDbSpec1]]}
-        pipelineDataMap={{}}
-      />
-    );
-    // tokens and cost show em-dash when no pipeline data
-    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('\u2014');
-  });
-
   it('does not crash when specs prop is undefined', () => {
     render(
       <SpecsList
@@ -208,5 +177,37 @@ describe('SpecsList', () => {
       />
     );
     expect(screen.getAllByTestId('spec-card')).toHaveLength(3);
+  });
+
+  it('loading indicator uses skeleton rows matching grid layout', () => {
+    render(
+      <SpecsList
+        {...defaultProps}
+        specs={[[mockDbSpec1]]}
+        isFetchingNextPage={true}
+      />
+    );
+    const loading = screen.getByTestId('specs-list-loading');
+    expect(loading).toBeInTheDocument();
+    // Skeleton rows are present inside the loading container
+    const skeletonRows = loading.querySelectorAll('div[style*="grid"]');
+    expect(skeletonRows.length).toBeGreaterThan(0);
+  });
+
+  it('folder-only specs have consistent visual treatment with DB specs', () => {
+    render(
+      <SpecsList
+        {...defaultProps}
+        specs={[[mockDbSpec1]]}
+        folderOnlySpecs={[mockFolderSpec1]}
+      />
+    );
+    const allCards = screen.getAllByTestId('spec-card');
+    expect(allCards).toHaveLength(2);
+    // All cards present — both DB and folder-only rendered consistently
+    const folderCard = allCards.find(
+      el => el.getAttribute('data-source') === 'folder-only'
+    );
+    expect(folderCard).toBeTruthy();
   });
 });

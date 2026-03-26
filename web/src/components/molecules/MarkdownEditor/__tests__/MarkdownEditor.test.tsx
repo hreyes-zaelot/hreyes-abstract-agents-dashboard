@@ -72,10 +72,8 @@ describe('MarkdownEditor', () => {
       'Link',
       'Blockquote',
     ];
-    for (const _label of expectedLabels) {
-      expect(
-        toolbar.querySelector(`button[class*="text-caption"]`)
-      ).toBeTruthy();
+    for (const label of expectedLabels) {
+      expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
     }
     expect(toolbar.querySelectorAll('button')).toHaveLength(
       expectedLabels.length
@@ -135,5 +133,50 @@ describe('MarkdownEditor', () => {
       'data-placeholder',
       'Write something...'
     );
+  });
+
+  it('toolbar buttons have consistent sizes', () => {
+    render(<MarkdownEditor value="" onChange={vi.fn()} />);
+    const toolbar = screen.getByTestId('markdown-editor-toolbar');
+    const buttons = toolbar.querySelectorAll('button');
+    const firstClass = buttons[0].className;
+    // All buttons should share the same height class (h-6)
+    for (const btn of buttons) {
+      expect(btn.className).toContain('h-6');
+    }
+    // All buttons have the same base class structure
+    expect(firstClass).toContain('text-caption');
+  });
+
+  it('toolbar buttons have smooth hover transitions', () => {
+    render(<MarkdownEditor value="" onChange={vi.fn()} />);
+    const toolbar = screen.getByTestId('markdown-editor-toolbar');
+    const buttons = toolbar.querySelectorAll('button');
+    for (const btn of buttons) {
+      expect(btn.className).toContain('transition-colors');
+      expect(btn.className).toContain('duration-fast');
+    }
+  });
+
+  it('outer container has border-color transition for focus-within feedback', () => {
+    render(<MarkdownEditor value="" onChange={vi.fn()} />);
+    const editor = screen.getByTestId('markdown-editor');
+    // Find the inner bordered container (direct child of the wrapper)
+    const borderedContainer = editor.querySelector('.border');
+    expect(borderedContainer).not.toBeNull();
+    expect(borderedContainer?.className).toContain('transition-colors');
+    expect(borderedContainer?.className).toContain(
+      'focus-within:border-primary-400'
+    );
+  });
+
+  it('active toolbar button has highlighted background', () => {
+    // Configure mock to report bold as active
+    mockEditorInstance.isActive.mockImplementation(
+      (name: string) => name === 'bold'
+    );
+    render(<MarkdownEditor value="" onChange={vi.fn()} />);
+    const boldButton = screen.getByRole('button', { name: 'Bold' });
+    expect(boldButton.className).toContain('bg-neutral-100');
   });
 });

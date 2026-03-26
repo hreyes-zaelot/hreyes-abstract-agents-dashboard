@@ -81,6 +81,21 @@ Unit tests for the Button component covering all variants, states, and interacti
   - When: The button element's attributes are inspected
   - Then: The button has type="submit" and aria-label="Send form"
 
+- Test: Applies smooth transition classes for interactive states
+  - Given: Button is rendered with default variant
+  - When: The button element's classes are inspected
+  - Then: The button has transition-related classes covering color properties with fast duration and ease-out easing
+
+- Test: Applies consistent focus-visible ring
+  - Given: Button is rendered with default variant
+  - When: The button element's classes are inspected
+  - Then: The button has focus-visible ring classes with offset for a visible, high-contrast focus indicator
+
+- Test: All variants have transition classes
+  - Given: Button is rendered with each variant (primary, secondary, tertiary, ghost, icon)
+  - When: Each button element's classes are inspected
+  - Then: Every variant includes transition classes for smooth interactive state changes
+
 ## Test Framework
 Vitest + React Testing Library
 

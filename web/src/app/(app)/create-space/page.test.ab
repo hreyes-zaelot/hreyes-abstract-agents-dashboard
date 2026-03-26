@@ -1,9 +1,9 @@
 # File: web/src/app/(app)/create-space/page.test.ab
-# Purpose: Unit tests for Create Space page
+# Purpose: Unit tests for polished Create Space page
 # Dependencies: [web/src/app/(app)/create-space/page.ab]
 
 ## Overview
-Unit tests for the Create Space page.
+Unit tests for the Create Space page. Verifies polished layout with centered card, form fields, and submit behavior.
 
 ## Test Cases
 
@@ -11,6 +11,11 @@ Unit tests for the Create Space page.
   - Given: Page is rendered
   - When: DOM is inspected
   - Then: Input with label "Space Name" and heading "Create Space" are visible
+
+- Test: Form card is centered within the viewport container
+  - Given: Page is rendered
+  - When: The page layout is inspected
+  - Then: The form card is wrapped in a container that centers content both horizontally and vertically
 
 - Test: Submits and creates space
   - Given: Page rendered, "My Project" typed in Space Name
@@ -30,12 +35,22 @@ Unit tests for the Create Space page.
 - Test: Submit button is disabled when name is empty
   - Given: Space Name field is empty (default state)
   - When: DOM is inspected
-  - Then: Submit button is disabled (the button uses disabled={!name.trim()} to prevent submission without a name; there is no inline error message — the disabled state itself is the UX guard)
+  - Then: Submit button is disabled (the button uses disabled state to prevent submission without a name; there is no inline error message — the disabled state itself is the UX guard)
 
 - Test: Submit button is disabled while pending
   - Given: useCreateSpace isPending = true
   - When: DOM is inspected
   - Then: Submit button is disabled
+
+- Test: Submit button is full width and prominent
+  - Given: Page is rendered
+  - When: The submit button is inspected
+  - Then: The button spans the full width of the card and uses the primary variant
+
+- Test: Heading has larger spacing from form fields than inter-field spacing
+  - Given: Page is rendered
+  - When: Layout spacing is inspected
+  - Then: The gap between heading and first field is visually larger than gaps between consecutive fields
 
 ## Test Framework
 Vitest + React Testing Library

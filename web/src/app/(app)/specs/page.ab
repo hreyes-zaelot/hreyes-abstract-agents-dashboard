@@ -38,15 +38,21 @@ switching spaces triggers a data refetch.
 - When activeSpace changes, TanStack Query refetches because the query key changes
 
 ### Loading, Error, and Pending States
-- Show a loading state when any query hook returns isPending
-- Show an error state when any query hook returns isError
+- Show a loading state when any query hook returns isPending — use a skeleton or spinner that occupies the full content area, preventing layout shift
+- Show an error state when any query hook returns isError — include a descriptive message and a retry action button
+- Empty state when specs list is empty: a designed empty state with an illustration or icon, descriptive message encouraging the user to create their first spec, and a prominent Create button — this is an onboarding moment, not a bare text placeholder
 - Handle the case where activeSpace is null gracefully — either show a loading indicator or an informational empty state rather than crashing
 
 ### GitHub Integration Data Fetching
 - Unchanged
 
 ### Layout
-- Unchanged from previous version
+- Page-level padding: consistent horizontal and vertical padding matching the design system page rhythm
+- Page header area: H1 "Specs" heading and "Create" Button arranged horizontally with space-between alignment
+- Deliberate vertical gap between the page header and the specs list — larger than internal list spacing to create clear visual hierarchy
+- The specs list area fills available vertical space
+- Panel open/close transitions use smooth exponential easing with state-change duration for slide-in/out
+- Respect prefers-reduced-motion: disable slide animations when user prefers reduced motion
 
 ### Handler Mapping
 - onCreateClick: sets isCreatePanelOpen to true

@@ -3,28 +3,25 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/atoms/Button';
+import { H1 } from '@/components/atoms/Typography';
 import { InputField } from '@/components/molecules/InputField';
 import { useCreateSpace } from '@/hooks/mutations/useSpaceActions';
 import { useSpaceStore } from '@/store/space';
 
-export default function CreateSpacePage() {
+const CreateSpacePage = () => {
   const router = useRouter();
   const { setActiveSpace } = useSpaceStore();
   const [name, setName] = useState('');
   const [solutionDir, setSolutionDir] = useState('');
   const [pipelineEntry, setPipelineEntry] = useState('');
   const [envCommand, setEnvCommand] = useState('source venv/bin/activate');
-  const [nameError, setNameError] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
 
   const { mutate: createSpace, isPending } = useCreateSpace();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setNameError('Space name is required');
-      return;
-    }
-    setNameError('');
+    setFormError(null);
     createSpace(
       {
         name: name.trim(),
@@ -37,6 +34,9 @@ export default function CreateSpacePage() {
           setActiveSpace(space);
           router.push('/specs');
         },
+        onError: (err: Error) => {
+          setFormError(err.message ?? 'Failed to create space');
+        },
       }
     );
   };
@@ -44,41 +44,20 @@ export default function CreateSpacePage() {
   return (
     <div
       data-testid="create-space-page"
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '100vh',
-        padding: 'var(--spacing-8)',
-      }}
+      className="flex items-center justify-center min-h-screen bg-neutral-100 px-4"
     >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: '480px',
-          background: 'white',
-          padding: 'var(--spacing-8)',
-          borderRadius: 'var(--radius-lg)',
-          boxShadow: 'var(--shadow-card)',
-        }}
-      >
-        <h1 style={{ marginBottom: 'var(--spacing-6)' }}>Create Space</h1>
+      <div className="w-full max-w-lg bg-neutral-50 rounded-xl shadow-card p-10">
+        <div className="mb-8">
+          <H1>Create Space</H1>
+        </div>
 
-        <form
-          onSubmit={handleSubmit}
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 'var(--spacing-4)',
-          }}
-        >
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <InputField
             label="Space Name"
             name="space-name"
             value={name}
             onChange={e => setName(e.target.value)}
             placeholder="My Project"
-            error={nameError}
             data-testid="create-space-name"
           />
 
@@ -108,13 +87,15 @@ export default function CreateSpacePage() {
             data-testid="create-space-env-command"
           />
 
-          <div style={{ marginTop: 'var(--spacing-6)' }}>
+          {formError && <p className="text-danger-600 text-sm">{formError}</p>}
+
+          <div className="mt-4">
             <Button
               variant="primary"
               type="submit"
               data-testid="create-space-submit"
               disabled={isPending || !name.trim()}
-              style={{ width: '100%' }}
+              fullWidth
             >
               Create Space
             </Button>
@@ -123,4 +104,6 @@ export default function CreateSpacePage() {
       </div>
     </div>
   );
-}
+};
+
+export default CreateSpacePage;

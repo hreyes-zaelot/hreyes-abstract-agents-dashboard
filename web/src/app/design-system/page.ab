@@ -3,7 +3,7 @@
 # Dependencies: [web/src/app/globals.css.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Display.ab, web/src/components/atoms/Typography/H1.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab]
 
 ## Overview
-A dedicated page for rendering all design system tokens and component variants. Server Component that displays 5 labeled sections: Colors, Typography, Borders, Buttons, and Chips. Each section showcases the respective tokens or components with labels and key properties. Imports Button, Chip, and all Typography client components from the atoms layer. The Typography section renders each type style using its actual Typography component.
+A dedicated page for rendering all design system tokens and component variants. Server Component that displays 5 labeled sections: Colors, Typography, Borders, Buttons, and Chips. Each section showcases the respective tokens or components with labels and key properties. Imports Button, Chip, and all Typography client components from the atoms layer. The Typography section renders each type style using its actual Typography component. This page serves as the visual reference for the entire design system — it should exemplify impeccable design standards.
 
 ## Interface
 - Default export: DesignSystemPage component (no props)
@@ -25,46 +25,58 @@ A dedicated page for rendering all design system tokens and component variants. 
 - Render a page heading using H1 Typography atom with text "Design System"
 - Below the heading, render 5 sections in order:
 
+### Page Layout
+- Max-width container centered on page
+- Comfortable horizontal padding (responsive — tighter on mobile, wider on desktop)
+- Generous top padding to give the page heading breathing room
+- Varied vertical rhythm between sections: the gap between the page heading and the first section should be larger than the gap between subsequent sections, creating a clear hierarchy
+- Gap between sections uses a consistent but generous spacing token — large enough to clearly delineate each showcase area
+- Section headings use H2 Typography atom with deliberate bottom spacing before their section content — not the same spacing as between sections (varied rhythm)
+
 ### 1. Colors Section (`data-testid="colors-section"`)
 - Section heading: H2 Typography atom with text "Colors"
-- Render a grid/row of color swatches
+- Render a responsive grid of color swatches — wrapping naturally on smaller viewports
 - Each swatch is a card with:
-  - A colored rectangle showing the actual color (64px height area)
+  - A colored rectangle showing the actual color (generous height area for visual impact)
   - The token name below (e.g., "primary-400", "neutral-950")
   - The hex value below the name (e.g., "#E8C030")
 - Swatches to display:
   - primary-50, primary-400, primary-500
   - neutral-50, neutral-100, neutral-200, neutral-400, neutral-500, neutral-700, neutral-950
   - White (#FFFFFF)
-- Swatch card has `--radius-xl` (12px) corner rounding and 1px `--color-neutral-200` border
-- Token name: `--font-size-label` (11px), `--font-weight-semibold` (600), `--color-neutral-950`
-- Hex value: `--font-size-label` (11px) or 8px, `--font-weight-normal` (400), `--color-neutral-400`
+- Swatch card has rounded corners using design token border-radius and a subtle neutral border
+- Token name: small label-sized text, semibold weight, strong neutral color
+- Hex value: small label-sized text, regular weight, muted neutral color
+- Consistent internal padding within each swatch card
+- Grid gap between swatches should be comfortable — not too tight, allowing each swatch to breathe
 
 ### 2. Typography Section (`data-testid="typography-section"`)
-- Section heading: use Label Typography atom with text "TYPOGRAPHY — Instrument Sans" in `--color-neutral-500` — matching the Figma design (11px, semibold)
+- Section heading: use Label Typography atom with text "TYPOGRAPHY — Instrument Sans" in muted text color — matching the Figma design (label size, semibold)
 - Render each type style as a labeled sample, using the actual Typography component for the sample text:
-  - **Display**: Metadata label "Display  52px · Bold" above the sample. Sample: Display atom with text "SpecRun Platform" in `--color-neutral-950`
-  - **H1**: Metadata label "H1  32px · Bold" above the sample. Sample: H1 atom with text "Spec Dashboard" in `--color-neutral-950`
-  - **H2**: Metadata label "H2  22px · SemiBold" above the sample. Sample: H2 atom with text "Run Dashboard" in `--color-neutral-950`
-  - **Body**: Metadata label "Body  14px · Regular" above the sample. Sample: Body atom with text "The quick brown fox" in `--color-neutral-950`
-  - **Label**: Metadata label "Label  11px · SemiBold" above the sample. Sample: Label atom with text "SPEC STATUS" in `--color-neutral-950`
+  - **Display**: Metadata label "Display  52px · Bold" above the sample. Sample: Display atom with text "SpecRun Platform" in strong heading color
+  - **H1**: Metadata label "H1  32px · Bold" above the sample. Sample: H1 atom with text "Spec Dashboard" in strong heading color
+  - **H2**: Metadata label "H2  22px · SemiBold" above the sample. Sample: H2 atom with text "Run Dashboard" in strong heading color
+  - **Body**: Metadata label "Body  14px · Regular" above the sample. Sample: Body atom with text "The quick brown fox" in strong heading color
+  - **Label**: Metadata label "Label  11px · SemiBold" above the sample. Sample: Label atom with text "SPEC STATUS" in strong heading color
 - Metadata labels are positioned above each sample text
-- Metadata label styling: 10px font-size, `--font-weight-normal` (400), color `--color-neutral-400` (~#C4C4C4 in Figma ≈ `--color-neutral-400` #9D9D9D nearest match). These are rendered as plain inline text elements since 10px regular weight does not match any Typography atom.
-- Layout: vertical stack of 5 type style groups with spacing between each group
-- Gap between metadata label and sample text: ~10px
-- Gap between type style groups: ~28px (per Figma spacing between groups)
+- Metadata label styling: very small font-size, regular weight, muted neutral color. These are rendered as plain inline text elements since the size does not match any Typography atom.
+- Layout: vertical stack of 5 type style groups with generous spacing between each group
+- Small gap between metadata label and its sample text
+- Larger gap between type style groups to clearly separate each demonstration
 
 ### 3. Borders Section (`data-testid="borders-section"`)
 - Section heading: H2 Typography atom with text "Borders"
-- Render 5 rectangles demonstrating each border radius value:
+- Render 5 rectangles demonstrating each border radius value in a horizontal row:
   - XS (4px)
   - SM (6px)
   - MD (8px)
   - LG (12px)
   - Pill (999px)
-- Each rectangle is a 64px x 64px box with `--color-neutral-100` background and 1px `--color-neutral-200` border
+- Each rectangle is a square box with subtle background fill and neutral border
 - Below each rectangle, a label showing name and pixel value (e.g., "XS 4px")
-- Label: `--font-size-label` (11px), `--font-weight-semibold` (600), `--color-neutral-500`
+- Label: small label-sized text, semibold weight, muted color
+- Consistent gap between border demo items
+- Each demo item vertically stacks the shape and its label with a small gap
 
 ### 4. Buttons Section (`data-testid="buttons-section"`)
 - Section heading: H2 Typography atom with text "Buttons"
@@ -75,7 +87,8 @@ A dedicated page for rendering all design system tokens and component variants. 
   - Button with variant="ghost", label "Ghost Button"
   - Button with variant="primary", disabled, label "Disabled"
   - Button with variant="primary", loading, label "Loading"
-- Buttons displayed in a horizontal flex row with gap `--spacing-4` (16px), wrapping allowed
+- Buttons displayed in a horizontal flex row with comfortable gap, wrapping allowed
+- Consistent alignment — all buttons on the same baseline
 
 ### 5. Chips Section (`data-testid="chips-section"`)
 - Section heading: H2 Typography atom with text "Chips"
@@ -86,16 +99,10 @@ A dedicated page for rendering all design system tokens and component variants. 
   - Chip with status="need-attention", label "Need Attention"
   - Chip with status="done", label "Done"
   - Chip with status="backlog", disabled, label "Disabled"
-- Chips displayed in a horizontal flex row with gap `--spacing-3` (12px), wrapping allowed
-
-### Page Layout
-- Max-width container centered on page
-- Horizontal padding: 24px
-- Vertical padding: 48px
-- Gap between sections: 48px
-- Section headings use H2 Typography atom, with `--spacing-4` (16px) margin-bottom
+- Chips displayed in a horizontal flex row with comfortable gap, wrapping allowed
 
 ## Examples
 - Accessible at /design-system route
 - Renders all tokens and components for visual reference
 - Typography section uses actual Typography atoms for sample rendering
+- The page itself is a demonstration of proper spacing, rhythm, and alignment standards

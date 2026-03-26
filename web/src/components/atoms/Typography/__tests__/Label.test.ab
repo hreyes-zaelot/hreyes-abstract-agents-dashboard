@@ -16,10 +16,15 @@ Unit tests for the Label component verifying correct element rendering, class ap
   - When: The span element's classes are inspected
   - Then: The element has the label font-size class and semibold font-weight class
 
-- Test: Applies leading-none line-height class (not leading-tight)
+- Test: Applies minimal line-height class for compact label rendering
   - Given: Label is rendered
   - When: The span element's classes are inspected
-  - Then: The element has leading-none class (not leading-tight)
+  - Then: The element has the minimal (1.0) line-height class, distinct from the more relaxed line heights used by other Typography components
+
+- Test: Applies widened letter-spacing for small-size readability
+  - Given: Label is rendered with children "STATUS"
+  - When: The span element's classes are inspected
+  - Then: The element has a positive tracking class for wider letter spacing at the small label size
 
 - Test: Weight prop overrides default semibold weight with bold
   - Given: Label is rendered with weight="bold"
@@ -42,4 +47,4 @@ Vitest + React Testing Library
 ## Notes
 - Use `screen.getByText()` for text content queries since `span` has no implicit ARIA role
 - Component is pure — no mocks needed
-- Key distinction from other Typography components: uses `leading-none` instead of `leading-tight`
+- Key distinction from other Typography components: uses minimal line-height (1.0) and widened letter spacing for small-size readability

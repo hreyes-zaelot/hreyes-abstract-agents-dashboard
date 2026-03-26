@@ -97,4 +97,34 @@ describe('NavButton', () => {
     );
     expect(screen.getByTestId('nav-button-specs')).toBeInTheDocument();
   });
+
+  it('has background-color transition for smooth hover feedback', () => {
+    render(
+      <NavButton
+        icon={<span>icon</span>}
+        label="Summary"
+        href="/summary"
+        isActive={false}
+      />
+    );
+    const link = screen.getByTestId('nav-button-summary');
+    expect(link.className).toContain('transition-colors');
+    expect(link.className).toContain('duration-fast');
+  });
+
+  it('active state indicator is visually clear', () => {
+    render(
+      <NavButton
+        icon={<span>icon</span>}
+        label="Summary"
+        href="/summary"
+        isActive={true}
+      />
+    );
+    const link = screen.getByTestId('nav-button-summary');
+    const accentBar = link.querySelector('.bg-primary-400');
+    expect(accentBar).toBeInTheDocument();
+    expect(accentBar).toHaveClass('h-5');
+    expect(accentBar).toHaveClass('w-1');
+  });
 });

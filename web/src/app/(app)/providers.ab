@@ -22,3 +22,5 @@ A client component that wraps the (app) route group children with all necessary 
 - The queryClient instance uses default TanStack Query configuration (no custom stale time, retry, or cache settings)
 - On mount, a useEffect with an empty dependency array calls hydrateAuthStore() and hydrateSpaceStore(). This is the single location where cookie-to-store hydration happens, ensuring it runs client-side only after mount (no hydration mismatch).
 - Consumed by web/src/app/(app)/layout.tsx which wraps its children with Providers
+- The provider wrapper must not introduce layout shifts — it renders children directly without adding wrapper elements that affect layout flow
+- URL-based space resolution is handled by SpaceGuard (which runs after hydration), not by Providers

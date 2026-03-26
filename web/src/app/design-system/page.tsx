@@ -31,11 +31,15 @@ const borderExamples = [
 
 const DesignSystemPage = () => (
   <main className="mx-auto max-w-5xl px-6 py-12">
-    <H1 className="mb-12 text-neutral-950">Design System</H1>
+    <div className="mb-12">
+      <H1>Design System</H1>
+    </div>
 
     {/* Colors Section */}
     <section data-testid="colors-section" className="mb-12">
-      <H2 className="mb-4 text-neutral-950">Colors</H2>
+      <div className="mb-4">
+        <H2>Colors</H2>
+      </div>
       <div className="flex flex-wrap gap-3">
         {colorSwatches.map(swatch => (
           <div
@@ -44,12 +48,14 @@ const DesignSystemPage = () => (
           >
             <div className={`h-16 ${swatch.bgClass}`} />
             <div className="p-2">
-              <Label as="p" className="text-neutral-950">
-                {swatch.name}
-              </Label>
-              <Label as="p" weight="regular" className="text-neutral-400">
-                {swatch.hex}
-              </Label>
+              <span className="text-neutral-950">
+                <Label as="p">{swatch.name}</Label>
+              </span>
+              <span className="text-neutral-400">
+                <Label as="p" weight="regular">
+                  {swatch.hex}
+                </Label>
+              </span>
             </div>
           </div>
         ))}
@@ -58,55 +64,67 @@ const DesignSystemPage = () => (
 
     {/* Typography Section */}
     <section data-testid="typography-section" className="mb-12">
-      <Label className="mb-4 block text-neutral-500">
-        TYPOGRAPHY — Instrument Sans
-      </Label>
+      <span className="mb-4 block text-neutral-500">
+        <Label>TYPOGRAPHY — Instrument Sans</Label>
+      </span>
       <div className="flex flex-col gap-7">
         <div>
           <span className="mb-2.5 block text-label font-normal text-neutral-400">
             Display&nbsp; 52px · Bold
           </span>
-          <Display className="text-neutral-950">SpecRun Platform</Display>
+          <span className="text-neutral-950">
+            <Display>SpecRun Platform</Display>
+          </span>
         </div>
         <div>
           <span className="mb-2.5 block text-label font-normal text-neutral-400">
             H1&nbsp; 32px · Bold
           </span>
-          <H1 className="text-neutral-950">Spec Dashboard</H1>
+          <span className="text-neutral-950">
+            <H1>Spec Dashboard</H1>
+          </span>
         </div>
         <div>
           <span className="mb-2.5 block text-label font-normal text-neutral-400">
             H2&nbsp; 22px · SemiBold
           </span>
-          <H2 className="text-neutral-950">Run Dashboard</H2>
+          <span className="text-neutral-950">
+            <H2>Run Dashboard</H2>
+          </span>
         </div>
         <div>
           <span className="mb-2.5 block text-label font-normal text-neutral-400">
             Body&nbsp; 14px · Regular
           </span>
-          <Body className="text-neutral-950">The quick brown fox</Body>
+          <span className="text-neutral-950">
+            <Body>The quick brown fox</Body>
+          </span>
         </div>
         <div>
           <span className="mb-2.5 block text-label font-normal text-neutral-400">
             Label&nbsp; 11px · SemiBold
           </span>
-          <Label as="p" className="text-neutral-950">
-            SPEC STATUS
-          </Label>
+          <span className="text-neutral-950">
+            <Label as="p">SPEC STATUS</Label>
+          </span>
         </div>
       </div>
     </section>
 
     {/* Borders Section */}
     <section data-testid="borders-section" className="mb-12">
-      <H2 className="mb-4 text-neutral-950">Borders</H2>
+      <div className="mb-4">
+        <H2>Borders</H2>
+      </div>
       <div className="flex flex-wrap gap-6">
         {borderExamples.map(item => (
           <div key={item.label} className="flex flex-col items-center gap-2">
             <div
               className={`h-16 w-16 border border-neutral-200 bg-neutral-100 ${item.className}`}
             />
-            <Label className="text-neutral-500">{item.label}</Label>
+            <span className="text-neutral-500">
+              <Label>{item.label}</Label>
+            </span>
           </div>
         ))}
       </div>
@@ -114,7 +132,9 @@ const DesignSystemPage = () => (
 
     {/* Buttons Section */}
     <section data-testid="buttons-section" className="mb-12">
-      <H2 className="mb-4 text-neutral-950">Buttons</H2>
+      <div className="mb-4">
+        <H2>Buttons</H2>
+      </div>
       <div className="flex flex-wrap gap-4">
         <Button variant="primary">Primary Button</Button>
         <Button variant="secondary">Secondary Button</Button>
@@ -131,7 +151,9 @@ const DesignSystemPage = () => (
 
     {/* Chips Section */}
     <section data-testid="chips-section" className="mb-12">
-      <H2 className="mb-4 text-neutral-950">Chips</H2>
+      <div className="mb-4">
+        <H2>Chips</H2>
+      </div>
       <div className="flex flex-wrap gap-3">
         <Chip status="backlog">Backlog</Chip>
         <Chip status="in-progress">In Progress</Chip>

@@ -53,10 +53,16 @@ describe('SpaceSettingsForm', () => {
     ).toHaveValue('source venv/bin/activate');
   });
 
-  it('renders help text for Solution Directory', () => {
+  it('renders help text below each field (except Space Name)', () => {
     render(<SpaceSettingsForm space={makeSpace()} />);
     expect(
       screen.getByText(/filesystem path to the target project/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/absolute path to the architect main\.py/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/shell command to activate the python environment/i)
     ).toBeInTheDocument();
   });
 
@@ -112,10 +118,40 @@ describe('SpaceSettingsForm', () => {
   it('renders with empty defaults when space prop is null', () => {
     render(<SpaceSettingsForm space={null} />);
     expect(screen.getByTestId('space-settings-form')).toBeInTheDocument();
+    // Environment activation command defaults to 'source venv/bin/activate'
+    expect(
+      screen.getByRole('textbox', { name: /environment activation command/i })
+    ).toHaveValue('source venv/bin/activate');
   });
 
   it('renders with empty defaults when space prop is undefined', () => {
     render(<SpaceSettingsForm space={undefined as unknown as null} />);
     expect(screen.getByTestId('space-settings-form')).toBeInTheDocument();
+    // Space name defaults to empty string
+    expect(screen.getByRole('textbox', { name: /space name/i })).toHaveValue(
+      ''
+    );
+  });
+
+  it('form fields have consistent vertical spacing', () => {
+    render(<SpaceSettingsForm space={makeSpace()} />);
+    const form = screen.getByTestId('space-settings-form');
+    expect(form).toHaveClass('gap-6');
+  });
+
+  it('success indicator appears smoothly after save', async () => {
+    const user = userEvent.setup();
+    mockMutate.mockImplementation(
+      (_vars: unknown, options: { onSuccess?: () => void }) => {
+        options?.onSuccess?.();
+      }
+    );
+    render(<SpaceSettingsForm space={makeSpace()} />);
+    await user.click(screen.getByTestId('space-settings-save'));
+    await waitFor(() => {
+      const successText = screen.getByText('Settings saved');
+      expect(successText).toBeInTheDocument();
+      expect(successText.className).toContain('transition-opacity');
+    });
   });
 });

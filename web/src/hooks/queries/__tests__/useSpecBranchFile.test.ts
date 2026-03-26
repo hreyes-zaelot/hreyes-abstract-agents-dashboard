@@ -47,6 +47,7 @@ describe('useSpecBranchFile', () => {
   it('fetches spec file when branchName is provided', async () => {
     mockGetSpecFileFromBranch.mockResolvedValue({
       ok: true,
+      status: 200,
       data: mockFoundResponse,
       error: null,
       details: null,
@@ -77,6 +78,7 @@ describe('useSpecBranchFile', () => {
   it('returns found=false when spec file not present on branch', async () => {
     mockGetSpecFileFromBranch.mockResolvedValue({
       ok: true,
+      status: 404,
       data: mockNotFoundResponse,
       error: null,
       details: null,
@@ -97,6 +99,7 @@ describe('useSpecBranchFile', () => {
   it('returns error state on API failure', async () => {
     mockGetSpecFileFromBranch.mockResolvedValue({
       ok: false,
+      status: 500,
       data: null,
       error: 'Network error',
       details: null,
@@ -132,6 +135,7 @@ describe('useSpecBranchFile', () => {
   it('returns figmas array when spec file has figma references', async () => {
     mockGetSpecFileFromBranch.mockResolvedValue({
       ok: true,
+      status: 200,
       data: mockFoundResponse,
       error: null,
       details: null,

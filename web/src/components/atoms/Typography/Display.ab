@@ -29,9 +29,11 @@ interface DisplayProps {
 - Named arrow function export: `export const Display = (props: DisplayProps) => { ... }`
 - Renders the element specified by `as` prop (default `h1`)
 - Typography: `--font-size-display` (52px), default `--font-weight-bold` (700)
-- Line height: `leading-tight`
+- Line height: intentionally tight for display-scale text — reduces excessive vertical space at large sizes while maintaining readability
+- Letter spacing: slightly tightened (negative tracking) to improve visual density at display size — large text benefits from tighter letter spacing for a polished, editorial feel
 - Color: `currentColor` (inherits from parent)
 - Weight prop maps to: regular → `font-normal`, medium → `font-medium`, semibold → `font-semibold`, bold → `font-bold`
+- All typographic values are derived exclusively from design tokens — no hardcoded values
 - Compose classes with template literals (no cn/clsx)
 - No className prop — styling is controlled entirely through the weight and as props
 

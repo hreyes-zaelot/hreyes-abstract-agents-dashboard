@@ -30,6 +30,7 @@ describe('useBranches', () => {
   it('fetches branches when enabled', async () => {
     mockGetBranches.mockResolvedValue({
       ok: true,
+      status: 200,
       data: ['main', 'develop', 'feature/test'],
       error: null,
       details: null,
@@ -56,6 +57,7 @@ describe('useBranches', () => {
     const branches = ['main', 'develop', 'feature/test'];
     mockGetBranches.mockResolvedValue({
       ok: true,
+      status: 200,
       data: branches,
       error: null,
       details: null,
@@ -72,6 +74,7 @@ describe('useBranches', () => {
   it('handles error state', async () => {
     mockGetBranches.mockResolvedValue({
       ok: false,
+      status: 500,
       data: null,
       error: 'Failed to fetch branches',
       details: null,

@@ -37,7 +37,7 @@ describe('useRunLog', () => {
     vi.mocked(getRunLog).mockResolvedValue({
       ok: true,
       status: 200,
-      data: { log: 'some log content' },
+      data: { content: 'some log content', is_complete: false },
       error: null,
       details: null,
     });
@@ -47,7 +47,7 @@ describe('useRunLog', () => {
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(getRunLog).toHaveBeenCalled();
-    expect(result.current.data?.log).toBe('some log content');
+    expect(result.current.data?.content).toBe('some log content');
   });
 
   it('does not fetch when runId is null', () => {

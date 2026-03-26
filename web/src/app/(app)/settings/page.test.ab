@@ -18,7 +18,13 @@ tests:
     arrange: render SettingsPage
     assert:
       - nav item with text "Space Settings" exists (not "GitHub Integration")
-      - active nav item has left border accent
+      - active nav item has left border accent and strong text styling
+
+  - name: nav item hover state applies smooth transition
+    arrange: render SettingsPage
+    assert:
+      - inactive nav items have transition properties for background changes
+      - hovering an inactive item shows subtle background fill
 
   - name: content area renders SpaceSettingsForm with active space
     arrange: render SettingsPage with mocked activeSpace
@@ -30,6 +36,11 @@ tests:
     arrange: render SettingsPage
     assert:
       - GitHubIntegration component is rendered
+
+  - name: SpaceSettingsForm and GitHubIntegration have clear vertical separation
+    arrange: render SettingsPage with mocked activeSpace
+    assert:
+      - the gap between SpaceSettingsForm and GitHubIntegration is larger than the gap between internal form fields (varied rhythm)
 
   - name: does not crash when activeSpace is null
     arrange: render SettingsPage with useSpaceStore returning activeSpace=null
@@ -48,8 +59,9 @@ tests:
   - name: layout has two columns with proper styling
     arrange: render SettingsPage
     assert:
-      - left column has fixed 200px width
+      - left column has fixed width for nav
       - right column has flex-grow and generous padding
+      - left border separator between columns
 
   - name: has correct data-testid
     arrange: render SettingsPage
@@ -58,3 +70,7 @@ tests:
   - name: section heading shows Space Settings
     arrange: render SettingsPage
     assert: heading text "Space Settings" is visible in the content area
+
+  - name: page heading has generous bottom spacing from content columns
+    arrange: render SettingsPage
+    assert: the H1 heading has deliberate vertical separation from the two-column layout below

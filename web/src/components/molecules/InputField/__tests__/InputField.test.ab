@@ -26,10 +26,24 @@ tests:
     act: type "hello" into input
     assert: onChange spy called
 
-  - name: applies focus border style
+  - name: applies focus ring and border style on focus
     arrange: render InputField with name "email", value "", onChange noop
     act: focus the input element
-    assert: input has focus-visible styles (border color changes to --color-primary-400)
+    assert: input has focus-visible styles — border color changes to primary accent and a visible focus ring is applied, offset from the border
+
+  - name: applies hover border style
+    arrange: render InputField with name "email", value "", onChange noop
+    act: hover over the input element
+    assert: input border color transitions to a slightly emphasized neutral border
+
+  - name: error state has distinct border and focus ring
+    arrange: render InputField with error "Required", name "email", value "", onChange noop
+    act: focus the input element
+    assert: input has error-colored border and error-colored focus ring, visually distinct from the default focus state
+
+  - name: border-color transitions smoothly on focus and blur
+    arrange: render InputField with name "email", value "", onChange noop
+    assert: input element has a smooth border-color transition applied (fast duration for instant feedback)
 
   - name: toggles password visibility when rightElement is clicked
     arrange: render InputField with type "password", name "password", rightElement is an eye icon button that toggles type

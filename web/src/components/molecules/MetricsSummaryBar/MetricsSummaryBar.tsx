@@ -1,6 +1,7 @@
 'use client';
 
 import type { CommitsSummary } from '@/api/github/types';
+import { Body, Label } from '@/components/atoms/Typography';
 
 export interface MetricsSummaryBarProps {
   summary: CommitsSummary | null;
@@ -11,45 +12,26 @@ const formatNumber = (n: number): string => n.toLocaleString('en-US');
 
 const formatCost = (n: number): string => `$${n.toFixed(2)}`;
 
-const pendingStyle = {
-  color: 'var(--color-neutral-400)',
-  fontStyle: 'italic',
-};
-
 interface MetricCardProps {
   label: string;
   value: string | null;
 }
 
 const MetricCard = ({ label, value }: MetricCardProps) => (
-  <div
-    style={{
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '4px',
-      minWidth: '90px',
-    }}
-  >
-    <span
-      style={{
-        color: 'var(--color-neutral-500)',
-        fontSize: 'var(--font-size-caption, 13px)',
-      }}
-    >
-      {label}
+  <div className="flex flex-col gap-1 min-w-[90px]">
+    <span className="text-neutral-500">
+      <Label as="span" weight="regular">
+        {label}
+      </Label>
     </span>
     {value !== null ? (
-      <span
-        style={{
-          color: 'var(--color-neutral-700)',
-          fontWeight: '600',
-          fontSize: '14px',
-        }}
-      >
-        {value}
+      <span className="text-neutral-700">
+        <Body as="span" weight="semibold">
+          {value}
+        </Body>
       </span>
     ) : (
-      <span style={{ ...pendingStyle, fontSize: '14px' }}>Pending</span>
+      <span className="text-sm text-neutral-400 italic">Pending</span>
     )}
   </div>
 );
@@ -57,13 +39,7 @@ const MetricCard = ({ label, value }: MetricCardProps) => (
 const SkeletonCard = () => (
   <div
     data-testid="metrics-summary-skeleton"
-    style={{
-      width: '90px',
-      height: '44px',
-      borderRadius: '4px',
-      backgroundColor: 'var(--color-neutral-100)',
-      animation: 'pulse 1.5s ease-in-out infinite',
-    }}
+    className="h-11 w-24 rounded bg-neutral-100 animate-pulse"
   />
 );
 
@@ -73,15 +49,7 @@ export const MetricsSummaryBar = ({
 }: MetricsSummaryBarProps) => (
   <div
     data-testid="metrics-summary-bar"
-    style={{
-      backgroundColor: '#ffffff',
-      border: '1px solid var(--color-neutral-200)',
-      borderRadius: '8px',
-      padding: '16px',
-      display: 'flex',
-      flexWrap: 'wrap',
-      gap: '16px',
-    }}
+    className="flex flex-wrap gap-4 rounded-lg border border-neutral-200 bg-white p-4"
   >
     {loading ? (
       <>

@@ -2,10 +2,6 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/api/auth', () => ({
-  register: vi.fn(),
-}));
-
 vi.mock('@/store/auth', () => ({
   useAuthStore: vi.fn(),
 }));
@@ -30,12 +26,35 @@ vi.mock('next/link', () => ({
   ),
 }));
 
+// Mock TanStack Query's useMutation
+const mockMutate = vi.fn();
+let mockMutationState: {
+  isPending: boolean;
+  isError: boolean;
+  error: Error | null;
+} = { isPending: false, isError: false, error: null };
+
+vi.mock('@tanstack/react-query', () => ({
+  useMutation: vi.fn(
+    (options: {
+      mutationFn: (vars: unknown) => Promise<unknown>;
+      onSuccess?: (data: unknown) => void;
+    }) => ({
+      mutate: (vars: unknown) => {
+        mockMutate(vars);
+      },
+      mutateAsync: options.mutationFn,
+      isPending: mockMutationState.isPending,
+      isError: mockMutationState.isError,
+      error: mockMutationState.error,
+    })
+  ),
+}));
+
 import { useRouter } from 'next/navigation';
-import { register } from '@/api/auth';
 import { useAuthStore } from '@/store/auth';
 import { CreateUserForm } from '../CreateUserForm';
 
-const mockRegister = vi.mocked(register);
 const mockUseAuthStore = vi.mocked(useAuthStore);
 const mockUseRouter = vi.mocked(useRouter);
 
@@ -53,6 +72,7 @@ describe('CreateUserForm', () => {
   const setupMocks = () => {
     mockSetAuth = vi.fn();
     mockPush = vi.fn();
+    mockMutationState = { isPending: false, isError: false, error: null };
     (
       mockUseAuthStore as unknown as {
         mockImplementation: (fn: (s: unknown) => unknown) => void;
@@ -75,7 +95,6 @@ describe('CreateUserForm', () => {
       replace: vi.fn(),
       prefetch: vi.fn(),
     } as unknown as ReturnType<typeof useRouter>);
-    return { mockSetAuth, mockPush };
   };
 
   beforeEach(() => {
@@ -124,34 +143,23 @@ describe('CreateUserForm', () => {
   });
 
   it('shows error on duplicate email', async () => {
-    mockRegister.mockResolvedValueOnce({
-      ok: false,
-      status: 409,
-      error: 'Email already in use',
-      details: null,
-      data: null,
-    });
+    mockMutationState = {
+      isPending: false,
+      isError: true,
+      error: new Error('Email already in use'),
+    };
     render(<CreateUserForm />);
-    await userEvent.type(screen.getByLabelText('Name'), 'Jane Smith');
-    await userEvent.type(
-      screen.getByRole('textbox', { name: /email/i }),
-      'jane@acme.com'
-    );
-    await userEvent.type(screen.getByLabelText('Password'), 'password123');
-    await userEvent.click(screen.getByTestId('create-user-submit-button'));
     await waitFor(() => {
-      expect(screen.getByText('Email already in use')).toBeInTheDocument();
+      expect(
+        screen.getByTestId('create-user-error-message')
+      ).toBeInTheDocument();
+      expect(screen.getByTestId('create-user-error-message')).toHaveTextContent(
+        'Email already in use'
+      );
     });
   });
 
-  it('calls register API with correct payload', async () => {
-    mockRegister.mockResolvedValueOnce({
-      ok: true,
-      status: 201,
-      error: null,
-      details: null,
-      data: { access_token: 'xyz', refresh_token: 'ref456', user: makeUser() },
-    });
+  it('calls register mutation with correct payload', async () => {
     render(<CreateUserForm />);
     await userEvent.type(screen.getByLabelText('Name'), 'Jane Smith');
     await userEvent.type(
@@ -160,24 +168,34 @@ describe('CreateUserForm', () => {
     );
     await userEvent.type(screen.getByLabelText('Password'), 'password123');
     await userEvent.click(screen.getByTestId('create-user-submit-button'));
-    await waitFor(() => {
-      expect(mockRegister).toHaveBeenCalledWith({
-        name: 'Jane Smith',
-        email: 'jane@acme.com',
-        password: 'password123',
-      });
+    expect(mockMutate).toHaveBeenCalledWith({
+      name: 'Jane Smith',
+      email: 'jane@acme.com',
+      password: 'password123',
     });
   });
 
   it('stores auth and redirects on success', async () => {
     const user = makeUser();
-    mockRegister.mockResolvedValueOnce({
-      ok: true,
-      status: 201,
-      error: null,
-      details: null,
-      data: { access_token: 'xyz', refresh_token: 'ref456', user },
+    const { useMutation } = await import('@tanstack/react-query');
+    vi.mocked(useMutation).mockImplementationOnce(options => {
+      const opts = options as {
+        mutationFn?: (v: unknown) => Promise<unknown>;
+        onSuccess?: (d: unknown) => void;
+      };
+      return {
+        mutate: async (vars: unknown) => {
+          mockMutate(vars);
+          const data = { access_token: 'xyz', refresh_token: 'ref456', user };
+          opts.onSuccess?.(data);
+        },
+        mutateAsync: opts.mutationFn ?? vi.fn(),
+        isPending: false,
+        isError: false,
+        error: null,
+      } as unknown as ReturnType<typeof useMutation>;
     });
+
     render(<CreateUserForm />);
     await userEvent.type(screen.getByLabelText('Name'), 'Jane Smith');
     await userEvent.type(
@@ -201,5 +219,34 @@ describe('CreateUserForm', () => {
   it('has correct data-testid', () => {
     render(<CreateUserForm />);
     expect(screen.getByTestId('create-user-form')).toBeInTheDocument();
+  });
+
+  it('error banner appears with animated height expansion', async () => {
+    mockMutationState = {
+      isPending: false,
+      isError: true,
+      error: new Error('Server error'),
+    };
+    render(<CreateUserForm />);
+    const errorContainer = screen.getByTestId('create-user-error-message')
+      .parentElement?.parentElement;
+    expect(errorContainer).toHaveClass('grid');
+    expect(errorContainer?.className).toContain(
+      'transition-[grid-template-rows]'
+    );
+  });
+
+  it('form fields have consistent vertical spacing', () => {
+    render(<CreateUserForm />);
+    const form = screen.getByTestId('create-user-form').querySelector('form');
+    expect(form).toHaveClass('gap-4');
+  });
+
+  it('submit button has clear visual separation from form fields', () => {
+    render(<CreateUserForm />);
+    const submitWrapper = screen.getByTestId(
+      'create-user-submit-button'
+    ).parentElement;
+    expect(submitWrapper).toHaveClass('pt-2');
   });
 });

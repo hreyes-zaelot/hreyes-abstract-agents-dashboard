@@ -38,9 +38,11 @@ Actions:
 ## Implementation Notes
 - The store must NOT read cookies at creation time — doing so causes SSR hydration mismatches
 - Follow the exact cookie helpers pattern from auth.ab (getCookie, setCookie, deleteCookie)
-- setActiveSpace writes to cookie via setCookie
-- clearActiveSpace deletes cookie via deleteCookie
+- setActiveSpace writes to cookie via setCookie using cookie name "specrun-active-space"
+- clearActiveSpace deletes cookie via deleteCookie using cookie name "specrun-active-space"
 - Export useSpaceStore as named export
+- The store is purely a state container — URL-to-space synchronization logic lives in space-guard.ab, not here
+- Hydration pattern: hydrateSpaceStore reads the "specrun-active-space" cookie (JSON via decodeURIComponent), sets activeSpace if found, and sets _hydrated=true. Called once from Providers on mount.
 
 ## Examples
 # Destructure activeSpace, setActiveSpace, clearActiveSpace from useSpaceStore

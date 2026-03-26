@@ -6,7 +6,6 @@ export interface BodyProps {
   children: ReactNode;
   weight?: 'regular' | 'medium' | 'semibold' | 'bold';
   as?: ElementType;
-  className?: string;
 }
 
 const weightClasses = {
@@ -20,11 +19,8 @@ export const Body = ({
   children,
   weight = 'regular',
   as: Tag = 'p',
-  className,
 }: BodyProps) => (
-  <Tag
-    className={`text-sm leading-tight ${weightClasses[weight]}${className ? ` ${className}` : ''}`}
-  >
+  <Tag className={`text-sm leading-relaxed ${weightClasses[weight]}`}>
     {children}
   </Tag>
 );

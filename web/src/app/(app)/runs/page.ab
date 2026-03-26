@@ -44,19 +44,26 @@ and log viewer modal.
 - useGitHubConnection() for determining play button disabled state — defensively access nested connection status fields (e.g., connectionStatus?.isConnected)
 
 ### Layout
-- Top section: H1 "Runs" heading + "Create Run" Button (variant="primary")
+- Page-level padding: consistent horizontal and vertical padding matching the specs page rhythm
+- Top section: H1 "Runs" heading + "Create Run" Button (variant="primary") arranged horizontally with space-between alignment
+- Deliberate vertical gap between the page header and the run card list — matching the specs page header-to-content spacing
 - Below heading: RunCard list, ordered by created_at DESC
+- Run card list uses consistent vertical gap between cards
 - Each card receives: run data, onCardClick handler, onPlay handler, isPlayDisabled flag, disabledTooltip
 - isPlayDisabled logic must handle all null cases without crashing: true when activeSpace is null, or when activeSpace lacks solution_dir, pipeline_entry_point, or selected_repository (use optional chaining for each check)
 - disabledTooltip: message explaining which configuration is missing; when activeSpace is null, indicate that no space is selected
+- Panel slide-in/out transitions use smooth exponential easing with state-change duration
+- Respect prefers-reduced-motion: disable slide animations when user prefers reduced motion
 
 ### Empty State
-- When runs list is empty: show message "No runs yet. Create a run to group and execute your specs." and a prominent Create Run button
+- When runs list is empty: display a designed empty state (not bare placeholder text)
+- The empty state should feel like an onboarding moment: include an icon or visual element, a primary message "No runs yet", a supportive secondary message encouraging the user to create their first run, and a prominent "Create Run" action button
+- The empty state content should be vertically centered within the available content area
 - data-testid="runs-empty-state"
 
 ### Loading/Error States
-- Show loading spinner when useRuns isPending
-- Show error state with retry when useRuns isError
+- Show loading spinner or skeleton when useRuns isPending — occupies full content area to prevent layout shift
+- Show error state with descriptive message and retry action button when useRuns isError
 
 ### Handler Mapping
 - onCreateClick: sets isCreatePanelOpen to true

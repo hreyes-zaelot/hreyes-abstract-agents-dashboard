@@ -9,7 +9,7 @@ import { NavButton } from '@/components/molecules/NavButton';
 import { UserAvatarMenu } from '@/components/molecules/UserAvatarMenu';
 import { SpaceSelector } from '@/components/organisms/SpaceSelector';
 
-export type SidebarProps = {};
+export type SidebarProps = Record<string, never>;
 
 const navItems = [
   {
@@ -203,20 +203,27 @@ const hamburgerIcon = (
 
 const SidebarContent = ({ pathname }: { pathname: string }) => (
   <>
+    {/* Logo — links to /space */}
     <Link
       href="/space"
-      className="mb-6 flex items-center gap-2"
       aria-label="SpecRun"
+      className="mb-6 flex items-center gap-2 rounded-lg px-1 py-1 transition-opacity duration-fast ease-out-quart hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600"
     >
-      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-400">
-        <Body as="span" weight="bold" className="text-sm text-neutral-950">
-          SR
-        </Body>
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-400">
+        <span className="text-sm text-neutral-950">
+          <Body as="span" weight="bold">
+            SR
+          </Body>
+        </span>
       </div>
-      <Body as="span" weight="bold" className="text-base text-white">
-        SpecRun
-      </Body>
+      <span className="text-base text-white">
+        <Body as="span" weight="bold">
+          SpecRun
+        </Body>
+      </span>
     </Link>
+
+    {/* Navigation — flex-grow */}
     <nav className="flex flex-1 flex-col gap-1">
       {navItems.map(item => (
         <NavButton
@@ -230,12 +237,11 @@ const SidebarContent = ({ pathname }: { pathname: string }) => (
         />
       ))}
     </nav>
-    <div className="mt-auto">
+
+    {/* Bottom section — SpaceSelector + divider + UserAvatarMenu */}
+    <div className="mt-auto pt-4">
       <SpaceSelector />
-      <div
-        className="mb-4 h-px w-full bg-neutral-600"
-        style={{ margin: 'var(--spacing-4) 0' }}
-      />
+      <div className="my-4 h-px w-full bg-neutral-600" />
       <UserAvatarMenu />
     </div>
   </>

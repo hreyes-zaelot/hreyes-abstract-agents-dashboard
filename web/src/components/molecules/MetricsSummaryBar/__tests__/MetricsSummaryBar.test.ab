@@ -4,7 +4,7 @@
 
 ## Overview
 Unit tests for the MetricsSummaryBar molecule verifying light theme styling, label rendering,
-number formatting, cost formatting, Pending state, and loading skeleton state.
+number formatting, cost formatting, Pending state, loading skeleton state, and layout refinements.
 
 ## Test Cases
 
@@ -42,6 +42,16 @@ number formatting, cost formatting, Pending state, and loading skeleton state.
   - Given: MetricsSummaryBar with a valid summary
   - When: The container is inspected
   - Then: Background is white (not dark), border is light neutral
+
+- Test: Metric cards have consistent spacing and alignment
+  - Given: MetricsSummaryBar with a valid summary
+  - When: The card layout is inspected
+  - Then: Cards are evenly spaced within the horizontal bar with consistent gaps
+
+- Test: Typography hierarchy within each card is clear
+  - Given: MetricsSummaryBar with a valid summary
+  - When: A single metric card is inspected
+  - Then: The label uses caption size and muted color, the value uses body size and semibold weight
 
 ## Test Framework
 Vitest + React Testing Library

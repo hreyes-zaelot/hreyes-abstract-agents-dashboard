@@ -1,12 +1,12 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Mock Sidebar
 vi.mock('@/components/organisms/Sidebar', () => ({
   Sidebar: () => <div data-testid="sidebar" />,
 }));
 
-// Mock Providers
+// Mock Providers (passes through children)
 vi.mock('./providers', () => ({
   Providers: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
@@ -19,6 +19,10 @@ vi.mock('./space-guard', () => ({
 import AppLayout from './layout';
 
 describe('AppLayout', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('renders children within the layout', () => {
     render(
       <AppLayout>
@@ -53,10 +57,29 @@ describe('AppLayout', () => {
         <div />
       </AppLayout>
     );
-    // The wrapper div is the parent of both sidebar and main
     const sidebar = screen.getByTestId('sidebar');
     const wrapper = sidebar.parentElement!;
     expect(wrapper.className).toContain('min-h-screen');
     expect(wrapper.className).toContain('flex');
+  });
+
+  it('main content area has light background', () => {
+    render(
+      <AppLayout>
+        <div />
+      </AppLayout>
+    );
+    const main = screen.getByRole('main');
+    expect(main.className).toContain('bg-white');
+  });
+
+  it('main content area has consistent padding', () => {
+    render(
+      <AppLayout>
+        <div />
+      </AppLayout>
+    );
+    const main = screen.getByRole('main');
+    expect(main.className).toMatch(/p-\d/);
   });
 });

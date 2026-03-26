@@ -50,6 +50,16 @@ Unit tests for the SpaceSettingsForm covering rendering, field interaction, and 
 ## Test Framework
 Vitest + React Testing Library
 
+- Test: Form fields have consistent vertical spacing
+  - Given: SpaceSettingsForm rendered with a valid space
+  - When: DOM is inspected
+  - Then: All four fields have uniform vertical spacing between them
+
+- Test: Success indicator appears smoothly after save
+  - Given: SpaceSettingsForm rendered, mutation succeeds
+  - When: Save completes
+  - Then: "Settings saved" text appears with a smooth fade-in transition
+
 ## Notes
 - Mock useUpdateSpace mutation hook
 - Mock InputField molecule to render simple inputs

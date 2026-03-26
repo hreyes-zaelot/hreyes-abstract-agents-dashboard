@@ -5,7 +5,7 @@
 ## Overview
 Unit tests for the Runs Dashboard page component. Covers defensive access patterns:
 null activeSpace, empty runs array, pending/error states from all hooks, and play button
-disabled logic with null space fields.
+disabled logic with null space fields. Verifies polished empty state and layout spacing.
 
 ## Test Cases
 - Test: Renders heading "Runs"
@@ -23,10 +23,14 @@ disabled logic with null space fields.
   - When: Data resolves
   - Then: RunCard components are rendered for each run
 
-- Test: Shows empty state when no runs
+- Test: Shows designed empty state when no runs
   - Given: useRuns returns empty array
   - When: Data resolves
-  - Then: Empty state message is visible with Create Run button
+  - Then: Empty state container (data-testid="runs-empty-state") is visible
+  - Then: Primary message "No runs yet" is displayed
+  - Then: Supportive secondary message is displayed encouraging first run creation
+  - Then: A prominent "Create Run" action button is present within the empty state
+  - Then: Empty state content is vertically centered within the content area
 
 - Test: Does not crash when activeSpace is null
   - Given: useSpaceStore returns activeSpace=null
@@ -40,11 +44,11 @@ disabled logic with null space fields.
 
 - Test: Renders loading state when useRuns isPending
   - Given: useRuns isPending=true
-  - Then: Loading spinner is displayed
+  - Then: Loading indicator is displayed occupying the full content area
 
 - Test: Renders error state when useRuns isError
   - Given: useRuns isError=true
-  - Then: Error state with retry is displayed
+  - Then: Error state with descriptive message and retry action is displayed
 
 - Test: Defensively accesses useRunProgress result
   - Given: useRunProgress returns undefined fields
@@ -78,6 +82,10 @@ disabled logic with null space fields.
   - Given: activeSpace has solution_dir=null, pipeline_entry_point=null, selected_repository=null
   - When: Page renders
   - Then: Play button is disabled with tooltip explaining missing configuration
+
+- Test: Page header has proper spacing from run card list
+  - Given: Page is rendered with runs data
+  - Then: The header area (title + button) has deliberate vertical separation from the card list below, matching specs page spacing
 
 ## Test Framework
 Vitest + React Testing Library

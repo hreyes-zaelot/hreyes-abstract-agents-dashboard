@@ -26,12 +26,13 @@ A reusable chip/badge component for displaying status information. Each chip has
 - Client component — `'use client'` directive at top of file
 - Named arrow function export: `export const Chip = (props: ChipProps) => { ... }`
 - Renders a `<span>` element with `data-testid="chip"`
-- All chips use pill shape: `rounded-full` (999px)
-- All chips have 1px border (`strokeWeight: 1`)
+- All chips use pill shape with fully rounded corners for a capsule appearance
+- All chips have a thin border for definition against backgrounds
 - Layout: horizontal flex container, items centered vertically
-- Gap between dot and text: 6px (`gap-1.5`)
-- Vertical padding: 6px (`py-1.5`) /* Approx: design is ~5px; nearest Tailwind spacing is 6px */
-- Horizontal padding: 8px (`px-2`)
+- Gap between dot and text uses a small consistent spacing token
+- Vertical padding: compact, proportional to the small chip font size for a snug fit
+- Horizontal padding: slightly wider than vertical for balanced capsule proportions
+- Border-radius, padding, and font-size are refined to feel cohesive at the chip's small scale
 
 ### Chip Elements
 1. **Colored dot**: 7px x 7px circle (use a small rounded-full element). Dot color varies by status.
@@ -117,9 +118,16 @@ The following step-level variants use pill shape (`--radius-full`), `--spacing-1
 - Close button click calls `onRemove`
 - Close button has appropriate `aria-label="Remove"`
 
+### Transitions & Visual Polish
+- Subtle smooth transition on background-color, border-color, and text color changes using fast duration and exponential ease-out easing
+- Status color variants are refined for clear visual distinction and accessible contrast ratios between text and background in each variant
+- Selected state border intensification is animated smoothly
+- Dot color and text color within each variant maintain sufficient contrast against the chip background for accessibility
+
 ### Accessibility
 - Chip element is a `<span>` (non-interactive by default)
 - When `onRemove` is provided, the close button is a `<button>` with `aria-label="Remove"`
+- All status color combinations meet minimum contrast ratio requirements for readability
 
 ## Examples
 ```

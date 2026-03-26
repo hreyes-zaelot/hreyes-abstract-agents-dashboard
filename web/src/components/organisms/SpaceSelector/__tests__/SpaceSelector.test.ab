@@ -32,10 +32,11 @@ Unit tests for the SpaceSelector covering rendering, dropdown interaction, space
   - When: Dropdown is opened
   - Then: Space A row shows a checkmark indicator
 
-- Test: Clicking a space switches active space
-  - Given: Dropdown is open with [Space A, Space B]
+- Test: Clicking a space switches active space and updates URL
+  - Given: Dropdown is open with [Space A, Space B], current URL is "/specs?space=space-a-id"
   - When: "Space B" is clicked
   - Then: setActiveSpace was called with Space B
+  - And: router.replace was called with URL containing "?space=space-b-id"
   - And: Dropdown closes
 
 - Test: Clicking "Create new Space" navigates to /create-space
@@ -68,11 +69,36 @@ Unit tests for the SpaceSelector covering rendering, dropdown interaction, space
   - When: Dropdown is opened
   - Then: Component renders without crashing, uses fallbacks for missing fields
 
+- Test: router.replace called with updated ?space= param when space is selected
+  - Given: Current pathname is "/specs" with searchParams "?tab=active", dropdown is open with spaces
+  - When: A space with id "space-123" is selected
+  - Then: router.replace was called with "/specs?tab=active&space=space-123" (preserving existing params)
+
+- Test: router.replace replaces existing ?space= param
+  - Given: Current URL is "/specs?space=old-id", dropdown is open
+  - When: A space with id "new-id" is selected
+  - Then: router.replace was called with "/specs?space=new-id" (replaced, not duplicated)
+
+- Test: URL sync works when no existing query params
+  - Given: Current pathname is "/runs" with no search params
+  - When: A space with id "space-456" is selected
+  - Then: router.replace was called with "/runs?space=space-456"
+
+- Test: Long space names truncate with ellipsis in trigger
+  - Given: Active space has a very long name
+  - When: Component is rendered
+  - Then: Trigger text is truncated with ellipsis
+
+- Test: Dropdown opens upward from trigger
+  - Given: Component is rendered
+  - When: Trigger is clicked
+  - Then: Dropdown appears above the trigger element
+
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - Mock useSpaceStore to control active space state
 - Mock useSpaces hook to control space list
-- Mock next/navigation for useRouter
+- Mock next/navigation for useRouter, usePathname, and useSearchParams
 - Use userEvent for interactions

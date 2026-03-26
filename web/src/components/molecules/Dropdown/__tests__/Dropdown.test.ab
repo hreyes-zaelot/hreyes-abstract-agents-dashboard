@@ -4,7 +4,7 @@
 
 ## Overview
 Unit tests for the Dropdown molecule covering rendering, search, selection, keyboard navigation,
-outside click, and disabled state.
+outside click, disabled state, and animation refinements.
 
 ## Test Cases
 
@@ -77,6 +77,21 @@ outside click, and disabled state.
   - Given: Dropdown with label="Branch"
   - When: The DOM is inspected
   - Then: "Branch" label text is visible above the trigger
+
+- Test: Menu has fade+translate open animation
+  - Given: Dropdown with menu open
+  - When: The menu element styles are inspected
+  - Then: A combined opacity and translate transition is applied for smooth open animation
+
+- Test: Option hover transitions are smooth
+  - Given: Dropdown with menu open
+  - When: An option item's styles are inspected
+  - Then: A background-color transition is applied with fast duration
+
+- Test: Chevron rotates smoothly when menu opens
+  - Given: Dropdown rendered
+  - When: The trigger is clicked to open the menu
+  - Then: The chevron icon has a rotation transition applied
 
 ## Test Framework
 Vitest + React Testing Library

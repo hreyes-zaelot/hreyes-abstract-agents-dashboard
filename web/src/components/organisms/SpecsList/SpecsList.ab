@@ -41,16 +41,18 @@ Light theme. Client component.
 - Infinite scroll logic must handle empty arrays and edge cases — if specs is empty or undefined, the sentinel and observer still mount safely without errors
 
 ### CSS Grid Table Layout
-- The header and all SpecCard rows share the same grid-template-columns: 80px 1fr 100px 100px 80px 100px
+- The header and all SpecCard rows share the same grid-template-columns: small fixed column, flexible column, medium fixed column, medium fixed column
+- Four-column layout: Spec ID, Title, Status, Date
 - This ensures perfect column alignment between header and data rows
 
 ### Header Row
 - Sticky at top of the scrollable container
-- Background: `--color-neutral-50` (light gray)
-- Padding: `--spacing-2` (8px) vertical, `--spacing-4` (16px) horizontal
-- Border-bottom: 1px solid `--color-neutral-200`
-- Text: `--color-neutral-500`, `--font-size-label` (11px), uppercase, `--font-weight-medium`
-- Columns: Spec ID, Title, Status, Tokens, Cost, Date
+- Background: subtle elevated surface tone for clear separation from content rows
+- Padding: compact vertical, comfortable horizontal
+- Border-bottom: thin solid line in a muted neutral tone for clean visual separation
+- Text: muted secondary color, small label size, uppercase, medium weight — refined and understated
+- Columns: Spec ID, Title, Status, Date (four columns only — Tokens and Cost columns removed)
+- Smooth shadow appears beneath the header when content scrolls underneath for depth cue
 - data-testid="specs-list-header"
 
 ### Layout
@@ -79,8 +81,20 @@ Light theme. Client component.
 
 ### Loading State
 - When isFetchingNextPage is true, shows a loading indicator below the sentinel
-- Loading indicator: a simple text or spinner, data-testid="specs-list-loading"
+- Loading indicator: subtle pulsing skeleton rows that match the grid column layout for visual continuity
+- Smooth fade-in entrance for loading indicator to avoid jarring appearance
+- data-testid="specs-list-loading"
+
+### Infinite Scroll Polish
+- Sentinel element is invisible and positioned with enough margin to trigger loading before the user reaches the absolute bottom
+- Loading state transitions smoothly — skeleton rows appear with a gentle fade, then crossfade to real data
+- No layout shift when new rows load — skeleton rows match the height of real SpecCard rows
+
+### Folder-Only Section Polish
+- Folder-only specs below the sentinel have the same visual treatment as DB specs — consistent row height, grid alignment, and hover states
+- If both DB specs and folder-only specs are present, a subtle visual separator (thin muted line or extra spacing) distinguishes the two sections
 
 ### Empty State
-- When both the flattened DB specs array AND folderOnlySpecs are empty, shows a message like "No specs yet"
+- When both the flattened DB specs array AND folderOnlySpecs are empty, shows a designed empty state — not a plain text placeholder
+- Centered content with muted icon and descriptive text, inviting the user to create their first spec
 - data-testid="specs-list-empty"

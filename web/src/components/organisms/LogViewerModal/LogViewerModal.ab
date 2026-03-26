@@ -83,3 +83,24 @@ completed/failed runs.
 
 ### Connection Resilience
 - If polling fails, retries on next interval — no log lines lost because backend reads full file each time
+
+### Visual Polish
+- Modal chrome:
+  - Header has a clean layout with title on the left and close button on the right
+  - Close button has a smooth hover state with subtle background tint
+  - Header and content area have a clear visual separation (thin border or shadow)
+- Log text display:
+  - Monospace font with comfortable line-height for log readability
+  - Slightly increased line-height compared to standard code — logs need more breathing room
+  - Log text uses a muted foreground color on a slightly darker background for reduced eye strain
+  - Content area has comfortable horizontal padding so text does not touch the edges
+- Modal transitions:
+  - Modal opens with a smooth backdrop fade-in combined with panel scale-up from center
+  - Closing animation is a faster reverse — panel scales down and backdrop fades out
+  - Transition uses exponential deceleration easing for a natural feel
+- Jump to latest button:
+  - Appears with a smooth slide-up and fade-in animation from the bottom of the content area
+  - Positioned as a floating action at the bottom of the log content
+  - Disappears with a quick fade-out when auto-scroll resumes
+- Scrollbar styling:
+  - Custom scrollbar that fits the modal theme — thin, subtle, with a rounded thumb

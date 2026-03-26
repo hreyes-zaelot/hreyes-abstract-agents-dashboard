@@ -29,36 +29,39 @@ interface MetricsSummaryBarProps {
 
 ### Container
 - Background: white
-- Border: 1px solid `--color-neutral-200`
-- Border radius: `rounded-lg`
-- Padding: `--spacing-4` (16px)
-- Layout: horizontal flex, wrap allowed, gap `--spacing-4` (16px)
+- Subtle neutral border
+- Standard large rounding
+- Comfortable padding
+- Layout: horizontal flex, wrap allowed, comfortable gap between cards
 
 ### Metric Cards (6 total)
-Each card is a vertical stack:
-- Caption label: `--color-neutral-500`, `--font-size-caption` (13px)
-- Value: `--color-neutral-700` (dark text on light background), `--font-weight-semibold`, body font size (14px)
+Each card is a vertical stack with refined spacing:
+- Caption label: muted text color, caption font size — clear typographic hierarchy with the value below
+- Value: primary content color, semibold weight, body font size — visually prominent relative to the label
+- Consistent internal spacing within each card for clean vertical rhythm
+- Consistent border or shadow treatment across all cards — uniform visual weight
 
 Cards in order:
 1. "Files Added" — summary.files_added, comma-formatted
 2. "Files Modified" — summary.files_modified, comma-formatted
 3. "Files Deleted" — summary.files_deleted, comma-formatted
-4. "Input Tokens" — summary.input_tokens, comma-formatted. When null: show "Pending" in `--color-neutral-400` italic
-5. "Output Tokens" — summary.output_tokens, comma-formatted. When null: show "Pending" in `--color-neutral-400` italic
-6. "Total Cost" — summary.total_cost_usd, formatted as $X.XX. When null: show "Pending" in `--color-neutral-400` italic
+4. "Input Tokens" — summary.input_tokens, comma-formatted. When null: show "Pending" in muted italic style
+5. "Output Tokens" — summary.output_tokens, comma-formatted. When null: show "Pending" in muted italic style
+6. "Total Cost" — summary.total_cost_usd, formatted as $X.XX. When null: show "Pending" in muted italic style
 
 ### Pending State
 - When summary is null OR when individual token/cost fields are null: display "Pending" text instead of zero values
-- "Pending" text uses `--color-neutral-400`, italic style — distinct from loading skeleton and from zero values
+- "Pending" text uses muted color, italic style — distinct from loading skeleton and from zero values
 
 ### Loading State
 - When loading is true, render 6 skeleton blocks with pulsing animation
 - Each skeleton block matches the approximate size of a metric card
-- Skeleton color: `--color-neutral-100` (light neutral matching light theme)
+- Skeleton color: light neutral for light theme
 - data-testid="metrics-summary-skeleton"
 
 ### Responsive
 - Wrap gracefully on narrower panels — flex-wrap handles this
+- Card alignment remains consistent when wrapping to a new row
 
 ## Examples
 ```

@@ -48,4 +48,6 @@ Vitest + React Testing Library
 - Mock Sidebar, SpaceGuard dependencies
 - Mock useSpaceStore for active space state
 - Mock useSpaces for space list
-- Mock next/navigation for usePathname and useRouter
+- Mock next/navigation for usePathname, useRouter, and useSearchParams
+- Layout styling assertions verify no visual gap between sidebar and main content area
+- Main content area padding assertions should use semantic checks (padding applied vs specific values)

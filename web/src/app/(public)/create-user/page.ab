@@ -2,7 +2,7 @@ meta:
   type: page
   name: Create User page
   route: /create-user
-  description: Account creation page that renders the CreateUserForm organism. Must be a server component (no 'use client') to allow metadata export.
+  description: Account creation page that renders the CreateUserForm organism. Must be a server component (no 'use client') to allow metadata export. Visually consistent with the login page — same clean pass-through to the form organism within the auth layout's split-panel structure.
   dependencies:
     - web/src/components/organisms/CreateUserForm/CreateUserForm.ab
 
@@ -10,4 +10,16 @@ metadata:
   title: "Create Account | SpecRun"
 
 layout:
-  renders: CreateUserForm organism, no additional wrapper needed (centering handled by auth layout)
+  renders: CreateUserForm organism
+  visual-intent:
+    - no additional structural wrapper needed (centering handled by auth layout)
+    - if any page-level spacing or wrapper exists, ensure it uses design token values
+    - the CreateUserForm organism handles its own internal polish (field spacing, hover/focus transitions, button prominence)
+    - page should contribute no visual noise — clean pass-through to the form organism
+    - visual consistency with login page: same structural approach, same absence of page-level wrappers
+
+implementation-notes:
+  - Server component — no 'use client' directive
+  - The auth layout provides the split-panel structure (BrandPanel + form area)
+  - All interactive element polish (hover, focus, active states, transitions) lives in the CreateUserForm organism, not in this page file
+  - Ensure no extra margins or padding are introduced at the page level that would conflict with the auth layout's centering

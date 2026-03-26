@@ -3,8 +3,8 @@
 # Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab]
 
 ## Overview
-Unit tests for the SidePanel molecule component. Updated for light theme styling and
-proper internal structure (header with border, content area, consistent padding).
+Unit tests for the SidePanel molecule component. Updated for light theme styling,
+refined slide-in animation, smooth backdrop transitions, and proper internal structure.
 
 ## Test Cases
 
@@ -52,6 +52,16 @@ proper internal structure (header with border, content area, consistent padding)
   - Given: SidePanel is rendered with isOpen={true} and title="Test"
   - When: The header area is inspected
   - Then: It has a bottom border for visual separation
+
+- Test: Panel has slide-in transform transition
+  - Given: SidePanel is rendered with isOpen={true}
+  - When: The panel element's styles are inspected
+  - Then: A transform transition is applied with exponential deceleration easing
+
+- Test: Backdrop has opacity transition
+  - Given: SidePanel is rendered with isOpen={true}
+  - When: The backdrop element's styles are inspected
+  - Then: An opacity transition is applied for smooth fade-in
 
 ## Test Framework
 Vitest + React Testing Library

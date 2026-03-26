@@ -36,38 +36,43 @@ Client component under the (app) route group.
 
 ### Layout
 - Main container: flex column, full height
-- Page heading: H1 atom with text "Settings" at the top, margin-bottom `--spacing-6`
+- Page heading: H1 atom with text "Settings" at the top, with generous bottom spacing to separate heading from content columns
 - Below heading: two-column flex layout
 
 #### Left Column (Section Nav)
-- Fixed width: 200px
+- Fixed width for the nav column
 - Vertical list of section nav items
-- Padding on each item: `--spacing-3` vertical, `--spacing-4` horizontal
-- Active item styling: `--color-neutral-100` background, 3px left border accent in `--color-primary-400`, `--color-neutral-700` text with `--font-weight-semibold`
-- Inactive item styling: `--color-neutral-500` text color, on hover `--color-neutral-100` background at 50% opacity
+- Each nav item has comfortable padding for easy click targets
+- Active item styling: subtle background fill, left border accent in primary color, strong text weight
+- Inactive item styling: muted text color; on hover, transition to subtle background fill using smooth instant-feedback easing
+- Hover transition on nav items should feel responsive — use instant-feedback duration with ease-out
 - data-testid="settings-nav-{section.value}" on each nav item (e.g., data-testid="settings-nav-space" for the Space Settings item)
 - Currently one nav item: label "Space Settings", maps to activeSection value 'space'
 - Clicking a nav item sets activeSection
 
 #### Right Column (Content Area)
 - flex-grow to fill remaining width
-- `--spacing-8` padding on all sides (generous for visual quality)
-- 1px left border in `--color-neutral-200`
+- Generous internal padding on all sides for visual quality
+- Left border separator in subtle neutral tone
 - Renders the active section content based on activeSection state
 
 ### Section Rendering (when activeSection is 'space')
-- Section heading "Space Settings" using H2-level text, `--font-weight-semibold`, `--color-neutral-700`
-- Margin-bottom `--spacing-6` below heading
+- Section heading "Space Settings" using H2-level text, strong weight, readable heading color
+- Deliberate bottom spacing below section heading to separate it from the first form
 - If activeSpace is null, render a loading indicator or an informational empty state (e.g., "No space selected") instead of passing null to SpaceSettingsForm — this prevents crashes when the space store has not yet loaded
 - When activeSpace is available, render SpaceSettingsForm organism, passing space={activeSpace}
-- Below SpaceSettingsForm with `--spacing-8` gap: GitHubIntegration organism
+- Below SpaceSettingsForm: GitHubIntegration organism with larger vertical gap between the two organisms to create clear section separation
+- The vertical rhythm within the content area should feel varied: tighter spacing within each form section, larger spacing between distinct sections (SpaceSettingsForm vs GitHubIntegration)
 
-### Visual Quality Fixes
-- All text uses readable contrast: headings in `--color-neutral-700`, secondary text in `--color-neutral-500`
-- Form fields have clear vertical spacing (`--spacing-6` between them)
-- Cards have adequate internal padding (`--spacing-6`)
-- Help text is clearly spaced from its field (`--spacing-1`)
+### Visual Quality
+- All text uses readable contrast: headings in strong neutral color, secondary/helper text in muted neutral color
+- Form fields have clear vertical spacing between them
+- Cards and form containers have adequate internal padding
+- Help text is clearly spaced from its associated field
 - Section nav items have comfortable padding for easy clicking
+- All interactive elements (nav items, form buttons) have hover, focus, and active states
+- Transitions use smooth easing — instant-feedback duration for hover states, state-change duration for section switches
+- Respect prefers-reduced-motion for all transitions
 
 ## Examples
 - SettingsPage at /settings with Space Settings section active

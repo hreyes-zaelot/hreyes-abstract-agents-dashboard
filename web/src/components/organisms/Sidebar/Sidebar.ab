@@ -61,5 +61,24 @@ Static array:
 - Sidebar hidden below lg breakpoint
 - Hamburger button at top-left, opens slide-over
 
+### Visual Polish
+- Vertical rhythm:
+  - Logo area has generous top padding and clear bottom margin before nav section
+  - Nav buttons have tight consistent spacing between items for a dense, purposeful navigation feel
+  - SpaceSelector positioned with intentional spacing above the divider — not crowded against nav items
+  - User section at the bottom has comfortable padding below for visual grounding
+- Hover transitions:
+  - Nav buttons have smooth background color transitions on hover with consistent timing
+  - Logo area has subtle hover feedback (slight brightness shift)
+  - All interactive sidebar elements use the same transition duration for cohesive feel
+- Dark theme contrast and hierarchy:
+  - Active nav button has a clearly distinguishable background that contrasts well against the dark sidebar
+  - Inactive nav buttons use muted text that is readable but clearly secondary
+  - Divider line between SpaceSelector and user section is subtle — visible but not dominant
+  - SpaceSelector trigger text stands out against the dark background with sufficient contrast
+- SpaceSelector spacing:
+  - Clear breathing room between the last nav button and the SpaceSelector
+  - SpaceSelector trigger has comfortable horizontal padding within the sidebar width
+
 ## Examples
 - Sidebar rendered (no props needed)

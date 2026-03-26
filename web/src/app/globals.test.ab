@@ -51,6 +51,31 @@ Unit tests verifying the globals.css file contains the correct Tailwind v4 entry
   - When: The content is checked for a :root block
   - Then: The file does NOT contain `:root`
 
+- Test: Contains transition duration tokens in @theme
+  - Given: The globals.css file content is read
+  - When: The content is checked for duration tokens
+  - Then: The file contains `--duration-fast`, `--duration-normal`, and `--duration-slow`
+
+- Test: Contains easing token in @theme
+  - Given: The globals.css file content is read
+  - When: The content is checked for easing tokens
+  - Then: The file contains `--ease-out-quart`
+
+- Test: Contains @utility declarations for duration and easing
+  - Given: The globals.css file content is read
+  - When: The content is checked for @utility blocks
+  - Then: The file contains `@utility duration-fast`, `@utility duration-normal`, `@utility duration-slow`, and `@utility ease-out-quart`
+
+- Test: Contains line-height tokens in @theme
+  - Given: The globals.css file content is read
+  - When: The content is checked for line-height tokens
+  - Then: The file contains `--line-height-display`, `--line-height-heading`, and `--line-height-body`
+
+- Test: Contains neutral-900 color token
+  - Given: The globals.css file content is read
+  - When: The content is checked for neutral palette completeness
+  - Then: The file contains `--color-neutral-900`
+
 ## Test Framework
 Vitest
 

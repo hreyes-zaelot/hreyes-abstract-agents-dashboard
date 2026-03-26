@@ -29,9 +29,11 @@ interface H2Props {
 - Named arrow function export: `export const H2 = (props: H2Props) => { ... }`
 - Renders the element specified by `as` prop (default `h2`)
 - Typography: `--font-size-h2` (22px), default `--font-weight-semibold` (600)
-- Line height: `leading-tight`
+- Line height: intentionally snug for section headings — balanced between readability and compact vertical rhythm
+- Letter spacing: slightly tightened (negative tracking) for visual cohesion at section-heading size
 - Color: `currentColor` (inherits from parent)
 - Weight prop maps to: regular → `font-normal`, medium → `font-medium`, semibold → `font-semibold`, bold → `font-bold`
+- All typographic values derived from design tokens
 - Compose classes with template literals (no cn/clsx)
 - No className prop — styling is controlled entirely through the weight and as props
 

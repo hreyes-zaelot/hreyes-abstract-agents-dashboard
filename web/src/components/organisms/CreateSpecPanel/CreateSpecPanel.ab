@@ -163,3 +163,25 @@ Uses the useCreateSpec mutation hook. Client component.
 - If the mutation returns an error, show error message text below the form fields
 - Text color: red-500
 - data-testid="create-spec-error"
+
+### Visual Polish
+- Mode selector placement:
+  - SegmentedControl positioned with intentional spacing below the space context row and above the form fields
+  - Clear visual grouping — mode selector reads as a form-level control, not a field
+- Form layout refinements:
+  - Consistent vertical rhythm between all form fields in both From Branch and From Scratch modes
+  - MarkdownEditor given generous vertical space — minimum height that feels intentional, not cramped
+  - Figma section entries have comfortable spacing between rows
+- Branch dropdown refinements:
+  - Dropdown has smooth open/close animation
+  - Search input within the dropdown has immediate focus on open
+  - Branch list items have smooth hover transitions
+- File preview:
+  - "Found:" file path label styled as a subtle success indicator with muted green tone
+  - "Not found" message styled as a designed informational state, not plain text
+- Action buttons:
+  - Cancel and Create buttons have consistent sizing and spacing
+  - Create button loading state shows a smooth spinner transition
+- Interactive states:
+  - All form fields, dropdowns, and buttons have smooth hover, focus-visible, and active transitions
+  - Focus rings: visible, offset, high-contrast, consistent

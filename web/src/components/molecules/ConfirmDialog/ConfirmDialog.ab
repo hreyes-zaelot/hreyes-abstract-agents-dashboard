@@ -39,22 +39,24 @@ A reusable modal confirmation dialog molecule. Displays a centered dialog box ov
 ### Backdrop
 - Fixed-position overlay covering the full viewport
 - Semi-transparent dark background
+- Smooth opacity transition on open — fades in with normal duration for a polished appearance
 - Clicking the backdrop area does not close the dialog (only Cancel button or Escape key)
 
 ### Dialog Box
 - Centered on top of the backdrop
-- `--color-neutral-800` background
-- `--color-neutral-700` 1px border
-- `--radius-lg` border radius
-- `--spacing-5` padding
-- Reasonable max-width for dialog content (approximately 400-480px)
+- Dark elevated surface background with subtle border
+- Standard large rounding
+- Comfortable padding
+- Reasonable max-width for dialog content
+- Smooth open transition: combined scale and opacity animation — starts slightly scaled down and transparent, ends at full size and opaque. Uses normal duration with deceleration easing.
 
 ### Content Layout
-- Title: white text, `--font-weight-semibold`
-- Message body: `--color-neutral-400` text, below the title
-- Button row: flex layout, justify-end alignment, `--spacing-3` gap between buttons
+- Title: white text, semibold weight
+- Message body: muted text color, below the title with comfortable spacing
+- Button row: flex layout, trailing alignment, comfortable gap between buttons
   - Cancel button: use Button atom with secondary variant, label from cancelLabel prop
   - Confirm button: use Button atom with primary variant (default) or destructive styling (when variant is 'destructive'), label from confirmLabel prop
+  - Destructive variant has clear visual weight — uses error/danger color to communicate severity
 
 ### Accessibility
 - role="dialog" and aria-modal="true" on the dialog panel element

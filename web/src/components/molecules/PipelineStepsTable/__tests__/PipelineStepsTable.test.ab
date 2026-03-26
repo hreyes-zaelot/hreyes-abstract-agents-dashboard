@@ -1,0 +1,66 @@
+# File: web/src/components/molecules/PipelineStepsTable/__tests__/PipelineStepsTable.test.ab
+# Purpose: Unit tests for PipelineStepsTable molecule
+# Dependencies: [web/src/components/molecules/PipelineStepsTable/PipelineStepsTable.ab]
+
+## Overview
+Unit tests for the PipelineStepsTable molecule verifying step rendering, status indicators,
+error expansion, row hover states, and border treatment refinements.
+
+## Test Cases
+
+- Test: Renders correct number of step rows
+  - Given: PipelineStepsTable with 4 steps
+  - When: The DOM is inspected
+  - Then: 4 elements with data-testid="pipeline-step-row" are present
+
+- Test: Each row shows step name and status indicator
+  - Given: PipelineStepsTable with steps including "plan" (SUCCESS) and "generate" (FAILURE)
+  - When: The DOM is inspected
+  - Then: Step names "plan" and "generate" are visible with corresponding status indicators
+
+- Test: Renders duration for completed steps
+  - Given: PipelineStepsTable with a step that has duration="1m 20s"
+  - When: The DOM is inspected
+  - Then: Text "1m 20s" is visible
+
+- Test: Shows "Pending" for tokens when pipeline incomplete and tokens null
+  - Given: PipelineStepsTable with pipelineComplete=false and a step with tokens=null
+  - When: The DOM is inspected
+  - Then: "Pending" text is visible for that step's token value
+
+- Test: Failed step expands to show error detail on click
+  - Given: PipelineStepsTable with a failed step containing an error message
+  - When: The expand toggle on the failed row is clicked
+  - Then: data-testid="pipeline-step-error" is visible with the error message
+
+- Test: Successful step does not have expand toggle
+  - Given: PipelineStepsTable with a successful step
+  - When: The row is inspected
+  - Then: No expand toggle is present
+
+- Test: Error expansion collapses on second click
+  - Given: PipelineStepsTable with a failed step, error detail expanded
+  - When: The expand toggle is clicked again
+  - Then: data-testid="pipeline-step-error" is no longer visible
+
+- Test: Rows have consistent bottom border separation
+  - Given: PipelineStepsTable with multiple steps
+  - When: Row elements are inspected
+  - Then: Each row has a subtle bottom border for visual separation
+
+- Test: Row hover transition is smooth
+  - Given: PipelineStepsTable with steps
+  - When: A step row's styles are inspected
+  - Then: A background-color transition is applied with fast duration
+
+- Test: Error expansion uses grid-template-rows animation
+  - Given: PipelineStepsTable with a failed step
+  - When: The expandable error wrapper is inspected
+  - Then: It uses grid-template-rows for smooth height animation, not direct height
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Use userEvent for click interactions on expand toggles
+- Provide mock PipelineStep objects with various statuses

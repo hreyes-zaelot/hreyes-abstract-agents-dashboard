@@ -1,0 +1,58 @@
+# File: web/src/components/molecules/PipelineSummaryRow/PipelineSummaryRow.ab
+# Purpose: Summary row molecule displaying pipeline overview info with chip and metadata
+# Dependencies: [web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/app/globals.css.ab]
+
+## Overview
+A presentational molecule that renders a single summary row for a pipeline. Displays pipeline
+status chip, branch name, step progress, and timing metadata in a horizontal layout. Used in
+pipeline detail views. Light theme. Client component.
+
+## Interface
+
+### Props
+  - status: DisplayPipelineStatus — pipeline status for the chip
+  - branchName: string — the branch name to display
+  - currentStep: string | null — current or last pipeline step name
+  - totalSteps: number — total number of pipeline steps
+  - completedSteps: number — number of completed steps
+  - startedAt: string | null — ISO timestamp of pipeline start
+  - duration: string | null — formatted duration string
+
+### Named Exports
+  - PipelineSummaryRow
+  - PipelineSummaryRowProps (TypeScript interface)
+
+## Dependencies
+- web/src/components/atoms/Chip/Chip.ab — use Chip for pipeline status display
+- web/src/components/atoms/Typography/Body.ab — for branch name and step info
+- web/src/components/atoms/Typography/Label.ab — for metadata values
+- web/src/app/globals.css.ab — design tokens
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export
+- `data-testid="pipeline-summary-row"`
+
+### Layout
+- Horizontal flex container with items centered vertically
+- Refined row spacing — comfortable gaps between all elements for clear visual grouping
+- Chip-to-text alignment: chip is vertically centered relative to adjacent text, with consistent spacing
+- Consistent vertical rhythm with adjacent elements in the parent container
+
+### Content (left to right)
+1. **Status Chip**: uses Chip atom mapped from pipeline status
+2. **Branch Name**: Body atom, primary content color, monospace font
+3. **Step Progress**: Label atom showing "Step {completedSteps}/{totalSteps}" with current step name if available
+4. **Started At**: Label atom, muted text color, formatted date
+5. **Duration**: Label atom, muted text color (shown only when duration is not null)
+
+### Styling
+- Background: transparent (inherits from parent)
+- Comfortable vertical padding
+- No border (parent container provides separation)
+- All text uses appropriate contrast for light theme
+
+## Examples
+```
+<PipelineSummaryRow status="in_progress" branchName="feat/auth" currentStep="plan" totalSteps={5} completedSteps={2} startedAt="2026-03-20T10:30:00Z" duration="3m 42s" />
+```

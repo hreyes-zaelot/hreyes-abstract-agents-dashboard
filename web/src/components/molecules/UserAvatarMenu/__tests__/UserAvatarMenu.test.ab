@@ -4,6 +4,7 @@
 
 ## Overview
 Unit tests for UserAvatarMenu. Space-related tests removed since SpaceSelector now handles that.
+Updated for menu animation and hover transition refinements.
 
 ## Test Cases
 - Test: When logged in, renders avatar with correct initials for two-part name
@@ -42,6 +43,21 @@ Unit tests for UserAvatarMenu. Space-related tests removed since SpaceSelector n
 - Test: Clicking Login navigates to /login
   - When: Login button clicked
   - Then: router.push("/login")
+
+- Test: Menu has fade+scale open animation
+  - Given: Menu is opened
+  - When: The avatar-menu element styles are inspected
+  - Then: A combined opacity and transform (scale) transition is applied
+
+- Test: Menu items have smooth hover transitions
+  - Given: Menu is opened
+  - When: A menu item's styles are inspected
+  - Then: A background-color transition is applied with fast duration
+
+- Test: Visual separator exists between profile info and logout action
+  - Given: Menu is opened
+  - When: The menu content is inspected
+  - Then: A divider element separates the Profile option from the Logout option
 
 ## Test Framework
 Vitest + React Testing Library

@@ -30,7 +30,22 @@ Unit tests for the SegmentedControl atom covering rendering, selection styling, 
 - Test: Applies correct styling to selected vs unselected
   - Given: SegmentedControl with value='b'
   - When: The segments are inspected
-  - Then: "Option B" has selected styling (white bg, medium weight), "Option A" has unselected styling (transparent bg, neutral text)
+  - Then: "Option B" has selected styling (elevated surface bg, medium weight), "Option A" has unselected styling (transparent bg, muted text)
+
+- Test: Applies smooth transition classes on segments
+  - Given: SegmentedControl is rendered
+  - When: The segment elements' classes are inspected
+  - Then: Each segment has transition-related classes covering background-color, box-shadow, and text color with fast duration and ease-out easing
+
+- Test: Segments have focus-visible ring
+  - Given: SegmentedControl is rendered
+  - When: The segment button elements' classes are inspected
+  - Then: Each segment has focus-visible ring classes with offset for a visible, high-contrast focus indicator
+
+- Test: Selected segment has elevation shadow
+  - Given: SegmentedControl with value='a'
+  - When: The selected segment's styling is inspected
+  - Then: The selected segment has a subtle elevation shadow for a floating tab appearance
 
 ## Test Framework
 Vitest + React Testing Library

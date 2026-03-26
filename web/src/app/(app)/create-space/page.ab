@@ -5,7 +5,8 @@
 ## Overview
 A 'use client' page at /create-space for creating a new Space. Renders a centered card with
 a form. Minimum required field: Space name. Optional fields for configuration. On success,
-sets new space as active and navigates to /specs.
+sets new space as active and navigates to /specs. This is a focused single-purpose page —
+the layout should feel clean, intentional, and uncluttered.
 
 ## Interface
 
@@ -28,13 +29,15 @@ sets new space as active and navigates to /specs.
 - data-testid="create-space-page"
 
 ### Layout
-- Centered container, max-width 480px
-- Light background (white), generous padding `--spacing-8` all sides
-- `--radius-lg` border radius, `--shadow-card` shadow on the card
+- Full-viewport-height container that centers its content both horizontally and vertically
+- The card should float in the center of the page, creating a focused, distraction-free experience
+- Card container: constrained max-width for readability, generous internal padding on all sides
+- Card surface: off-white background (never pure white), subtle elevation shadow, rounded corners using design token border-radius
+- The overall page background should use a very subtle tint to contrast with the card surface
 
 ### Heading
 - H1 atom with text "Create Space"
-- Margin below: `--spacing-6`
+- Generous bottom spacing below heading to separate it from the form fields — larger than inter-field spacing
 
 ### Form Fields (use InputField molecule)
 1. **Space Name** — text input, required
@@ -58,21 +61,29 @@ sets new space as active and navigates to /specs.
    - data-testid="create-space-env-command"
 
 ### Spacing
-- Vertical gap between fields: `--spacing-4`
+- Vertical gap between form fields: moderate consistent spacing using design tokens
+- The gap between the last field and the submit button should be noticeably larger than inter-field gaps — creating a visual break before the action
 
 ### Submit Button
-- Below fields with `--spacing-6` gap
+- Below fields with larger vertical gap
 - Button atom, variant="primary", label "Create Space", full width
 - data-testid="create-space-submit"
-- Disabled while mutation isPending OR when Space Name is empty (i.e. `disabled={isPending || !name.trim()}`)
+- Disabled while mutation isPending OR when Space Name is empty (i.e. disabled when pending or name is blank)
+- The button should feel prominent — it is the single call-to-action on the page
+- Hover, focus, and active states should use smooth transitions with instant-feedback easing
 
 ### Submit Flow
 - On submit: call useCreateSpace with form values
 - On success: call setActiveSpace with the returned Space, then navigate to /specs via useRouter().push()
-- On error: show form-level error message
+- On error: show form-level error message below the form with error text color
 
 ### Validation
 - Space name is required — show validation error when empty and submit attempted
+
+### Interactive States
+- All form inputs should have clear focus ring styling using design token focus color
+- Transitions on focus/blur use instant-feedback duration for responsive feel
+- Submit button disabled state should have reduced opacity and no pointer cursor
 
 ## Examples
 - CreateSpacePage rendered for first-time user

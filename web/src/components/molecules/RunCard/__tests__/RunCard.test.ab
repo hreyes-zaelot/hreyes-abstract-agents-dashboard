@@ -3,7 +3,7 @@
 # Dependencies: [web/src/components/molecules/RunCard/RunCard.ab]
 
 ## Overview
-Unit tests for the RunCard component.
+Unit tests for the RunCard component, including hover transition and layout refinements.
 
 ## Test Cases
 - Test: Renders run name, status chip, spec count, and created date
@@ -60,6 +60,16 @@ Unit tests for the RunCard component.
   - Given: RunCard with run.status = null
   - When: The DOM is inspected
   - Then: Status chip renders with default draft appearance, play button is shown
+
+- Test: Card has smooth hover transition
+  - Given: RunCard rendered in the DOM
+  - When: The card element's styles are inspected
+  - Then: Border-color and background-color transitions are applied with fast duration
+
+- Test: Action button has clear interactive affordance
+  - Given: RunCard with status 'draft'
+  - When: The play button is inspected
+  - Then: The button is visually distinct from the card body and has cursor pointer
 
 ## Test Framework
 Vitest + React Testing Library

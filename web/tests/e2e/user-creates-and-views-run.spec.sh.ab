@@ -5,7 +5,8 @@
 ## Overview
 Business scenario: an authenticated user creates a Run grouping multiple specs,
 verifies the run appears in the dashboard, and views its detail panel to confirm
-the spec ordering and dependency chain.
+the spec ordering and dependency chain. After the executor fix, the run creation
+flow should complete successfully and the run should transition from queued to running state.
 
 ## Covers
 web/src/app/(app)/runs/page.tsx, web/src/components/organisms/CreateRunPanel/CreateRunPanel.tsx, web/src/components/molecules/RunCard/RunCard.tsx, web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx, web/src/components/organisms/LogViewerModal/LogViewerModal.tsx
@@ -110,7 +111,14 @@ Teardown (after all scenarios):
 4. Assert detail panel shows ordered specs with dependency chain
 5. Take final screenshot to $E2E_ARTIFACTS_DIR/user-creates-views-run/detail-panel.png
 
-### Scenario D-2: Close run detail panel and verify it disappears
+### Scenario D-2: Execute run and verify status transition [AC4]
+1. Click the execute/play button on the run detail panel (if space has required config)
+2. Use pwcli_wait_for to confirm run status transitions from draft to queued
+3. Assert run card shows queued status
+4. Optionally wait briefly and verify transition to running status (if executor completes quickly)
+5. Take snapshot to $E2E_ARTIFACTS_DIR/user-creates-views-run/run-executing.yaml
+
+### Scenario D-3: Close run detail panel and verify it disappears
 1. Close the RunDetailPanel (click close or click outside)
 2. Use pwcli_wait_for to confirm RunDetailPanel is no longer visible
 3. Assert no orphan overlays remain on the page

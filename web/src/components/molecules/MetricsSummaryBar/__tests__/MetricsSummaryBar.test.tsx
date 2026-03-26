@@ -82,6 +82,27 @@ describe('MetricsSummaryBar', () => {
   it('uses light theme styling', () => {
     render(<MetricsSummaryBar summary={baseSummary} />);
     const bar = screen.getByTestId('metrics-summary-bar');
-    expect(bar).toBeInTheDocument();
+    expect(bar.className).toContain('bg-white');
+    expect(bar.className).toContain('border-neutral-200');
+  });
+
+  it('metric cards have consistent spacing and alignment', () => {
+    render(<MetricsSummaryBar summary={baseSummary} />);
+    const bar = screen.getByTestId('metrics-summary-bar');
+    expect(bar.className).toContain('flex');
+    expect(bar.className).toContain('gap-4');
+  });
+
+  it('typography hierarchy within each card is clear', () => {
+    render(<MetricsSummaryBar summary={baseSummary} />);
+    // Labels use text-label (caption size) via the Label atom
+    const labels = screen.getAllByText(
+      /(Files Added|Files Modified|Files Deleted|Input Tokens|Output Tokens|Total Cost)/
+    );
+    expect(labels.length).toBeGreaterThan(0);
+    for (const label of labels) {
+      // Label atom applies text-label class
+      expect(label.className).toContain('text-label');
+    }
   });
 });

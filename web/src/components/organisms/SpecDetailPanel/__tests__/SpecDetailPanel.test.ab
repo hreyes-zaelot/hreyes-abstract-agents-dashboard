@@ -81,6 +81,16 @@ Vitest + React Testing Library
   - When: The status Chip is rendered
   - Then: Chip displays 'backlog' as the fallback status, no crash occurs
 
+- Test: Panel sections have proper spacing and visual separation
+  - Given: SpecDetailPanel with a fully loaded spec
+  - When: The panel content is inspected
+  - Then: Header, spec detail, and branch commits sections have distinct separation with consistent spacing
+
+- Test: Loading skeleton matches content layout structure
+  - Given: SpecDetailPanel with specId="123" and useSpec returning isLoading=true
+  - When: The loading state is inspected
+  - Then: Skeleton elements approximate the shape and layout of the real content sections
+
 ## Notes
 - Mock useSpec hook with vi.mock()
 - Mock BranchCommitsSection component with vi.mock() to verify props without rendering internals

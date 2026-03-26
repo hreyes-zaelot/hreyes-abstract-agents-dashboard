@@ -49,7 +49,6 @@ const mockDbSpec: MergedSpecListItem = {
   id: 'spec-001',
   title: 'Auth Flow',
   pipeline_status: 'backlog',
-  cost: 0,
   created_at: '2026-03-20T10:00:00Z',
   owner_id: 'owner-001',
   source: 'db',
@@ -59,7 +58,6 @@ const mockFolderSpec: MergedSpecListItem = {
   id: 'folder-001',
   title: 'Folder Spec',
   pipeline_status: 'backlog',
-  cost: null,
   created_at: null,
   owner_id: null,
   source: 'folder-only',
@@ -170,7 +168,6 @@ const setupDefaultMocks = () => {
 describe('SpecsPage', () => {
   it('renders the page with Create button and specs list', () => {
     setupDefaultMocks();
-
     render(<SpecsPage />);
     expect(screen.getByText('Specs')).toBeInTheDocument();
     expect(screen.getByTestId('specs-create-button')).toBeInTheDocument();
@@ -184,9 +181,9 @@ describe('SpecsPage', () => {
       isLoading: true,
       dbSpecPages: [],
     } as unknown as ReturnType<typeof useMergedSpecs>);
-
     render(<SpecsPage />);
     expect(screen.getByTestId('specs-page')).toBeInTheDocument();
+    expect(screen.queryByTestId('specs-create-button')).not.toBeInTheDocument();
   });
 
   it('renders error state on DB fetch failure', () => {
@@ -197,9 +194,25 @@ describe('SpecsPage', () => {
       error: new Error('DB error'),
       dbSpecPages: [],
     } as unknown as ReturnType<typeof useMergedSpecs>);
-
     render(<SpecsPage />);
     expect(screen.getByTestId('specs-page')).toBeInTheDocument();
+    expect(screen.getByText(/failed to load specs/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
+  });
+
+  it('renders designed empty state when specs list is empty', () => {
+    setupDefaultMocks();
+    vi.mocked(useMergedSpecs).mockReturnValue({
+      ...defaultUseMergedSpecs,
+      dbSpecPages: [],
+      folderOnlySpecs: [],
+    } as unknown as ReturnType<typeof useMergedSpecs>);
+    render(<SpecsPage />);
+    expect(screen.getByTestId('specs-empty-state')).toBeInTheDocument();
+    expect(screen.getByText(/no specs yet/i)).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('button').some(b => b.textContent?.includes('Create'))
+    ).toBe(true);
   });
 
   it('does not crash when activeSpace is null', () => {
@@ -209,7 +222,6 @@ describe('SpecsPage', () => {
       setActiveSpace: vi.fn(),
       clearActiveSpace: vi.fn(),
     } as ReturnType<typeof useSpaceStore>);
-
     render(<SpecsPage />);
     expect(screen.getByTestId('specs-page')).toBeInTheDocument();
     expect(vi.mocked(useMergedSpecs)).toHaveBeenCalled();
@@ -222,7 +234,6 @@ describe('SpecsPage', () => {
       dbSpecPages: [],
       folderOnlySpecs: [],
     } as unknown as ReturnType<typeof useMergedSpecs>);
-
     render(<SpecsPage />);
     expect(screen.getByTestId('specs-page')).toBeInTheDocument();
   });
@@ -234,7 +245,6 @@ describe('SpecsPage', () => {
       isLoading: false,
       isError: false,
     } as unknown as ReturnType<typeof useGitHubConnection>);
-
     render(<SpecsPage />);
     expect(screen.getByTestId('specs-page')).toBeInTheDocument();
   });
@@ -246,7 +256,6 @@ describe('SpecsPage', () => {
       isLoading: false,
       isError: false,
     } as unknown as ReturnType<typeof useSpecsPipelineData>);
-
     render(<SpecsPage />);
     expect(screen.getByTestId('specs-page')).toBeInTheDocument();
   });
@@ -257,7 +266,6 @@ describe('SpecsPage', () => {
       ...defaultUseMergedSpecs,
       folderOnlySpecs: [mockFolderSpec],
     } as unknown as ReturnType<typeof useMergedSpecs>);
-
     render(<SpecsPage />);
     expect(screen.getAllByTestId('spec-card')).toHaveLength(2);
   });
@@ -265,7 +273,6 @@ describe('SpecsPage', () => {
   it('opens CreateSpecPanel when Create button clicked', async () => {
     const user = userEvent.setup();
     setupDefaultMocks();
-
     render(<SpecsPage />);
     await user.click(screen.getByTestId('specs-create-button'));
     expect(screen.getByTestId('create-spec-panel')).toBeInTheDocument();
@@ -274,7 +281,6 @@ describe('SpecsPage', () => {
   it('opens SpecDetailPanel when spec ID clicked', async () => {
     const user = userEvent.setup();
     setupDefaultMocks();
-
     render(<SpecsPage />);
     await user.click(screen.getByTestId('spec-card-id'));
     expect(screen.getByTestId('spec-detail-panel')).toBeInTheDocument();
@@ -297,44 +303,15 @@ describe('SpecsPage', () => {
       isLoading: false,
       isError: false,
     } as unknown as ReturnType<typeof useGitHubConnection>);
-
     render(<SpecsPage />);
     expect(vi.mocked(useSpecsPipelineData)).toHaveBeenCalledWith(true);
   });
 
-  it('renders with light theme styling', () => {
+  it('page header has horizontal layout with title and Create button', () => {
     setupDefaultMocks();
     render(<SpecsPage />);
-    const page = screen.getByTestId('specs-page');
-    expect(page.style.color).toBe('var(--color-neutral-700)');
-  });
-
-  it('passes pipeline data map with tokens and cost to SpecsList', () => {
-    setupDefaultMocks();
-    vi.mocked(useGitHubConnection).mockReturnValue({
-      data: {
-        connected: true,
-        username: 'octocat',
-        selected_repository: 'org/repo',
-      },
-      isLoading: false,
-      isError: false,
-    } as unknown as ReturnType<typeof useGitHubConnection>);
-    vi.mocked(useSpecsPipelineData).mockReturnValue({
-      data: {
-        'spec-001': {
-          step: 'final_report',
-          status: 'SUCCESS',
-          iteration: 1,
-          total_tokens: 6559721,
-          total_cost_usd: 4.69,
-        },
-      },
-      isLoading: false,
-      isError: false,
-    } as unknown as ReturnType<typeof useSpecsPipelineData>);
-
-    render(<SpecsPage />);
-    expect(screen.getByTestId('spec-card-tokens').textContent).toBe('6.6M');
+    const header = screen.getByTestId('specs-page-header');
+    expect(header.className).toMatch(/flex/);
+    expect(header.className).toMatch(/justify-between/);
   });
 });

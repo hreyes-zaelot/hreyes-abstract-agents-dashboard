@@ -66,6 +66,27 @@ Chip text at 10px maps to Tailwind's built-in `text-xs` (12px) — closest match
 - `--shadow-card: 0 8px 24px rgba(0,0,0,0.12)` (Stats card shadow on brand panel)
 - `--shadow-panel: -4px 0 16px rgba(0,0,0,0.08)` (Side panel left-edge shadow for depth)
 
+### Transition / Animation Tokens (inside `@theme`)
+- `--duration-fast: 150ms` — micro-interactions (hover, focus)
+- `--duration-normal: 250ms` — standard transitions (panel slide, fade)
+- `--duration-slow: 400ms` — larger transitions (page-level, modal)
+- `--ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1)` — smooth deceleration curve
+
+### @utility declarations (after @theme block)
+- `@utility duration-fast { transition-duration: var(--duration-fast); }`
+- `@utility duration-normal { transition-duration: var(--duration-normal); }`
+- `@utility duration-slow { transition-duration: var(--duration-slow); }`
+- `@utility ease-out-quart { transition-timing-function: var(--ease-out-quart); }`
+
+### Neutral Palette Coverage
+The neutral palette covers stops 50, 100, 200, 300, 400, 500, 600, 700, 800, 950. Add missing stop:
+- `--color-neutral-900: #121212` — near-black for deep backgrounds
+
+### Typography Line-Height Companions (inside `@theme`)
+- `--line-height-display: 1.1` — tight leading for display headings
+- `--line-height-heading: 1.25` — heading leading for h1-h3
+- `--line-height-body: 1.5` — comfortable body text leading
+
 ### Border Radius
 No custom tokens needed — all values match Tailwind v4 defaults:
 - 4px → `rounded` (XS)

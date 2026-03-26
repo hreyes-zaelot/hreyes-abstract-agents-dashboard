@@ -51,12 +51,22 @@ a play button for draft/failed runs and an active indicator for running runs.
 - Horizontal flex container
 - Left section: run name (Body), status Chip, spec count (Label: "{n} specs"), created date (Label), duration (Label)
 - Right section: play button or active indicator
-- Padding: `--spacing-4` all sides
-- Gap between left elements: `--spacing-3`
-- Border: 1px solid `--color-neutral-200`
-- Border radius: `--radius-lg`
-- Hover: border color transitions to `--color-neutral-300`
+- Comfortable padding on all sides
+- Comfortable gap between left elements
+- Subtle neutral border
+- Standard large rounding
 - Background: white
+- Smooth hover transition: border color transitions to a slightly emphasized neutral shade, and background subtly shifts — fast duration for instant feedback
+
+### Status Chip Placement
+- Refined chip placement — vertically centered relative to the run name, with consistent spacing from adjacent elements
+
+### Action Button
+- Play button has clear interactive affordance — distinct from card body interaction
+- Visible focus ring on keyboard navigation, consistent with design system
+
+### Date/Time Formatting Layout
+- Improved layout alignment: date and duration labels are cleanly separated with consistent spacing
 
 ### Play Button
 - Visible when run status is 'draft' or 'failed'

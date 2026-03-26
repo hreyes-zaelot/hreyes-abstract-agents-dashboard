@@ -5,6 +5,7 @@ import type { Editor } from '@tiptap/react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { useEffect, useRef } from 'react';
+import { Label } from '@/components/atoms/Typography';
 
 export interface MarkdownEditorProps {
   value: string;
@@ -123,22 +124,26 @@ export const MarkdownEditor = ({
       className={disabled ? 'opacity-50 cursor-not-allowed' : ''}
     >
       {label && (
-        <p className="text-caption font-medium text-neutral-500 mb-1">
-          {label}
-        </p>
+        <div className="mb-1.5 text-neutral-500">
+          <Label as="span" weight="medium">
+            {label}
+          </Label>
+        </div>
       )}
-      <div className="border-[1.5px] border-neutral-200 rounded-md bg-white transition-colors duration-150 focus-within:border-primary-400">
+      <div className="border border-neutral-200 rounded-md bg-white transition-colors duration-fast ease-out-quart focus-within:border-primary-400 focus-within:ring-2 focus-within:ring-primary-400 focus-within:ring-offset-1">
         <div
           data-testid="markdown-editor-toolbar"
-          className="flex flex-row gap-1 p-2 border-b border-neutral-200"
+          className="flex flex-row gap-1 px-2 py-1.5 border-b border-neutral-200"
         >
           {TOOLBAR_BUTTONS.map(btn => (
             <button
               key={btn.label}
               type="button"
               onClick={() => editor && btn.command(editor)}
-              className={`text-caption px-1.5 py-0.5 rounded border-none cursor-pointer${
-                editor && btn.isActive(editor) ? ' bg-neutral-100' : ''
+              className={`text-caption h-6 px-1.5 rounded cursor-pointer transition-colors duration-fast ease-out-quart${
+                editor && btn.isActive(editor)
+                  ? ' bg-neutral-100 text-neutral-900'
+                  : ' text-neutral-600 hover:bg-neutral-100'
               }`}
             >
               {btn.label}
@@ -148,7 +153,7 @@ export const MarkdownEditor = ({
         <div
           data-testid="markdown-editor-content"
           data-placeholder={placeholder}
-          className="min-h-[200px] p-3 text-sm text-neutral-950 overflow-y-auto"
+          className="min-h-52 p-3 text-sm text-neutral-950 overflow-y-auto leading-relaxed"
         >
           <EditorContent editor={editor} />
         </div>

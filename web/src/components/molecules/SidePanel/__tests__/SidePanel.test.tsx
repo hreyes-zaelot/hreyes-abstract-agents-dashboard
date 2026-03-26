@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { SidePanel } from '../SidePanel';
 
 describe('SidePanel', () => {
-  it('renders nothing when isOpen is false', () => {
+  it('Renders nothing when isOpen is false', () => {
     const { container } = render(
       <SidePanel isOpen={false} onClose={vi.fn()}>
         Panel Content
@@ -13,7 +13,7 @@ describe('SidePanel', () => {
     expect(container.querySelector('[data-testid="side-panel"]')).toBeNull();
   });
 
-  it('renders panel content when isOpen is true', () => {
+  it('Renders panel content when isOpen is true', () => {
     render(
       <SidePanel isOpen={true} onClose={vi.fn()}>
         Panel Content
@@ -22,7 +22,7 @@ describe('SidePanel', () => {
     expect(screen.getByText('Panel Content')).toBeInTheDocument();
   });
 
-  it('calls onClose when close button is clicked', async () => {
+  it('Calls onClose when close button is clicked', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     render(
@@ -34,7 +34,7 @@ describe('SidePanel', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('calls onClose when backdrop is clicked', async () => {
+  it('Calls onClose when backdrop is clicked', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     render(
@@ -49,19 +49,18 @@ describe('SidePanel', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('applies half-width variant class when variant="half"', () => {
+  it('Applies half-width variant class when variant="half"', () => {
     render(
       <SidePanel isOpen={true} onClose={vi.fn()} variant="half">
         Content
       </SidePanel>
     );
     const panel = screen.getByTestId('side-panel');
-    // The inner panel div should have w-1/2 class
     const innerPanel = panel.querySelector('.w-1\\/2');
     expect(innerPanel).not.toBeNull();
   });
 
-  it('panel body has overflow-y auto styling', () => {
+  it('Panel content is scrollable', () => {
     render(
       <SidePanel isOpen={true} onClose={vi.fn()}>
         Content
@@ -72,7 +71,7 @@ describe('SidePanel', () => {
     expect(body).not.toBeNull();
   });
 
-  it('renders title when provided', () => {
+  it('Renders title when provided', () => {
     render(
       <SidePanel isOpen={true} onClose={vi.fn()} title="My Panel">
         Content
@@ -81,7 +80,7 @@ describe('SidePanel', () => {
     expect(screen.getByText('My Panel')).toBeInTheDocument();
   });
 
-  it('uses light theme — white background', () => {
+  it('Uses light theme — white background', () => {
     render(
       <SidePanel isOpen={true} onClose={vi.fn()}>
         Content
@@ -92,15 +91,39 @@ describe('SidePanel', () => {
     expect(surface).not.toBeNull();
   });
 
-  it('header has border-bottom separator', () => {
+  it('Header has border-bottom separator', () => {
     render(
       <SidePanel isOpen={true} onClose={vi.fn()} title="Test">
         Content
       </SidePanel>
     );
-    // Header is the direct parent of the title
     const header = screen.getByText('Test').closest('div[style]');
     expect(header).not.toBeNull();
     expect(header?.getAttribute('style')).toContain('border-bottom');
+  });
+
+  it('Panel has slide-in transform transition', () => {
+    render(
+      <SidePanel isOpen={true} onClose={vi.fn()}>
+        Content
+      </SidePanel>
+    );
+    const panel = screen.getByTestId('side-panel');
+    // Inner panel div should have transition-transform class
+    const innerPanel = panel.querySelector('.transition-transform');
+    expect(innerPanel).not.toBeNull();
+    expect(innerPanel?.className).toContain('duration-normal');
+    expect(innerPanel?.className).toContain('ease-out-quart');
+  });
+
+  it('Backdrop has opacity transition', () => {
+    render(
+      <SidePanel isOpen={true} onClose={vi.fn()}>
+        Content
+      </SidePanel>
+    );
+    const panel = screen.getByTestId('side-panel');
+    const backdrop = panel.querySelector('.transition-opacity');
+    expect(backdrop).not.toBeNull();
   });
 });

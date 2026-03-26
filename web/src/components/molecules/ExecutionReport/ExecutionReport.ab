@@ -1,0 +1,77 @@
+# File: web/src/components/molecules/ExecutionReport/ExecutionReport.ab
+# Purpose: Execution report molecule displaying pipeline execution summary with token breakdown
+# Dependencies: [web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/app/globals.css.ab]
+
+## Overview
+A presentational molecule that renders a detailed execution report for a pipeline run. Includes
+section headings for overall summary, token usage breakdown by step, and cost summary. Light theme.
+Client component.
+
+## Interface
+
+### Props
+  - summary: ExecutionSummary | null — overall execution summary data
+  - tokensByStep: Record<string, number> | null — token counts keyed by step name
+  - totalCost: number | null — total cost in USD
+  - loading?: boolean — whether to show loading skeleton
+
+### Named Exports
+  - ExecutionReport
+  - ExecutionReportProps (TypeScript interface)
+
+## Dependencies
+- web/src/components/atoms/Typography/Body.ab — for section content text
+- web/src/components/atoms/Typography/Label.ab — for labels and values
+- web/src/app/globals.css.ab — design tokens
+
+## Implementation Notes
+- Client component — `'use client'` directive at top of file
+- Named arrow function export
+- `data-testid="execution-report"`
+
+### Layout
+- Vertical stack of sections with consistent spacing between sections
+- Refined section headings — semibold weight, primary content color, slightly larger than body text for clear hierarchy
+- Consistent spacing below headings before section content
+
+### Sections
+
+1. **Summary Section**
+   - Heading: "Execution Summary"
+   - Content: key-value pairs for total duration, status, steps completed
+   - Each key-value pair: Label (muted) on left, Body (primary content color) on right
+   - data-testid="execution-report-summary"
+
+2. **Token Breakdown Section**
+   - Heading: "Token Usage"
+   - Refined typography: step names in semibold, token values in regular weight with comma formatting
+   - Each step is a horizontal row: step name on left, token count on right
+   - Consistent row spacing for clean vertical rhythm
+   - Total row at bottom with emphasized styling (semibold, subtle top border separator)
+   - data-testid="execution-report-tokens"
+
+3. **Cost Section**
+   - Heading: "Cost"
+   - Total cost displayed in currency format ($X.XX)
+   - Prominent value styling — slightly larger or bolder than other values
+   - data-testid="execution-report-cost"
+
+### Loading State
+- When loading is true, render skeleton blocks for each section
+- Skeletons match approximate layout of real content
+
+### Null/Pending State
+- When summary is null, show "Pending" in muted italic for summary values
+- When tokensByStep is null, show "Pending" in token breakdown area
+- When totalCost is null, show "Pending" for cost
+
+### Styling
+- Background: transparent (inherits from parent container)
+- Consistent spacing throughout for polished appearance
+- Light theme: dark text on light background
+
+## Examples
+```
+<ExecutionReport summary={execSummary} tokensByStep={tokenMap} totalCost={4.69} />
+<ExecutionReport summary={null} tokensByStep={null} totalCost={null} loading={true} />
+```

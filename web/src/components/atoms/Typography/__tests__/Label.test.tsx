@@ -14,10 +14,15 @@ describe('Label', () => {
     expect(container.querySelector('span')).toHaveClass('font-semibold');
   });
 
-  it('applies leading-none line-height class (not leading-tight)', () => {
+  it('applies minimal line-height class for compact label rendering', () => {
     const { container } = render(<Label>Status</Label>);
     expect(container.querySelector('span')).toHaveClass('leading-none');
     expect(container.querySelector('span')).not.toHaveClass('leading-tight');
+  });
+
+  it('applies widened letter-spacing for small-size readability', () => {
+    const { container } = render(<Label>STATUS</Label>);
+    expect(container.querySelector('span')).toHaveClass('tracking-wide');
   });
 
   it('weight prop overrides default semibold weight with bold', () => {

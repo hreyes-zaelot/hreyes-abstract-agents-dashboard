@@ -1,9 +1,9 @@
 # File: web/src/app/(app)/summary/page.test.ab
-# Purpose: Unit tests for the Summary page
+# Purpose: Unit tests for the polished Summary page
 # Dependencies: [web/src/app/(app)/summary/page.ab]
 
 ## Overview
-Unit tests for the Summary page verifying that the three placeholder sections render with appropriate headings and content.
+Unit tests for the Summary page verifying that the three polished placeholder sections render with appropriate headings, content, card containers, and visual structure.
 
 ## Test Cases
 - Test: Renders the Summary heading
@@ -31,9 +31,25 @@ Unit tests for the Summary page verifying that the three placeholder sections re
   - When: metadata.title is read
   - Then: It equals "Summary | SpecRun"
 
+- Test: Header section has a bottom border separator
+  - Given: The Summary page is rendered
+  - When: The header region is inspected
+  - Then: The header element has a bottom border for visual separation from content sections
+
+- Test: Activity and Key Metrics sections render inside card containers
+  - Given: The Summary page is rendered
+  - When: The section regions are inspected
+  - Then: Both Activity and Key Metrics content is wrapped in elevated surface containers (card elements with shadow and border-radius)
+
+- Test: Placeholder body text uses secondary text color styling
+  - Given: The Summary page is rendered
+  - When: Body text elements are inspected
+  - Then: Placeholder descriptions are rendered with secondary text color (not default heading color)
+
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - Query headings by role and level: `screen.getByRole('heading', { level: 1, name: 'Summary' })`
 - No mocking needed — the page is a static server component with no data fetching
+- Card containers can be verified by checking for wrapper elements around section content

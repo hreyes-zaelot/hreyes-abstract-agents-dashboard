@@ -79,6 +79,16 @@ Unit tests for the RunDetailPanel component.
 ## Test Framework
 Vitest + React Testing Library
 
+- Test: Panel sections have clear visual separation
+  - Given: Panel opened with a running run containing specs
+  - When: DOM is inspected
+  - Then: Header, specs section, and action buttons area have distinct spacing and separation
+
+- Test: Spec list rows have consistent alignment
+  - Given: Run has 3 specs with varying title lengths
+  - When: Panel renders
+  - Then: Position numbers, titles, dependency labels, and status indicators are consistently aligned
+
 ## Notes
 - Mock useRun, useRunProgress, useAvailableSpecs, useUpdateRun hooks
 - Follow SpecDetailPanel.test.ab pattern

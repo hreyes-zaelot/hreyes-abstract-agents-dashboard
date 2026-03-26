@@ -33,6 +33,7 @@ const makeDbSpec = (
   owner_id: 'owner-001',
   branch_name: null,
   space_id: null,
+  run_id: null,
   ...overrides,
 });
 
@@ -109,7 +110,6 @@ describe('useMergedSpecs', () => {
 
     const spec = result.current.dbSpecPages.flat()[0];
     expect(spec.source).toBe('db');
-    expect(spec.cost).toBe(1.5);
   });
 
   it('MergedSpecListItem does not include iteration_count or inner_steps_count', () => {
@@ -139,7 +139,6 @@ describe('useMergedSpecs', () => {
     });
 
     const spec = result.current.folderOnlySpecs[0];
-    expect(spec.cost).toBeNull();
     expect(spec.created_at).toBeNull();
     expect(spec.owner_id).toBeNull();
   });

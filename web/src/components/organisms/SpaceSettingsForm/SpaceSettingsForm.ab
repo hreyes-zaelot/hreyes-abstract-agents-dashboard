@@ -64,5 +64,22 @@ useUpdateSpace mutation to persist changes.
 - On click: triggers useUpdateSpace with space.id and changed fields, passing a second options argument `{ onSuccess: () => { setShowSuccess(true); setTimeout(() => setShowSuccess(false), 3000); } }`
 - Success indicator: local `showSuccess` state (boolean, default false); render Body text "Settings saved" (text-success-500 text-caption classes) next to the Save button when `showSuccess` is true; do NOT rely on `isSuccess`/`reset` from the mutation hook
 
+### Visual Polish
+- Field spacing:
+  - Intentional vertical rhythm between the four form fields — generous but not wasteful
+  - Help text sits close to its associated field with a tight gap, clearly subordinate
+  - Each field group (label + input + help text) reads as a cohesive unit
+- Save button state transitions:
+  - Disabled-to-enabled transition is smooth (opacity and color shift)
+  - Loading state shows a spinner with a smooth entrance animation
+  - Success indicator ("Settings saved") fades in gently beside the button and fades out after its display duration
+- Success/error feedback:
+  - Success text uses a semantic success color that is clearly distinguishable
+  - Error feedback (if mutation fails) appears with a smooth entrance animation
+- Interactive states:
+  - All inputs have smooth focus transitions with visible, offset focus rings
+  - Save button has hover, focus-visible, and active states with smooth transitions
+  - Consistent focus ring treatment matching the rest of the application forms
+
 ## Examples
 - SpaceSettingsForm with space={...activeSpace}

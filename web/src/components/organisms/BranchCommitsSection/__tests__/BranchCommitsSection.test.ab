@@ -92,3 +92,13 @@ Vitest + React Testing Library
 - Provide complete mock BranchCommitsResponse data with new shape (file_metrics, tokens_by_skill, pipeline_complete)
 - Verify hook call arguments to confirm parentBranch passthrough
 - Defensive access tests must verify no crashes with null/undefined commit data
+
+- Test: Commit rows have consistent spacing and layout
+  - Given: useSpecBranchCommits returns data with multiple commits
+  - When: The commit list is inspected
+  - Then: All CommitRow elements have uniform spacing and visual alignment
+
+- Test: Empty state shows designed placeholder
+  - Given: useSpecBranchCommits returns data with commits=[]
+  - When: The section is inspected
+  - Then: A designed empty state with descriptive text is shown, not plain text

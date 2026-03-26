@@ -29,9 +29,12 @@ interface H1Props {
 - Named arrow function export: `export const H1 = (props: H1Props) => { ... }`
 - Renders the element specified by `as` prop (default `h1`)
 - Typography: `--font-size-h1` (32px), default `--font-weight-bold` (700)
-- Line height: `leading-tight`
+- Line height: intentionally tight for page-title scale — provides compact vertical rhythm suitable for dashboard layouts
+- Letter spacing: slightly tightened (negative tracking) to improve visual cohesion at heading size
+- Font weight is consistently bold by default for strong page-title hierarchy
 - Color: `currentColor` (inherits from parent)
 - Weight prop maps to: regular → `font-normal`, medium → `font-medium`, semibold → `font-semibold`, bold → `font-bold`
+- All typographic values derived from design tokens
 - Compose classes with template literals (no cn/clsx)
 - No className prop — styling is controlled entirely through the weight and as props
 

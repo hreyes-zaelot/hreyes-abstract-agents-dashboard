@@ -29,9 +29,11 @@ interface H3Props {
 - Named arrow function export: `export const H3 = (props: H3Props) => { ... }`
 - Renders the element specified by `as` prop (default `h3`)
 - Typography: `--font-size-h3` (28px), default `--font-weight-semibold` (600)
-- Line height: `leading-tight`
+- Line height: intentionally snug for subtitle-level headings — provides compact vertical rhythm while remaining legible at this intermediate size
+- Letter spacing: slightly tightened (negative tracking) for visual cohesion at subtitle size
 - Color: `currentColor` (inherits from parent)
 - Weight prop maps to: regular → `font-normal`, medium → `font-medium`, semibold → `font-semibold`, bold → `font-bold`
+- All typographic values derived from design tokens
 - Compose classes with template literals (no cn/clsx)
 - No className prop — styling is controlled entirely through the weight and as props
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Body } from '@/components/atoms/Typography/Body';
 import { useSpaces } from '@/hooks/queries/useSpaces';
@@ -8,6 +8,8 @@ import { useSpaceStore } from '@/store/space';
 
 export const SpaceSelector = () => {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { activeSpace, setActiveSpace } = useSpaceStore();
   const { data: spaces } = useSpaces();
   const [isOpen, setIsOpen] = useState(false);
@@ -33,6 +35,15 @@ export const SpaceSelector = () => {
 
   const safeSpaces = spaces ?? [];
 
+  const handleSelectSpace = (space: NonNullable<typeof safeSpaces>[number]) => {
+    setActiveSpace(space);
+    // Sync URL: set or replace the ?space= query param
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('space', space.id);
+    router.replace(`${pathname}?${params.toString()}`);
+    setIsOpen(false);
+  };
+
   return (
     <div
       ref={ref}
@@ -56,28 +67,33 @@ export const SpaceSelector = () => {
           color: 'white',
           gap: 'var(--spacing-2)',
         }}
-        className="hover:bg-neutral-800"
+        className="transition-colors duration-fast ease-out-quart hover:bg-neutral-800"
       >
-        <Body as="span" weight="semibold" className="text-caption">
-          <span
-            style={{
-              flex: 1,
-              textAlign: 'left',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              display: 'block',
-            }}
-          >
-            {activeSpace?.name ?? 'Select Space'}
-          </span>
-        </Body>
+        <span className="text-caption">
+          <Body as="span" weight="semibold">
+            <span
+              style={{
+                flex: 1,
+                textAlign: 'left',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                display: 'block',
+                maxWidth: '160px',
+              }}
+              title={activeSpace?.name ?? undefined}
+            >
+              {activeSpace?.name ?? 'Select Space'}
+            </span>
+          </Body>
+        </span>
         <svg
           width="12"
           height="12"
           viewBox="0 0 12 12"
           fill="none"
           aria-hidden="true"
+          style={{ flexShrink: 0 }}
         >
           <path
             d="M2 4l4 4 4-4"
@@ -89,7 +105,7 @@ export const SpaceSelector = () => {
         </svg>
       </button>
 
-      {/* Dropdown */}
+      {/* Dropdown — opens upward */}
       {isOpen && (
         <div
           data-testid="space-selector-dropdown"
@@ -107,16 +123,15 @@ export const SpaceSelector = () => {
             maxHeight: '300px',
             overflowY: 'auto',
             zIndex: 50,
+            transformOrigin: 'bottom center',
           }}
+          className="animate-[scaleIn_0.15s_ease-out]"
         >
           {safeSpaces.map(space => (
             <button
               key={space?.id}
               type="button"
-              onClick={() => {
-                setActiveSpace(space);
-                setIsOpen(false);
-              }}
+              onClick={() => handleSelectSpace(space)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -127,12 +142,27 @@ export const SpaceSelector = () => {
                 cursor: 'pointer',
                 color: 'white',
                 textAlign: 'left',
+                gap: 'var(--spacing-2)',
               }}
-              className="hover:bg-neutral-800"
+              className="transition-colors duration-fast ease-out-quart hover:bg-neutral-800"
             >
-              <Body as="span" className="text-caption">
-                <span style={{ flex: 1 }}>{space?.name}</span>
-              </Body>
+              <span className="text-caption">
+                <Body as="span">
+                  <span
+                    style={{
+                      flex: 1,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      display: 'block',
+                      maxWidth: '140px',
+                    }}
+                    title={space?.name ?? undefined}
+                  >
+                    {space?.name}
+                  </span>
+                </Body>
+              </span>
               {activeSpace?.id === space?.id && (
                 <svg
                   width="14"
@@ -140,7 +170,7 @@ export const SpaceSelector = () => {
                   viewBox="0 0 14 14"
                   fill="none"
                   aria-hidden="true"
-                  style={{ marginLeft: 'auto' }}
+                  style={{ marginLeft: 'auto', flexShrink: 0 }}
                 >
                   <path
                     d="M2 7l4 4 6-8"
@@ -183,7 +213,7 @@ export const SpaceSelector = () => {
               gap: 'var(--spacing-2)',
               fontSize: 'var(--font-size-caption)',
             }}
-            className="hover:bg-neutral-800"
+            className="transition-colors duration-fast ease-out-quart hover:bg-neutral-800"
           >
             <svg
               width="12"

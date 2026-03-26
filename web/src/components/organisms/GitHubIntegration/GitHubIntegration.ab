@@ -67,5 +67,25 @@ GitHub connection status. Uses the Dropdown molecule for repository selection (n
 ### Disconnect Flow
 - ConfirmDialog with variant "destructive", title "Disconnect GitHub"
 
+### Visual Polish
+- Connect/disconnect flow layout:
+  - Connection card has clean alignment — icon, text block, and action button form a balanced horizontal row
+  - Generous padding within the card for a spacious, uncluttered feel
+  - Smooth transition between connected and not-connected states (crossfade rather than hard swap)
+- Repository selector dropdown:
+  - Dropdown opens with a smooth scale-and-fade animation
+  - Search input has immediate focus on dropdown open
+  - Repository list items have smooth hover background transitions
+  - Selected repository shows a subtle check indicator
+- Status indicators:
+  - Connected status shows a small green dot or icon next to the username for clear visual confirmation
+  - Disconnect button styled as a secondary action — not visually dominant
+- ConfirmDialog integration:
+  - Dialog appears with a smooth backdrop fade and panel scale-in animation
+  - Destructive action button clearly communicates danger via semantic color
+- Interactive states:
+  - All buttons have smooth hover, focus-visible, and active transitions
+  - Focus rings: visible, offset, high-contrast, consistent
+
 ## Examples
 - GitHubIntegration rendered with no props

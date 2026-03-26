@@ -1,0 +1,56 @@
+# File: web/src/components/molecules/PipelineSummaryRow/__tests__/PipelineSummaryRow.test.ab
+# Purpose: Unit tests for PipelineSummaryRow molecule
+# Dependencies: [web/src/components/molecules/PipelineSummaryRow/PipelineSummaryRow.ab]
+
+## Overview
+Unit tests for the PipelineSummaryRow molecule verifying chip rendering, metadata display,
+layout spacing, and alignment refinements.
+
+## Test Cases
+
+- Test: Renders status chip with correct status
+  - Given: PipelineSummaryRow with status="in_progress"
+  - When: The DOM is inspected
+  - Then: A Chip element is visible with in-progress appearance
+
+- Test: Renders branch name in monospace font
+  - Given: PipelineSummaryRow with branchName="feat/auth"
+  - When: The DOM is inspected
+  - Then: Text "feat/auth" is visible
+
+- Test: Renders step progress
+  - Given: PipelineSummaryRow with completedSteps=2, totalSteps=5, currentStep="plan"
+  - When: The DOM is inspected
+  - Then: Step progress text showing "2/5" and "plan" is visible
+
+- Test: Renders started-at date
+  - Given: PipelineSummaryRow with startedAt="2026-03-20T10:30:00Z"
+  - When: The DOM is inspected
+  - Then: A formatted date string is visible
+
+- Test: Renders duration when provided
+  - Given: PipelineSummaryRow with duration="3m 42s"
+  - When: The DOM is inspected
+  - Then: Text "3m 42s" is visible
+
+- Test: Hides duration when null
+  - Given: PipelineSummaryRow with duration=null
+  - When: The DOM is inspected
+  - Then: No duration label is rendered
+
+- Test: Handles null currentStep gracefully
+  - Given: PipelineSummaryRow with currentStep=null
+  - When: The DOM is inspected
+  - Then: Step progress shows completed/total without a step name, no error
+
+- Test: Row elements have consistent spacing
+  - Given: PipelineSummaryRow with all props populated
+  - When: The row layout is inspected
+  - Then: Elements are evenly spaced with comfortable gaps and chip is vertically aligned with text
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Component is presentational — no mocks needed beyond providing props
+- Use data-testid="pipeline-summary-row" for container queries

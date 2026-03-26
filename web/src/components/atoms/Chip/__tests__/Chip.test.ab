@@ -116,6 +116,21 @@ Unit tests for the Chip component covering all status variants, interaction stat
   - When: The chip element's classes are inspected
   - Then: The chip has a stronger border indicating selection
 
+- Test: Applies smooth transition classes for color changes
+  - Given: Chip is rendered with status="backlog"
+  - When: The chip element's classes are inspected
+  - Then: The chip has transition-related classes covering color properties with fast duration
+
+- Test: Chip uses refined pill shape, padding, and font size
+  - Given: Chip is rendered with status="in-progress"
+  - When: The chip element's structure and classes are inspected
+  - Then: The chip has fully rounded corners, compact vertical padding, and proportional horizontal padding
+
+- Test: Status variants have distinct and accessible color contrast
+  - Given: Chip is rendered for each board-level status variant (backlog, in-progress, ready-for-review, need-attention, done)
+  - When: Each chip's text color and background color classes are inspected
+  - Then: Each variant uses a distinctly different color palette with text and background that are visually distinguishable
+
 ## Test Framework
 Vitest + React Testing Library
 

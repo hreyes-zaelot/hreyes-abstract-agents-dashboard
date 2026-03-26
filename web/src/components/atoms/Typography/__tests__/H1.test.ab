@@ -16,10 +16,15 @@ Unit tests for the H1 component verifying correct element rendering, class appli
   - When: The heading element's classes are inspected
   - Then: The element has the h1 font-size class and bold font-weight class
 
-- Test: Applies leading-tight line-height class
+- Test: Applies intentional line-height class for page-title size
   - Given: H1 is rendered
   - When: The heading element's classes are inspected
-  - Then: The element has the tight line-height class
+  - Then: The element has the tight line-height class appropriate for page-title scale
+
+- Test: Applies tightened letter-spacing for heading size
+  - Given: H1 is rendered with children "Page Title"
+  - When: The heading element's classes are inspected
+  - Then: The element has a negative tracking class for tighter letter spacing at heading size
 
 - Test: Weight prop overrides default bold weight
   - Given: H1 is rendered with weight="regular"

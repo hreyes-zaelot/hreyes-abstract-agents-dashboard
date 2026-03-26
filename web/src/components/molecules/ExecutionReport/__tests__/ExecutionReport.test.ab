@@ -1,0 +1,71 @@
+# File: web/src/components/molecules/ExecutionReport/__tests__/ExecutionReport.test.ab
+# Purpose: Unit tests for ExecutionReport molecule
+# Dependencies: [web/src/components/molecules/ExecutionReport/ExecutionReport.ab]
+
+## Overview
+Unit tests for the ExecutionReport molecule verifying section rendering, token breakdown,
+cost formatting, loading state, and layout refinements.
+
+## Test Cases
+
+- Test: Renders all three section headings
+  - Given: ExecutionReport with valid summary, tokensByStep, and totalCost
+  - When: The DOM is inspected
+  - Then: "Execution Summary", "Token Usage", and "Cost" headings are visible
+
+- Test: Renders summary key-value pairs
+  - Given: ExecutionReport with summary containing duration, status, and steps completed
+  - When: data-testid="execution-report-summary" is inspected
+  - Then: Duration, status, and steps values are visible
+
+- Test: Renders token breakdown by step
+  - Given: ExecutionReport with tokensByStep={"plan": 100000, "generate": 250000}
+  - When: data-testid="execution-report-tokens" is inspected
+  - Then: "plan" with "100,000" and "generate" with "250,000" are visible
+
+- Test: Renders total token row with emphasis
+  - Given: ExecutionReport with tokensByStep containing multiple steps
+  - When: The token breakdown section is inspected
+  - Then: A total row is present with semibold styling and a top border separator
+
+- Test: Formats cost as currency
+  - Given: ExecutionReport with totalCost=4.69
+  - When: data-testid="execution-report-cost" is inspected
+  - Then: "$4.69" is visible
+
+- Test: Shows "Pending" when summary is null
+  - Given: ExecutionReport with summary=null
+  - When: The summary section is inspected
+  - Then: "Pending" text appears for summary values
+
+- Test: Shows "Pending" when tokensByStep is null
+  - Given: ExecutionReport with tokensByStep=null
+  - When: The token breakdown section is inspected
+  - Then: "Pending" text is visible
+
+- Test: Shows "Pending" when totalCost is null
+  - Given: ExecutionReport with totalCost=null
+  - When: The cost section is inspected
+  - Then: "Pending" text is visible
+
+- Test: Renders skeletons when loading
+  - Given: ExecutionReport with loading=true
+  - When: The DOM is inspected
+  - Then: Skeleton blocks are present instead of real content
+
+- Test: Section headings have clear typographic hierarchy
+  - Given: ExecutionReport with valid data
+  - When: Section headings are inspected
+  - Then: Headings use semibold weight and are visually prominent relative to body content
+
+- Test: Consistent spacing between sections
+  - Given: ExecutionReport with all sections populated
+  - When: The layout is inspected
+  - Then: Sections have uniform vertical spacing between them
+
+## Test Framework
+Vitest + React Testing Library
+
+## Notes
+- Component is presentational — no mocks needed beyond providing props
+- Use data-testid attributes for section queries

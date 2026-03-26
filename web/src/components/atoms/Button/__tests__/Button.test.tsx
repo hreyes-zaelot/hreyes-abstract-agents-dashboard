@@ -126,4 +126,40 @@ describe('Button', () => {
     expect(button).toHaveAttribute('type', 'submit');
     expect(button).toHaveAttribute('aria-label', 'Send form');
   });
+
+  it('applies smooth transition classes for interactive states', () => {
+    render(<Button>Default</Button>);
+    const button = screen.getByRole('button');
+    expect(button).toHaveClass('transition-colors');
+    expect(button).toHaveClass('duration-fast');
+    expect(button).toHaveClass('ease-out-quart');
+  });
+
+  it('applies consistent focus-visible ring', () => {
+    render(<Button>Default</Button>);
+    const button = screen.getByRole('button');
+    expect(button).toHaveClass('focus-visible:outline-2');
+    expect(button).toHaveClass('focus-visible:outline-offset-2');
+  });
+
+  it('all variants have transition classes', () => {
+    const variants = [
+      'primary',
+      'secondary',
+      'tertiary',
+      'ghost',
+      'icon',
+    ] as const;
+    for (const variant of variants) {
+      const { unmount } = render(
+        <Button variant={variant} aria-label={variant}>
+          {variant}
+        </Button>
+      );
+      const button = screen.getByRole('button', { name: variant });
+      expect(button).toHaveClass('transition-colors');
+      expect(button).toHaveClass('duration-fast');
+      unmount();
+    }
+  });
 });

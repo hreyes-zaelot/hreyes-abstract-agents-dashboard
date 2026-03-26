@@ -71,4 +71,36 @@ describe('SegmentedControl', () => {
     );
     expect(screen.getByTestId('segmented-control')).toBeInTheDocument();
   });
+
+  it('applies smooth transition classes on segments', () => {
+    render(
+      <SegmentedControl options={defaultOptions} value="a" onChange={vi.fn()} />
+    );
+    const buttons = screen.getAllByRole('button');
+    for (const button of buttons) {
+      expect(button).toHaveClass('transition-colors');
+      expect(button).toHaveClass('duration-fast');
+      expect(button).toHaveClass('ease-out-quart');
+    }
+  });
+
+  it('segments have focus-visible ring', () => {
+    render(
+      <SegmentedControl options={defaultOptions} value="a" onChange={vi.fn()} />
+    );
+    const buttons = screen.getAllByRole('button');
+    for (const button of buttons) {
+      expect(button).toHaveClass('focus-visible:outline-2');
+      expect(button).toHaveClass('focus-visible:outline-offset-2');
+    }
+  });
+
+  it('selected segment has elevation shadow', () => {
+    render(
+      <SegmentedControl options={defaultOptions} value="a" onChange={vi.fn()} />
+    );
+    const selectedBtn = screen.getByRole('button', { name: 'Option A' });
+    expect(selectedBtn.getAttribute('style')).toContain('box-shadow');
+    expect(selectedBtn.getAttribute('style')).not.toContain('box-shadow: none');
+  });
 });

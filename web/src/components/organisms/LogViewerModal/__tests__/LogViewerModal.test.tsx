@@ -74,8 +74,8 @@ describe('LogViewerModal', () => {
   });
 
   it('auto-scrolls to bottom on new content', () => {
-    const scrollTopSetter = vi.fn();
-    const mockRef = {
+    const _scrollTopSetter = vi.fn();
+    const _mockRef = {
       current: {
         scrollTop: 0,
         scrollHeight: 500,

@@ -15,11 +15,11 @@ import { useRuns } from '@/hooks/queries/useRuns';
 import { useSpaceStore } from '@/store/space';
 
 const getDisabledTooltip = (activeSpace: Space | null): string => {
-  if (!activeSpace) return 'No active space';
+  if (!activeSpace) return 'No space selected';
   const missing: string[] = [];
-  if (!activeSpace.solution_directory) missing.push('Solution Directory');
-  if (!activeSpace.pipeline_entry_point) missing.push('Pipeline Entry Point');
-  if (!activeSpace.selected_repository) missing.push('GitHub Repository');
+  if (!activeSpace?.solution_directory) missing.push('Solution Directory');
+  if (!activeSpace?.pipeline_entry_point) missing.push('Pipeline Entry Point');
+  if (!activeSpace?.selected_repository) missing.push('GitHub Repository');
   if (missing.length === 0) return '';
   return `Missing configuration: ${missing.join(', ')}`;
 };
@@ -53,18 +53,9 @@ const RunsPage = () => {
     return (
       <div
         data-testid="runs-page"
-        className="flex flex-col h-full"
-        style={{ color: 'var(--color-neutral-700)' }}
+        className="flex flex-col h-full px-6 pt-8 pb-6 md:px-10"
       >
-        <div
-          style={{
-            width: '200px',
-            height: '32px',
-            borderRadius: '4px',
-            backgroundColor: 'var(--color-neutral-100)',
-            animation: 'pulse 1.5s ease-in-out infinite',
-          }}
-        />
+        <div className="w-48 h-8 rounded bg-neutral-100 animate-pulse" />
       </div>
     );
   }
@@ -73,10 +64,9 @@ const RunsPage = () => {
     return (
       <div
         data-testid="runs-page"
-        className="flex flex-col h-full"
-        style={{ color: 'var(--color-danger-600)' }}
+        className="flex flex-col h-full px-6 pt-8 pb-6 md:px-10 gap-4"
       >
-        <p>
+        <p className="text-danger-600">
           Failed to load runs: {(error as Error)?.message ?? 'Unknown error'}
         </p>
         <Button variant="tertiary" onClick={() => refetch()}>
@@ -89,17 +79,9 @@ const RunsPage = () => {
   return (
     <div
       data-testid="runs-page"
-      className="flex flex-col h-full"
-      style={{ color: 'var(--color-neutral-700)' }}
+      className="flex flex-col h-full px-6 pt-8 pb-6 md:px-10"
     >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '16px',
-        }}
-      >
+      <div className="flex items-center justify-between mb-8">
         <H1>Runs</H1>
         <Button
           variant="primary"
@@ -113,21 +95,21 @@ const RunsPage = () => {
       {runs.length === 0 ? (
         <div
           data-testid="runs-empty-state"
-          className="flex flex-col items-center justify-center"
-          style={{
-            flex: 1,
-            gap: '16px',
-            textAlign: 'center',
-            color: 'var(--color-neutral-500)',
-          }}
+          className="flex flex-col items-center justify-center flex-1 gap-4 text-center"
         >
-          <p>No runs yet. Create a run to group and execute your specs.</p>
+          <div className="flex flex-col items-center gap-2">
+            <p className="text-neutral-700 font-medium">No runs yet</p>
+            <p className="text-neutral-500 text-sm">
+              Create your first run to group specs and execute them as a
+              pipeline.
+            </p>
+          </div>
           <Button variant="primary" onClick={() => setIsCreatePanelOpen(true)}>
             Create Run
           </Button>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div className="flex flex-col gap-3">
           {runs.map(run => (
             <RunCard
               key={run.id}

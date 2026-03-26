@@ -69,6 +69,16 @@ Unit tests for the CreateRunPanel component.
 ## Test Framework
 Vitest + React Testing Library
 
+- Test: Panel form has consistent vertical spacing between sections
+  - Given: Panel is open with available specs
+  - When: DOM is inspected
+  - Then: Name input, available specs, and selected specs sections have uniform spacing
+
+- Test: Selected specs list has consistent row alignment
+  - Given: Two specs are selected
+  - When: DOM is inspected
+  - Then: Position numbers, titles, dependency labels, and remove buttons are consistently aligned
+
 ## Notes
 - Mock useAvailableSpecs, useCreateRun hooks
 - Follow CreateSpecPanel.test.ab pattern

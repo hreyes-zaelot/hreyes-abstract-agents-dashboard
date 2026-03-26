@@ -135,6 +135,16 @@ From Scratch mode (manual entry), and form submission payloads for both modes.
 ## Test Framework
 Vitest + React Testing Library
 
+- Test: MarkdownEditor has adequate vertical space
+  - Given: CreateSpecPanel is open in From Scratch mode
+  - When: The content field area is inspected
+  - Then: MarkdownEditor wrapper has a generous minimum height for comfortable editing
+
+- Test: Mode selector has clear visual separation from form fields
+  - Given: CreateSpecPanel is open with GitHub connected
+  - When: The layout is inspected
+  - Then: SegmentedControl is visually grouped as a form-level control with intentional spacing above and below
+
 ## Notes
 - Mock useCreateSpec hook with vi.mock()
 - Mock useGitHubConnection hook to control connected/disconnected state

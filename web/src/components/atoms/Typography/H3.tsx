@@ -23,7 +23,7 @@ export const H3 = ({
   'data-testid': dataTestId,
 }: H3Props) => (
   <Tag
-    className={`text-h3 leading-tight ${weightClasses[weight]}`}
+    className={`text-h3 leading-snug tracking-tight ${weightClasses[weight]}`}
     data-testid={dataTestId}
   >
     {children}

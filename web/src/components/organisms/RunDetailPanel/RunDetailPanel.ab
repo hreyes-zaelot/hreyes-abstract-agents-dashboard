@@ -100,3 +100,30 @@ specs, and reorder specs. Uses SidePanel molecule for slide-in behavior.
 ### View Log Button
 - Visible when status is 'running', 'completed', or 'failed'
 - onClick calls onViewLog prop
+
+### Visual Polish
+- Run detail sections:
+  - Clear visual separation between header, specs section, and action buttons
+  - Consistent spacing between sections using the design system spacing scale
+  - Status chip in header aligned cleanly with the run name
+- Spec list within the run:
+  - Each spec row has consistent height, padding, and alignment
+  - Position numbers, titles, and dependency labels form a clean columnar layout
+  - Per-spec status indicators aligned to the right with consistent spacing
+- Progress indicators:
+  - Active spec has a subtle pulsing or animated indicator for live feel
+  - Completed specs have a clean checkmark transition when they finish
+  - Pending specs are visually muted but clearly present
+- Action buttons layout:
+  - Edit, Play, and View Log buttons arranged with intentional spacing
+  - Play button has clear visual prominence as the primary action
+  - Disabled button state communicates unavailability clearly with muted appearance
+  - Tooltip on disabled play button appears with smooth fade-in
+- Loading and polling states:
+  - Initial loading shows skeleton shapes matching the real panel layout
+  - During polling (running state), live duration counter updates without layout shift
+  - Smooth transitions when spec statuses update from polling data
+- Edit mode:
+  - Smooth transition from read-only to edit mode (fields animate into editable state)
+  - Drag handles have hover feedback indicating draggability
+  - Remove buttons have hover feedback with subtle color shift

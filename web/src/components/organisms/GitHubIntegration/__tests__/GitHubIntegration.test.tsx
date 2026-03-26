@@ -66,6 +66,7 @@ const setupNotConnected = () => {
   vi.mocked(useConnectGitHub).mockReturnValue({ connect: mockConnect });
   vi.mocked(useDisconnectGitHub).mockReturnValue({
     mutate: mockDisconnect,
+    isPending: false,
   } as unknown as ReturnType<typeof useDisconnectGitHub>);
   vi.mocked(useSelectRepository).mockReturnValue({
     mutate: mockSelectRepo,
@@ -87,6 +88,7 @@ const setupConnected = (username = 'octocat', repos: string[] = []) => {
   vi.mocked(useConnectGitHub).mockReturnValue({ connect: mockConnect });
   vi.mocked(useDisconnectGitHub).mockReturnValue({
     mutate: mockDisconnect,
+    isPending: false,
   } as unknown as ReturnType<typeof useDisconnectGitHub>);
   vi.mocked(useSelectRepository).mockReturnValue({
     mutate: mockSelectRepo,
@@ -117,13 +119,7 @@ describe('GitHubIntegration', () => {
     ).toBeInTheDocument();
   });
 
-  it('uses Dropdown molecule not native select', () => {
-    setupConnected('octocat');
-    render(<GitHubIntegration />);
-    expect(screen.getByTestId('dropdown-select')).toBeInTheDocument();
-  });
-
-  it('clicking Connect calls connect', async () => {
+  it('clicking Connect calls connectGitHub', () => {
     setupNotConnected();
     render(<GitHubIntegration />);
     fireEvent.click(screen.getByRole('button', { name: /connect/i }));
@@ -185,6 +181,12 @@ describe('GitHubIntegration', () => {
     expect(screen.getByTestId('github-integration')).toBeInTheDocument();
   });
 
+  it('uses Dropdown molecule not native select', () => {
+    setupConnected('octocat');
+    render(<GitHubIntegration />);
+    expect(screen.getByTestId('dropdown-select')).toBeInTheDocument();
+  });
+
   it('does not crash when connection data is null', () => {
     vi.mocked(useGitHubConnection).mockReturnValue({
       data: null,
@@ -196,6 +198,7 @@ describe('GitHubIntegration', () => {
     vi.mocked(useConnectGitHub).mockReturnValue({ connect: mockConnect });
     vi.mocked(useDisconnectGitHub).mockReturnValue({
       mutate: mockDisconnect,
+      isPending: false,
     } as unknown as ReturnType<typeof useDisconnectGitHub>);
     vi.mocked(useSelectRepository).mockReturnValue({
       mutate: mockSelectRepo,
@@ -232,5 +235,25 @@ describe('GitHubIntegration', () => {
       name: /disconnect/i,
     });
     expect(disconnectBtn).toBeDisabled();
+  });
+
+  it('connection card layout has balanced alignment', () => {
+    setupNotConnected();
+    render(<GitHubIntegration />);
+    // Card contains icon text and button in a flex row
+    const card = screen
+      .getByText('Connect to GitHub')
+      .closest('[class*="flex"]');
+    expect(card).toBeInTheDocument();
+    expect(card).toHaveClass('items-center');
+  });
+
+  it('connected state shows status indicator next to username', () => {
+    setupConnected('octocat');
+    render(<GitHubIntegration />);
+    expect(
+      screen.getByTestId('github-connected-indicator')
+    ).toBeInTheDocument();
+    expect(screen.getByText('Connected as octocat')).toBeInTheDocument();
   });
 });

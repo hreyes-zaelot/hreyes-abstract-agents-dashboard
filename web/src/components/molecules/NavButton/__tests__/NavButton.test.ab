@@ -3,7 +3,7 @@
 # Dependencies: [web/src/components/molecules/NavButton/NavButton.ab]
 
 ## Overview
-Unit tests for the NavButton navigation button molecule.
+Unit tests for the NavButton navigation button molecule, including hover and active state transition refinements.
 
 ## Test Cases
 - Test: Renders the label text
@@ -35,6 +35,16 @@ Unit tests for the NavButton navigation button molecule.
   - Given: NavButton is rendered with label "Specs"
   - When: The DOM is inspected
   - Then: An element with data-testid="nav-button-specs" is present
+
+- Test: Has background-color transition for smooth hover feedback
+  - Given: NavButton is rendered with isActive={false}
+  - When: The container styles are inspected
+  - Then: A background-color transition is applied with fast duration
+
+- Test: Active state indicator is visually clear
+  - Given: NavButton is rendered with isActive={true}
+  - When: The left accent bar is inspected
+  - Then: The accent bar uses primary accent color and has visible dimensions
 
 ## Test Framework
 Vitest + React Testing Library

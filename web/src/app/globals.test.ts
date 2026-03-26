@@ -59,4 +59,31 @@ describe('globals.css', () => {
   it('does not contain a separate :root block', () => {
     expect(cssContent).not.toContain(':root');
   });
+
+  it('contains transition duration tokens in @theme', () => {
+    expect(cssContent).toContain('--duration-fast');
+    expect(cssContent).toContain('--duration-normal');
+    expect(cssContent).toContain('--duration-slow');
+  });
+
+  it('contains easing token in @theme', () => {
+    expect(cssContent).toContain('--ease-out-quart');
+  });
+
+  it('contains @utility declarations for duration and easing', () => {
+    expect(cssContent).toContain('@utility duration-fast');
+    expect(cssContent).toContain('@utility duration-normal');
+    expect(cssContent).toContain('@utility duration-slow');
+    expect(cssContent).toContain('@utility ease-out-quart');
+  });
+
+  it('contains line-height tokens in @theme', () => {
+    expect(cssContent).toContain('--line-height-display');
+    expect(cssContent).toContain('--line-height-heading');
+    expect(cssContent).toContain('--line-height-body');
+  });
+
+  it('contains neutral-900 color token', () => {
+    expect(cssContent).toContain('--color-neutral-900');
+  });
 });

@@ -1,5 +1,7 @@
 'use client';
 
+import { Label } from '@/components/atoms/Typography';
+
 export interface SegmentedControlProps {
   options: Array<{ value: string; label: string }>;
   value: string;
@@ -27,7 +29,7 @@ export const SegmentedControl = ({
               onChange(option.value);
             }
           }}
-          className="rounded-md px-4 py-2 transition-colors duration-150 text-sm"
+          className="rounded-md px-4 py-2 transition-colors duration-fast ease-out-quart focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950"
           style={{
             backgroundColor: isSelected ? '#ffffff' : 'transparent',
             color: isSelected
@@ -40,7 +42,9 @@ export const SegmentedControl = ({
             outline: 'none',
           }}
         >
-          {option.label}
+          <Label as="span" weight={isSelected ? 'medium' : 'regular'}>
+            {option.label}
+          </Label>
         </button>
       );
     })}

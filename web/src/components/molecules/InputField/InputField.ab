@@ -44,7 +44,7 @@ props:
     description: Optional link rendered inline with label on the right side (e.g. "Forgot password?").
 
 layout:
-  container: vertical stack, gap 4px
+  container: vertical stack, comfortable gap between label and input
   header_row:
     direction: horizontal, justify space-between, align baseline
     left: label text
@@ -55,45 +55,51 @@ layout:
 styles:
   label:
     component: Label atom with weight="medium"
-    color: --color-neutral-500
+    color: secondary text color
 
   label_link:
     component: Label atom with weight="medium"
-    color: --color-neutral-400
+    color: muted text color
     hover: underline
 
   input:
-    width: 100%
-    height: 44px
+    width: full
+    height: comfortable touch target
     background: white
-    border: 1.5px solid --color-neutral-200
-    border_radius: rounded-md (6px)
-    font_size: 14px (text-sm)
-    color: --color-neutral-950
-    placeholder_color: --color-neutral-400
-    padding_horizontal: 12px (--spacing-3)
-    padding_vertical: 10px (--spacing-2.5)
-    transition: border-color 150ms ease
+    border: subtle neutral border
+    border_radius: standard input rounding
+    font_size: body text size
+    color: primary text color
+    placeholder_color: muted text color
+    padding: comfortable horizontal and vertical padding
+    transition: smooth border-color transition with fast duration for instant feedback
     focus:
-      border_color: --color-primary-400
-      outline: none
+      border_color: primary accent color
+      ring: visible focus ring, offset from border, high contrast, consistent with design system
+      outline: replaced by focus ring
+    hover:
+      border_color: slightly emphasized neutral border
     disabled:
-      opacity: 0.5
+      reduced opacity
       cursor: not-allowed
     error_state:
-      border_color: red-500
+      border_color: error color
+      ring: error-colored focus ring when focused in error state
 
   right_element:
-    position: absolute, right 12px, vertically centered
+    position: absolute, trailing side, vertically centered
     cursor: pointer
 
   error_text:
     component: Label atom with weight="regular"
-    color: red-500
-    margin_top: 4px
+    color: error color
+    margin_top: small gap below input
 
 behavior:
   - When type is "password" and rightElement is provided, rightElement toggles input type between "password" and "text".
   - Error message renders below input only when error prop is non-null.
   - Disabled state grays out input and prevents interaction.
   - data-testid attribute set to "input-field-{name}" on the outer container.
+  - Border-color transition provides smooth visual feedback on focus and hover state changes.
+  - Focus ring is consistent across all interactive form elements in the design system.
+  - Error state styling is visually distinct and accessible — uses error color for both border and any focus ring, clearly differentiating from default and focused states.

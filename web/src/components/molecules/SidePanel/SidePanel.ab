@@ -34,34 +34,37 @@ Client component.
 - Fixed position overlay on the right side of the screen, full height
 - Default variant: comfortable width (approximately 480px / `--spacing` equivalent or max-w)
 - Half variant: approximately 50% screen width
-- Panel slides in from the right with a CSS transition (transform translateX)
+- Panel slides in from the right with a smooth transform translateX animation
+- Slide-in uses exponential deceleration easing for a natural, refined motion feel
+- Animation duration: normal (~250ms) — long enough to feel intentional but not sluggish
 - When isOpen is false, panel is translated off-screen to the right (not rendered in DOM or translated away)
 
 ### Header
 - Horizontal flex container with items centered vertically, justify between
-- Left side: title text rendered via H2 typography atom (if title prop provided). Do NOT pass `style` prop to H2 (H2Props does not accept it). Apply `--color-neutral-700` to the header container div instead so it is inherited.
+- Left side: title text rendered via H2 typography atom (if title prop provided). Do NOT pass `style` prop to H2 (H2Props does not accept it). Apply color to the header container div instead so it is inherited.
 - Right side: close button (X) using Button atom with variant="icon"
-- Close button has `aria-label="Close panel"`
-- Padding: `--spacing-6` (24px) horizontal, `--spacing-4` (16px) vertical
-- Border-bottom: 1px solid `--color-neutral-200` (subtle separator)
+- Close button has `aria-label="Close panel"`, with comfortable padding for easy touch targeting
+- Padding: generous horizontal and vertical padding
+- Border-bottom: subtle separator between header and body
 
 ### Body
 - Below the header, fills remaining height
 - Vertically scrollable if content exceeds available height (overflow-y auto)
-- Padding: `--spacing-6` (24px) horizontal, `--spacing-4` (16px) vertical
+- Padding: generous horizontal and vertical padding
 - Content never touches the panel edges
 
 ### Backdrop
 - Semi-transparent overlay behind the panel, covers the rest of the screen
+- Smooth opacity transition — fades in when panel opens, fades out when closing, with normal duration
 - Clicking the backdrop calls onClose
-- Background: black with low opacity (~20%)
+- Background: dark overlay with low opacity
 
 ### Styling
-- Panel surface: white background (light theme)
-- Shadow: `--shadow-panel` on the left edge for depth
-- Z-index: high enough to overlay page content (use Tailwind's z-50)
+- Panel surface: white background (light theme) — ensures strong contrast against the main content area
+- Shadow: elevated panel shadow on the left edge for depth separation
+- Z-index: high enough to overlay page content
 - Border: none (shadow provides visual separation)
-- All text defaults to dark (`--color-neutral-700`) for proper contrast
+- All text defaults to dark content color for proper contrast against white panel surface
 
 ### Hooks ordering
 - All hooks must be called before any conditional return

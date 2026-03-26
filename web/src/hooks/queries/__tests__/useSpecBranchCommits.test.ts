@@ -89,6 +89,7 @@ describe('useSpecBranchCommits', () => {
   it('fetches commits when specId is provided', async () => {
     mockGetSpecBranchCommits.mockResolvedValue({
       ok: true,
+      status: 200,
       data: mockCommitsResponse,
       error: null,
       details: null,
@@ -133,6 +134,7 @@ describe('useSpecBranchCommits', () => {
   it('returns error state on failure', async () => {
     mockGetSpecBranchCommits.mockResolvedValue({
       ok: false,
+      status: 500,
       data: null,
       error: 'Network error',
       details: null,
@@ -152,6 +154,7 @@ describe('useSpecBranchCommits', () => {
   it('returns commits with file_metrics and summary with tokens_by_skill', async () => {
     mockGetSpecBranchCommits.mockResolvedValue({
       ok: true,
+      status: 200,
       data: mockCommitsResponse,
       error: null,
       details: null,
@@ -176,6 +179,7 @@ describe('useSpecBranchCommits', () => {
   it('passes parent_branch param when parentBranch is provided', async () => {
     mockGetSpecBranchCommits.mockResolvedValue({
       ok: true,
+      status: 200,
       data: mockCommitsResponse,
       error: null,
       details: null,
@@ -196,6 +200,7 @@ describe('useSpecBranchCommits', () => {
   it('does not pass parent_branch when parentBranch is undefined', async () => {
     mockGetSpecBranchCommits.mockResolvedValue({
       ok: true,
+      status: 200,
       data: mockCommitsResponse,
       error: null,
       details: null,
@@ -227,6 +232,7 @@ describe('useSpecBranchCommits', () => {
 
     mockGetSpecBranchCommits.mockResolvedValue({
       ok: true,
+      status: 200,
       data: incompleteResponse,
       error: null,
       details: null,

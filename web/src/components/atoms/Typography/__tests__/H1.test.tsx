@@ -17,11 +17,17 @@ describe('H1', () => {
     expect(heading).toHaveClass('font-bold');
   });
 
-  it('applies leading-tight line-height class', () => {
+  it('applies intentional line-height class for page-title size', () => {
     render(<H1>Page Title</H1>);
     expect(screen.getByRole('heading', { level: 1 })).toHaveClass(
       'leading-tight'
     );
+  });
+
+  it('applies tightened letter-spacing for heading size', () => {
+    render(<H1>Page Title</H1>);
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading).toHaveClass('tracking-tight');
   });
 
   it('weight prop overrides default bold weight', () => {

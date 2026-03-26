@@ -6,7 +6,6 @@ export interface DisplayProps {
   children: ReactNode;
   weight?: 'regular' | 'medium' | 'semibold' | 'bold';
   as?: ElementType;
-  className?: string;
 }
 
 const weightClasses = {
@@ -20,10 +19,9 @@ export const Display = ({
   children,
   weight = 'bold',
   as: Tag = 'h1',
-  className,
 }: DisplayProps) => (
   <Tag
-    className={`text-display leading-tight ${weightClasses[weight]}${className ? ` ${className}` : ''}`}
+    className={`text-display leading-tight tracking-tight ${weightClasses[weight]}`}
   >
     {children}
   </Tag>

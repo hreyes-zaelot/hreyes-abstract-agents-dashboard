@@ -49,23 +49,26 @@ export const ConfirmDialog = ({
   return (
     <div
       data-testid="confirm-dialog"
-      className="fixed inset-0 z-50 flex items-center justify-center"
+      className="fixed inset-0 z-50 flex items-center justify-center transition-opacity duration-normal ease-out-quart"
     >
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
+      <div
+        className="absolute inset-0 bg-black/60 transition-opacity duration-normal ease-out-quart"
+        aria-hidden="true"
+      />
 
       {/* Dialog box */}
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative z-10 w-full max-w-md rounded-lg border border-neutral-700 bg-neutral-800 p-5"
+        className="relative z-10 w-full max-w-md rounded-lg border border-neutral-700 bg-neutral-800 p-6 transition-all duration-normal ease-out-quart scale-100 opacity-100"
       >
         <h2 id={titleId} className="text-white font-semibold text-base">
           {title}
         </h2>
         <p className="mt-2 text-neutral-400 text-sm">{message}</p>
-        <div className="mt-5 flex justify-end gap-3">
+        <div className="mt-6 flex justify-end gap-3">
           <Button variant="secondary" onClick={onCancel}>
             {cancelLabel}
           </Button>

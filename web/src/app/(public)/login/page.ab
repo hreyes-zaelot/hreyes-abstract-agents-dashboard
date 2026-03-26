@@ -2,7 +2,7 @@ meta:
   type: page
   name: Login page
   route: /login
-  description: Login page that renders the LoginForm organism. Must be a server component (no 'use client') to allow metadata export.
+  description: Login page that renders the LoginForm organism. Must be a server component (no 'use client') to allow metadata export. The page itself is minimal — centering is handled by the auth layout — but the rendering should feel polished with proper spacing between any page-level elements and the form.
   dependencies:
     - web/src/components/organisms/LoginForm/LoginForm.ab
 
@@ -10,4 +10,15 @@ metadata:
   title: "Sign In | SpecRun"
 
 layout:
-  renders: LoginForm organism, no additional wrapper needed (centering handled by auth layout)
+  renders: LoginForm organism
+  visual-intent:
+    - no additional structural wrapper needed (centering handled by auth layout)
+    - if any page-level spacing or wrapper exists, ensure it uses design token values
+    - the LoginForm organism handles its own internal polish (field spacing, hover/focus transitions, button prominence)
+    - page should contribute no visual noise — clean pass-through to the form organism
+
+implementation-notes:
+  - Server component — no 'use client' directive
+  - The auth layout provides the split-panel structure (BrandPanel + form area)
+  - All interactive element polish (hover, focus, active states, transitions) lives in the LoginForm organism, not in this page file
+  - Ensure no extra margins or padding are introduced at the page level that would conflict with the auth layout's centering

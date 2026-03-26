@@ -3,7 +3,7 @@
 # Dependencies: [web/src/app/design-system/page.ab]
 
 ## Overview
-Unit tests for the Design System showcase page, verifying all sections render correctly with proper headings, labels, and component instances. Tests account for Typography components being used in the Typography section.
+Unit tests for the Design System showcase page, verifying all sections render correctly with proper headings, labels, and component instances. Tests account for Typography components being used in the Typography section. Verifies polished layout with varied section spacing and consistent alignment.
 
 ## Test Cases
 - Test: Renders a heading with text "Design System"
@@ -46,6 +46,11 @@ Unit tests for the Design System showcase page, verifying all sections render co
   - When: The colors-section is queried for text content
   - Then: At least "primary-400" and "neutral-950" labels are present
 
+- Test: Color swatches are laid out in a responsive grid
+  - Given: The Design System page component is rendered
+  - When: The colors-section layout is inspected
+  - Then: Swatch cards are arranged in a grid that wraps naturally
+
 - Test: Renders typography samples using Typography components
   - Given: The Design System page component is rendered
   - When: The typography-section is queried for text content
@@ -75,6 +80,16 @@ Unit tests for the Design System showcase page, verifying all sections render co
   - Given: The Design System page component is rendered
   - When: The chips-section is queried for text content
   - Then: Chips with text "Backlog", "In Progress", "Ready for Review", "Need Attention", and "Done" are present
+
+- Test: Sections have consistent vertical spacing between them
+  - Given: The Design System page component is rendered
+  - When: The page layout structure is inspected
+  - Then: All five showcase sections are separated by consistent generous gaps
+
+- Test: Page heading has larger spacing from first section than inter-section spacing
+  - Given: The Design System page component is rendered
+  - When: The vertical rhythm is inspected
+  - Then: The gap between the H1 heading and the Colors section is larger than the gap between subsequent sections
 
 ## Test Framework
 Vitest + React Testing Library

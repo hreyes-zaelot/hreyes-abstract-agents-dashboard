@@ -1,5 +1,5 @@
 {
-  "total_files": 326,
+  "total_files": 327,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -873,7 +873,7 @@
         "web/src/app/(app)/summary/page.ab"
       ],
       "action": "update",
-      "purpose": "Unit tests for the Summary page",
+      "purpose": "Unit tests for the polished Summary page",
       "implementation_file": "web/src/app/(app)/summary/page.test.tsx"
     },
     {
@@ -993,7 +993,6 @@
         "web/src/components/atoms/Typography/Label.ab",
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/api/specs/types.ab",
-        "web/src/api/github/types.ab",
         "web/src/app/globals.css.ab"
       ],
       "action": "update",
@@ -1548,11 +1547,12 @@
       "file_path": "web/src/components/molecules/PipelineSummaryRow/PipelineSummaryRow.ab",
       "dependencies": [
         "web/src/components/atoms/Chip/Chip.ab",
+        "web/src/components/atoms/Typography/Body.ab",
         "web/src/components/atoms/Typography/Label.ab",
-        "web/src/components/atoms/Typography/Body.ab"
+        "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Pipeline summary row molecule displaying current step, status, iteration, and branch",
+      "purpose": "Summary row molecule displaying pipeline overview info with chip and metadata",
       "implementation_file": "web/src/components/molecules/PipelineSummaryRow/PipelineSummaryRow.tsx"
     },
     {
@@ -1580,13 +1580,12 @@
     {
       "file_path": "web/src/components/molecules/ExecutionReport/ExecutionReport.ab",
       "dependencies": [
-        "web/src/components/atoms/Chip/Chip.ab",
-        "web/src/components/atoms/Typography/Label.ab",
         "web/src/components/atoms/Typography/Body.ab",
-        "web/src/components/atoms/Typography/H2.ab"
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Execution report molecule displaying pipeline run summary and token usage by skill",
+      "purpose": "Execution report molecule displaying pipeline execution summary with token breakdown",
       "implementation_file": "web/src/components/molecules/ExecutionReport/ExecutionReport.tsx"
     },
     {
@@ -1612,8 +1611,11 @@
     },
     {
       "file_path": "web/src/components/molecules/PipelineStepsTable/__tests__/PipelineStepsTable.test.ab",
-      "dependencies": [],
+      "dependencies": [
+        "web/src/components/molecules/PipelineStepsTable/PipelineStepsTable.ab"
+      ],
       "action": "update",
+      "purpose": "Unit tests for PipelineStepsTable molecule",
       "implementation_file": "web/src/components/molecules/PipelineStepsTable/__tests__/PipelineStepsTable.test.tsx"
     },
     {
@@ -1689,24 +1691,32 @@
     },
     {
       "file_path": "web/src/components/molecules/PipelineSummaryRow/__tests__/PipelineSummaryRow.test.ab",
-      "dependencies": [],
+      "dependencies": [
+        "web/src/components/molecules/PipelineSummaryRow/PipelineSummaryRow.ab"
+      ],
       "action": "update",
+      "purpose": "Unit tests for PipelineSummaryRow molecule",
       "implementation_file": "web/src/components/molecules/PipelineSummaryRow/__tests__/PipelineSummaryRow.test.tsx"
     },
     {
       "file_path": "web/src/components/molecules/ExecutionReport/__tests__/ExecutionReport.test.ab",
-      "dependencies": [],
+      "dependencies": [
+        "web/src/components/molecules/ExecutionReport/ExecutionReport.ab"
+      ],
       "action": "update",
+      "purpose": "Unit tests for ExecutionReport molecule",
       "implementation_file": "web/src/components/molecules/ExecutionReport/__tests__/ExecutionReport.test.tsx"
     },
     {
       "file_path": "web/src/components/molecules/PipelineStepsTable/PipelineStepsTable.ab",
       "dependencies": [
         "web/src/components/atoms/Chip/Chip.ab",
-        "web/src/components/atoms/Typography/Label.ab"
+        "web/src/components/atoms/Typography/Body.ab",
+        "web/src/components/atoms/Typography/Label.ab",
+        "web/src/app/globals.css.ab"
       ],
       "action": "update",
-      "purpose": "Pipeline steps table molecule displaying 14 step rows with status, tokens, cost, and error details",
+      "purpose": "Table molecule displaying pipeline steps with status, timing, and expandable error details",
       "implementation_file": "web/src/components/molecules/PipelineStepsTable/PipelineStepsTable.tsx"
     },
     {
@@ -2148,7 +2158,8 @@
         "web/src/hooks/queries/useSpaces.ab",
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/components/atoms/Typography/Label.ab",
-        "web/src/app/globals.css.ab"
+        "web/src/app/globals.css.ab",
+        "next/navigation"
       ],
       "action": "update",
       "purpose": "Space selector dropdown for switching between spaces",
@@ -2377,7 +2388,7 @@
         "web/src/app/(app)/create-space/page.ab"
       ],
       "action": "update",
-      "purpose": "Unit tests for Create Space page",
+      "purpose": "Unit tests for polished Create Space page",
       "implementation_file": "web/src/app/(app)/create-space/page.test.tsx"
     },
     {
@@ -2387,7 +2398,7 @@
         "web/src/store/space.ab"
       ],
       "action": "update",
-      "purpose": "Client-side guard that enforces space selection before rendering protected app routes",
+      "purpose": "Client-side guard that enforces space selection before rendering protected app routes, with URL-based space resolution",
       "implementation_file": "web/src/app/(app)/space-guard"
     },
     {
@@ -2880,20 +2891,29 @@
     {
       "file_path": "terraform/modules/vpc/main.tf.ab",
       "dependencies": [],
-      "action": "unchanged"
+      "action": "update",
+      "implementation_file": "terraform/modules/vpc/main.tf"
     },
     {
       "file_path": "terraform/modules/secrets-manager/main.tf.ab",
       "dependencies": [],
-      "action": "unchanged"
+      "action": "update",
+      "implementation_file": "terraform/modules/secrets-manager/main.tf"
     },
     {
       "file_path": "terraform/modules/rds-aurora/main.tf.ab",
       "dependencies": [],
-      "action": "unchanged"
+      "action": "update",
+      "implementation_file": "terraform/modules/rds-aurora/main.tf"
     },
     {
       "file_path": "terraform/modules/apprunner/main.tf.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "terraform/modules/apprunner/main.tf"
+    },
+    {
+      "file_path": "next/navigation",
       "dependencies": [],
       "action": "unchanged"
     }

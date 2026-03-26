@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { type ReactNode, useEffect } from 'react';
 import { useSpaces } from '@/hooks/queries/useSpaces';
 import { useSpaceStore } from '@/store/space';
@@ -12,6 +12,7 @@ interface SpaceGuardProps {
 export const SpaceGuard = ({ children }: SpaceGuardProps) => {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { activeSpace, setActiveSpace, _hydrated } = useSpaceStore();
   const { data: spaces, isPending } = useSpaces();
 
@@ -27,6 +28,19 @@ export const SpaceGuard = ({ children }: SpaceGuardProps) => {
       return;
     }
 
+    // URL space resolution — ?space=<id> takes precedence over cookie value
+    const spaceParam = searchParams.get('space');
+    if (spaceParam) {
+      const matched = spaces.find(s => s.id === spaceParam);
+      if (matched) {
+        if (!activeSpace || activeSpace.id !== matched.id) {
+          setActiveSpace(matched);
+        }
+        return;
+      }
+      // spaceParam not found — fall through to default behavior
+    }
+
     if (!activeSpace) {
       setActiveSpace(spaces[0]);
     }
@@ -38,6 +52,7 @@ export const SpaceGuard = ({ children }: SpaceGuardProps) => {
     router,
     setActiveSpace,
     _hydrated,
+    searchParams,
   ]);
 
   if (!_hydrated) return null;

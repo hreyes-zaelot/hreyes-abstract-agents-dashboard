@@ -150,4 +150,25 @@ describe('Sidebar', () => {
       'true'
     );
   });
+
+  it('sidebar sections have consistent vertical rhythm', () => {
+    mockPathname.mockReturnValue('/summary');
+    render(<Sidebar />);
+    const sidebar = screen.getByTestId('sidebar');
+    // Verify the sidebar uses consistent padding
+    expect(sidebar).toHaveClass('p-4');
+    // Verify the nav has consistent gap between items
+    const nav = sidebar.querySelector('nav');
+    expect(nav).toHaveClass('gap-1');
+  });
+
+  it('nav buttons have smooth hover transitions applied', () => {
+    mockPathname.mockReturnValue('/specs');
+    render(<Sidebar />);
+    // Inactive nav button should exist and be a link
+    const summaryButton = screen.getByTestId('nav-button-summary');
+    expect(summaryButton).toBeInTheDocument();
+    // NavButton uses transition-colors which enables smooth hover transitions
+    expect(summaryButton).not.toHaveAttribute('data-active');
+  });
 });

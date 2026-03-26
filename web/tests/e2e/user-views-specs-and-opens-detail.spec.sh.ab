@@ -27,7 +27,7 @@ Review existing specs and inspect the details of a specific spec
 - User with no specs: sees empty state, no cards to click
 
 ## Outcome Branches
-- Branch A -> Specs listed: user sees cards with ID, status (always 'Backlog' in test env), iterations, steps, cost, date
+- Branch A -> Specs listed: user sees cards with ID, status (always 'Backlog' in test env), iterations, steps
 - Branch B -> Detail panel opened: user sees full spec content, pipeline summary, inner steps
 - Branch C -> Empty state: user sees "no specs" message
 
@@ -38,7 +38,8 @@ Review existing specs and inspect the details of a specific spec
 
 ## Acceptance Criteria
 - AC1: Specs list page loads at /specs with page title visible
-- AC2: Each spec card shows six columns: ID, pipeline status (chip showing 'Backlog'), iterations, inner steps, cost, date
+- AC2: Each spec card shows four columns: ID, pipeline status (chip showing 'Backlog'), iterations, inner steps
+- AC2b: Spec card does NOT display a Tokens column or a Cost column
 - AC3: Clicking a Spec ID opens the detail panel with spec header info
 - AC4: Detail panel shows spec content text
 - AC5: ~~Detail panel shows pipeline execution summary~~ — removed: SpecDetailPanel has no spec-detail-pipeline section; pipeline status is shown via Chip in spec-detail-header
@@ -93,11 +94,12 @@ The following overlay and transient elements must NOT be visible at the specifie
 7. Assert: no stale toast notifications visible
 8. Assert: no loading spinners or error banners are visible
 
-### Scenario A: Specs list displays correctly (refs: AC1, AC2)
+### Scenario A: Specs list displays correctly (refs: AC1, AC2, AC2b)
 7. Take initial snapshot -> $E2E_ARTIFACTS_DIR/user-views-specs/specs-list.yaml
 8. Assert AC1: page title visible on /specs
-9. Assert AC2: spec card visible with expected columns
+9. Assert AC2: spec card visible with four columns (ID, status, iterations, steps)
 10. Assert AC2: card shows chip with 'Backlog' text
+11. Assert AC2b: no "Tokens" or "Cost" column header or value is visible on the page
 
 ### Scenario B: Open detail panel (refs: AC3, AC4, Absent Elements)
 11. Click the spec card ID link and wait for the detail panel to appear (pwcli_wait_for panel data loading)

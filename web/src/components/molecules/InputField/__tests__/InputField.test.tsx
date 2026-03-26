@@ -52,7 +52,7 @@ describe('InputField', () => {
         error={null}
       />
     );
-    expect(screen.queryByRole('paragraph')).not.toBeInTheDocument();
+    expect(screen.queryByText('Invalid email')).not.toBeInTheDocument();
   });
 
   it('calls onChange when user types', async () => {
@@ -64,13 +64,48 @@ describe('InputField', () => {
     expect(handleChange).toHaveBeenCalled();
   });
 
-  it('applies focus border style', async () => {
+  it('applies focus ring and border style on focus', async () => {
     render(
       <InputField label="Email" name="email" value="" onChange={vi.fn()} />
     );
     const input = screen.getByRole('textbox');
     await userEvent.click(input);
     expect(input).toHaveFocus();
+    // focus classes include focus:border-primary-400 and focus-visible:ring-primary-400
+    expect(input.className).toContain('focus:border-primary-400');
+    expect(input.className).toContain('focus-visible:ring-primary-400');
+  });
+
+  it('applies hover border style', () => {
+    render(
+      <InputField label="Email" name="email" value="" onChange={vi.fn()} />
+    );
+    const input = screen.getByRole('textbox');
+    expect(input.className).toContain('hover:border-neutral-400');
+  });
+
+  it('error state has distinct border and focus ring', () => {
+    render(
+      <InputField
+        label="Email"
+        name="email"
+        value=""
+        onChange={vi.fn()}
+        error="Required"
+      />
+    );
+    const input = screen.getByRole('textbox');
+    expect(input.className).toContain('border-danger-600');
+    expect(input.className).toContain('focus-visible:ring-danger-600');
+  });
+
+  it('border-color transitions smoothly on focus and blur', () => {
+    render(
+      <InputField label="Email" name="email" value="" onChange={vi.fn()} />
+    );
+    const input = screen.getByRole('textbox');
+    expect(input.className).toContain('transition-colors');
+    expect(input.className).toContain('duration-fast');
   });
 
   it('toggles password visibility when rightElement is clicked', async () => {

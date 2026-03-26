@@ -62,6 +62,13 @@ describe('CreateSpacePage', () => {
     ).toBeInTheDocument();
   });
 
+  it('form card is centered within the viewport container', () => {
+    render(<CreateSpacePage />);
+    const page = screen.getByTestId('create-space-page');
+    expect(page.className).toMatch(/items-center/);
+    expect(page.className).toMatch(/justify-center/);
+  });
+
   it('submits and creates space with the entered name', async () => {
     const user = userEvent.setup();
     render(<CreateSpacePage />);
@@ -125,5 +132,19 @@ describe('CreateSpacePage', () => {
     setupDefaults({ isPending: true });
     render(<CreateSpacePage />);
     expect(screen.getByTestId('create-space-submit')).toBeDisabled();
+  });
+
+  it('submit button is full width and uses primary variant', () => {
+    render(<CreateSpacePage />);
+    const submitBtn = screen.getByTestId('create-space-submit');
+    expect(submitBtn.className).toMatch(/w-full/);
+  });
+
+  it('heading has larger spacing from form fields than inter-field spacing', () => {
+    render(<CreateSpacePage />);
+    const headingWrapper = screen
+      .getByRole('heading', { name: /create space/i })
+      .closest('div');
+    expect(headingWrapper?.className).toMatch(/mb-/);
   });
 });

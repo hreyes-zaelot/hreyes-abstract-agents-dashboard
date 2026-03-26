@@ -6,7 +6,6 @@ export interface H2Props {
   children: ReactNode;
   weight?: 'regular' | 'medium' | 'semibold' | 'bold';
   as?: ElementType;
-  className?: string;
 }
 
 const weightClasses = {
@@ -20,10 +19,9 @@ export const H2 = ({
   children,
   weight = 'semibold',
   as: Tag = 'h2',
-  className,
 }: H2Props) => (
   <Tag
-    className={`text-h2 leading-tight ${weightClasses[weight]}${className ? ` ${className}` : ''}`}
+    className={`text-h2 leading-snug tracking-tight ${weightClasses[weight]}`}
   >
     {children}
   </Tag>

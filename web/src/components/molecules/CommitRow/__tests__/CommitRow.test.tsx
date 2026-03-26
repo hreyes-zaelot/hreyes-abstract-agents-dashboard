@@ -41,24 +41,27 @@ describe('CommitRow', () => {
   it('pipeline commit renders correct dot color for SUCCESS status', () => {
     const commit = makePipelineCommit({ parsed_status: 'SUCCESS' });
     render(<CommitRow commit={commit} />);
-    const dot = document.querySelector('[style*="border-radius: 50%"]');
+    const dot = document.querySelector('.bg-green-500');
     expect(dot).toBeInTheDocument();
   });
 
   it('pipeline commit renders step_name in semibold dark text', () => {
     const commit = makePipelineCommit({ parsed_step_name: 'plan' });
     render(<CommitRow commit={commit} />);
-    expect(screen.getByText('plan')).toBeInTheDocument();
+    const stepName = screen.getByText('plan');
+    expect(stepName).toBeInTheDocument();
+    expect(stepName.className).toContain('font-semibold');
   });
 
   it('pipeline commit expands and collapses on click', () => {
     const commit = makePipelineCommit();
     render(<CommitRow commit={commit} />);
 
-    const row = screen.getByTestId('commit-row');
     expect(screen.queryByTestId('commit-row-detail')).not.toBeInTheDocument();
 
-    const clickTarget = row.firstElementChild as HTMLElement;
+    const clickTarget = screen
+      .getByTestId('commit-row')
+      .querySelector('button') as HTMLElement;
     // Click to expand
     fireEvent.click(clickTarget);
     expect(screen.getByTestId('commit-row-detail')).toBeInTheDocument();
@@ -72,6 +75,9 @@ describe('CommitRow', () => {
     const commit = makeRegularCommit();
     render(<CommitRow commit={commit} />);
     expect(screen.getByText('Initial commit')).toBeInTheDocument();
+    // Should render a div, not a button
+    const row = screen.getByTestId('commit-row');
+    expect(row.querySelector('button')).not.toBeInTheDocument();
   });
 
   it('non-pipeline commit does not expand on click', () => {
@@ -93,9 +99,10 @@ describe('CommitRow', () => {
     });
     render(<CommitRow commit={commit} />);
 
-    fireEvent.click(
-      screen.getByTestId('commit-row').firstElementChild as HTMLElement
-    );
+    const clickTarget = screen
+      .getByTestId('commit-row')
+      .querySelector('button') as HTMLElement;
+    fireEvent.click(clickTarget);
 
     expect(screen.getByText(/\+3/)).toBeInTheDocument();
     expect(screen.getByText(/~2/)).toBeInTheDocument();
@@ -108,9 +115,10 @@ describe('CommitRow', () => {
       <CommitRow commit={commit} stepTokens={494199} pipelineComplete={true} />
     );
 
-    fireEvent.click(
-      screen.getByTestId('commit-row').firstElementChild as HTMLElement
-    );
+    const clickTarget = screen
+      .getByTestId('commit-row')
+      .querySelector('button') as HTMLElement;
+    fireEvent.click(clickTarget);
 
     expect(screen.getByText('494,199')).toBeInTheDocument();
   });
@@ -121,9 +129,10 @@ describe('CommitRow', () => {
       <CommitRow commit={commit} stepTokens={null} pipelineComplete={false} />
     );
 
-    fireEvent.click(
-      screen.getByTestId('commit-row').firstElementChild as HTMLElement
-    );
+    const clickTarget = screen
+      .getByTestId('commit-row')
+      .querySelector('button') as HTMLElement;
+    fireEvent.click(clickTarget);
 
     expect(screen.getByText('Pending')).toBeInTheDocument();
   });
@@ -131,7 +140,30 @@ describe('CommitRow', () => {
   it('light theme — white background, dark text', () => {
     const commit = makePipelineCommit();
     render(<CommitRow commit={commit} />);
+    const clickTarget = screen
+      .getByTestId('commit-row')
+      .querySelector('button') as HTMLElement;
+    expect(clickTarget.className).toContain('bg-white');
+    expect(clickTarget.className).toContain('text-left');
+  });
+
+  it('expand/collapse uses grid-template-rows transition', () => {
+    const commit = makePipelineCommit();
+    render(<CommitRow commit={commit} />);
     const row = screen.getByTestId('commit-row');
-    expect(row).toBeInTheDocument();
+    // The grid container for animation should be present
+    const gridContainer = row.querySelector('.grid');
+    expect(gridContainer).toBeInTheDocument();
+    expect(gridContainer?.className).toContain('transition-all');
+  });
+
+  it('pipeline commit has smooth hover transition', () => {
+    const commit = makePipelineCommit();
+    render(<CommitRow commit={commit} />);
+    const clickTarget = screen
+      .getByTestId('commit-row')
+      .querySelector('button') as HTMLElement;
+    expect(clickTarget.className).toContain('transition-colors');
+    expect(clickTarget.className).toContain('duration-fast');
   });
 });

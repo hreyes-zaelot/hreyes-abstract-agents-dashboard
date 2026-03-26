@@ -13,11 +13,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 type Variant = NonNullable<ButtonProps['variant']>;
 
 const variantClasses: Record<Variant, string> = {
-  primary: 'bg-primary-400 text-neutral-950 py-4 px-6',
-  secondary: 'bg-neutral-950 text-white py-4 px-6',
-  tertiary: 'bg-white border border-neutral-200 text-neutral-700 py-4 px-6',
-  ghost: 'bg-neutral-50 text-neutral-500 py-4 px-6',
-  icon: 'bg-neutral-50 text-neutral-500 p-4',
+  primary:
+    'bg-primary-400 text-neutral-950 py-4 px-6 hover:bg-primary-500 active:bg-primary-500',
+  secondary:
+    'bg-neutral-950 text-white py-4 px-6 hover:bg-neutral-700 active:bg-neutral-800',
+  tertiary:
+    'bg-white border border-neutral-200 text-neutral-700 py-4 px-6 hover:bg-neutral-50 active:bg-neutral-100',
+  ghost:
+    'bg-neutral-50 text-neutral-500 py-4 px-6 hover:bg-neutral-100 active:bg-neutral-200',
+  icon: 'bg-neutral-50 text-neutral-500 p-4 hover:bg-neutral-100 active:bg-neutral-200',
 };
 
 type BodyWeight = 'regular' | 'medium' | 'semibold' | 'bold';
@@ -58,7 +62,7 @@ export const Button = ({
       data-testid="button"
       disabled={isDisabled}
       aria-busy={loading ? true : undefined}
-      className={`inline-flex items-center justify-center rounded-full ${variantClasses[variant]}${widthClass}${disabledClasses}`}
+      className={`inline-flex items-center justify-center rounded-full transition-colors duration-fast ease-out-quart focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 ${variantClasses[variant]}${widthClass}${disabledClasses}`}
       {...props}
     >
       {loading && (

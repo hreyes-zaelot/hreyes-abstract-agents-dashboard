@@ -70,3 +70,13 @@ Vitest + React Testing Library
 - Mock useSpecPipeline hook with vi.mock() to control loading, error, and success states
 - Provide complete mock pipeline data with steps array for success tests
 - Defensive access tests must verify no crashes with null/undefined pipeline data
+
+- Test: Summary row and steps table have clear visual separation
+  - Given: useSpecPipeline returns data with steps and summary
+  - When: The breakdown layout is inspected
+  - Then: Summary row and steps table are visually distinct with intentional spacing
+
+- Test: Steps table rows have consistent height and alignment
+  - Given: useSpecPipeline returns data with multiple steps in various states
+  - When: The steps table is inspected
+  - Then: All step rows have uniform height and column values are aligned

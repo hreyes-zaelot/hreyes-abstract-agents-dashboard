@@ -1,6 +1,6 @@
 # File: web/src/components/organisms/SpaceSelector/SpaceSelector.ab
 # Purpose: Space selector dropdown for switching between spaces
-# Dependencies: [web/src/store/space.ab, web/src/hooks/queries/useSpaces.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/app/globals.css.ab]
+# Dependencies: [web/src/store/space.ab, web/src/hooks/queries/useSpaces.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/app/globals.css.ab, next/navigation]
 
 ## Overview
 A 'use client' organism placed in the Sidebar's bottom user section area. Displays the
@@ -17,7 +17,7 @@ space. Selecting 'Create new Space' navigates to /create-space.
 - web/src/components/atoms/Typography/Body.ab — Body atom for text rendering
 - web/src/components/atoms/Typography/Label.ab — Label atom for secondary text
 - web/src/app/globals.css.ab — design tokens
-- next/navigation — useRouter for /create-space navigation
+- next/navigation — useRouter for /create-space navigation and URL sync, usePathname and useSearchParams for constructing updated URL
 
 ## Implementation Notes
 - Client component — 'use client' directive
@@ -25,6 +25,7 @@ space. Selecting 'Create new Space' navigates to /create-space.
 - Uses useState for dropdown open/close
 - Uses useRef for click-outside detection
 - Close on click-outside and Escape key
+- Uses useRouter(), usePathname(), and useSearchParams() from next/navigation for URL sync
 
 ### Defensive Data Access
 - The spaces array from useSpaces must use a fallback to empty array (spaces ?? []) so the component never iterates over undefined
@@ -51,12 +52,20 @@ space. Selecting 'Create new Space' navigates to /create-space.
 - Max height: 300px, scrollable if more spaces
 - data-testid="space-selector-dropdown"
 
+### URL Sync on Space Selection
+- When the user selects a different space:
+  1. Call setActiveSpace(space) to update the store
+  2. Construct the new URL by reading usePathname() and useSearchParams(), then setting or replacing the `?space=` query parameter with the selected space's ID
+  3. Call router.replace(newUrl) to update the browser URL without a full navigation
+- This ensures the URL's `?space=` parameter stays in sync when spaces are switched via the UI
+- useSearchParams() preserves any other existing query parameters when updating
+
 ### Dropdown Items
 - Each space renders as a row with the space name via Body atom
 - Padding: `--spacing-2` vertical, `--spacing-3` horizontal
-- On hover: `--color-neutral-800` background
+- On hover: `--color-neutral-800` background with smooth transition
 - Active space has a checkmark icon on the right side, `--color-primary-400`
-- Clicking a space: calls setActiveSpace(space) and closes dropdown
+- Clicking a space: calls setActiveSpace(space), updates URL via router.replace with ?space= param, and closes dropdown
 
 ### Create New Space Option
 - Separator line: 1px `--color-neutral-700`, margin vertical `--spacing-2`
@@ -66,6 +75,22 @@ space. Selecting 'Create new Space' navigates to /create-space.
 
 ### No Spaces State
 - If useSpaces returns empty list, only show "Create Space" option
+
+### Visual Polish
+- Dropdown animation:
+  - Dropdown opens upward from the trigger with a smooth scale-and-fade entrance animation
+  - Origin point at the bottom of the dropdown (since it opens upward from sidebar bottom)
+  - Closing animation is a faster reverse of the opening for snappy dismissal
+- Space name truncation:
+  - Long space names truncate with an ellipsis in both the trigger and dropdown items
+  - Truncated names show the full name in a tooltip on hover
+- Hover transitions:
+  - Space items in the dropdown have smooth background color transitions on hover
+  - Hover state transitions use consistent timing across all items
+- Create new Space option:
+  - Visually distinct from regular space items — uses a different text color and icon treatment
+  - Separator line above is subtle but clearly delineates it from the space list
+  - Hover state matches the other items but the default state reads as an action, not a selection
 
 ## Examples
 - SpaceSelector with active space "Acme Corp"

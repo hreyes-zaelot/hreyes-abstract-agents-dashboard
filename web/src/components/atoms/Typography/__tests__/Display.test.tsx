@@ -17,10 +17,16 @@ describe('Display', () => {
     expect(heading).toHaveClass('font-bold');
   });
 
-  it('applies leading-tight line-height class', () => {
+  it('applies intentional line-height class for display size', () => {
     render(<Display>Hero Text</Display>);
     const heading = screen.getByRole('heading', { level: 1 });
     expect(heading).toHaveClass('leading-tight');
+  });
+
+  it('applies tightened letter-spacing for display size', () => {
+    render(<Display>Hero Text</Display>);
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading).toHaveClass('tracking-tight');
   });
 
   it('renders children text content', () => {
@@ -61,5 +67,14 @@ describe('Display', () => {
     // currentColor means no hardcoded text color class is added
     expect(heading).not.toHaveClass('text-black');
     expect(heading).not.toHaveClass('text-white');
+  });
+
+  it('uses only design tokens for typographic values', () => {
+    render(<Display>Hero Text</Display>);
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading).toHaveClass('text-display');
+    expect(heading).toHaveClass('font-bold');
+    expect(heading).toHaveClass('leading-tight');
+    expect(heading).toHaveClass('tracking-tight');
   });
 });

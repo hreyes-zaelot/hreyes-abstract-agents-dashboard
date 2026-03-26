@@ -94,6 +94,13 @@ operations, execution trigger, available specs endpoint, and business rule valid
   - When: POST /api/runs/<run_id>/execute
   - Then: Returns 400 with missing config error
 
+- Test: Pipeline command uses repo root as working directory (grandparent of entry point)
+  - Given: Draft run with specs, space with pipeline_entry_point="/repo/architect/main.py" and solution_dir="/repo/solutions/my-project"
+  - When: POST /api/runs/<run_id>/execute (mocking subprocess.Popen to capture the command)
+  - Then: The shell command starts with "cd /repo &&" (grandparent of entry point, not parent)
+  - And: The command references "python architect/main.py" (not ".main.py" or "architect/.main.py")
+  - And: solution_dir in the command is an absolute resolved path
+
 ### Available Specs
 - Test: Available specs excludes specs assigned to runs
   - Given: Space with specs, some assigned to runs

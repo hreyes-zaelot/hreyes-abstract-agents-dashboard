@@ -16,10 +16,10 @@ Unit tests for the Body component verifying correct element rendering, class app
   - When: The p element's classes are inspected
   - Then: The element has the sm font-size class and normal font-weight class
 
-- Test: Applies leading-tight line-height class
+- Test: Applies intentional line-height class for body text
   - Given: Body is rendered
   - When: The p element's classes are inspected
-  - Then: The element has the tight line-height class
+  - Then: The element has a relaxed line-height class appropriate for comfortable body text reading
 
 - Test: Weight prop overrides default regular weight with bold
   - Given: Body is rendered with weight="bold"

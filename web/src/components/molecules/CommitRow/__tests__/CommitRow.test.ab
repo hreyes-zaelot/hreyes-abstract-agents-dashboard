@@ -4,7 +4,8 @@
 
 ## Overview
 Unit tests for the CommitRow molecule verifying light theme, pipeline vs non-pipeline rendering,
-expand/collapse behavior, status dot colors, stepTokens prop, and Pending state.
+expand/collapse behavior with grid-template-rows animation, status dot colors, stepTokens prop,
+hover transition, and Pending state.
 
 ## Test Cases
 
@@ -16,7 +17,7 @@ expand/collapse behavior, status dot colors, stepTokens prop, and Pending state.
 - Test: Pipeline commit renders step_name in semibold dark text
   - Given: CommitRow with a pipeline commit where parsed_step_name="plan"
   - When: The DOM is inspected
-  - Then: Text "plan" is present with semibold font weight and `--color-neutral-700`
+  - Then: Text "plan" is present with semibold font weight and primary content color
 
 - Test: Pipeline commit expands and collapses on click
   - Given: CommitRow with a pipeline commit
@@ -28,7 +29,7 @@ expand/collapse behavior, status dot colors, stepTokens prop, and Pending state.
 - Test: Non-pipeline commit renders non-interactively
   - Given: CommitRow with a non-pipeline commit (is_pipeline_step=false)
   - When: The DOM is inspected
-  - Then: The message text is displayed in `--color-neutral-500`, status dot uses `--color-neutral-300`
+  - Then: The message text is displayed in secondary text color, status dot uses muted neutral color
 
 - Test: Non-pipeline commit does not expand on click
   - Given: CommitRow with a non-pipeline commit
@@ -54,6 +55,16 @@ expand/collapse behavior, status dot colors, stepTokens prop, and Pending state.
   - Given: CommitRow with a pipeline commit
   - When: The row container is inspected
   - Then: Background is white, text uses dark neutral colors
+
+- Test: Expand/collapse uses grid-template-rows transition
+  - Given: CommitRow with a pipeline commit
+  - When: The expandable detail wrapper is inspected
+  - Then: It uses a grid container with grid-template-rows for height animation (0fr to 1fr pattern), not direct height animation
+
+- Test: Pipeline commit has smooth hover transition
+  - Given: CommitRow with a pipeline commit
+  - When: The row container styles are inspected
+  - Then: A background-color transition is applied with fast duration
 
 ## Test Framework
 Vitest + React Testing Library

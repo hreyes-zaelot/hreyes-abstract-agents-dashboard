@@ -29,8 +29,8 @@ interface BodyProps {
 - Named arrow function export: `export const Body = (props: BodyProps) => { ... }`
 - Renders the element specified by `as` prop (default `p`)
 - Typography: `text-sm` (14px, Tailwind built-in), default `--font-weight-normal` (400)
-- Line height: `leading-tight`
-- Color: `currentColor` (inherits from parent)
+- Line height: intentionally relaxed for body text — provides comfortable reading rhythm at paragraph scale; slightly more generous than heading line heights to aid readability of longer text passages
+- Color: `currentColor` (inherits from parent) — parent containers should ensure adequate contrast ratio against the background for body text readability
 - Weight prop maps to: regular → `font-normal`, medium → `font-medium`, semibold → `font-semibold`, bold → `font-bold`
 - Compose classes with template literals (no cn/clsx)
 - No className prop — styling is controlled entirely through the weight and as props

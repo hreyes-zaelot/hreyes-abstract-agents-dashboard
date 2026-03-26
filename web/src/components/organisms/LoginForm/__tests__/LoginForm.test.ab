@@ -67,3 +67,16 @@ tests:
   - name: has correct data-testid
     arrange: render LoginForm
     assert: element with data-testid "login-form" exists
+
+  - name: error banner appears with smooth transition
+    arrange: mock useMutation to simulate error state, render LoginForm
+    act: fill valid email and password, click Sign In
+    assert: error message container uses animated height expansion (grid-template-rows transition) and text fades in
+
+  - name: form fields have consistent vertical spacing
+    arrange: render LoginForm
+    assert: form field group maintains consistent spacing from the design system scale between input elements
+
+  - name: submit button has clear visual separation from form fields
+    arrange: render LoginForm
+    assert: sign-in button area has intentional spacing above it, visually distinct from the form fields group

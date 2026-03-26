@@ -236,6 +236,14 @@ scenario_c3() {
     return 1
   fi
 
+  # AC4: Card shows 2 specs
+  HAS_SPEC_COUNT=$(pwcli eval "!!document.querySelector('[data-testid=run-card]')?.textContent?.includes('2 specs')")
+  if ! echo "$HAS_SPEC_COUNT" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: AC4 - run card does not show correct spec count (2 specs)" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c3-spec-count.png"
+    return 1
+  fi
+
   # Absent: no stale toasts after creation
   ABSENT_TOAST=$(pwcli eval "!!document.querySelector('[data-testid*=toast], [role=alert]')")
   if echo "$ABSENT_TOAST" | grep -qw 'true'; then

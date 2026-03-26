@@ -20,7 +20,9 @@ retrieval by reading the debug.log file.
     - Followed by spec content
     - Overwrites existing file with same ID
   - Constructs pipeline shell command:
-    - cd {pipeline_entry_point_dir} && {env_activation_command} && python architect/.main.py {solution_dir} --auto --spec-id={id1},{id2},{id3} 2>&1 | tee {solution_dir}/.architect/debug.log
+    - Computes repo_root as Path(pipeline_entry_point).parent.parent (grandparent — e.g. if entry point is /repo/architect/main.py, repo_root is /repo)
+    - Resolves solution_dir to an absolute path via Path(solution_dir).resolve()
+    - cd {repo_root} && {env_activation_command} && python architect/main.py {solution_dir} --auto --spec-id={id1},{id2},{id3} 2>&1 | tee {solution_dir}/.architect/debug.log
   - Spawns subprocess (non-blocking via subprocess.Popen)
   - Transitions run status to 'running', records started_at timestamp
   - Emits audit log
@@ -56,7 +58,9 @@ retrieval by reading the debug.log file.
 
 ## Implementation Notes
 - Uses subprocess.Popen for non-blocking process execution
-- The pipeline_entry_point_dir is the parent directory of the pipeline_entry_point path
+- The working directory (repo_root) is computed as Path(pipeline_entry_point).parent.parent — the grandparent of the entry point file, which is the repository root containing the architect/ directory
+- The entry point script is referenced as `architect/main.py` (relative to repo_root) — NOT `.main.py` or `architect/.main.py`
+- solution_dir is resolved to an absolute path via Path(solution_dir).resolve() before being passed to the command
 - spec file YAML frontmatter includes: id, title, depends_on (spec_id of previous position or null), figma entries
 - Branch checking uses github_service to list/check branches on the connected repository
 - pipeline_state.json fields: status ("in_progress" or "failed"), step, spec_id, spec_name

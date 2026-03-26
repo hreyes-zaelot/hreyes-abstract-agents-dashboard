@@ -46,3 +46,4 @@ Vitest
 ## Notes
 - Follow pattern from auth.test.ab
 - Mock document.cookie for cookie operations
+- URL-based space sync is tested in space-guard.test.ab, not here — this file only tests the store itself

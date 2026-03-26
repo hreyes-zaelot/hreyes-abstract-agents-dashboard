@@ -29,30 +29,35 @@ Props: (none — spaceName prop removed)
 - Close on click-outside and Escape key
 
 ### Avatar Circle (logged in)
-- 32px diameter (`--spacing-8`), circle, `--color-neutral-600` background
-- White initials, `--font-size-label`, `--font-weight-bold`
+- Comfortable diameter circle, dark neutral background
+- White initials, caption font size, bold weight
 - data-testid="user-avatar", cursor pointer
+- Refined circle rendering — clean border, consistent sizing, smooth appearance
+- Subtle scale or shadow transition on hover for interactive feedback
 
 ### Initials Generation
 - First char of first segment + first char of last segment, uppercase
 
 ### User Info Section (beside avatar)
-- User name: Body weight="semibold", white text, `--font-size-caption`
-- User email: Label weight="regular", `--color-neutral-400`
+- User name: Body weight="semibold", white text, caption font size
+- User email: Label weight="regular", muted text color
 
 ### Popup Menu (on avatar click)
 - Positioned above avatar, left-aligned
-- Surface: `--color-neutral-950`, `--radius-lg`, `--shadow-card`
-- Padding: `--spacing-3` vertical, `--spacing-4` horizontal
+- Surface: dark elevated surface with standard rounding and card shadow
+- Comfortable padding
 - data-testid="avatar-menu"
-- Min width: 200px
+- Minimum comfortable width
+- Open animation: combined fade and scale from origin — starts slightly scaled down and transparent, ends at full size and fully opaque. Uses fast duration for snappy feel.
+- Close: immediate hide (no exit animation needed)
 
 ### Menu Content (space section removed)
 1. **Profile option**: Body "Profile", clickable -> /profile
-   - Hover: `--color-neutral-700` background, `--radius-lg`
-   - Padding: `--spacing-2` vertical, `--spacing-3` horizontal
-2. **Logout option**: Body "Logout", clickable -> clearAuth() then /login
-   - Same hover state
+   - Smooth hover transition: background shifts to a lighter neutral surface with fast duration
+   - Standard rounding and comfortable padding
+2. **Divider**: subtle visual separator between profile info area and logout action — thin horizontal line in muted neutral color
+3. **Logout option**: Body "Logout", clickable -> clearAuth() then /login
+   - Same smooth hover transition as Profile option
 
 ### Not Logged In State
 - No avatar, render Login Button (ghost variant) -> /login

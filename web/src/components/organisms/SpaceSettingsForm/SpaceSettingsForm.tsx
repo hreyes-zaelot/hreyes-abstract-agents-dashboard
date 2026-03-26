@@ -8,7 +8,7 @@ import { InputField } from '@/components/molecules/InputField';
 import { useUpdateSpace } from '@/hooks/mutations/useSpaceActions';
 
 interface SpaceSettingsFormProps {
-  space: Space | null;
+  space: Space | null | undefined;
 }
 
 export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
@@ -22,7 +22,9 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
   const [envCommand, setEnvCommand] = useState(
     space?.environment_activation_command ?? 'source venv/bin/activate'
   );
-  // Sync when space prop changes
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  // Sync when space prop changes — ALL hooks above, before any conditional
   useEffect(() => {
     if (space) {
       setName(space.name);
@@ -33,10 +35,9 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
   }, [space]);
 
   const { mutate: updateSpace, isPending } = useUpdateSpace();
-  const [showSuccess, setShowSuccess] = useState(false);
 
   const handleSave = () => {
-    if (!space) return;
+    if (!space?.id) return;
     updateSpace(
       {
         id: space.id,
@@ -56,108 +57,83 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
     );
   };
 
-  if (!space) {
-    return (
-      <div data-testid="space-settings-form">
-        <p style={{ color: 'var(--color-neutral-500)' }}>
-          Loading space settings...
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div
-      data-testid="space-settings-form"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 'var(--spacing-6)',
-      }}
-    >
-      <InputField
-        label="Space Name"
-        name="space-name"
-        value={name}
-        onChange={e => setName(e.target.value)}
-      />
+    <div data-testid="space-settings-form" className="flex flex-col gap-6">
+      <div data-testid="space-name-input">
+        <InputField
+          label="Space Name"
+          name="space-name"
+          value={name}
+          onChange={e => setName(e.target.value)}
+          disabled={isPending}
+        />
+      </div>
 
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'var(--spacing-1)',
-        }}
-      >
+      <div className="flex flex-col gap-1" data-testid="solution-dir-input">
         <InputField
           label="Solution Directory"
           name="solution-directory"
           value={solutionDir}
           onChange={e => setSolutionDir(e.target.value)}
           placeholder="/home/user/projects/my-app"
+          disabled={isPending}
         />
-        <Body className="text-neutral-400 text-caption">
-          The filesystem path to the target project. The architect pipeline runs
-          against this directory.
-        </Body>
+        <span className="text-neutral-400 text-caption">
+          <Body>
+            The filesystem path to the target project. The architect pipeline
+            runs against this directory.
+          </Body>
+        </span>
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'var(--spacing-1)',
-        }}
-      >
+      <div className="flex flex-col gap-1" data-testid="pipeline-entry-input">
         <InputField
           label="Pipeline Entry Point"
           name="pipeline-entry-point"
           value={pipelineEntry}
           onChange={e => setPipelineEntry(e.target.value)}
           placeholder="/home/user/abstract-agents"
+          disabled={isPending}
         />
-        <Body className="text-neutral-400 text-caption">
-          Absolute path to the architect main.py file (e.g.
-          /home/user/abstract-agents).
-        </Body>
+        <span className="text-neutral-400 text-caption">
+          <Body>
+            Absolute path to the architect main.py file (e.g.
+            /home/user/abstract-agents).
+          </Body>
+        </span>
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'var(--spacing-1)',
-        }}
-      >
+      <div className="flex flex-col gap-1" data-testid="env-command-input">
         <InputField
           label="Environment Activation Command"
           name="env-activation-command"
           value={envCommand}
           onChange={e => setEnvCommand(e.target.value)}
+          disabled={isPending}
         />
-        <Body className="text-neutral-400 text-caption">
-          Shell command to activate the Python environment before running the
-          pipeline. Executed in the same directory as the pipeline entry point.
-        </Body>
+        <span className="text-neutral-400 text-caption">
+          <Body>
+            Shell command to activate the Python environment before running the
+            pipeline. Executed in the same directory as the pipeline entry
+            point.
+          </Body>
+        </span>
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 'var(--spacing-4)',
-        }}
-      >
+      <div className="flex items-center gap-4">
         <Button
           variant="primary"
           data-testid="space-settings-save"
           onClick={handleSave}
           disabled={isPending || !name.trim()}
+          loading={isPending}
         >
           Save
         </Button>
         {showSuccess && (
-          <Body className="text-success-500 text-caption">Settings saved</Body>
+          <span className="text-success-500 text-caption transition-opacity duration-normal ease-out-quart opacity-100">
+            <Body>Settings saved</Body>
+          </span>
         )}
       </div>
     </div>

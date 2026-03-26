@@ -31,42 +31,42 @@ interface CommitRowProps {
 - Internal state: isExpanded (useState, default false)
 
 ### Row Container
-- Vertical padding: `--spacing-3` (12px)
-- Horizontal padding: `--spacing-4` (16px)
-- Bottom border: 1px solid `--color-neutral-200` (light border)
+- Comfortable vertical and horizontal padding
+- Bottom border: subtle light border separating rows
 - Background: white
 
 ### Pipeline Step Variant (commit.is_pipeline_step === true)
 - Clickable: cursor pointer
-- Hover: background `--color-neutral-50`
+- Smooth hover transition: background subtly shifts to a very light neutral shade with fast duration for instant feedback
 - **First line:**
-  - Status dot: 8px circle, color based on commit.parsed_status:
+  - Status dot: small circle, color based on commit.parsed_status:
     - "SUCCESS" → success color (green)
     - "FAILURE" → error color (red)
     - Other → warning color
-  - Step name (commit.parsed_step_name): `--color-neutral-700`, `--font-weight-semibold`
-  - Date right-aligned: `--color-neutral-400`, `--font-size-caption`, formatted as 'MMM DD'
+  - Step name (commit.parsed_step_name): primary content color, semibold weight
+  - Date right-aligned: muted text color, caption font size, formatted as 'MMM DD'
 - **Second line:**
-  - SHA: first 7 characters, monospace font, `--color-neutral-500`
+  - SHA: first 7 characters, monospace font, secondary text color — refined typography for clear distinction from step name
   - Middle dot separator
-  - Author: `--color-neutral-400`
+  - Author: muted text color
 - Click toggles isExpanded state
 
 ### Expanded Detail Card (visible when isExpanded is true)
 - data-testid="commit-row-detail"
-- Background: `--color-neutral-50` (light)
-- Border: 1px solid `--color-neutral-200`
-- Border radius: `rounded-md`
-- Padding: `--spacing-3` (12px)
+- Light neutral background
+- Subtle neutral border
+- Standard rounding
+- Comfortable padding
+- **Expand/collapse animation**: uses grid-template-rows transition (0fr to 1fr pattern) for smooth height animation — not direct height or max-height animation. Normal duration (~250ms) for layout changes.
 - Content:
   - Files: +N (success color) ~N (warning color) -N (error color) from commit.file_metrics
-  - Step Tokens: When stepTokens is a number: show comma-formatted value. When stepTokens is null and pipelineComplete is false: show "Pending". When stepTokens is null and pipelineComplete is true: show "—" (no data for this step).
+  - Step Tokens: When stepTokens is a number: show comma-formatted value. When stepTokens is null and pipelineComplete is false: show "Pending". When stepTokens is null and pipelineComplete is true: show em-dash (no data for this step).
 
 ### Non-Pipeline Variant (commit.is_pipeline_step === false)
 - Not clickable: default cursor
 - No hover effect
-- Status dot: `--color-neutral-300`
-- Message (commit.message): `--color-neutral-500`
+- Status dot: muted neutral color
+- Message (commit.message): secondary text color
 - Date right-aligned: same as pipeline variant
 - Second line: SHA + author, same styling
 - Click does NOT toggle expand — no expand behavior

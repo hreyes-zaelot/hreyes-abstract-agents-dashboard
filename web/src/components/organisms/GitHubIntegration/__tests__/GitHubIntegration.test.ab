@@ -79,3 +79,11 @@ tests:
   - name: handles pending mutation states
     arrange: mock isConnected=true, useDisconnectGitHub with isPending=true
     assert: Disconnect button is disabled or shows loading state, no crash
+
+  - name: connection card layout has balanced alignment
+    arrange: mock isConnected=false, render GitHubIntegration
+    assert: card contains icon, text block, and action button in a horizontal layout with consistent spacing
+
+  - name: connected state shows status indicator next to username
+    arrange: mock isConnected=true, username="octocat"
+    assert: a visual status indicator is present alongside the "Connected as octocat" text

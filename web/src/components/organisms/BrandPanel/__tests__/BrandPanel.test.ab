@@ -37,3 +37,11 @@ tests:
   - name: has correct data-testid
     arrange: render BrandPanel
     assert: element with data-testid "brand-panel" exists
+
+  - name: panel fills its container height
+    arrange: render BrandPanel within a full-height container
+    assert: brand panel container stretches to fill available height with centered content
+
+  - name: logo and product name have proper spacing alignment
+    arrange: render BrandPanel
+    assert: logo badge and "SpecRun" text are horizontally aligned with consistent gap

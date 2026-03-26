@@ -17,6 +17,7 @@
   --color-neutral-600: #3d3d3d;
   --color-neutral-700: #1a1a1a;
   --color-neutral-800: #141414;
+  --color-neutral-900: #121212;
   --color-neutral-950: #111111;
 
   /* Semantic error colors */
@@ -41,4 +42,53 @@
   /* Shadow tokens */
   --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.12);
   --shadow-panel: -4px 0 16px rgba(0, 0, 0, 0.08);
+
+  /* Transition / animation tokens */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 400ms;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* Line-height companions */
+  --line-height-display: 1.1;
+  --line-height-heading: 1.25;
+  --line-height-body: 1.5;
+}
+
+/* Custom font-size utilities — required because --font-size-* with non-standard names
+   do not auto-generate text-* classes in Tailwind v4 */
+@utility text-display {
+  font-size: var(--font-size-display);
+}
+@utility text-h1 {
+  font-size: var(--font-size-h1);
+}
+@utility text-h2 {
+  font-size: var(--font-size-h2);
+}
+@utility text-h3 {
+  font-size: var(--font-size-h3);
+}
+@utility text-label {
+  font-size: var(--font-size-label);
+}
+@utility text-caption {
+  font-size: var(--font-size-caption);
+}
+@utility text-chip {
+  font-size: var(--font-size-chip);
+}
+
+/* Duration utilities — --duration-* do not auto-generate duration-* classes in Tailwind v4 */
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+@utility duration-normal {
+  transition-duration: var(--duration-normal);
+}
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+}
+@utility ease-out-quart {
+  transition-timing-function: var(--ease-out-quart);
 }

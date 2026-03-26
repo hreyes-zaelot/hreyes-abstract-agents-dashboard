@@ -101,3 +101,20 @@ styles:
     font_weight: 400
     color: --color-neutral-400
     content: "12 specs passed · 0 failed"
+
+visual_polish:
+  logo_title_spacing:
+    - Refined gap between the logo badge and product name for optical alignment
+    - Logo row has intentional vertical breathing room below before the headline
+  container_fill:
+    - Panel fills its container height intentionally with centered content and flexible spacing
+    - Content block vertically centered within the panel, with balanced padding top and bottom
+    - Decorative circles positioned to create visual weight at the bottom without crowding content
+  section_rhythm:
+    - Consistent spacing scale between headline, description, feature list, and stats card
+    - Each section has enough breathing room to stand independently while forming a cohesive flow
+  visual_refinements:
+    - Stats card has a subtle entrance animation when the page loads (gentle fade-up)
+    - Feature list check icons aligned precisely with text baseline
+    - Decorative circles have soft edges with smooth gradient fills for depth
+    - Overall panel has a polished, premium feel with balanced white space

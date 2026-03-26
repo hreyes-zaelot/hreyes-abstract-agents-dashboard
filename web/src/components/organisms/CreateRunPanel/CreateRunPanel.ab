@@ -90,3 +90,25 @@ a selected specs ordered list with drag-reorder and dependency labels, and actio
 - On create: calls useCreateRun.mutateAsync with { name, spec_ids: selectedSpecs.map(s => s.id) }
 - On success: reset name, selectedSpecs state, call onClose
 - On error: display error message below form fields
+
+### Visual Polish
+- Spec selection UI:
+  - Available specs list has consistent row height and padding
+  - Each spec row has a clear add/select affordance (checkbox or button) with hover feedback
+  - Selected specs visually distinguished from available — perhaps with a subtle background tint or border
+- Multi-select interaction:
+  - Adding a spec to the selected list animates it smoothly from available to selected
+  - Removing a spec animates it back to the available list
+  - Reordering selected specs has smooth drag animation with position indicators
+- Panel form spacing:
+  - Consistent vertical rhythm between name input, available specs section, and selected specs section
+  - Section labels have clear visual hierarchy — medium weight, muted color
+  - Action buttons (Cancel, Create) have consistent sizing and clear spacing at the panel bottom
+- Submission flow:
+  - Create button loading state shows a smooth spinner
+  - Error message appears with a gentle fade-in animation
+  - Success state resets the form and closes the panel without jarring transitions
+- Interactive states:
+  - Drag handles show grab cursor on hover
+  - Remove buttons have hover color feedback
+  - All focusable elements have visible, offset focus rings

@@ -119,11 +119,27 @@ describe('Dropdown', () => {
       />
     );
     await user.click(screen.getByTestId('dropdown-trigger'));
-    // First option is highlighted (index 0), press ArrowDown
     await user.keyboard('{ArrowDown}');
     const options = screen.getAllByTestId('dropdown-option');
-    // Second option (index 1) should be highlighted (neutral-100 background)
-    expect(options[1].getAttribute('style')).toContain('neutral-100');
+    // Second option (index 1) should have highlighted class bg-neutral-100
+    expect(options[1].className).toContain('bg-neutral-100');
+  });
+
+  it('keyboard navigation — ArrowUp wraps to last option', async () => {
+    const user = userEvent.setup();
+    render(
+      <Dropdown
+        options={defaultOptions}
+        value={null}
+        onChange={vi.fn()}
+        searchable={false}
+      />
+    );
+    await user.click(screen.getByTestId('dropdown-trigger'));
+    await user.keyboard('{ArrowUp}');
+    const options = screen.getAllByTestId('dropdown-option');
+    // Last option (index 2) should be highlighted
+    expect(options[2].className).toContain('bg-neutral-100');
   });
 
   it('keyboard navigation — Enter selects highlighted option', async () => {
@@ -138,13 +154,12 @@ describe('Dropdown', () => {
       />
     );
     await user.click(screen.getByTestId('dropdown-trigger'));
-    // First option is highlighted, press ArrowDown to highlight second
     await user.keyboard('{ArrowDown}');
     await user.keyboard('{Enter}');
     expect(onChange).toHaveBeenCalledWith('opt2');
   });
 
-  it('shows selected state (aria-selected) for current value', async () => {
+  it('shows selected state (checkmark) for current value', async () => {
     const user = userEvent.setup();
     render(
       <Dropdown options={defaultOptions} value="opt2" onChange={vi.fn()} />
@@ -179,5 +194,29 @@ describe('Dropdown', () => {
       />
     );
     expect(screen.getByText('Branch')).toBeInTheDocument();
+  });
+
+  it('option hover transitions are smooth', async () => {
+    const user = userEvent.setup();
+    render(
+      <Dropdown options={defaultOptions} value={null} onChange={vi.fn()} />
+    );
+    await user.click(screen.getByTestId('dropdown-trigger'));
+    const options = screen.getAllByTestId('dropdown-option');
+    expect(options[0].className).toContain('transition-colors');
+    expect(options[0].className).toContain('duration-fast');
+  });
+
+  it('chevron rotates smoothly when menu opens', async () => {
+    const user = userEvent.setup();
+    render(
+      <Dropdown options={defaultOptions} value={null} onChange={vi.fn()} />
+    );
+    const trigger = screen.getByTestId('dropdown-trigger');
+    const chevron = trigger.querySelector('svg');
+    expect(chevron).not.toBeNull();
+    expect(chevron?.className).toContain('transition-transform');
+    await user.click(trigger);
+    expect(chevron?.className).toContain('rotate-180');
   });
 });

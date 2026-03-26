@@ -3,7 +3,7 @@
 # Dependencies: [web/src/app/(app)/space-guard.ab]
 
 ## Overview
-Unit tests for the SpaceGuard component using Vitest and React Testing Library. Verifies pre-hydration behavior, redirect behavior when no spaces exist, no-op when already on the create-space route, auto-selection of the first space, and transparent child rendering when a space is active.
+Unit tests for the SpaceGuard component using Vitest and React Testing Library. Verifies pre-hydration behavior, redirect behavior when no spaces exist, no-op when already on the create-space route, auto-selection of the first space, transparent child rendering when a space is active, and URL-driven space selection.
 
 ## Test Cases
 
@@ -37,6 +37,21 @@ Unit tests for the SpaceGuard component using Vitest and React Testing Library. 
   - When: SpaceGuard renders
   - Then: setActiveSpace is called with the first space (space-a)
 
+- Test: URL space param selects matching space
+  - Given: _hydrated is true, no active space, spaces list contains [space-a, space-b], searchParams has space="space-b-id"
+  - When: SpaceGuard renders
+  - Then: setActiveSpace is called with space-b (the matching space)
+
+- Test: URL space param takes precedence over cookie space
+  - Given: _hydrated is true, activeSpace is space-a (from cookie), spaces list contains [space-a, space-b], searchParams has space="space-b-id"
+  - When: SpaceGuard renders
+  - Then: setActiveSpace is called with space-b (URL overrides cookie)
+
+- Test: URL space param with non-matching ID falls back to first space
+  - Given: _hydrated is true, no active space, spaces list contains [space-a, space-b], searchParams has space="nonexistent-id"
+  - When: SpaceGuard renders
+  - Then: setActiveSpace is called with space-a (fallback to first space)
+
 ## Test Framework
 Vitest, @testing-library/react
 
@@ -44,8 +59,9 @@ Vitest, @testing-library/react
 - Mocks: @/hooks/queries/useSpaces, @/store/space, next/navigation
 - useRouter is mocked to return an object with a replace mock function
 - usePathname is mocked to return the configured pathname
+- useSearchParams is mocked to return a URLSearchParams-like object with a get method; defaults to returning null for "space" param
 - useSpaceStore is mocked to return activeSpace, setActiveSpace, clearActiveSpace, and _hydrated
 - useSpaces is mocked to return spaces data and isPending flag
 - makeSpace helper creates a space fixture with id, name, and nullable config fields
-- setupSpaceGuard helper configures all mocks in one call; defaults: activeSpace=null, spaces=[], isPending=false, pathname="/specs", _hydrated=true (most tests assume hydration is complete)
+- setupSpaceGuard helper configures all mocks in one call; defaults: activeSpace=null, spaces=[], isPending=false, pathname="/specs", _hydrated=true, searchParams=null (most tests assume hydration is complete and no URL space param)
 - vi.clearAllMocks() called in beforeEach to reset state between tests

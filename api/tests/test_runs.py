@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shlex
 import time
 
 import bcrypt
@@ -75,7 +76,7 @@ def seed_space(app, seed_user):
     space = Space(
         name="Test Space",
         solution_directory="/tmp/solution",
-        pipeline_entry_point="/tmp/solution/architect/.main.py",
+        pipeline_entry_point="/tmp/architect/main.py",
         selected_repository="org/repo",
     )
     db.session.add(space)
@@ -458,6 +459,104 @@ def test_delete_running_run_returns_400(
 # ---------------------------------------------------------------------------
 # POST /api/runs/<run_id>/execute
 # ---------------------------------------------------------------------------
+
+
+def test_execute_run_transitions_to_queued(
+    app, client: FlaskClient, space_headers: dict, seed_specs, seed_space
+) -> None:
+    """POST /api/runs/<run_id>/execute transitions a draft run to queued."""
+    import unittest.mock as mock
+
+    spec_ids = [str(s.id) for s in seed_specs]
+    r = client.post(
+        "/api/runs",
+        json={"name": "To Execute", "spec_ids": spec_ids[:1]},
+        headers=space_headers,
+    )
+    assert r.status_code == 201
+    run_id = r.get_json()["id"]
+
+    with mock.patch("subprocess.Popen") as mock_popen:
+        mock_popen.return_value = mock.MagicMock()
+        response = client.post(f"/api/runs/{run_id}/execute", headers=space_headers)
+
+    assert response.status_code == 202
+
+    with app.app_context():
+        run = db.session.get(Run, run_id)
+        assert run.status in {"queued", "running"}
+
+
+def test_execute_run_pipeline_command_uses_repo_root(
+    app, client: FlaskClient, auth_headers: dict, seed_user, seed_specs
+) -> None:
+    """POST /api/runs/<run_id>/execute uses repo root (grandparent of entry point) as working dir."""
+    import unittest.mock as mock
+    import tempfile
+    import os
+
+    # Create a real temp directory structure so Path.resolve() works
+    with tempfile.TemporaryDirectory() as tmpdir:
+        solution_dir = os.path.join(tmpdir, "solutions", "my-project")
+        os.makedirs(solution_dir, exist_ok=True)
+        pipeline_entry_point = os.path.join(tmpdir, "architect", "main.py")
+
+        with app.app_context():
+            space = Space(
+                name="Repo Root Test Space",
+                solution_directory=solution_dir,
+                pipeline_entry_point=pipeline_entry_point,
+                selected_repository="org/repo",
+                environment_activation_command="source .venv/bin/activate",
+            )
+            db.session.add(space)
+            db.session.flush()
+            user = db.session.execute(
+                db.select(User).filter_by(email="test@example.com")
+            ).scalar_one()
+            member = SpaceMember(user_id=user.id, space_id=space.id)
+            db.session.add(member)
+            db.session.commit()
+            space_id = space.id
+
+        spec_ids = [str(s.id) for s in seed_specs]
+        headers = {**auth_headers, "X-Space-Id": space_id}
+
+        r = client.post(
+            "/api/runs",
+            json={"name": "Cmd Test Run", "spec_ids": spec_ids[:1]},
+            headers=headers,
+        )
+        assert r.status_code == 201
+        run_id = r.get_json()["id"]
+
+        captured_cmd = {}
+
+        def capture_popen(cmd, **kwargs):
+            captured_cmd["cmd"] = cmd
+            return mock.MagicMock()
+
+        with mock.patch("subprocess.Popen", side_effect=capture_popen):
+            response = client.post(f"/api/runs/{run_id}/execute", headers=headers)
+
+        assert response.status_code == 202
+
+        cmd = captured_cmd["cmd"]
+        # repo_root is the grandparent of architect/main.py → tmpdir itself
+        assert cmd.startswith(f"cd '{tmpdir}'") or cmd.startswith(f'cd "{tmpdir}"') or f"cd {shlex.quote(tmpdir)}" in cmd
+        assert "python architect/main.py" in cmd
+        assert "architect/.main.py" not in cmd
+        assert "architect/architect/main.py" not in cmd
+        # solution_dir in command should be an absolute path
+        assert tmpdir in cmd
+
+        # Cleanup
+        with app.app_context():
+            db.session.execute(db.delete(SpaceMember).where(SpaceMember.space_id == space_id))
+            s = db.session.get(Space, space_id)
+            if s:
+                db.session.delete(s)
+            db.session.commit()
 
 
 def test_execute_run_without_solution_dir_returns_400(
