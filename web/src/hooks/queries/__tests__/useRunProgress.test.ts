@@ -78,4 +78,54 @@ describe('useRunProgress', () => {
     expect(result.current.data?.specs[1].status).toBe('active');
     expect(result.current.data?.specs[2].status).toBe('pending');
   });
+
+  it('handles all specs pending when no branches exist yet', async () => {
+    vi.mocked(getRunProgress).mockResolvedValue({
+      ok: true,
+      status: 200,
+      data: {
+        run_status: 'running',
+        specs: [
+          { spec_id: 'spec-1', status: 'pending' },
+          { spec_id: 'spec-2', status: 'pending' },
+        ],
+      },
+      error: null,
+      details: null,
+    });
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useRunProgress('run-1', 'running'), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.run_status).toBe('running');
+    expect(result.current.data?.specs.every(s => s.status === 'pending')).toBe(
+      true
+    );
+  });
+
+  it('correctly maps mixed spec statuses', async () => {
+    vi.mocked(getRunProgress).mockResolvedValue({
+      ok: true,
+      status: 200,
+      data: {
+        run_status: 'running',
+        specs: [
+          { spec_id: 'spec-1', status: 'completed' },
+          { spec_id: 'spec-2', status: 'active' },
+          { spec_id: 'spec-3', status: 'failed' },
+          { spec_id: 'spec-4', status: 'pending' },
+        ],
+      },
+      error: null,
+      details: null,
+    });
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useRunProgress('run-1', 'running'), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.specs[2].status).toBe('failed');
+    expect(result.current.data?.specs[3].status).toBe('pending');
+  });
 });

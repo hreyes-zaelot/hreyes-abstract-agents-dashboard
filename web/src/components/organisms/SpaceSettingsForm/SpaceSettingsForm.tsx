@@ -20,19 +20,17 @@ export const SpaceSettingsForm = ({ space }: SpaceSettingsFormProps) => {
     space?.pipeline_entry_point ?? ''
   );
   const [envCommand, setEnvCommand] = useState(
-    space?.environment_activation_command ?? 'source venv/bin/activate'
+    space?.environment_activation_command ?? ''
   );
   const [showSuccess, setShowSuccess] = useState(false);
 
-  // Sync when space prop changes — ALL hooks above, before any conditional
+  // Sync when active space changes — keyed on space?.id to avoid re-rendering on every field update
   useEffect(() => {
-    if (space) {
-      setName(space.name);
-      setSolutionDir(space.solution_directory ?? '');
-      setPipelineEntry(space.pipeline_entry_point ?? '');
-      setEnvCommand(space.environment_activation_command);
-    }
-  }, [space]);
+    setName(space?.name ?? '');
+    setSolutionDir(space?.solution_directory ?? '');
+    setPipelineEntry(space?.pipeline_entry_point ?? '');
+    setEnvCommand(space?.environment_activation_command ?? '');
+  }, [space?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { mutate: updateSpace, isPending } = useUpdateSpace();
 

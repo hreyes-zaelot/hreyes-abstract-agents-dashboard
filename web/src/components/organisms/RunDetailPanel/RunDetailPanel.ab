@@ -1,11 +1,12 @@
 # File: web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab
 # Purpose: Run detail slide-in panel organism
-# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Button/Button.ab, web/src/hooks/queries/useRun.ab, web/src/hooks/queries/useRunProgress.ab, web/src/hooks/queries/useAvailableSpecs.ab, web/src/hooks/mutations/useRunActions.ab, web/src/api/runs/types.ab]
+# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/atoms/Chip/Chip.ab, web/src/components/atoms/Typography/H2.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/components/atoms/Button/Button.ab, web/src/components/molecules/Dropdown/Dropdown.ab, web/src/hooks/queries/useRun.ab, web/src/hooks/queries/useRunProgress.ab, web/src/hooks/queries/useAvailableSpecs.ab, web/src/hooks/queries/useCompletedRunSpecs.ab, web/src/hooks/mutations/useRunActions.ab, web/src/api/runs/types.ab]
 
 ## Overview
 An organism that displays run details in a slide-in panel. Adapts content based on run
 status. Supports edit mode for draft/failed runs where the user can rename, add/remove
-specs, and reorder specs. Uses SidePanel molecule for slide-in behavior.
+specs, change the "Starting from" selection, and reorder specs. Uses SidePanel molecule
+for slide-in behavior.
 
 ## Interface
 
@@ -28,11 +29,13 @@ specs, and reorder specs. Uses SidePanel molecule for slide-in behavior.
 - web/src/components/atoms/Typography/Body.ab — for spec titles and labels
 - web/src/components/atoms/Typography/Label.ab — for dependency labels, duration
 - web/src/components/atoms/Button/Button.ab — for Edit, Play, View Log, Save, Cancel buttons
+- web/src/components/molecules/Dropdown/Dropdown.ab — for "Starting from" selector in edit mode
 - web/src/hooks/queries/useRun.ab — useRun for fetching run detail
 - web/src/hooks/queries/useRunProgress.ab — useRunProgress for per-spec progress
 - web/src/hooks/queries/useAvailableSpecs.ab — useAvailableSpecs for edit mode
+- web/src/hooks/queries/useCompletedRunSpecs.ab — useCompletedRunSpecs for "Starting from" options
 - web/src/hooks/mutations/useRunActions.ab — useUpdateRun, useExecuteRun
-- web/src/api/runs/types.ab — RunDetail, RunSpecItem, RunStatus, SpecStatus types
+- web/src/api/runs/types.ab — RunDetail, RunSpecItem, RunStatus, SpecStatus, CompletedRunSpec types
 
 ## Implementation Notes
 - Client component — `'use client'` directive
@@ -46,19 +49,33 @@ specs, and reorder specs. Uses SidePanel molecule for slide-in behavior.
 ### Defensive Data Access
 - The useRun hook result must be null-checked before accessing any run fields
 - Nested access to run?.specs must use a fallback: (run?.specs ?? []) when iterating
-- Run fields use optional chaining: run?.name, run?.status, run?.duration, run?.started_at, run?.completed_at
+- Run fields use optional chaining: run?.name, run?.status, run?.depends_on_spec_id, run?.started_at, run?.completed_at
 - The useRunProgress hook result must be defensively accessed with optional chaining
 - The useAvailableSpecs hook result uses ?? [] for the specs array fallback
+- The useCompletedRunSpecs hook result uses ?? [] for the completed specs array fallback
 - Edit mode state management must handle null run gracefully — if run is null, edit mode should not crash
 - Spec dependency labels within the ordered list must null-check each spec's fields (spec?.title, spec?.id) before rendering
 
 ### Header
 - Run name (H2)
 - Status Chip with variant mapped from RunStatus (same mapping as RunCard)
-- Duration label (if started): formatted from started_at/completed_at or live counter
+- Duration label (if started): formatted using corrected duration logic (see Duration Display section)
 - Close button (X) on right side
 - Edit button: visible when status is 'draft' or 'failed' and NOT in edit mode
 - Play button: visible when status is 'draft' or 'failed', with isPlayDisabled/disabledTooltip
+
+### Starting From Display
+- Shown below the run name in the header area
+- In read-only mode: displays a Label showing the selected starting point
+  - If run.depends_on_spec_id is null: show "Starting from: Main branch"
+  - If run.depends_on_spec_id is set: look up the matching CompletedRunSpec from useCompletedRunSpecs data and show "Starting from: {spec.title} ({spec.run_name})"
+  - If the spec ID does not match any completed spec (edge case), show "Starting from: (unknown)"
+- In edit mode: render Dropdown molecule with label "Starting from"
+  - data-testid="run-detail-starting-from"
+  - Default option: { value: null, label: "Main branch" }
+  - Additional options from useCompletedRunSpecs: { value: spec.id, label: "{spec.title} ({spec.run_name})" }
+  - Initialized from run.depends_on_spec_id when entering edit mode
+  - Selected value stored in editDependsOnSpecId state
 
 ### Specs Section
 - Section label "Specs" (Body weight="medium")
@@ -73,18 +90,26 @@ specs, and reorder specs. Uses SidePanel molecule for slide-in behavior.
     - failed → status="failure"
     - pending → status="pending"
 
+### Duration Display
+- Not shown if run has never been executed (no started_at)
+- Running status: live-updating counter computed as current time minus started_at, refreshed via an interval (e.g., every second) so the displayed value ticks up in real time
+- Completed or failed status: fixed duration computed as completed_at minus started_at; if completed_at is null (edge case), falls back to current time minus started_at
+- Formatted as human-readable (e.g., "3m 42s")
+
 ### Status-Specific Content
 
 **Draft**: specs list + edit button + play button, no log viewer, no duration
 **Queued**: specs list + message "Waiting to start...", no log, no duration
-**Running**: specs list with live progress + View Log button + live duration
-**Completed**: specs list all completed + View Log button + final duration
-**Failed**: specs list with partial progress + View Log + edit + play
+**Running**: specs list with live progress + View Log button + live duration counter
+**Completed**: specs list all completed + View Log button + final fixed duration
+**Failed**: specs list with partial progress + View Log + edit + play + final fixed duration
 
 ### Edit Mode
-- State: isEditMode (boolean), editName (string), editSpecIds (string[])
+- State: isEditMode (boolean), editName (string), editSpecIds (string[]), editDependsOnSpecId (string | null)
 - Triggered by clicking Edit button
+- editDependsOnSpecId initialized from run.depends_on_spec_id
 - Run name becomes an editable text input (InputField)
+- "Starting from" becomes a Dropdown selector (see Starting From Display section)
 - Specs list shows:
   - Drag handles for reordering
   - Position numbers
@@ -95,6 +120,7 @@ specs, and reorder specs. Uses SidePanel molecule for slide-in behavior.
   - Each available spec has a selectable action (checkbox/add button)
   - Selecting adds to end of edit list
 - Footer: Cancel (discards changes, returns to read-only) + Save (calls useUpdateRun)
+- Save payload includes depends_on_spec_id: editDependsOnSpecId
 - Save is disabled while mutation isPending
 
 ### View Log Button
@@ -103,9 +129,10 @@ specs, and reorder specs. Uses SidePanel molecule for slide-in behavior.
 
 ### Visual Polish
 - Run detail sections:
-  - Clear visual separation between header, specs section, and action buttons
+  - Clear visual separation between header, starting from display, specs section, and action buttons
   - Consistent spacing between sections using the design system spacing scale
   - Status chip in header aligned cleanly with the run name
+  - "Starting from" label sits below the run name with tight spacing, clearly subordinate
 - Spec list within the run:
   - Each spec row has consistent height, padding, and alignment
   - Position numbers, titles, and dependency labels form a clean columnar layout
@@ -114,6 +141,9 @@ specs, and reorder specs. Uses SidePanel molecule for slide-in behavior.
   - Active spec has a subtle pulsing or animated indicator for live feel
   - Completed specs have a clean checkmark transition when they finish
   - Pending specs are visually muted but clearly present
+- Duration display:
+  - Live counter for running runs updates smoothly without layout shift
+  - Fixed duration for completed/failed runs is stable and does not flicker
 - Action buttons layout:
   - Edit, Play, and View Log buttons arranged with intentional spacing
   - Play button has clear visual prominence as the primary action
@@ -125,5 +155,6 @@ specs, and reorder specs. Uses SidePanel molecule for slide-in behavior.
   - Smooth transitions when spec statuses update from polling data
 - Edit mode:
   - Smooth transition from read-only to edit mode (fields animate into editable state)
+  - "Starting from" dropdown transitions smoothly from read-only label to editable dropdown
   - Drag handles have hover feedback indicating draggability
   - Remove buttons have hover feedback with subtle color shift

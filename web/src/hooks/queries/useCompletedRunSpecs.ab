@@ -1,0 +1,28 @@
+# File: web/src/hooks/queries/useCompletedRunSpecs.ab
+# Purpose: TanStack Query hook for fetching completed run specs usable as starting points
+# Dependencies: [web/src/api/runs/index.ab, web/src/store/space.ab]
+
+## Overview
+Custom hook that wraps TanStack Query's useQuery to fetch specs from completed runs.
+These specs represent possible "starting from" choices when creating or editing a run,
+allowing a run to branch from a previously completed spec rather than starting from the
+main branch.
+
+## Interface
+
+### Hook: useCompletedRunSpecs
+Returns: UseQueryResult with CompletedRunSpec[]
+
+## Dependencies
+- web/src/api/runs/index.ab — getCompletedRunSpecs API function, CompletedRunSpec type
+- web/src/store/space.ab — useSpaceStore for activeSpace.id
+
+## Implementation Notes
+- Uses useQuery with queryKey ['completed-run-specs', activeSpace?.id]
+- enabled: only when activeSpace is set (activeSpace !== null)
+- queryFn calls getCompletedRunSpecs()
+- Returns an array of CompletedRunSpec objects, each containing id, title, and run_name
+- Used by CreateRunPanel and RunDetailPanel to populate the "Starting from" dropdown
+
+## Examples
+# const { data: completedSpecs } = useCompletedRunSpecs()

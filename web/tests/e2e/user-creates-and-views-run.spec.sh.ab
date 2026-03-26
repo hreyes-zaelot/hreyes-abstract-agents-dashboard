@@ -1,36 +1,43 @@
 # File: web/tests/e2e/user-creates-and-views-run.spec.sh
 # Purpose: An authenticated user creates a run with specs and views the run detail
-# Dependencies: [web/src/app/(app)/runs/page.ab, web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab, web/src/components/molecules/RunCard/RunCard.ab, web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab, web/src/components/organisms/LogViewerModal/LogViewerModal.ab]
+# Dependencies: [web/src/app/(app)/runs/page.ab, web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab, web/src/components/molecules/RunCard/RunCard.ab, web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab, web/src/components/organisms/LogViewerModal/LogViewerModal.ab, web/src/hooks/queries/useCompletedRunSpecs.ab]
 
 ## Overview
 Business scenario: an authenticated user creates a Run grouping multiple specs,
 verifies the run appears in the dashboard, and views its detail panel to confirm
-the spec ordering and dependency chain. After the executor fix, the run creation
-flow should complete successfully and the run should transition from queued to running state.
+the spec ordering and dependency chain. The "Starting from" selector allows
+choosing a completed spec as the run's starting point. After the executor fix,
+the run creation flow should complete successfully and the run should transition
+from queued to running state. The available specs list correctly excludes specs
+already assigned to other runs.
 
 ## Covers
-web/src/app/(app)/runs/page.tsx, web/src/components/organisms/CreateRunPanel/CreateRunPanel.tsx, web/src/components/molecules/RunCard/RunCard.tsx, web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx, web/src/components/organisms/LogViewerModal/LogViewerModal.tsx
+web/src/app/(app)/runs/page.tsx, web/src/components/organisms/CreateRunPanel/CreateRunPanel.tsx, web/src/components/molecules/RunCard/RunCard.tsx, web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx, web/src/components/organisms/LogViewerModal/LogViewerModal.tsx, web/src/hooks/queries/useCompletedRunSpecs.ts
 
 ## Business Actor
-Self-registered user (registers with unique email and auto-logs in — no dependency on seeded users)
+Self-registered user (registers with unique email and auto-logs in -- no dependency on seeded users)
 
 ## Business Goal
-Create a run that groups specs in a chosen order, and verify the run and its spec dependencies are correctly displayed
+Create a run that groups specs in a chosen order with an optional starting point from a completed spec, and verify the run and its spec dependencies are correctly displayed
 
 ## Business Scenarios
-- Scenario A (setup): User creates prerequisite specs needed for the run
+- Scenario A (setup): User creates prerequisite specs and a completed run needed for "Starting from" options
 - Scenario B (empty state): User navigates to runs dashboard with no existing runs, sees empty state message
-- Scenario C (happy path): User creates a run with multiple specs, sees it in the list, opens detail to verify ordering
-- Scenario D (detail panel): User opens the run detail panel and inspects the spec dependency chain
+- Scenario C (happy path): User creates a run with multiple specs and a starting point, sees it in the list, opens detail to verify ordering
+- Scenario D (detail panel): User opens the run detail panel and inspects the spec dependency chain and starting point
+- Scenario E (available specs filtering): User verifies that specs assigned to other runs are excluded from the available specs list
 
 ## Actor Variants
 - User with specs available: can create a run and select from available specs
 - User with all specs assigned: available specs list is empty, cannot create a run with new specs
+- User with completed runs: "Starting from" dropdown shows completed specs
 
 ## Outcome Branches
-- Branch A -> Run created: run card appears in list with draft status, spec count matches selection
-- Branch B -> Empty state: no runs message displayed with create button
-- Branch C -> Detail viewed: run detail panel shows ordered specs with correct dependency chain
+- Branch A -> Run created with main branch: run card appears in list with draft status, starting point is "Main branch"
+- Branch B -> Run created with completed spec starting point: run card appears, detail shows the selected completed spec as starting point
+- Branch C -> Empty state: no runs message displayed with create button
+- Branch D -> Detail viewed: run detail panel shows ordered specs with correct dependency chain and starting point
+- Branch E -> Specs filtered: available specs list excludes specs already assigned to other runs
 
 ## Business Boundaries
 - 0 specs selected: Create Run button is disabled
@@ -38,16 +45,21 @@ Create a run that groups specs in a chosen order, and verify the run and its spe
 - Multiple specs selected: Create Run button enabled, each subsequent spec shows dependency on previous
 - Create Run button disabled state: button is disabled when 0 specs are selected; becomes enabled once at least 1 spec is selected
 - Run name empty: Create Run button behavior when name is empty (if name is required, button stays disabled)
+- "Starting from" with no completed runs: dropdown shows only "Main branch" option
+- "Starting from" with completed runs: dropdown shows "Main branch" plus each completed run's final spec
 
 ## Acceptance Criteria
 - AC1: Empty state message visible when no runs exist
-- AC2: Create Run panel opens with name input and available specs
+- AC2: Create Run panel opens with name input, available specs list, and "Starting from" selector
 - AC3: Selected specs show position numbers and dependency labels
 - AC4: After creation, run card appears with draft status and correct spec count
 - AC5: Run detail panel shows ordered specs with dependency chain
 - AC6: Create Run button is disabled when 0 specs are selected
 - AC7: CreateRunPanel is not visible before user clicks the create run button
 - AC8: RunDetailPanel is not visible before user clicks on a run card
+- AC9: "Starting from" selector defaults to "Main branch"
+- AC10: Created run shows the selected starting point in the detail panel
+- AC11: Available specs list excludes specs already assigned to other runs
 
 ## Implementation Notes
 - Script sources playwright-wrapper.sh for all browser interactions (pure bash, no TypeScript)
@@ -74,6 +86,14 @@ Teardown (after all scenarios):
 1. Navigate to $E2E_BASE_URL/specs; use pwcli_wait_for to confirm page load
 2. Create first spec: click specs create button, use pwcli_wait_for for panel visibility, fill title "Spec Alpha" and content, submit, use pwcli_wait_for for panel close and card appearance
 3. Create second spec: click specs create button, use pwcli_wait_for for panel visibility, fill title "Spec Beta" and content, submit, use pwcli_wait_for for panel close and card appearance
+4. Create third spec: click specs create button, use pwcli_wait_for for panel visibility, fill title "Spec Gamma" and content, submit, use pwcli_wait_for for panel close and card appearance
+
+### Scenario A-2: Create and complete a prerequisite run for "Starting from" options [setup]
+1. Navigate to $E2E_BASE_URL/runs; use pwcli_wait_for to confirm page load
+2. Click "Create Run" button, use pwcli_wait_for for CreateRunPanel visibility
+3. Fill run name with "Baseline Run", select "Spec Alpha" only, submit
+4. Use pwcli_wait_for to confirm run card appears with draft status
+5. Execute the run and wait for it to complete (this provides a completed spec for the "Starting from" dropdown in subsequent scenarios)
 
 ### Scenario B-1: Empty state visible on runs page before any runs [AC1]
 1. Navigate to $E2E_BASE_URL/runs via sidebar; use pwcli_wait_for to confirm runs page loaded
@@ -83,33 +103,38 @@ Teardown (after all scenarios):
 ### Scenario B-2: CreateRunPanel not visible on initial page load [AC7]
 1. Assert CreateRunPanel is not visible on the runs page before any interaction
 
-### Scenario C-1: Open Create Run panel and verify disabled state [AC2, AC6]
+### Scenario C-1: Open Create Run panel and verify "Starting from" selector [AC2, AC6, AC9]
 1. Click "Create Run" button
 2. Use pwcli_wait_for to confirm CreateRunPanel becomes visible
 3. Take snapshot to $E2E_ARTIFACTS_DIR/user-creates-views-run/create-panel.yaml
-4. Assert Create Run panel is visible with name input and available specs list
-5. Assert Create Run submit button is disabled (0 specs selected)
+4. Assert Create Run panel is visible with name input, available specs list, and "Starting from" selector
+5. Assert "Starting from" selector shows "Main branch" as the default selected value
+6. Assert Create Run submit button is disabled (0 specs selected)
 
-### Scenario C-2: Select specs and verify enabled state and dependency labels [AC3, AC6]
+### Scenario C-2: Select specs and verify dependency labels [AC3, AC6, AC11]
 1. Fill run name with "My First Run"
-2. Select first available spec by clicking the "+" add button in the available specs list (selector: [data-testid=create-run-available-specs] button)
-3. Assert Create Run submit button is now enabled (1 spec selected)
-4. Assert first selected spec shows "no dependency" label
-5. Select second available spec by clicking the first "+" button again (first spec moved to selected, so the next spec is now first in available)
-6. Assert second selected spec shows dependency on the first spec
+2. Assert available specs list shows "Spec Beta" and "Spec Gamma" but NOT "Spec Alpha" (already assigned to "Baseline Run")
+3. Select first available spec by clicking the add action in the available specs list
+4. Assert Create Run submit button is now enabled (1 spec selected)
+5. Assert first selected spec shows "no dependency" label
+6. Select second available spec by clicking the add action
+7. Assert second selected spec shows dependency on the first spec
 
-### Scenario C-3: Submit run and verify card appears [AC4]
-1. Click Create submit button
-2. Use pwcli_wait_for to confirm CreateRunPanel closes and runs list refreshes
-3. Take snapshot to $E2E_ARTIFACTS_DIR/user-creates-views-run/after-create.yaml
-4. Assert run card is visible with draft status and correct spec count (2)
+### Scenario C-3: Select a completed spec as starting point and submit [AC4, AC10]
+1. Open the "Starting from" dropdown and select the completed spec from "Baseline Run"
+2. Assert the selector value updates to show the selected completed spec name
+3. Click Create submit button
+4. Use pwcli_wait_for to confirm CreateRunPanel closes and runs list refreshes
+5. Take snapshot to $E2E_ARTIFACTS_DIR/user-creates-views-run/after-create.yaml
+6. Assert run card is visible with draft status and correct spec count (2)
 
-### Scenario D-1: Open run detail panel and verify dependency chain [AC5, AC8]
+### Scenario D-1: Open run detail panel and verify dependency chain and starting point [AC5, AC8, AC10]
 1. Click on the run card to open detail panel
 2. Use pwcli_wait_for to confirm RunDetailPanel becomes visible
 3. Take snapshot to $E2E_ARTIFACTS_DIR/user-creates-views-run/detail-panel.yaml
-4. Assert detail panel shows ordered specs with dependency chain
-5. Take final screenshot to $E2E_ARTIFACTS_DIR/user-creates-views-run/detail-panel.png
+4. Assert detail panel shows "Starting from" with the name of the selected completed spec (not "Main branch")
+5. Assert detail panel shows ordered specs with dependency chain
+6. Take final screenshot to $E2E_ARTIFACTS_DIR/user-creates-views-run/detail-panel.png
 
 ### Scenario D-2: Execute run and verify status transition [AC4]
 1. Click the execute/play button on the run detail panel (if space has required config)
@@ -131,13 +156,14 @@ Teardown (after all scenarios):
 - CreateRunPanel (SidePanel-based) must not be visible on initial page load before user clicks the create button
 - RunDetailPanel (SidePanel-based) must not be visible on initial page load before user clicks a run card
 - LogViewerModal must not be visible unless explicitly triggered by viewing logs
-- After closing panels or modals, they must be completely removed from the DOM — no orphan overlays or backdrops
+- After closing panels or modals, they must be completely removed from the DOM -- no orphan overlays or backdrops
 - No stale toast notifications should be visible after page load or after panel interactions
 - No loading spinners should remain after each page or panel finishes loading
 - No error banners should be visible under normal conditions
 - No browser console errors (hydration warnings, runtime exceptions) at any checkpoint
 - No dev/debug artifacts (console overlays, debug panels) should be visible
 - Play button should be disabled when space lacks required config fields
+- Specs assigned to other runs must not appear in the available specs list during run creation
 
 ## Artifacts
 All written to $E2E_ARTIFACTS_DIR/user-creates-views-run/ with explicit filenames.

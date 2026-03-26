@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RunListItem } from '@/api/runs';
 import { RunCard } from '../RunCard';
 
@@ -9,6 +9,7 @@ const makeRun = (overrides: Partial<RunListItem> = {}): RunListItem => ({
   name: 'My Run',
   status: 'draft',
   spec_count: 3,
+  depends_on_spec_id: null,
   created_at: '2026-03-01T10:00:00Z',
   started_at: null,
   completed_at: null,
@@ -201,6 +202,69 @@ describe('RunCard', () => {
     const card = screen.getByTestId('run-card');
     expect(card.className).toContain('transition-colors');
     expect(card.className).toContain('duration-fast');
+  });
+
+  it('Duration shows live-updating value for running runs', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-01T10:05:00Z')); // "now" is 5:00
+    const startedAt = '2026-03-01T10:00:00Z'; // started 5 min ago
+    render(
+      <RunCard
+        run={makeRun({ status: 'running', started_at: startedAt })}
+        onCardClick={vi.fn()}
+        onPlay={vi.fn()}
+        isPlayDisabled={false}
+      />
+    );
+    expect(screen.getByText(/5m \d+s/)).toBeInTheDocument();
+    await act(async () => {
+      vi.advanceTimersByTime(60000); // advance by 1 more minute
+    });
+    expect(screen.getByText(/6m \d+s/)).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('Duration shows fixed value for completed runs', async () => {
+    vi.useFakeTimers();
+    render(
+      <RunCard
+        run={makeRun({
+          status: 'completed',
+          started_at: '2026-03-01T10:00:00Z',
+          completed_at: '2026-03-01T10:10:00Z',
+        })}
+        onCardClick={vi.fn()}
+        onPlay={vi.fn()}
+        isPlayDisabled={false}
+      />
+    );
+    expect(screen.getByText('10m 0s')).toBeInTheDocument();
+    await act(async () => {
+      vi.advanceTimersByTime(60000);
+    });
+    // Duration should remain unchanged (no interval for completed)
+    expect(screen.getByText('10m 0s')).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('Duration falls back to current time when completed_at is null for non-running status', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-01T10:03:00Z')); // "now" is 3:00
+    const startedAt = '2026-03-01T10:00:00Z'; // started 3 min ago
+    render(
+      <RunCard
+        run={makeRun({
+          status: 'failed',
+          started_at: startedAt,
+          completed_at: null,
+        })}
+        onCardClick={vi.fn()}
+        onPlay={vi.fn()}
+        isPlayDisabled={false}
+      />
+    );
+    expect(screen.getByText(/3m \d+s/)).toBeInTheDocument();
+    vi.useRealTimers();
   });
 
   it('Action button has clear interactive affordance', () => {

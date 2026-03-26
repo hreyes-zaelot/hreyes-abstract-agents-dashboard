@@ -1,8 +1,8 @@
 {
   "step": "final_report",
-  "spec_id": "run-06-ui-polish-and-executor-fix",
-  "spec_name": "run-06-ui-polish-and-executor-fix.spec",
+  "spec_id": "run-07-run-feature-fixes",
+  "spec_name": "run-07-run-feature-fixes.spec",
   "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/run-06-ui-polish-and-executor-fix_run-06-ui-polish-and-executor-fix_from_if-01-base-infra"
+  "branch_name": "spec/run-07-run-feature-fixes_run-07-run-feature-fixes_from_run-06-ui-polish-and-executor-fix"
 }

@@ -12,11 +12,13 @@ incoming request bodies and serialize outgoing responses.
 Fields:
   - name: str, required (min_length=1, max_length=255)
   - spec_ids: list[str], required (min_length=1 item)
+  - depends_on_spec_id: str | None, optional, default None
 
 ### Schema: UpdateRunRequest
 Fields:
   - name: str | None, optional, default None
   - spec_ids: list[str] | None, optional, default None
+  - depends_on_spec_id: str | None, optional, default None
 
 ### Schema: RunSpecResponse
 Fields:
@@ -36,10 +38,18 @@ Fields:
   - created_at: str (ISO 8601 formatted datetime)
   - started_at: str | None
   - completed_at: str | None
+  - depends_on_spec_id: str | None
 
 ### Schema: RunDetailResponse (extends RunListItemResponse)
 Fields (in addition to RunListItemResponse):
   - specs: list[RunSpecResponse]
+  - depends_on_spec_id: str | None
+
+### Schema: CompletedRunSpecResponse
+Fields:
+  - id: str — the spec ID
+  - title: str — the spec title
+  - run_name: str — the name of the completed run this spec belongs to
 
 ### Schema: RunProgressResponse
 Fields:
@@ -59,3 +69,6 @@ None — pure data schemas.
 - RunSpecResponse status is nullable because per-spec status is only available during/after execution
 - RunListItemResponse.spec_count is derived from the count of associated RunSpec records
 - created_at, started_at, completed_at are serialized as ISO 8601 strings
+- depends_on_spec_id appears in CreateRunRequest, UpdateRunRequest, RunListItemResponse, and RunDetailResponse
+- RunDetailResponse inherits depends_on_spec_id from RunListItemResponse
+- CompletedRunSpecResponse is used by the completed-run-specs endpoint to list specs from completed runs

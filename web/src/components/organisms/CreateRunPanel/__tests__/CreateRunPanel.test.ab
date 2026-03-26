@@ -66,6 +66,36 @@ Unit tests for the CreateRunPanel component.
   - When: DOM is inspected
   - Then: Create button is disabled and shows loading state, no error thrown
 
+- Test: Panel form has consistent vertical spacing between sections
+  - Given: Panel is open with available specs
+  - When: DOM is inspected
+  - Then: Name input, available specs, and selected specs sections have uniform spacing
+
+- Test: Selected specs list has consistent row alignment
+  - Given: Two specs are selected
+  - When: DOM is inspected
+  - Then: Position numbers, titles, dependency labels, and remove buttons are consistently aligned
+
+- Test: "Starting from" selector renders with "Main branch" default
+  - Given: Panel is opened with useCompletedRunSpecs returning completed specs
+  - When: The DOM is inspected
+  - Then: A "Starting from" selector is present with "Main branch" selected by default
+
+- Test: Selecting a completed spec updates the "Starting from" selector
+  - Given: Panel is opened with useCompletedRunSpecs returning specs from completed runs
+  - When: User selects a completed spec from the "Starting from" dropdown
+  - Then: The selector value updates to show the selected completed spec name
+
+- Test: Create request includes depends_on_spec_id as null for "Main branch"
+  - Given: Name filled, specs selected, "Starting from" left as "Main branch" default
+  - When: User clicks Create
+  - Then: useCreateRun is called with payload including depends_on_spec_id: null
+
+- Test: Create request includes depends_on_spec_id when a completed spec is selected
+  - Given: Name filled, specs selected, "Starting from" set to a completed spec
+  - When: User clicks Create
+  - Then: useCreateRun is called with payload including depends_on_spec_id set to the selected spec's ID
+
 ## Test Framework
 Vitest + React Testing Library
 
@@ -80,5 +110,5 @@ Vitest + React Testing Library
   - Then: Position numbers, titles, dependency labels, and remove buttons are consistently aligned
 
 ## Notes
-- Mock useAvailableSpecs, useCreateRun hooks
+- Mock useAvailableSpecs, useCreateRun, useCompletedRunSpecs hooks
 - Follow CreateSpecPanel.test.ab pattern

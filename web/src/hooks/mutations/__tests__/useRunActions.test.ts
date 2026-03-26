@@ -40,6 +40,7 @@ describe('useCreateRun', () => {
         status: 'draft',
         specs: [],
         spec_count: 0,
+        depends_on_spec_id: null,
         started_at: null,
         completed_at: null,
         created_at: '',
@@ -50,10 +51,87 @@ describe('useCreateRun', () => {
     const { wrapper } = createWrapper();
     const { result } = renderHook(() => useCreateRun(), { wrapper });
     await act(async () => {
-      await result.current.mutateAsync({ name: 'My Run', spec_ids: [] });
+      await result.current.mutateAsync({
+        name: 'My Run',
+        spec_ids: [],
+        depends_on_spec_id: null,
+      });
     });
-    expect(createRun).toHaveBeenCalledWith({ name: 'My Run', spec_ids: [] });
+    expect(createRun).toHaveBeenCalledWith({
+      name: 'My Run',
+      spec_ids: [],
+      depends_on_spec_id: null,
+    });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  });
+
+  it('includes depends_on_spec_id in payload', async () => {
+    vi.mocked(createRun).mockResolvedValue({
+      ok: true,
+      status: 201,
+      data: {
+        id: 'run-1',
+        name: 'Run X',
+        status: 'draft',
+        specs: [],
+        spec_count: 0,
+        depends_on_spec_id: 'completed-spec-1',
+        started_at: null,
+        completed_at: null,
+        created_at: '',
+      },
+      error: null,
+      details: null,
+    });
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useCreateRun(), { wrapper });
+    await act(async () => {
+      await result.current.mutateAsync({
+        name: 'Run X',
+        spec_ids: ['s1', 's2'],
+        depends_on_spec_id: 'completed-spec-1',
+      });
+    });
+    expect(createRun).toHaveBeenCalledWith({
+      name: 'Run X',
+      spec_ids: ['s1', 's2'],
+      depends_on_spec_id: 'completed-spec-1',
+    });
+  });
+
+  it('invalidates completed-run-specs query on success', async () => {
+    vi.mocked(createRun).mockResolvedValue({
+      ok: true,
+      status: 201,
+      data: {
+        id: 'run-1',
+        name: 'My Run',
+        status: 'draft',
+        specs: [],
+        spec_count: 0,
+        depends_on_spec_id: null,
+        started_at: null,
+        completed_at: null,
+        created_at: '',
+      },
+      error: null,
+      details: null,
+    });
+    const { wrapper, queryClient } = createWrapper();
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
+    const { result } = renderHook(() => useCreateRun(), { wrapper });
+    await act(async () => {
+      await result.current.mutateAsync({
+        name: 'My Run',
+        spec_ids: [],
+        depends_on_spec_id: null,
+      });
+    });
+    await waitFor(() => {
+      expect(invalidateSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ queryKey: ['completed-run-specs'] })
+      );
+    });
   });
 
   it('throws when response is not ok', async () => {
@@ -68,7 +146,11 @@ describe('useCreateRun', () => {
     const { result } = renderHook(() => useCreateRun(), { wrapper });
     await act(async () => {
       await expect(
-        result.current.mutateAsync({ name: '', spec_ids: [] })
+        result.current.mutateAsync({
+          name: '',
+          spec_ids: [],
+          depends_on_spec_id: null,
+        })
       ).rejects.toThrow('Bad Request');
     });
   });
@@ -87,6 +169,7 @@ describe('useUpdateRun', () => {
         status: 'draft',
         specs: [],
         spec_count: 0,
+        depends_on_spec_id: null,
         started_at: null,
         completed_at: null,
         created_at: '',
@@ -103,6 +186,68 @@ describe('useUpdateRun', () => {
       });
     });
     expect(updateRun).toHaveBeenCalledWith('run-1', { name: 'Updated' });
+  });
+
+  it('includes depends_on_spec_id in update payload', async () => {
+    vi.mocked(updateRun).mockResolvedValue({
+      ok: true,
+      status: 200,
+      data: {
+        id: 'run-1',
+        name: 'Updated',
+        status: 'draft',
+        specs: [],
+        spec_count: 0,
+        depends_on_spec_id: 'completed-spec-2',
+        started_at: null,
+        completed_at: null,
+        created_at: '',
+      },
+      error: null,
+      details: null,
+    });
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useUpdateRun(), { wrapper });
+    await act(async () => {
+      await result.current.mutateAsync({
+        id: 'run-1',
+        body: { depends_on_spec_id: 'completed-spec-2' },
+      });
+    });
+    expect(updateRun).toHaveBeenCalledWith('run-1', {
+      depends_on_spec_id: 'completed-spec-2',
+    });
+  });
+
+  it('invalidates completed-run-specs query on success', async () => {
+    vi.mocked(updateRun).mockResolvedValue({
+      ok: true,
+      status: 200,
+      data: {
+        id: 'run-1',
+        name: 'Updated',
+        status: 'draft',
+        specs: [],
+        spec_count: 0,
+        depends_on_spec_id: null,
+        started_at: null,
+        completed_at: null,
+        created_at: '',
+      },
+      error: null,
+      details: null,
+    });
+    const { wrapper, queryClient } = createWrapper();
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
+    const { result } = renderHook(() => useUpdateRun(), { wrapper });
+    await act(async () => {
+      await result.current.mutateAsync({ id: 'run-1', body: {} });
+    });
+    await waitFor(() => {
+      expect(invalidateSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ queryKey: ['completed-run-specs'] })
+      );
+    });
   });
 });
 

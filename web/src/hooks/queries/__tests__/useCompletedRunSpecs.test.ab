@@ -1,0 +1,31 @@
+# File: web/src/hooks/queries/__tests__/useCompletedRunSpecs.test.ab
+# Purpose: Unit tests for useCompletedRunSpecs hook
+# Dependencies: [web/src/hooks/queries/useCompletedRunSpecs.ab]
+
+## Overview
+Unit tests for the useCompletedRunSpecs hook, which fetches specs from completed runs
+to populate the "Starting from" selector in CreateRunPanel and RunDetailPanel.
+
+## Test Cases
+- Test: Returns completed run specs when space is active
+  - Given: Hook is rendered with an active space in the store
+  - When: Data resolves
+  - Then: getCompletedRunSpecs API function is called with the space ID and returns a list of specs from completed runs
+
+- Test: Is disabled when no space is active
+  - Given: Hook is rendered with no active space (null)
+  - When: Hook initializes
+  - Then: No API call is made and the query is disabled
+
+- Test: Returns correct query key structure
+  - Given: Hook is rendered with an active space
+  - When: The query configuration is inspected
+  - Then: Query key is ['completed-run-specs', spaceId]
+
+## Test Framework
+Vitest + React Testing Library (renderHook)
+
+## Notes
+- Mock getCompletedRunSpecs API function with vi.mock
+- Mock the space store to control the active space value
+- Follow useRun.test.ab pattern

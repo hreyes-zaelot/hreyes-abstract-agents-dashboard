@@ -23,6 +23,7 @@ types:
     name: string
     status: RunStatus
     spec_count: number
+    depends_on_spec_id: string | null
     created_at: string (ISO 8601 datetime)
     started_at: string | null
     completed_at: string | null
@@ -34,10 +35,17 @@ types:
   CreateRunRequest:
     name: string
     spec_ids: string[]
+    depends_on_spec_id: string | null
 
   UpdateRunRequest:
     name?: string
     spec_ids?: string[]
+    depends_on_spec_id?: string | null
+
+  CompletedRunSpec:
+    id: string
+    title: string
+    run_name: string
 
   RunProgressResponse:
     run_status: RunStatus

@@ -33,8 +33,20 @@ def list_available_specs() -> tuple[Any, int]:
     if not space_id:
         return jsonify(_MISSING_SPACE), 400
 
-    results = run_service.list_available_specs(space_id)
+    current_run_id: str | None = request.args.get("current_run_id", None)
+    results = run_service.list_available_specs(space_id, current_run_id)
     return jsonify(results), 200
+
+
+@run_bp.get("/completed-run-specs")
+@jwt_required()
+def list_completed_run_specs() -> tuple[Any, int]:
+    """Return specs from completed runs usable as starting points (200)."""
+    space_id: str | None = request.headers.get("X-Space-Id")
+    if not space_id:
+        return jsonify(_MISSING_SPACE), 400
+    results = run_service.list_completed_run_specs(space_id)
+    return jsonify([item.model_dump() for item in results]), 200
 
 
 @run_bp.post("")

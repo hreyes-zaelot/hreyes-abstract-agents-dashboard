@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { Body, Label } from '@/components/atoms/Typography';
+import { Dropdown } from '@/components/molecules/Dropdown';
 import { InputField } from '@/components/molecules/InputField';
 import { SidePanel } from '@/components/molecules/SidePanel';
 import { useCreateRun } from '@/hooks/mutations/useRunActions';
 import { useAvailableSpecs } from '@/hooks/queries/useAvailableSpecs';
+import { useCompletedRunSpecs } from '@/hooks/queries/useCompletedRunSpecs';
 
 export interface CreateRunPanelProps {
   isOpen: boolean;
@@ -21,11 +23,13 @@ interface SelectedSpec {
 export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
   const [name, setName] = useState('');
   const [selectedSpecs, setSelectedSpecs] = useState<SelectedSpec[]>([]);
+  const [dependsOnSpecId, setDependsOnSpecId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   const { data: availableSpecsData } = useAvailableSpecs();
+  const { data: completedRunSpecsData } = useCompletedRunSpecs();
   const createRunMutation = useCreateRun();
 
   const specs = availableSpecsData ?? [];
@@ -72,15 +76,26 @@ export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
     setDragOverIndex(null);
   };
 
+  const completedSpecs = completedRunSpecsData ?? [];
+  const startingFromOptions = [
+    { value: '' as string, label: 'Main branch' },
+    ...completedSpecs.map(s => ({
+      value: s.id,
+      label: `${s.title} (${s.run_name})`,
+    })),
+  ];
+
   const handleCreate = async () => {
     setError(null);
     try {
       await createRunMutation.mutateAsync({
         name,
         spec_ids: selectedSpecs.map(s => s.id),
+        depends_on_spec_id: dependsOnSpecId,
       });
       setName('');
       setSelectedSpecs([]);
+      setDependsOnSpecId(null);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create run');
@@ -109,6 +124,16 @@ export const CreateRunPanel = ({ isOpen, onClose }: CreateRunPanelProps) => {
           value={name}
           onChange={e => setName(e.target.value)}
         />
+
+        {/* Starting from */}
+        <div data-testid="create-run-starting-from">
+          <Dropdown<string>
+            label="Starting from"
+            options={startingFromOptions}
+            value={dependsOnSpecId ?? ''}
+            onChange={val => setDependsOnSpecId(val || null)}
+          />
+        </div>
 
         {/* Available specs */}
         <div>

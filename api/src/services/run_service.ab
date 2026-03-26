@@ -13,23 +13,25 @@ exclusivity), constructs response schemas, and emits audit logs for write operat
   - Validates name is not empty
   - Validates all spec_ids exist (via spec_repository.find_by_id)
   - Validates none of the spec_ids are assigned to other runs (via run_repository.find_spec_run_assignment)
-  - Creates Run via run_repository.create_run
+  - If data.depends_on_spec_id is provided, validates the spec exists
+  - Creates Run via run_repository.create_run, passing depends_on_spec_id
   - Sets run specs via run_repository.set_run_specs
   - Emits audit log at info level
   - Returns RunDetailResponse with ordered specs and dependency labels
 
 ### Function: list_runs(space_id: str, cursor: str | None, limit: int) -> list[RunListItemResponse]
   - Delegates to run_repository.list_by_space
-  - Maps each Run model to RunListItemResponse with spec_count from len(run.specs)
+  - Maps each Run model to RunListItemResponse with spec_count from len(run.specs), includes depends_on_spec_id
 
 ### Function: get_run(run_id: str) -> RunDetailResponse
   - Fetches run by ID via run_repository.find_by_id
   - Raises ResourceNotFoundError if not found
-  - Returns RunDetailResponse with ordered specs, titles, and dependency labels
+  - Returns RunDetailResponse with ordered specs, titles, dependency labels, and depends_on_spec_id
 
 ### Function: update_run(run_id: str, data: UpdateRunRequest) -> RunDetailResponse
   - Fetches run, validates status is 'draft' or 'failed' (raises error otherwise)
   - If data.name provided, updates run name
+  - If data.depends_on_spec_id is provided (including explicit null to clear it), updates via run_repository
   - If data.spec_ids provided, validates spec exclusivity for new specs, then sets run specs
   - Emits audit log at info level
   - Returns updated RunDetailResponse
@@ -39,22 +41,28 @@ exclusivity), constructs response schemas, and emits audit logs for write operat
   - Soft-deletes run via run_repository.soft_delete_run
   - Emits audit log at info level
 
-### Function: list_available_specs(space_id: str) -> list[dict]
+### Function: list_available_specs(space_id: str, current_run_id: str | None = None) -> list[dict]
   - Gets all specs in the space (via spec_repository.list_by_owner with space_id)
-  - Filters out specs that are assigned to any non-deleted run
+  - Filters out specs that are assigned to ANY non-deleted run (regardless of run status)
+  - When current_run_id is provided, the specs belonging to that run remain in the available list (so the edit form can show its own specs as selectable)
   - Returns list of dicts with id and title for each available spec
 
+### Function: list_completed_run_specs(space_id: str) -> list[CompletedRunSpecResponse]
+  - Delegates to run_repository.list_completed_run_specs(space_id)
+  - Maps each result tuple (spec_id, spec_title, run_name) to a CompletedRunSpecResponse
+  - Returns list of CompletedRunSpecResponse
+
 ## Dependencies
-- api/src/repositories/run_repository.ab — run CRUD and spec assignment functions
+- api/src/repositories/run_repository.ab — run CRUD, spec assignment, and completed run spec queries
 - api/src/repositories/spec_repository.ab — spec existence validation
-- api/src/schemas/run.ab — request/response schemas
+- api/src/schemas/run.ab — request/response schemas including CompletedRunSpecResponse
 - api/src/core/errors.ab — ResourceNotFoundError, ValidationDomainError, BadRequestError
 
 ## Implementation Notes
 - Audit logging at service layer per Flask conventions
 - Status validation: only draft/failed runs can be edited or deleted — raise BadRequestError (400) if violated
 - Spec existence check: raise BadRequestError (400) when a spec_id is not found
-- Spec exclusivity: a spec assigned to run A cannot be added to run B — raise BadRequestError (400)
+- Spec exclusivity: a spec assigned to ANY run (draft, queued, running, completed, or failed) cannot be added to another run — raise BadRequestError (400). This is the key fix: previously only active/running runs were checked.
+- When current_run_id is provided to list_available_specs, that run's own specs are included in the results so the edit form works correctly
 - When building RunDetailResponse, compute depends_on_spec_id and depends_on_spec_title from position order
-- list_available_specs returns specs not assigned to any active run in the space
 - Use BadRequestError (not ValidationDomainError) for all business rule violations so they map to HTTP 400

@@ -65,10 +65,17 @@ functions:
     implementation: GET request to "/runs/{runId}/log".
 
   getAvailableSpecs:
-    description: Fetch specs not assigned to any run in the current space.
-    params: (none)
+    description: Fetch specs not assigned to any run in the current space. Optionally excludes specs already in the given run (so they remain visible during editing).
+    params:
+      currentRunId?: string
     returns: Promise<ApiResponse<Array<{ id: string; title: string }>>>
-    implementation: GET request to "/runs/available-specs".
+    implementation: GET request to "/runs/available-specs" with optional current_run_id query param.
+
+  getCompletedRunSpecs:
+    description: Fetch specs from completed runs that can serve as a starting point for a new run.
+    params: (none)
+    returns: Promise<ApiResponse<CompletedRunSpec[]>>
+    implementation: GET request to "/runs/completed-run-specs".
 
 notes:
   - Uses project-level fetch wrapper (get, post, put, del from ../fetch).

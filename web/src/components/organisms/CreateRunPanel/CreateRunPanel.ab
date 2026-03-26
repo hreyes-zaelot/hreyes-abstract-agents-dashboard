@@ -1,11 +1,12 @@
 # File: web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab
 # Purpose: Create run slide-in panel organism
-# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/molecules/InputField/InputField.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/hooks/queries/useAvailableSpecs.ab, web/src/hooks/mutations/useRunActions.ab, web/src/api/runs/types.ab, web/src/api/specs/types.ab]
+# Dependencies: [web/src/components/molecules/SidePanel/SidePanel.ab, web/src/components/molecules/InputField/InputField.ab, web/src/components/molecules/Dropdown/Dropdown.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/Body.ab, web/src/components/atoms/Typography/Label.ab, web/src/hooks/queries/useAvailableSpecs.ab, web/src/hooks/queries/useCompletedRunSpecs.ab, web/src/hooks/mutations/useRunActions.ab, web/src/api/runs/types.ab, web/src/api/specs/types.ab]
 
 ## Overview
 An organism that provides a form for creating a new run. Renders inside a SidePanel
-with half-width variant. Contains a name input, available specs list with checkboxes,
-a selected specs ordered list with drag-reorder and dependency labels, and action buttons.
+with half-width variant. Contains a name input, a "Starting from" dropdown to select
+a branch point, available specs list with checkboxes, a selected specs ordered list
+with drag-reorder and dependency labels, and action buttons.
 
 ## Interface
 
@@ -20,12 +21,14 @@ a selected specs ordered list with drag-reorder and dependency labels, and actio
 ## Dependencies
 - web/src/components/molecules/SidePanel/SidePanel.ab — use SidePanel with variant='half'
 - web/src/components/molecules/InputField/InputField.ab — for name input
+- web/src/components/molecules/Dropdown/Dropdown.ab — for "Starting from" selector
 - web/src/components/atoms/Button/Button.ab — for Cancel and Create actions
 - web/src/components/atoms/Typography/Body.ab — for spec titles and section labels
 - web/src/components/atoms/Typography/Label.ab — for dependency labels and spec IDs
 - web/src/hooks/queries/useAvailableSpecs.ab — for fetching available specs
+- web/src/hooks/queries/useCompletedRunSpecs.ab — for fetching completed run specs as starting points
 - web/src/hooks/mutations/useRunActions.ab — useCreateRun for the mutation
-- web/src/api/runs/types.ab — CreateRunRequest type
+- web/src/api/runs/types.ab — CreateRunRequest, CompletedRunSpec types
 - web/src/api/specs/types.ab — SpecListItem type
 
 ## Implementation Notes
@@ -35,12 +38,13 @@ a selected specs ordered list with drag-reorder and dependency labels, and actio
 
 ### Defensive Data Access
 - The specs array from useAvailableSpecs must use a fallback to empty array (specs ?? []) so the component never iterates over undefined
+- The completedSpecs array from useCompletedRunSpecs must use a fallback to empty array
 - Each spec's fields (title, id, depends_on) must use optional chaining when rendering labels
 - Mutation isPending state must be checked before accessing mutation results
-- Form state (name, selectedSpecs) initialization must be safe with empty string and empty array defaults
+- Form state (name, selectedSpecs, dependsOnSpecId) initialization must be safe with empty string, empty array, and null defaults
 
 ### Hook Ordering
-- All hooks (useState for name, selectedSpecs, useAvailableSpecs, useCreateRun) must be called before any conditional return
+- All hooks (useState for name, selectedSpecs, dependsOnSpecId, useAvailableSpecs, useCompletedRunSpecs, useCreateRun) must be called before any conditional return
 
 ### Panel Control
 - SidePanel isOpen = isOpen prop
@@ -51,6 +55,16 @@ a selected specs ordered list with drag-reorder and dependency labels, and actio
 ### Name Field
 - InputField: name="run-name", label="Name", type="text"
 - data-testid="create-run-name"
+
+### Starting From Selector
+- Placed between the name input and the specs section
+- Uses Dropdown molecule with label "Starting from"
+- data-testid="create-run-starting-from"
+- Default option: { value: null, label: "Main branch" }
+- Additional options built from useCompletedRunSpecs data: each CompletedRunSpec maps to { value: spec.id, label: "{spec.title} ({spec.run_name})" }
+- Selected value stored as dependsOnSpecId state (string | null, default null)
+- onChange updates dependsOnSpecId state
+- The selected dependsOnSpecId is included in the create request payload
 
 ### Available Specs Section
 - Section label "Specs" (Body weight="medium")
@@ -87,8 +101,8 @@ a selected specs ordered list with drag-reorder and dependency labels, and actio
   - Shows loading state when isPending
 
 ### Form Submission
-- On create: calls useCreateRun.mutateAsync with { name, spec_ids: selectedSpecs.map(s => s.id) }
-- On success: reset name, selectedSpecs state, call onClose
+- On create: calls useCreateRun.mutateAsync with { name, spec_ids: selectedSpecs.map(s => s.id), depends_on_spec_id: dependsOnSpecId }
+- On success: reset name, selectedSpecs, dependsOnSpecId state, call onClose
 - On error: display error message below form fields
 
 ### Visual Polish
@@ -96,12 +110,15 @@ a selected specs ordered list with drag-reorder and dependency labels, and actio
   - Available specs list has consistent row height and padding
   - Each spec row has a clear add/select affordance (checkbox or button) with hover feedback
   - Selected specs visually distinguished from available — perhaps with a subtle background tint or border
+- Starting from dropdown:
+  - Consistent spacing between the name field and the dropdown
+  - Dropdown sits naturally in the form flow with the same visual weight as other fields
 - Multi-select interaction:
   - Adding a spec to the selected list animates it smoothly from available to selected
   - Removing a spec animates it back to the available list
   - Reordering selected specs has smooth drag animation with position indicators
 - Panel form spacing:
-  - Consistent vertical rhythm between name input, available specs section, and selected specs section
+  - Consistent vertical rhythm between name input, starting from dropdown, available specs section, and selected specs section
   - Section labels have clear visual hierarchy — medium weight, muted color
   - Action buttons (Cancel, Create) have consistent sizing and clear spacing at the panel bottom
 - Submission flow:

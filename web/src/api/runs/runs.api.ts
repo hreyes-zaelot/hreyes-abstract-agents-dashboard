@@ -1,6 +1,7 @@
 import { apiFetch } from '@/api/fetch';
 import type { ApiResponse } from '@/api/fetch/types';
 import type {
+  CompletedRunSpec,
   CreateRunRequest,
   RunDetail,
   RunListItem,
@@ -56,7 +57,17 @@ export const getRunLog = async (
 ): Promise<ApiResponse<RunLogResponse>> =>
   apiFetch<RunLogResponse>(`/api/runs/${runId}/log`);
 
-export const getAvailableSpecs = async (): Promise<
-  ApiResponse<Array<{ id: string; title: string }>>
-> =>
-  apiFetch<Array<{ id: string; title: string }>>('/api/runs/available-specs');
+export const getAvailableSpecs = async (
+  currentRunId?: string
+): Promise<ApiResponse<Array<{ id: string; title: string }>>> => {
+  const params = new URLSearchParams();
+  if (currentRunId !== undefined) params.set('current_run_id', currentRunId);
+  const query = params.toString();
+  return apiFetch<Array<{ id: string; title: string }>>(
+    `/api/runs/available-specs${query ? `?${query}` : ''}`
+  );
+};
+
+export const getCompletedRunSpecs = async (): Promise<
+  ApiResponse<CompletedRunSpec[]>
+> => apiFetch<CompletedRunSpec[]>('/api/runs/completed-run-specs');

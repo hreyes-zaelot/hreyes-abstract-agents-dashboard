@@ -76,6 +76,51 @@ Unit tests for the RunDetailPanel component.
   - When: Edit mode logic executes
   - Then: No runtime error, edit state handles null run gracefully
 
+- Test: Panel sections have clear visual separation
+  - Given: Panel opened with a running run containing specs
+  - When: DOM is inspected
+  - Then: Header, specs section, and action buttons area have distinct spacing and separation
+
+- Test: Spec list rows have consistent alignment
+  - Given: Run has 3 specs with varying title lengths
+  - When: Panel renders
+  - Then: Position numbers, titles, dependency labels, and status indicators are consistently aligned
+
+- Test: "Starting from" value displayed below run name
+  - Given: Panel opened with a run that has depends_on_spec_id set to a completed spec
+  - When: The DOM is inspected
+  - Then: Below the run name, a "Starting from" label shows the name of the referenced completed spec
+
+- Test: "Starting from" shows "Main branch" when depends_on_spec_id is null
+  - Given: Panel opened with a run that has depends_on_spec_id = null
+  - When: The DOM is inspected
+  - Then: "Starting from" label shows "Main branch"
+
+- Test: Edit mode shows "Starting from" dropdown selector
+  - Given: Draft run panel is open, user clicks Edit
+  - When: Edit mode is active
+  - Then: "Starting from" field becomes a dropdown populated with completed run specs from useCompletedRunSpecs, plus "Main branch" option
+
+- Test: Duration displays correctly for a running run
+  - Given: Run with status 'running' and started_at set, completed_at is null
+  - When: Panel renders
+  - Then: Duration label shows elapsed time computed from started_at to current time
+
+- Test: Duration displays correctly for a completed run
+  - Given: Run with status 'completed', started_at and completed_at both set
+  - When: Panel renders
+  - Then: Duration label shows fixed value computed from completed_at minus started_at
+
+- Test: Duration displays correctly for a failed run
+  - Given: Run with status 'failed', started_at and completed_at both set
+  - When: Panel renders
+  - Then: Duration label shows fixed value computed from completed_at minus started_at
+
+- Test: depends_on_spec_id included in update request
+  - Given: Edit mode is active, user changes "Starting from" to a different completed spec
+  - When: User clicks Save
+  - Then: useUpdateRun is called with payload including the updated depends_on_spec_id
+
 ## Test Framework
 Vitest + React Testing Library
 
@@ -90,6 +135,6 @@ Vitest + React Testing Library
   - Then: Position numbers, titles, dependency labels, and status indicators are consistently aligned
 
 ## Notes
-- Mock useRun, useRunProgress, useAvailableSpecs, useUpdateRun hooks
+- Mock useRun, useRunProgress, useAvailableSpecs, useUpdateRun, useCompletedRunSpecs hooks
 - Follow SpecDetailPanel.test.ab pattern
 - Include defensive access scenarios to verify no crashes with null/undefined data

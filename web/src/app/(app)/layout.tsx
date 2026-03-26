@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
 import { Sidebar } from '@/components/organisms/Sidebar';
 import { Providers } from './providers';
 import { SpaceGuard } from './space-guard';

@@ -47,6 +47,36 @@ Unit tests for the SpaceSettingsForm covering rendering, field interaction, and 
   - When: DOM is inspected
   - Then: All inputs show empty string defaults, no error thrown
 
+- Test: Form fields have consistent vertical spacing
+  - Given: SpaceSettingsForm rendered with a valid space
+  - When: DOM is inspected
+  - Then: All four fields have uniform vertical spacing between them
+
+- Test: Success indicator appears smoothly after save
+  - Given: SpaceSettingsForm rendered, mutation succeeds
+  - When: Save completes
+  - Then: "Settings saved" text appears with a smooth fade-in transition
+
+- Test: Form fields populate with saved space values on mount
+  - Given: Space store returns a space with all config fields populated (name: "Production", solution_directory: "/opt/prod", pipeline_entry_point: "/opt/agents", environment_activation_command: "conda activate prod")
+  - When: SpaceSettingsForm mounts
+  - Then: Each input field displays the corresponding saved value from the space object, not hardcoded defaults
+
+- Test: Fields do NOT show hardcoded defaults when DB values exist
+  - Given: Space store returns a space with solution_directory: "/custom/path", pipeline_entry_point: "/custom/entry", environment_activation_command: "nix develop"
+  - When: DOM is inspected
+  - Then: Inputs show "/custom/path", "/custom/entry", "nix develop" respectively, not any empty or hardcoded placeholder values
+
+- Test: Changing active space updates form values
+  - Given: SpaceSettingsForm is mounted with space A (solution_directory: "/space-a")
+  - When: The space prop changes to space B (solution_directory: "/space-b")
+  - Then: The Solution Directory input updates to show "/space-b"
+
+- Test: Saving persists new values through mutation
+  - Given: SpaceSettingsForm mounted with space, user changes pipeline_entry_point to "/new/entry" and environment_activation_command to "direnv allow"
+  - When: User clicks Save
+  - Then: updateSpace mutation is called with the space ID and all current field values including the two changed fields
+
 ## Test Framework
 Vitest + React Testing Library
 
@@ -64,3 +94,4 @@ Vitest + React Testing Library
 - Mock useUpdateSpace mutation hook
 - Mock InputField molecule to render simple inputs
 - Use userEvent for typing and clicking
+- Mock space store to control the active space value for population tests

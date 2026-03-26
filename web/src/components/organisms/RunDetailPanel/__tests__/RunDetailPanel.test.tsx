@@ -18,6 +18,10 @@ vi.mock('@/hooks/mutations/useRunActions', () => ({
   useUpdateRun: vi.fn(),
 }));
 
+vi.mock('@/hooks/queries/useCompletedRunSpecs', () => ({
+  useCompletedRunSpecs: vi.fn(),
+}));
+
 vi.mock('@/components/molecules/SidePanel', () => ({
   SidePanel: ({
     isOpen,
@@ -32,6 +36,7 @@ vi.mock('@/components/molecules/SidePanel', () => ({
 
 import { useUpdateRun } from '@/hooks/mutations/useRunActions';
 import { useAvailableSpecs } from '@/hooks/queries/useAvailableSpecs';
+import { useCompletedRunSpecs } from '@/hooks/queries/useCompletedRunSpecs';
 import { useRun } from '@/hooks/queries/useRun';
 import { useRunProgress } from '@/hooks/queries/useRunProgress';
 import { RunDetailPanel } from '../RunDetailPanel';
@@ -40,6 +45,8 @@ const mockRun = {
   id: 'run-1',
   name: 'My Run',
   status: 'draft' as const,
+  spec_count: 1,
+  depends_on_spec_id: null as string | null,
   specs: [
     {
       spec_id: 'spec-1',
@@ -63,6 +70,7 @@ const setupMocks = (runOverrides = {}) => {
   } as never);
   vi.mocked(useRunProgress).mockReturnValue({ data: null } as never);
   vi.mocked(useAvailableSpecs).mockReturnValue({ data: [] } as never);
+  vi.mocked(useCompletedRunSpecs).mockReturnValue({ data: [] } as never);
   vi.mocked(useUpdateRun).mockReturnValue({
     mutateAsync: vi.fn().mockResolvedValue({}),
     isPending: false,
@@ -82,6 +90,7 @@ describe('RunDetailPanel', () => {
     vi.mocked(useRun).mockReturnValue({ data: undefined } as never);
     vi.mocked(useRunProgress).mockReturnValue({ data: null } as never);
     vi.mocked(useAvailableSpecs).mockReturnValue({ data: [] } as never);
+    vi.mocked(useCompletedRunSpecs).mockReturnValue({ data: [] } as never);
     vi.mocked(useUpdateRun).mockReturnValue({
       mutateAsync: vi.fn(),
       isPending: false,
@@ -200,6 +209,7 @@ describe('RunDetailPanel', () => {
       },
     } as never);
     vi.mocked(useAvailableSpecs).mockReturnValue({ data: [] } as never);
+    vi.mocked(useCompletedRunSpecs).mockReturnValue({ data: [] } as never);
     vi.mocked(useUpdateRun).mockReturnValue({
       mutateAsync: vi.fn(),
       isPending: false,
@@ -212,6 +222,7 @@ describe('RunDetailPanel', () => {
     vi.mocked(useRun).mockReturnValue({ data: undefined } as never);
     vi.mocked(useRunProgress).mockReturnValue({ data: null } as never);
     vi.mocked(useAvailableSpecs).mockReturnValue({ data: [] } as never);
+    vi.mocked(useCompletedRunSpecs).mockReturnValue({ data: [] } as never);
     vi.mocked(useUpdateRun).mockReturnValue({
       mutateAsync: vi.fn(),
       isPending: false,
@@ -234,6 +245,7 @@ describe('RunDetailPanel', () => {
     } as never);
     vi.mocked(useRunProgress).mockReturnValue({ data: null } as never);
     vi.mocked(useAvailableSpecs).mockReturnValue({ data: [] } as never);
+    vi.mocked(useCompletedRunSpecs).mockReturnValue({ data: [] } as never);
     vi.mocked(useUpdateRun).mockReturnValue({
       mutateAsync: vi.fn(),
       isPending: false,
@@ -246,6 +258,7 @@ describe('RunDetailPanel', () => {
     vi.mocked(useRun).mockReturnValue({ data: undefined } as never);
     vi.mocked(useRunProgress).mockReturnValue({ data: null } as never);
     vi.mocked(useAvailableSpecs).mockReturnValue({ data: [] } as never);
+    vi.mocked(useCompletedRunSpecs).mockReturnValue({ data: [] } as never);
     vi.mocked(useUpdateRun).mockReturnValue({
       mutateAsync: vi.fn(),
       isPending: false,
@@ -256,5 +269,63 @@ describe('RunDetailPanel', () => {
     expect(
       screen.queryByRole('button', { name: /edit/i })
     ).not.toBeInTheDocument();
+  });
+
+  it('"Starting from" shows "Main branch" when depends_on_spec_id is null', () => {
+    setupMocks({ depends_on_spec_id: null });
+    render(<RunDetailPanel {...defaultProps} />);
+    expect(screen.getByText('Starting from: Main branch')).toBeInTheDocument();
+  });
+
+  it('"Starting from" shows spec name when depends_on_spec_id is set', () => {
+    vi.mocked(useRun).mockReturnValue({
+      data: { ...mockRun, depends_on_spec_id: 'cspec-1' },
+    } as never);
+    vi.mocked(useRunProgress).mockReturnValue({ data: null } as never);
+    vi.mocked(useAvailableSpecs).mockReturnValue({ data: [] } as never);
+    vi.mocked(useCompletedRunSpecs).mockReturnValue({
+      data: [{ id: 'cspec-1', title: 'Auth Flow', run_name: 'Baseline Run' }],
+    } as never);
+    vi.mocked(useUpdateRun).mockReturnValue({
+      mutateAsync: vi.fn().mockResolvedValue({}),
+      isPending: false,
+    } as never);
+    render(<RunDetailPanel {...defaultProps} />);
+    expect(
+      screen.getByText('Starting from: Auth Flow (Baseline Run)')
+    ).toBeInTheDocument();
+  });
+
+  it('edit mode shows "Starting from" dropdown selector', async () => {
+    const user = userEvent.setup();
+    setupMocks({ status: 'draft' });
+    render(<RunDetailPanel {...defaultProps} />);
+    await user.click(screen.getByRole('button', { name: /edit/i }));
+    expect(screen.getByTestId('run-detail-starting-from')).toBeInTheDocument();
+  });
+
+  it('depends_on_spec_id included in update request', async () => {
+    const user = userEvent.setup();
+    const mockMutateAsync = vi.fn().mockResolvedValue({});
+    vi.mocked(useRun).mockReturnValue({
+      data: { ...mockRun, status: 'draft', depends_on_spec_id: null },
+    } as never);
+    vi.mocked(useRunProgress).mockReturnValue({ data: null } as never);
+    vi.mocked(useAvailableSpecs).mockReturnValue({ data: [] } as never);
+    vi.mocked(useCompletedRunSpecs).mockReturnValue({
+      data: [{ id: 'cspec-1', title: 'Auth Flow', run_name: 'Baseline Run' }],
+    } as never);
+    vi.mocked(useUpdateRun).mockReturnValue({
+      mutateAsync: mockMutateAsync,
+      isPending: false,
+    } as never);
+    render(<RunDetailPanel {...defaultProps} />);
+    await user.click(screen.getByRole('button', { name: /edit/i }));
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    expect(mockMutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({ depends_on_spec_id: null }),
+      })
+    );
   });
 });

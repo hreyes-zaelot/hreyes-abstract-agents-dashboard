@@ -1,11 +1,12 @@
 # File: web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.ab
 # Purpose: Space configuration form with four fields and save action
-# Dependencies: [web/src/components/molecules/InputField/InputField.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/Body.ab, web/src/hooks/mutations/useSpaceActions.ab, web/src/api/spaces/types.ab]
+# Dependencies: [web/src/components/molecules/InputField/InputField.ab, web/src/components/atoms/Button/Button.ab, web/src/components/atoms/Typography/Body.ab, web/src/hooks/mutations/useSpaceActions.ab, web/src/api/spaces/types.ab, web/src/store/space.ab]
 
 ## Overview
 A 'use client' organism rendering the Space configuration form. Receives the active space
 as a prop. Shows four text inputs for Space configuration with a Save button. Uses
-useUpdateSpace mutation to persist changes.
+useUpdateSpace mutation to persist changes. Form fields are initialized from the space
+prop's stored values and re-sync when the active space changes.
 
 ## Interface
 - Named export: SpaceSettingsForm
@@ -18,6 +19,7 @@ useUpdateSpace mutation to persist changes.
 - web/src/components/atoms/Typography/Body.ab — Body atom for help text
 - web/src/hooks/mutations/useSpaceActions.ab — useUpdateSpace mutation hook
 - web/src/api/spaces/types.ab — Space type
+- web/src/store/space.ab — useSpaceStore for reading active space configuration values
 
 ## Implementation Notes
 - Client component — 'use client' directive
@@ -26,9 +28,15 @@ useUpdateSpace mutation to persist changes.
 
 ### Defensive Data Access
 - The space prop may be null or undefined during hydration or when no space is selected
-- Form field initialization must use defensive fallbacks: space?.name ?? '', space?.solution_directory ?? '', space?.pipeline_entry_point ?? '', space?.environment_activation_command ?? 'source venv/bin/activate'
+- Form field initialization must use defensive fallbacks: space?.name ?? '', space?.solution_directory ?? '', space?.pipeline_entry_point ?? '', space?.environment_activation_command ?? ''
 - Mutation isPending state must be checked before accessing any mutation results
 - The space?.id must be null-checked before passing to the update mutation
+
+### Form Initialization from Stored Values
+- Each useState call initializes from the corresponding space prop field, reading the active space's saved configuration
+- The environment_activation_command field initializes from space?.environment_activation_command ?? '' — it shows the actual saved command, not a hardcoded placeholder default; if the space has no saved command the field starts empty
+- Use a useEffect that watches the space prop (keyed on space?.id) to reset all form state when the active space changes — this ensures switching spaces updates the form to reflect the newly selected space's stored values
+- The reset effect sets each field state to the new space's corresponding value with the same defensive fallbacks
 
 ### Form Fields (use InputField molecule for each)
 1. **Space Name** — text input, required, bound to space.name
@@ -48,7 +56,6 @@ useUpdateSpace mutation to persist changes.
 
 4. **Environment Activation Command** — text input, bound to space.environment_activation_command
    - Label: "Environment Activation Command"
-   - Default: "source venv/bin/activate"
    - Help text: "Shell command to activate the Python environment before running the pipeline. Executed in the same directory as the pipeline entry point."
    - data-testid="env-command-input"
 

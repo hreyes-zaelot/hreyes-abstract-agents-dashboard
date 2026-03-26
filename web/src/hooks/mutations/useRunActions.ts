@@ -16,6 +16,7 @@ export const useCreateRun = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['runs'] });
       void queryClient.invalidateQueries({ queryKey: ['available-specs'] });
+      void queryClient.invalidateQueries({ queryKey: ['completed-run-specs'] });
     },
   });
 };
@@ -35,6 +36,7 @@ export const useUpdateRun = () => {
       void queryClient.invalidateQueries({ queryKey: ['runs'] });
       void queryClient.invalidateQueries({ queryKey: ['runs', variables.id] });
       void queryClient.invalidateQueries({ queryKey: ['available-specs'] });
+      void queryClient.invalidateQueries({ queryKey: ['completed-run-specs'] });
     },
   });
 };
@@ -69,6 +71,7 @@ export const useExecuteRun = () => {
     onSuccess: (_, id) => {
       void queryClient.invalidateQueries({ queryKey: ['runs'] });
       void queryClient.invalidateQueries({ queryKey: ['runs', id] });
+      void queryClient.invalidateQueries({ queryKey: ['completed-run-specs'] });
     },
   });
 };

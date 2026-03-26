@@ -26,8 +26,29 @@ Unit tests for the useRunProgress hook.
   - When: Data resolves
   - Then: Each spec has a status field (completed, active, failed, or pending)
 
+- Test: Progress response correctly maps per-spec statuses across all states
+  - Given: API returns progress with a mix of specs in completed, active, failed, and pending states
+  - When: Data resolves
+  - Then: Each spec's status is correctly mapped to its respective state, and the overall progress reflects the aggregate of all spec statuses
+
+- Test: Runs list invalidated on completion detection
+  - Given: Hook is polling and the progress response indicates run status changed to 'completed'
+  - When: The onSuccess callback processes the response
+  - Then: The ['runs'] query is invalidated to refresh the runs list with the updated status
+
+- Test: Runs list invalidated on failure detection
+  - Given: Hook is polling and the progress response indicates run status changed to 'failed'
+  - When: The onSuccess callback processes the response
+  - Then: The ['runs'] query is invalidated to refresh the runs list with the updated status
+
+- Test: Hook handles case where no branches exist yet
+  - Given: API returns progress with all specs in 'pending' state (no branches created yet)
+  - When: Data resolves
+  - Then: All specs are mapped to 'pending' status, no errors thrown, and the hook continues polling
+
 ## Test Framework
 Vitest + React Testing Library (renderHook)
 
 ## Notes
 - Mock getRunProgress API function with vi.mock
+- Mock queryClient.invalidateQueries to verify cache invalidation behavior

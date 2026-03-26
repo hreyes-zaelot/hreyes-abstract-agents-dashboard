@@ -1,0 +1,27 @@
+# File: api/migrations/versions/add_depends_on_spec_id_to_runs.ab
+# Purpose: Alembic migration adding depends_on_spec_id column to the runs table
+# Dependencies: [api/migrations/versions/6acdf9813027_create_runs_and_run_specs_tables.ab]
+
+## Overview
+Adds a nullable `depends_on_spec_id` foreign key column to the runs table, allowing a run
+to reference a spec from a previously completed run as its starting point.
+
+## Migration Metadata
+- Revision ID: 59916896aa8c
+- Down revision: 6acdf9813027 (chains after create_runs_and_run_specs_tables)
+- Branch labels: None
+- Depends on: None
+
+## Schema Changes
+
+### Table: runs (alter)
+Add column:
+  - depends_on_spec_id: String(36), nullable, FK to specs.id
+
+The column is nullable because existing runs and runs that start from the main branch
+have no starting spec.
+
+## Implementation Notes
+- Upgrade: add the depends_on_spec_id column with a foreign key constraint referencing specs.id
+- Downgrade: drop the foreign key constraint, then drop the depends_on_spec_id column
+- The FK constraint name should follow the pattern fk_runs_depends_on_spec_id_specs

@@ -15,6 +15,7 @@ const makeRunDetail = () => ({
   name: 'My Run',
   status: 'draft' as const,
   spec_count: 2,
+  depends_on_spec_id: null,
   created_at: '2026-01-01T00:00:00Z',
   started_at: null,
   completed_at: null,

@@ -14,7 +14,7 @@ URL prefix: applied when registered (see routes.ab)
 
 ### Endpoint: POST ''
   - Protected by @jwt_required()
-  - Parses request JSON body as CreateRunRequest schema
+  - Parses request JSON body as CreateRunRequest schema (includes optional depends_on_spec_id)
   - Gets owner_id from get_jwt_identity()
   - Reads space_id from the X-Space-Id request header
   - Calls run_service.create_run(owner_id, data, space_id)
@@ -30,8 +30,15 @@ URL prefix: applied when registered (see routes.ab)
 ### Endpoint: GET '/available-specs'
   - Protected by @jwt_required()
   - Reads space_id from the X-Space-Id request header
-  - Calls run_service.list_available_specs(space_id)
+  - Reads optional current_run_id from query params
+  - Calls run_service.list_available_specs(space_id, current_run_id)
   - Returns JSON array of available spec objects with HTTP 200
+
+### Endpoint: GET '/completed-run-specs'
+  - Protected by @jwt_required()
+  - Reads space_id from the X-Space-Id request header
+  - Calls run_service.list_completed_run_specs(space_id)
+  - Returns serialized list of CompletedRunSpecResponse with HTTP 200
 
 ### Endpoint: GET '/<run_id>'
   - Protected by @jwt_required()
@@ -40,7 +47,7 @@ URL prefix: applied when registered (see routes.ab)
 
 ### Endpoint: PUT '/<run_id>'
   - Protected by @jwt_required()
-  - Parses request JSON body as UpdateRunRequest schema
+  - Parses request JSON body as UpdateRunRequest schema (includes optional depends_on_spec_id)
   - Calls run_service.update_run(run_id, data)
   - Returns serialized RunDetailResponse with HTTP 200
 
@@ -65,13 +72,14 @@ URL prefix: applied when registered (see routes.ab)
   - Returns serialized RunLogResponse with HTTP 200
 
 ## Dependencies
-- api/src/services/run_service.ab — CRUD business logic
+- api/src/services/run_service.ab — CRUD business logic and completed-run-specs query
 - api/src/services/run_executor_service.ab — execution and progress tracking
-- api/src/schemas/run.ab — request/response schemas
+- api/src/schemas/run.ab — request/response schemas including CompletedRunSpecResponse
 
 ## Implementation Notes
-- '/available-specs' route MUST be registered BEFORE '/<run_id>' to avoid route conflicts
+- '/available-specs' and '/completed-run-specs' routes MUST be registered BEFORE '/<run_id>' to avoid route conflicts
 - space_id is read from request.headers.get('X-Space-Id')
 - Follow the same thin-handler pattern as spec_routes.ab
 - POST execute returns 202 (Accepted) since execution is asynchronous
 - All endpoints are protected with @jwt_required()
+- The available-specs endpoint passes the optional current_run_id query parameter through to the service

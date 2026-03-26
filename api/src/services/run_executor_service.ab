@@ -5,7 +5,7 @@
 ## Overview
 Handles the execution flow for Runs: writing .spec files to disk, constructing and
 spawning the pipeline shell command, and managing the status lifecycle. Also provides
-progress tracking by inspecting GitHub branches and pipeline result files, and log
+progress tracking by checking GitHub branch existence for each spec, and log
 retrieval by reading the debug.log file.
 
 ## Interface
@@ -16,13 +16,15 @@ retrieval by reading the debug.log file.
   - Fetches the Space configuration (solution_dir, pipeline_entry_point, env_activation_command, selected_repository)
   - Validates space has solution_dir, pipeline_entry_point, and selected_repository configured
   - Writes .spec files to {solution_dir}/specs/ for each spec in order:
-    - YAML frontmatter with id, title, depends_on (computed from position), figma (if present)
+    - YAML frontmatter with id, title, depends_on, figma (if present)
+    - For the first spec: if run.depends_on_spec_id is set, uses that as the depends_on value; if null, omits depends_on entirely
+    - For subsequent specs: depends_on is the spec_id of the previous spec in position order (same as before)
     - Followed by spec content
     - Overwrites existing file with same ID
   - Constructs pipeline shell command:
-    - Computes repo_root as Path(pipeline_entry_point).parent.parent (grandparent — e.g. if entry point is /repo/architect/main.py, repo_root is /repo)
+    - Uses pipeline_entry_point directly as the working directory (no path derivation)
     - Resolves solution_dir to an absolute path via Path(solution_dir).resolve()
-    - cd {repo_root} && {env_activation_command} && python architect/main.py {solution_dir} --auto --spec-id={id1},{id2},{id3} 2>&1 | tee {solution_dir}/.architect/debug.log
+    - cd {pipeline_entry_point} && {env_activation_command} && python architect/main.py {solution_dir} --auto --spec-id={id1},{id2},{id3} 2>&1 | tee {solution_dir}/.architect/debug.log
   - Spawns subprocess (non-blocking via subprocess.Popen)
   - Transitions run status to 'running', records started_at timestamp
   - Emits audit log
@@ -32,13 +34,19 @@ retrieval by reading the debug.log file.
   - If run status is not 'running', returns current status with static per-spec statuses
   - For running runs:
     - Fetches Space configuration (selected_repository, solution_dir)
-    - Checks GitHub branches in reverse position order to find the active spec
+    - Gets the run's specs in position order
+    - Iterates specs in REVERSE position order (last spec first)
+    - For each spec, checks if a branch exists using github_service.branch_exists(repo_full_name, branch_name, access_token)
     - Branch naming convention: spec/{spec_id}-{safe_name}[-from-{depends_on_spec_id}]
-    - For the active spec's branch, reads {solution_dir}/.architect/pipeline_state.json
-    - If pipeline_state.json has status: "failed" → transition run to failed, stop polling
-    - Completion requires BOTH conditions: active spec is the last spec AND {solution_dir}/.architect/final_report_result.json exists
-    - Only when both are true → transition run to completed, record completed_at
-    - Computes per-spec status: specs before active = completed, active = active, after = pending
+    - The first branch found (iterating from last to first) is the active spec
+    - For the active spec only, reads {solution_dir}/.architect/pipeline_state.json to determine detailed status
+    - If pipeline_state.json has status "failed" on the active spec, transitions run to 'failed' and records completed_at
+    - If the active spec is the last spec and pipeline_state.json indicates completion (or final_report_result.json exists), transitions run to 'completed' and records completed_at
+    - Computes per-spec statuses:
+      - Specs before the active spec (lower position) = 'completed'
+      - The active spec = 'active' (or 'failed' if pipeline state shows failure)
+      - Specs after the active spec (higher position) = 'pending'
+    - If no branch is found for any spec, all specs are 'pending'
   - Returns RunProgressResponse with run_status and per-spec statuses
 
 ### Function: get_run_log(run_id: str) -> RunLogResponse
@@ -52,18 +60,20 @@ retrieval by reading the debug.log file.
 - api/src/repositories/run_repository.ab — run status updates and spec fetching
 - api/src/repositories/spec_repository.ab — spec content retrieval for file writing
 - api/src/models/space.ab — Space model for configuration fields
-- api/src/services/github_service.ab — branch checking and file reading on branches
+- api/src/services/github_service.ab — branch_exists() for progress detection, file reading on branches
 - api/src/core/config.ab — configuration access
 - api/src/core/errors.ab — ResourceNotFoundError, ValidationDomainError
 
 ## Implementation Notes
 - Uses subprocess.Popen for non-blocking process execution
-- The working directory (repo_root) is computed as Path(pipeline_entry_point).parent.parent — the grandparent of the entry point file, which is the repository root containing the architect/ directory
-- The entry point script is referenced as `architect/main.py` (relative to repo_root) — NOT `.main.py` or `architect/.main.py`
+- The working directory is pipeline_entry_point used directly — no path derivation (parent.parent is removed). The value from the space config is used as-is for the cd target.
+- The entry point script is referenced as `architect/main.py` (relative to the working directory)
 - solution_dir is resolved to an absolute path via Path(solution_dir).resolve() before being passed to the command
-- spec file YAML frontmatter includes: id, title, depends_on (spec_id of previous position or null), figma entries
-- Branch checking uses github_service to list/check branches on the connected repository
+- First spec frontmatter: depends_on is set to run.depends_on_spec_id when present, omitted entirely when null
+- Subsequent spec frontmatter: depends_on is the spec_id of the previous position (unchanged behavior)
+- Progress detection uses branch_exists() instead of listing all branches — more efficient and direct
+- Branch checking iterates in reverse order so the highest-position branch found is the active spec
+- completed_at is saved to the database when completion or failure is detected, fixing the duration computation
 - pipeline_state.json fields: status ("in_progress" or "failed"), step, spec_id, spec_name
 - Debug.log is read from the active spec's branch via github_service file reading
-- Duration is computed from debug.log file created datetime and last modified datetime
 - Audit logging at service layer per Flask conventions

@@ -1,5 +1,5 @@
 {
-  "total_files": 327,
+  "total_files": 330,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -1628,7 +1628,7 @@
       "file_path": "api/src/services/github_service.ab",
       "dependencies": [],
       "action": "update",
-      "purpose": "Service encapsulating all GitHub API interaction for OAuth, repository listing, pipeline status, branch commit retrieval, and branch listing",
+      "purpose": "Service encapsulating all GitHub API interaction for OAuth, repository listing, pipeline status, branch commit retrieval, branch listing, and branch existence checking",
       "implementation_file": "api/src/services/github_service.py"
     },
     {
@@ -2279,7 +2279,8 @@
         "web/src/components/atoms/Button/Button.ab",
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/hooks/mutations/useSpaceActions.ab",
-        "web/src/api/spaces/types.ab"
+        "web/src/api/spaces/types.ab",
+        "web/src/store/space.ab"
       ],
       "action": "update",
       "purpose": "Space configuration form with four fields and save action",
@@ -2447,6 +2448,7 @@
       "dependencies": [
         "api/src/models/run.ab",
         "api/src/models/run_spec.ab",
+        "api/src/models/spec.ab",
         "api/src/core/database.ab"
       ],
       "action": "update",
@@ -2568,9 +2570,11 @@
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/components/atoms/Typography/Label.ab",
         "web/src/components/atoms/Button/Button.ab",
+        "web/src/components/molecules/Dropdown/Dropdown.ab",
         "web/src/hooks/queries/useRun.ab",
         "web/src/hooks/queries/useRunProgress.ab",
         "web/src/hooks/queries/useAvailableSpecs.ab",
+        "web/src/hooks/queries/useCompletedRunSpecs.ab",
         "web/src/hooks/mutations/useRunActions.ab",
         "web/src/api/runs/types.ab"
       ],
@@ -2629,10 +2633,12 @@
       "dependencies": [
         "web/src/components/molecules/SidePanel/SidePanel.ab",
         "web/src/components/molecules/InputField/InputField.ab",
+        "web/src/components/molecules/Dropdown/Dropdown.ab",
         "web/src/components/atoms/Button/Button.ab",
         "web/src/components/atoms/Typography/Body.ab",
         "web/src/components/atoms/Typography/Label.ab",
         "web/src/hooks/queries/useAvailableSpecs.ab",
+        "web/src/hooks/queries/useCompletedRunSpecs.ab",
         "web/src/hooks/mutations/useRunActions.ab",
         "web/src/api/runs/types.ab",
         "web/src/api/specs/types.ab"
@@ -2648,7 +2654,8 @@
         "web/src/components/organisms/CreateRunPanel/CreateRunPanel.ab",
         "web/src/components/molecules/RunCard/RunCard.ab",
         "web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab",
-        "web/src/components/organisms/LogViewerModal/LogViewerModal.ab"
+        "web/src/components/organisms/LogViewerModal/LogViewerModal.ab",
+        "web/src/hooks/queries/useCompletedRunSpecs.ab"
       ],
       "action": "update",
       "purpose": "An authenticated user creates a run with specs and views the run detail",
@@ -2729,7 +2736,8 @@
       "file_path": "api/src/models/run.ab",
       "dependencies": [
         "api/src/core/database.ab",
-        "api/src/models/space.ab"
+        "api/src/models/space.ab",
+        "api/src/models/spec.ab"
       ],
       "action": "update",
       "purpose": "SQLAlchemy ORM model for the runs table",
@@ -2765,7 +2773,8 @@
       "dependencies": [
         "api/src/api/run_routes.ab",
         "api/src/models/run.ab",
-        "api/src/models/run_spec.ab"
+        "api/src/models/run_spec.ab",
+        "api/src/models/spec.ab"
       ],
       "action": "update",
       "purpose": "Integration tests for run endpoints",
@@ -2916,6 +2925,31 @@
       "file_path": "next/navigation",
       "dependencies": [],
       "action": "unchanged"
+    },
+    {
+      "file_path": "web/src/hooks/queries/useCompletedRunSpecs.ab",
+      "dependencies": [
+        "web/src/api/runs/index.ab",
+        "web/src/store/space.ab"
+      ],
+      "action": "update",
+      "purpose": "TanStack Query hook for fetching completed run specs usable as starting points"
+    },
+    {
+      "file_path": "web/src/hooks/queries/__tests__/useCompletedRunSpecs.test.ab",
+      "dependencies": [
+        "web/src/hooks/queries/useCompletedRunSpecs.ab"
+      ],
+      "action": "create",
+      "purpose": "Unit tests for useCompletedRunSpecs hook"
+    },
+    {
+      "file_path": "api/migrations/versions/add_depends_on_spec_id_to_runs.ab",
+      "dependencies": [
+        "api/migrations/versions/6acdf9813027_create_runs_and_run_specs_tables.ab"
+      ],
+      "action": "create",
+      "purpose": "Alembic migration adding depends_on_spec_id column to the runs table"
     }
   ]
 }

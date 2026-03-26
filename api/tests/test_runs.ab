@@ -1,10 +1,12 @@
 # File: api/tests/test_runs.ab
 # Purpose: Integration tests for run endpoints
-# Dependencies: [api/src/api/run_routes.ab, api/src/models/run.ab, api/src/models/run_spec.ab]
+# Dependencies: [api/src/api/run_routes.ab, api/src/models/run.ab, api/src/models/run_spec.ab, api/src/models/spec.ab]
 
 ## Overview
 Integration tests for run endpoints using Flask test client + pytest. Covers CRUD
-operations, execution trigger, available specs endpoint, and business rule validation.
+operations, execution trigger, available specs endpoint, completed-run-specs endpoint,
+depends_on_spec_id handling, and business rule validation including the fix for spec
+exclusivity across all run statuses.
 
 ## Test Cases
 
@@ -13,6 +15,11 @@ operations, execution trigger, available specs endpoint, and business rule valid
   - Given: Authenticated user with a space containing specs
   - When: POST /api/runs with name and spec_ids, X-Space-Id header
   - Then: Returns 201 with RunDetailResponse, status is 'draft', specs in order
+
+- Test: Create run with depends_on_spec_id
+  - Given: Authenticated user with a space, a completed run with specs
+  - When: POST /api/runs with name, spec_ids, and depends_on_spec_id set to a spec from the completed run
+  - Then: Returns 201 with RunDetailResponse, depends_on_spec_id matches the provided value
 
 - Test: Create run with missing name returns 422
   - Given: Authenticated user
@@ -45,11 +52,21 @@ operations, execution trigger, available specs endpoint, and business rule valid
   - When: GET /api/runs
   - Then: Runs ordered most recent first
 
+- Test: List runs includes depends_on_spec_id
+  - Given: A run with depends_on_spec_id set
+  - When: GET /api/runs
+  - Then: Each RunListItemResponse includes the depends_on_spec_id field
+
 ### Get Run Detail
 - Test: Get run by ID returns full detail with ordered specs
   - Given: Run with specs
   - When: GET /api/runs/<run_id>
   - Then: Returns 200 with RunDetailResponse including specs with dependency labels
+
+- Test: Get run detail includes depends_on_spec_id
+  - Given: Run with depends_on_spec_id set
+  - When: GET /api/runs/<run_id>
+  - Then: RunDetailResponse includes depends_on_spec_id
 
 ### Update Run
 - Test: Update run name for draft run
@@ -61,6 +78,16 @@ operations, execution trigger, available specs endpoint, and business rule valid
   - Given: Draft run with specs
   - When: PUT /api/runs/<run_id> with reordered spec_ids
   - Then: Specs have updated positions and dependency labels
+
+- Test: Update run depends_on_spec_id
+  - Given: Draft run
+  - When: PUT /api/runs/<run_id> with depends_on_spec_id set to a spec from a completed run
+  - Then: Returns 200, depends_on_spec_id is updated
+
+- Test: Update run clear depends_on_spec_id
+  - Given: Draft run with depends_on_spec_id set
+  - When: PUT /api/runs/<run_id> with depends_on_spec_id set to null
+  - Then: Returns 200, depends_on_spec_id is null
 
 - Test: Update running run returns 400
   - Given: Run with status 'running'
@@ -94,18 +121,95 @@ operations, execution trigger, available specs endpoint, and business rule valid
   - When: POST /api/runs/<run_id>/execute
   - Then: Returns 400 with missing config error
 
-- Test: Pipeline command uses repo root as working directory (grandparent of entry point)
-  - Given: Draft run with specs, space with pipeline_entry_point="/repo/architect/main.py" and solution_dir="/repo/solutions/my-project"
+- Test: Pipeline command uses pipeline_entry_point directly as working directory
+  - Given: Draft run with specs, space with pipeline_entry_point="/repo/my-project" and solution_dir="/repo/solutions/my-project"
   - When: POST /api/runs/<run_id>/execute (mocking subprocess.Popen to capture the command)
-  - Then: The shell command starts with "cd /repo &&" (grandparent of entry point, not parent)
-  - And: The command references "python architect/main.py" (not ".main.py" or "architect/.main.py")
+  - Then: The shell command starts with "cd /repo/my-project &&" (entry point used directly, no path derivation)
+  - And: The command references "python architect/main.py"
   - And: solution_dir in the command is an absolute resolved path
 
+- Test: Execute run with depends_on_spec_id sets depends_on in first spec frontmatter
+  - Given: Draft run with specs and depends_on_spec_id set to "sp-00-base"
+  - When: POST /api/runs/<run_id>/execute (mocking subprocess.Popen and file writes)
+  - Then: First spec's .spec file frontmatter contains depends_on: sp-00-base
+  - And: Second spec's .spec file frontmatter contains depends_on set to the first spec's ID (position-based)
+
+- Test: Execute run without depends_on_spec_id omits depends_on from first spec
+  - Given: Draft run with specs and depends_on_spec_id is null
+  - When: POST /api/runs/<run_id>/execute (mocking subprocess.Popen and file writes)
+  - Then: First spec's .spec file frontmatter does NOT contain a depends_on field
+  - And: Second spec's depends_on is set to the first spec's ID
+
 ### Available Specs
-- Test: Available specs excludes specs assigned to runs
-  - Given: Space with specs, some assigned to runs
+- Test: Available specs excludes specs assigned to ANY run regardless of status
+  - Given: Space with specs, some assigned to a draft run, some to a completed run, some to a failed run
   - When: GET /api/runs/available-specs with X-Space-Id header
-  - Then: Returns only unassigned specs
+  - Then: Returns only specs not assigned to any run (draft, completed, and failed run specs are all excluded)
+
+- Test: Available specs with current_run_id includes that run's own specs
+  - Given: Space with specs, some assigned to run A
+  - When: GET /api/runs/available-specs?current_run_id={run_a_id}
+  - Then: Returns unassigned specs PLUS specs belonging to run A
+
+- Test: Available specs excludes specs from completed runs
+  - Given: A completed run with assigned specs
+  - When: GET /api/runs/available-specs
+  - Then: Those specs are NOT in the available list
+
+- Test: Available specs excludes specs from failed runs
+  - Given: A failed run with assigned specs
+  - When: GET /api/runs/available-specs
+  - Then: Those specs are NOT in the available list
+
+### Completed Run Specs
+- Test: Completed run specs returns specs from completed runs only
+  - Given: Space with a completed run (with specs), a draft run (with specs), and a failed run (with specs)
+  - When: GET /api/runs/completed-run-specs with X-Space-Id header
+  - Then: Returns only specs from the completed run, each with id, title, and run_name
+
+- Test: Completed run specs returns empty when no completed runs
+  - Given: Space with only draft runs
+  - When: GET /api/runs/completed-run-specs
+  - Then: Returns empty array
+
+- Test: Completed run specs excludes soft-deleted runs
+  - Given: A soft-deleted completed run
+  - When: GET /api/runs/completed-run-specs
+  - Then: Specs from the deleted run are not returned
+
+### Progress Endpoint
+- Test: Progress returns branch-based status detection
+  - Given: Running run with three specs, GitHub branches exist for first two specs
+  - When: GET /api/runs/<run_id>/progress (mocking github_service.branch_exists)
+  - Then: First spec status is 'completed', second spec status is 'active', third spec status is 'pending'
+
+- Test: Progress detects completion and saves completed_at
+  - Given: Running run with two specs, branches exist for both, last spec's pipeline_state shows completion
+  - When: GET /api/runs/<run_id>/progress
+  - Then: Run status transitions to 'completed', completed_at is set
+
+- Test: Progress detects failure and saves completed_at
+  - Given: Running run with two specs, active spec's pipeline_state has status 'failed'
+  - When: GET /api/runs/<run_id>/progress
+  - Then: Run status transitions to 'failed', completed_at is set
+
+- Test: Progress with no branches found returns all pending
+  - Given: Running run with specs, no GitHub branches exist yet
+  - When: GET /api/runs/<run_id>/progress
+  - Then: All specs have status 'pending', run status remains 'running'
+
+## Fixtures
+
+### completed_run_with_specs
+  - Creates a run with status 'completed', completed_at set, with assigned specs
+  - Used by available specs exclusivity tests and completed-run-specs tests
+
+### failed_run_with_specs
+  - Creates a run with status 'failed' with assigned specs
+  - Used by available specs exclusivity tests
+
+### run_with_depends_on
+  - Creates a draft run with depends_on_spec_id set to a spec from the completed_run_with_specs fixture
 
 ## Test Framework
 pytest + Flask test client
@@ -118,3 +222,5 @@ pytest + Flask test client
 - seed_specs fixture must NOT yield inside `with app.app_context():` — use the context already held open
   by seed_user to avoid nested context conflicts with the Flask test client making HTTP requests
 - seed_space and seed_specs cleanup should use a fresh `with app.app_context():` block
+- Mock github_service.branch_exists for progress detection tests
+- Mock subprocess.Popen and file I/O for execution tests

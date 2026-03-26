@@ -10,6 +10,7 @@ class CreateRunRequest(BaseModel):
 
     name: str = Field(min_length=1, max_length=255)
     spec_ids: list[str] = Field(min_length=1)
+    depends_on_spec_id: str | None = None
 
 
 class UpdateRunRequest(BaseModel):
@@ -17,6 +18,7 @@ class UpdateRunRequest(BaseModel):
 
     name: str | None = None
     spec_ids: list[str] | None = None
+    depends_on_spec_id: str | None = None
 
 
 class RunSpecResponse(BaseModel):
@@ -40,6 +42,7 @@ class RunListItemResponse(BaseModel):
     created_at: str
     started_at: str | None
     completed_at: str | None
+    depends_on_spec_id: str | None = None
 
 
 class RunDetailResponse(RunListItemResponse):
@@ -60,3 +63,11 @@ class RunLogResponse(BaseModel):
 
     content: str
     is_complete: bool
+
+
+class CompletedRunSpecResponse(BaseModel):
+    """A spec from a completed run, usable as a starting point for a new run."""
+
+    id: str
+    title: str
+    run_name: str

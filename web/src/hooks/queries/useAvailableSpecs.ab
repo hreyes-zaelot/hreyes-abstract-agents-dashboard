@@ -4,11 +4,13 @@
 
 ## Overview
 Custom hook that wraps TanStack Query's useQuery to fetch specs that are available
-for assignment to a run (not currently assigned to any other run).
+for assignment to a run (not currently assigned to any other run). Accepts an optional
+currentRunId parameter so that specs belonging to the run being edited remain in the
+available list.
 
 ## Interface
 
-### Hook: useAvailableSpecs
+### Hook: useAvailableSpecs(currentRunId?: string)
 Returns: UseQueryResult with Array<{ id: string; title: string }>
 
 ## Dependencies
@@ -16,9 +18,10 @@ Returns: UseQueryResult with Array<{ id: string; title: string }>
 - web/src/store/space.ab — useSpaceStore for activeSpace.id
 
 ## Implementation Notes
-- Uses useQuery with queryKey ['available-specs', activeSpace?.id]
-- queryFn calls getAvailableSpecs()
+- Uses useQuery with queryKey ['available-specs', activeSpace?.id, currentRunId]
+- queryFn calls getAvailableSpecs(currentRunId) — passes currentRunId as a query parameter to the backend when provided, so specs already in that run are not excluded from the results
 - Used by CreateRunPanel and RunDetailPanel edit mode
 
 ## Examples
 # const { data: availableSpecs } = useAvailableSpecs()
+# const { data: availableSpecs } = useAvailableSpecs(run.id)

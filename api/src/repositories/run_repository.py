@@ -9,11 +9,12 @@ from src.core.database import db
 from src.core.errors import ResourceNotFoundError
 from src.models.run import Run
 from src.models.run_spec import RunSpec
+from src.models.spec import Spec
 
 
-def create_run(name: str, space_id: str) -> Run:
+def create_run(name: str, space_id: str, depends_on_spec_id: str | None = None) -> Run:
     """Create and persist a new run record with status 'draft'."""
-    run = Run(name=name, space_id=space_id)
+    run = Run(name=name, space_id=space_id, depends_on_spec_id=depends_on_spec_id)
     db.session.add(run)
     db.session.commit()
     return run
@@ -120,4 +121,22 @@ def find_spec_run_assignment(spec_id: str) -> RunSpec | None:
             Run.deleted_at.is_(None),
         )
         .first(),
+    )
+
+
+def list_completed_run_specs(space_id: str) -> list[tuple]:
+    """Return (spec_id, spec_title, run_name) tuples for specs in completed runs."""
+    return cast(
+        list[tuple],
+        db.session.query(Spec.id, Spec.title, Run.name)
+        .join(RunSpec, RunSpec.spec_id == Spec.id)
+        .join(Run, Run.id == RunSpec.run_id)
+        .filter(
+            Run.status == "completed",
+            Run.deleted_at.is_(None),
+            Run.space_id == space_id,
+            RunSpec.deleted_at.is_(None),
+        )
+        .order_by(Run.name.asc(), RunSpec.position.asc())
+        .all(),
     )

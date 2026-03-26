@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from src.core.errors import BadRequestError, ResourceNotFoundError, ValidationDomainError
 from src.repositories import run_repository, spec_repository
 from src.schemas.run import (
+    CompletedRunSpecResponse,
     CreateRunRequest,
     RunDetailResponse,
     RunListItemResponse,
@@ -52,6 +53,7 @@ def _build_run_detail(run: object) -> RunDetailResponse:
         created_at=run.created_at.isoformat(),  # type: ignore[attr-defined]
         started_at=run.started_at.isoformat() if run.started_at else None,  # type: ignore[attr-defined]
         completed_at=run.completed_at.isoformat() if run.completed_at else None,  # type: ignore[attr-defined]
+        depends_on_spec_id=run.depends_on_spec_id,  # type: ignore[attr-defined]
         specs=specs,
     )
 
@@ -70,6 +72,15 @@ def create_run(owner_id: str, data: CreateRunRequest, space_id: str) -> RunDetai
                 details={"spec_id": spec_id},
             )
 
+    # Validate depends_on_spec_id if provided
+    if data.depends_on_spec_id is not None:
+        dep_spec = spec_repository.find_by_id(data.depends_on_spec_id)
+        if dep_spec is None:
+            raise BadRequestError(
+                f"Spec {data.depends_on_spec_id} not found",
+                details={"spec_id": data.depends_on_spec_id},
+            )
+
     # Validate spec exclusivity — no spec already assigned to another run
     for spec_id in data.spec_ids:
         assignment = run_repository.find_spec_run_assignment(spec_id)
@@ -79,7 +90,11 @@ def create_run(owner_id: str, data: CreateRunRequest, space_id: str) -> RunDetai
                 details={"spec_id": spec_id},
             )
 
-    run = run_repository.create_run(name=data.name, space_id=space_id)
+    run = run_repository.create_run(
+        name=data.name,
+        space_id=space_id,
+        depends_on_spec_id=data.depends_on_spec_id,
+    )
     run_repository.set_run_specs(run.id, data.spec_ids)
 
     # Reload run to get relationship data
@@ -108,6 +123,7 @@ def list_runs(space_id: str, cursor: str | None, limit: int) -> list[RunListItem
             created_at=run.created_at.isoformat(),
             started_at=run.started_at.isoformat() if run.started_at else None,
             completed_at=run.completed_at.isoformat() if run.completed_at else None,
+            depends_on_spec_id=run.depends_on_spec_id,
         )
         for run in runs
     ]
@@ -137,6 +153,8 @@ def update_run(run_id: str, data: UpdateRunRequest) -> RunDetailResponse:
     kwargs: dict = {}
     if data.name is not None:
         kwargs["name"] = data.name
+    if "depends_on_spec_id" in data.model_fields_set:
+        kwargs["depends_on_spec_id"] = data.depends_on_spec_id
 
     if kwargs:
         run_repository.update_run(run_id, **kwargs)
@@ -185,8 +203,12 @@ def delete_run(run_id: str) -> None:
     )
 
 
-def list_available_specs(space_id: str) -> list[dict]:
-    """Return specs in the space that are not assigned to any active run."""
+def list_available_specs(space_id: str, current_run_id: str | None = None) -> list[dict]:
+    """Return specs in the space that are not assigned to any active run.
+
+    When current_run_id is provided, specs belonging to that run are included
+    (they are available for re-assignment to the same run during editing).
+    """
     from src.core.database import db
     from src.models.spec import Spec
 
@@ -205,5 +227,16 @@ def list_available_specs(space_id: str) -> list[dict]:
         assignment = run_repository.find_spec_run_assignment(spec.id)
         if assignment is None:
             result.append({"id": spec.id, "title": spec.title})
+        elif current_run_id is not None and assignment.run_id == current_run_id:
+            result.append({"id": spec.id, "title": spec.title})
 
     return result
+
+
+def list_completed_run_specs(space_id: str) -> list[CompletedRunSpecResponse]:
+    """Return specs from completed runs as CompletedRunSpecResponse objects."""
+    rows = run_repository.list_completed_run_specs(space_id)
+    return [
+        CompletedRunSpecResponse(id=spec_id, title=spec_title, run_name=run_name)
+        for spec_id, spec_title, run_name in rows
+    ]

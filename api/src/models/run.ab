@@ -1,11 +1,12 @@
 # File: api/src/models/run.ab
 # Purpose: SQLAlchemy ORM model for the runs table
-# Dependencies: [api/src/core/database.ab, api/src/models/space.ab]
+# Dependencies: [api/src/core/database.ab, api/src/models/space.ab, api/src/models/spec.ab]
 
 ## Overview
 Defines the Run model representing the "runs" table. Inherits from Base to get the
 standard id (UUID), created_at, updated_at, and deleted_at columns. Adds run-specific
-columns for name, status, execution timestamps, and space association.
+columns for name, status, execution timestamps, space association, and optional
+starting-point spec dependency.
 
 ## Interface
 
@@ -18,18 +19,23 @@ Columns (in addition to inherited Base columns):
   - started_at: DateTime, nullable — when execution began
   - completed_at: DateTime, nullable — when execution ended
   - space_id: String(36), FK to spaces.id, not null, indexed
+  - depends_on_spec_id: String(36), FK to specs.id, nullable — starting-point spec from a completed run
 
 Relationships:
   - specs: relationship to RunSpec, back_populates='run', ordered by RunSpec.position
+  - depends_on_spec: relationship to Spec, foreign_keys=[depends_on_spec_id], lazy='joined' — eager-loaded for response serialization
 
 ## Dependencies
 - api/src/core/database.ab — provides Base declarative model class
 - api/src/models/space.ab — spaces table referenced by space_id FK
+- api/src/models/spec.ab — specs table referenced by depends_on_spec_id FK
 
 ## Implementation Notes
 - Follow the exact column declaration pattern from spec.ab
 - space_id is NOT nullable (every Run must belong to a Space)
+- depends_on_spec_id IS nullable (runs starting from main branch have no starting spec)
 - space_id index is defined via __table_args__
 - status default is 'draft'
 - started_at and completed_at are set by the executor service during execution lifecycle
 - Soft deletes are handled by the inherited deleted_at column from Base
+- The depends_on_spec relationship uses lazy='joined' so the spec title is available without extra queries

@@ -12,17 +12,17 @@ interface AuthLayoutProps {
 
 export const AuthLayout = ({ children }: AuthLayoutProps) => (
   <QueryClientProvider client={queryClient}>
-  <div className="flex h-screen w-screen overflow-hidden">
-    {/* Left column — BrandPanel, hidden below lg breakpoint */}
-    <div className="hidden lg:flex lg:flex-shrink-0 lg:w-5/12">
-      <BrandPanel />
-    </div>
+    <div className="flex h-screen w-screen overflow-hidden">
+      {/* Left column — BrandPanel, hidden below lg breakpoint */}
+      <div className="hidden lg:flex lg:flex-shrink-0 lg:w-5/12">
+        <BrandPanel />
+      </div>
 
-    {/* Right column — page content centered */}
-    <div className="flex flex-1 items-center justify-center bg-white p-8">
-      <div className="w-full max-w-md">{children}</div>
+      {/* Right column — page content centered */}
+      <div className="flex flex-1 items-center justify-center bg-white p-8">
+        <div className="w-full max-w-md">{children}</div>
+      </div>
     </div>
-  </div>
   </QueryClientProvider>
 );
 

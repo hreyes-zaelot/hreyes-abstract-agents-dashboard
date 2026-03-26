@@ -71,9 +71,30 @@ Unit tests for the RunCard component, including hover transition and layout refi
   - When: The play button is inspected
   - Then: The button is visually distinct from the card body and has cursor pointer
 
+- Test: Duration shows live-updating value for running runs
+  - Given: RunCard with status 'running', started_at set 5 minutes ago, completed_at is null
+  - When: Fake timers advance by 60 seconds
+  - Then: Duration label updates from the initial value to reflect the additional elapsed time
+
+- Test: Duration shows fixed value for completed runs
+  - Given: RunCard with status 'completed', started_at and completed_at set with a 10-minute gap
+  - When: Fake timers advance by 60 seconds
+  - Then: Duration label remains unchanged at the fixed 10-minute value
+
+- Test: Duration shows fixed value for failed runs
+  - Given: RunCard with status 'failed', started_at and completed_at set with a 3-minute gap
+  - When: Fake timers advance by 60 seconds
+  - Then: Duration label remains unchanged at the fixed 3-minute value
+
+- Test: Duration falls back to current time when completed_at is null for non-running status
+  - Given: RunCard with status 'failed', started_at set, completed_at is null
+  - When: The DOM is inspected
+  - Then: Duration label computes elapsed time using current time as fallback for the end timestamp
+
 ## Test Framework
 Vitest + React Testing Library
 
 ## Notes
 - Use userEvent for click interactions
 - Mock props with vi.fn()
+- Use vi.useFakeTimers and vi.advanceTimersByTime for live-updating duration tests

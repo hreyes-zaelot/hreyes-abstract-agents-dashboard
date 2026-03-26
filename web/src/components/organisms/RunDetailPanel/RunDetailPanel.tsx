@@ -1,15 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { RunStatus, SpecStatus } from '@/api/runs';
 import { Button } from '@/components/atoms/Button';
 import type { ChipProps } from '@/components/atoms/Chip';
 import { Chip } from '@/components/atoms/Chip';
 import { Body, H2, Label } from '@/components/atoms/Typography';
+import { Dropdown } from '@/components/molecules/Dropdown';
 import { InputField } from '@/components/molecules/InputField';
 import { SidePanel } from '@/components/molecules/SidePanel';
 import { useUpdateRun } from '@/hooks/mutations/useRunActions';
 import { useAvailableSpecs } from '@/hooks/queries/useAvailableSpecs';
+import { useCompletedRunSpecs } from '@/hooks/queries/useCompletedRunSpecs';
 import { useRun } from '@/hooks/queries/useRun';
 import { useRunProgress } from '@/hooks/queries/useRunProgress';
 
@@ -59,6 +61,23 @@ interface SelectedSpec {
   title: string;
 }
 
+const LiveDuration = ({ startedAt }: { startedAt: string }) => {
+  const [duration, setDuration] = useState(() =>
+    formatDuration(startedAt, null)
+  );
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setDuration(formatDuration(startedAt, null));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [startedAt]);
+
+  return (
+    <Label style={{ color: 'var(--color-neutral-500)' }}>{duration}</Label>
+  );
+};
+
 export const RunDetailPanel = ({
   runId,
   onClose,
@@ -70,12 +89,16 @@ export const RunDetailPanel = ({
   const [isEditMode, setIsEditMode] = useState(false);
   const [editName, setEditName] = useState('');
   const [editSpecs, setEditSpecs] = useState<SelectedSpec[]>([]);
+  const [editDependsOnSpecId, setEditDependsOnSpecId] = useState<string | null>(
+    null
+  );
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   const { data: run } = useRun(runId);
   const { data: progress } = useRunProgress(runId, run?.status ?? null);
-  const { data: availableSpecsData = [] } = useAvailableSpecs();
+  const { data: availableSpecsData = [] } = useAvailableSpecs(run?.id);
+  const { data: completedRunSpecsData } = useCompletedRunSpecs();
   const updateRunMutation = useUpdateRun();
 
   const isOpen = runId !== null;
@@ -92,6 +115,7 @@ export const RunDetailPanel = ({
     setEditSpecs(
       (run.specs ?? []).map(s => ({ id: s.spec_id, title: s.spec_title }))
     );
+    setEditDependsOnSpecId(run.depends_on_spec_id ?? null);
     setIsEditMode(true);
   };
 
@@ -99,6 +123,7 @@ export const RunDetailPanel = ({
     setIsEditMode(false);
     setEditName('');
     setEditSpecs([]);
+    setEditDependsOnSpecId(null);
   };
 
   const handleSave = async () => {
@@ -108,6 +133,7 @@ export const RunDetailPanel = ({
       body: {
         name: editName,
         spec_ids: editSpecs.map(s => s.id),
+        depends_on_spec_id: editDependsOnSpecId,
       },
     });
     setIsEditMode(false);
@@ -152,6 +178,16 @@ export const RunDetailPanel = ({
   const availableForEdit = availableSpecsData.filter(
     s => !editSelectedIds.has(s.id)
   );
+
+  // Build completed specs options for "Starting from" dropdown
+  const completedSpecs = completedRunSpecsData ?? [];
+  const startingFromOptions = [
+    { value: '' as string, label: 'Main branch' },
+    ...completedSpecs.map(s => ({
+      value: s.id,
+      label: `${s.title} (${s.run_name})`,
+    })),
+  ];
 
   // Build a spec progress map
   const specProgressMap: Record<string, SpecStatus | null> = {};
@@ -202,7 +238,10 @@ export const RunDetailPanel = ({
                   <Chip status={STATUS_CHIP_MAP[run.status] ?? 'backlog'}>
                     {STATUS_LABEL_MAP[run.status] ?? run.status}
                   </Chip>
-                  {run.started_at && (
+                  {run.started_at && run.status === 'running' && (
+                    <LiveDuration startedAt={run.started_at} />
+                  )}
+                  {run.started_at && run.status !== 'running' && (
                     <Label style={{ color: 'var(--color-neutral-500)' }}>
                       {formatDuration(run.started_at, run.completed_at)}
                     </Label>
@@ -234,6 +273,34 @@ export const RunDetailPanel = ({
                 )}
               </div>
             </div>
+
+            {/* Starting from */}
+            {isEditMode ? (
+              <div data-testid="run-detail-starting-from">
+                <Dropdown<string>
+                  label="Starting from"
+                  options={startingFromOptions}
+                  value={editDependsOnSpecId ?? ''}
+                  onChange={val => setEditDependsOnSpecId(val || null)}
+                />
+              </div>
+            ) : (
+              <div>
+                <Label style={{ color: 'var(--color-neutral-500)' }}>
+                  {run.depends_on_spec_id === null ||
+                  run.depends_on_spec_id === undefined
+                    ? 'Starting from: Main branch'
+                    : (() => {
+                        const matchedSpec = completedSpecs.find(
+                          s => s.id === run.depends_on_spec_id
+                        );
+                        return matchedSpec
+                          ? `Starting from: ${matchedSpec.title} (${matchedSpec.run_name})`
+                          : 'Starting from: (unknown)';
+                      })()}
+                </Label>
+              </div>
+            )}
 
             {/* Queued message */}
             {run.status === 'queued' && (

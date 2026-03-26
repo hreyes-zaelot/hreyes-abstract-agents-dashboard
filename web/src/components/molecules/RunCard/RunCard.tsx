@@ -83,11 +83,19 @@ export const RunCard = ({
     onPlay(run.id);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleCardClick();
+    }
+  };
+
   return (
     <button
       type="button"
       data-testid="run-card"
       onClick={handleCardClick}
+      onKeyDown={handleKeyDown}
       className="transition-colors duration-fast ease-out-quart hover:border-neutral-300 hover:bg-neutral-50"
       style={{
         display: 'flex',
@@ -99,7 +107,6 @@ export const RunCard = ({
         borderRadius: 'var(--radius-lg)',
         cursor: 'pointer',
         width: '100%',
-        textAlign: 'left',
       }}
     >
       {/* Left section */}

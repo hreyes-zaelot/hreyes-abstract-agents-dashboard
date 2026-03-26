@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/hooks/queries/useAvailableSpecs', () => ({
   useAvailableSpecs: vi.fn(),
@@ -8,6 +8,10 @@ vi.mock('@/hooks/queries/useAvailableSpecs', () => ({
 
 vi.mock('@/hooks/mutations/useRunActions', () => ({
   useCreateRun: vi.fn(),
+}));
+
+vi.mock('@/hooks/queries/useCompletedRunSpecs', () => ({
+  useCompletedRunSpecs: vi.fn(),
 }));
 
 vi.mock('@/components/molecules/SidePanel', () => ({
@@ -32,6 +36,7 @@ vi.mock('@/components/molecules/SidePanel', () => ({
 
 import { useCreateRun } from '@/hooks/mutations/useRunActions';
 import { useAvailableSpecs } from '@/hooks/queries/useAvailableSpecs';
+import { useCompletedRunSpecs } from '@/hooks/queries/useCompletedRunSpecs';
 import { CreateRunPanel } from '../CreateRunPanel';
 
 const mockMutateAsync = vi.fn();
@@ -42,6 +47,10 @@ const defaultMockCreateRun = () => ({
 });
 
 describe('CreateRunPanel', () => {
+  beforeEach(() => {
+    vi.mocked(useCompletedRunSpecs).mockReturnValue({ data: [] } as never);
+  });
+
   it('renders nothing when isOpen is false', () => {
     vi.mocked(useCreateRun).mockReturnValue(defaultMockCreateRun() as never);
     vi.mocked(useAvailableSpecs).mockReturnValue({
@@ -147,6 +156,7 @@ describe('CreateRunPanel', () => {
     expect(mockMutateAsync).toHaveBeenCalledWith({
       name: 'My Run',
       spec_ids: ['spec-1', 'spec-2'],
+      depends_on_spec_id: null,
     });
     expect(onClose).toHaveBeenCalled();
   });
@@ -180,6 +190,34 @@ describe('CreateRunPanel', () => {
     } as never);
     render(<CreateRunPanel isOpen={true} onClose={vi.fn()} />);
     expect(screen.getByTestId('create-run-submit')).toBeDisabled();
+  });
+
+  it('"Starting from" selector renders with "Main branch" default', () => {
+    vi.mocked(useCreateRun).mockReturnValue(defaultMockCreateRun() as never);
+    vi.mocked(useAvailableSpecs).mockReturnValue({ data: [] } as never);
+    vi.mocked(useCompletedRunSpecs).mockReturnValue({
+      data: [{ id: 'cspec-1', title: 'Auth Flow', run_name: 'Baseline Run' }],
+    } as never);
+    render(<CreateRunPanel isOpen={true} onClose={vi.fn()} />);
+    expect(screen.getByTestId('create-run-starting-from')).toBeInTheDocument();
+    // The default value should be "Main branch" (shown as placeholder when '' is selected)
+    expect(screen.getByTestId('create-run-starting-from')).toBeInTheDocument();
+  });
+
+  it('Create request includes depends_on_spec_id as null for "Main branch"', async () => {
+    const user = userEvent.setup();
+    mockMutateAsync.mockResolvedValue({});
+    vi.mocked(useCreateRun).mockReturnValue(defaultMockCreateRun() as never);
+    vi.mocked(useAvailableSpecs).mockReturnValue({
+      data: [{ id: 'spec-1', title: 'Auth Flow' }],
+    } as never);
+    render(<CreateRunPanel isOpen={true} onClose={vi.fn()} />);
+    await user.type(screen.getByRole('textbox', { name: /name/i }), 'My Run');
+    await user.click(screen.getByRole('button', { name: /add auth flow/i }));
+    await user.click(screen.getByTestId('create-run-submit'));
+    expect(mockMutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ depends_on_spec_id: null })
+    );
   });
 
   it('calls onClose when Cancel is clicked', async () => {

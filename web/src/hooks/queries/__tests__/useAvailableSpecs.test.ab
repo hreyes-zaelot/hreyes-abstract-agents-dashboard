@@ -16,6 +16,21 @@ Unit tests for the useAvailableSpecs hook.
   - When: Data resolves
   - Then: Returned specs do not include any that are assigned to runs
 
+- Test: Passing currentRunId parameter includes it in API call
+  - Given: Hook is rendered with currentRunId = "run-42"
+  - When: getAvailableSpecs is called
+  - Then: The API function receives currentRunId as a parameter so the backend can exclude specs from other runs while keeping the current run's own specs
+
+- Test: Specs from all runs regardless of status are excluded from response
+  - Given: API is configured so that specs are assigned to runs with various statuses (draft, running, completed, failed)
+  - When: Hook fetches available specs without a currentRunId
+  - Then: None of the assigned specs appear in the returned list, regardless of their parent run's status
+
+- Test: Run's own specs remain available when currentRunId is provided
+  - Given: Hook is rendered with currentRunId = "run-42", and "run-42" has specs A and B assigned
+  - When: Data resolves
+  - Then: Specs A and B are included in the returned available specs list since they belong to the current run being edited
+
 ## Test Framework
 Vitest + React Testing Library (renderHook)
 

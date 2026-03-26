@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.core.database import Base
+
+if TYPE_CHECKING:
+    from src.models.spec import Spec
 
 
 class Run(Base):
@@ -24,11 +28,22 @@ class Run(Base):
         ForeignKey("spaces.id"),
         nullable=False,
     )
+    depends_on_spec_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("specs.id"),
+        nullable=True,
+        default=None,
+    )
 
     specs: Mapped[list[RunSpec]] = relationship(  # noqa: F821
         "RunSpec",
         back_populates="run",
         order_by="RunSpec.position",
+    )
+    depends_on_spec: Mapped[Spec | None] = relationship(
+        "Spec",
+        foreign_keys=[depends_on_spec_id],
+        lazy="joined",
     )
 
     __table_args__ = (Index("ix_runs_space_id", "space_id"),)

@@ -68,4 +68,46 @@ describe('useAvailableSpecs', () => {
       'Internal Server Error'
     );
   });
+
+  it('passes currentRunId to the API function', async () => {
+    vi.mocked(useSpaceStore).mockReturnValue({
+      activeSpace: { id: 'space-1' },
+    } as never);
+    vi.mocked(getAvailableSpecs).mockResolvedValue({
+      ok: true,
+      status: 200,
+      data: [{ id: 'spec-1', title: 'Spec One' }],
+      error: null,
+      details: null,
+    });
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useAvailableSpecs('run-42'), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(getAvailableSpecs).toHaveBeenCalledWith('run-42');
+  });
+
+  it('includes current run own specs when currentRunId provided', async () => {
+    vi.mocked(useSpaceStore).mockReturnValue({
+      activeSpace: { id: 'space-1' },
+    } as never);
+    // API returns specs including those from current run (backend logic)
+    vi.mocked(getAvailableSpecs).mockResolvedValue({
+      ok: true,
+      status: 200,
+      data: [
+        { id: 'spec-a', title: 'Spec A' },
+        { id: 'spec-b', title: 'Spec B' },
+      ],
+      error: null,
+      details: null,
+    });
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useAvailableSpecs('run-42'), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toHaveLength(2);
+  });
 });

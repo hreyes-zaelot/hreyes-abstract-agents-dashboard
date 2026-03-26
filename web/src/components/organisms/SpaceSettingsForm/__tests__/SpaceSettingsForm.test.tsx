@@ -118,10 +118,10 @@ describe('SpaceSettingsForm', () => {
   it('renders with empty defaults when space prop is null', () => {
     render(<SpaceSettingsForm space={null} />);
     expect(screen.getByTestId('space-settings-form')).toBeInTheDocument();
-    // Environment activation command defaults to 'source venv/bin/activate'
+    // All inputs default to empty string when space is null
     expect(
       screen.getByRole('textbox', { name: /environment activation command/i })
-    ).toHaveValue('source venv/bin/activate');
+    ).toHaveValue('');
   });
 
   it('renders with empty defaults when space prop is undefined', () => {
@@ -139,6 +139,59 @@ describe('SpaceSettingsForm', () => {
     expect(form).toHaveClass('gap-6');
   });
 
+  it('form fields populate with saved space values on mount', () => {
+    const space = makeSpace({
+      name: 'Production',
+      solution_directory: '/opt/prod',
+      pipeline_entry_point: '/opt/agents',
+      environment_activation_command: 'conda activate prod',
+    });
+    render(<SpaceSettingsForm space={space} />);
+    expect(screen.getByRole('textbox', { name: /space name/i })).toHaveValue(
+      'Production'
+    );
+    expect(
+      screen.getByRole('textbox', { name: /solution directory/i })
+    ).toHaveValue('/opt/prod');
+    expect(
+      screen.getByRole('textbox', { name: /pipeline entry point/i })
+    ).toHaveValue('/opt/agents');
+    expect(
+      screen.getByRole('textbox', { name: /environment activation command/i })
+    ).toHaveValue('conda activate prod');
+  });
+
+  it('fields do NOT show hardcoded defaults when DB values exist', () => {
+    const space = makeSpace({
+      solution_directory: '/custom/path',
+      pipeline_entry_point: '/custom/entry',
+      environment_activation_command: 'nix develop',
+    });
+    render(<SpaceSettingsForm space={space} />);
+    expect(
+      screen.getByRole('textbox', { name: /solution directory/i })
+    ).toHaveValue('/custom/path');
+    expect(
+      screen.getByRole('textbox', { name: /pipeline entry point/i })
+    ).toHaveValue('/custom/entry');
+    expect(
+      screen.getByRole('textbox', { name: /environment activation command/i })
+    ).toHaveValue('nix develop');
+  });
+
+  it('changing active space updates form values', async () => {
+    const spaceA = makeSpace({ id: 'space-a', solution_directory: '/space-a' });
+    const spaceB = makeSpace({ id: 'space-b', solution_directory: '/space-b' });
+    const { rerender } = render(<SpaceSettingsForm space={spaceA} />);
+    expect(
+      screen.getByRole('textbox', { name: /solution directory/i })
+    ).toHaveValue('/space-a');
+    rerender(<SpaceSettingsForm space={spaceB} />);
+    expect(
+      screen.getByRole('textbox', { name: /solution directory/i })
+    ).toHaveValue('/space-b');
+  });
+
   it('success indicator appears smoothly after save', async () => {
     const user = userEvent.setup();
     mockMutate.mockImplementation(
@@ -151,7 +204,9 @@ describe('SpaceSettingsForm', () => {
     await waitFor(() => {
       const successText = screen.getByText('Settings saved');
       expect(successText).toBeInTheDocument();
-      expect(successText.className).toContain('transition-opacity');
+      // transition-opacity is on the wrapper span, not the inner text node
+      const wrapper = successText.closest('span[class*="transition-opacity"]');
+      expect(wrapper).not.toBeNull();
     });
   });
 });

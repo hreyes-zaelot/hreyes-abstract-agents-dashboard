@@ -1,13 +1,13 @@
 # File: api/src/services/github_service.ab
-# Purpose: Service encapsulating all GitHub API interaction for OAuth, repository listing, pipeline status, branch commit retrieval, and branch listing
+# Purpose: Service encapsulating all GitHub API interaction for OAuth, repository listing, pipeline status, branch commit retrieval, branch listing, and branch existence checking
 # Dependencies: []
 
 ## Overview
 Provides functions that communicate with the GitHub REST API to support OAuth authentication,
-repository enumeration, pipeline state retrieval, branch commit analysis, and branch listing.
-All GitHub API calls use the user's personal access token obtained through the OAuth flow.
-Includes internal helpers for branch name parsing, file content fetching, commit message parsing,
-and short-TTL caching to avoid rate limiting.
+repository enumeration, pipeline state retrieval, branch commit analysis, branch listing,
+and branch existence checking. All GitHub API calls use the user's personal access token
+obtained through the OAuth flow. Includes internal helpers for branch name parsing, file
+content fetching, commit message parsing, and short-TTL caching to avoid rate limiting.
 
 Token and cost metrics are sourced exclusively from the final_report_result.json file on the
 spec's branch. Individual step result files are NOT fetched.
@@ -44,6 +44,16 @@ spec's branch. Individual step result files are NOT fetched.
   - Sets X-GitHub-Api-Version header to 2022-11-28
   - Returns a list of branch name strings
   - Uses the same caching strategy as other branch-related calls
+
+### Function: branch_exists(repo_full_name: str, branch_name: str, access_token: str) -> bool
+  - Sends a GET request to https://api.github.com/repos/{repo_full_name}/branches/{branch_name}
+  - Uses Authorization: Bearer header
+  - Sets Accept header to application/vnd.github+json
+  - Sets X-GitHub-Api-Version header to 2022-11-28
+  - Returns True if the response status is 200
+  - Returns False if the response status is 404
+  - Raises an error for other non-2xx status codes
+  - Uses the same short-TTL caching strategy as other branch-related calls
 
 ### Function: get_specs_pipeline_summary(access_token: str, repo_full_name: str) -> dict
   - Lists all branches in the repository via GET /repos/{repo_full_name}/branches (paginated if needed)
@@ -121,7 +131,7 @@ spec's branch. Individual step result files are NOT fetched.
   - Returns None if the file is not found (HTTP 404)
 
 ### Internal: Caching strategy
-  - Uses a short TTL cache (60-120 seconds) for branch listings and file contents
+  - Uses a short TTL cache (60-120 seconds) for branch listings, branch existence checks, and file contents
   - Cache key includes the access_token hash, repo_full_name, and branch/path as applicable
   - Prevents excessive GitHub API calls during repeated dashboard refreshes
   - Cache is in-memory (dict-based with timestamp expiry) — no external cache dependency
@@ -136,6 +146,7 @@ None — config values (client_id, client_secret) are now passed as parameters b
 - All GitHub API requests must include header X-GitHub-Api-Version: 2022-11-28
 - Rate limiting: GitHub allows 5000 requests/hour for authenticated users; the caching strategy helps stay well within limits
 - Error handling: network errors and non-2xx responses should raise descriptive exceptions that the route layer can translate to appropriate HTTP error codes
+- branch_exists uses a single GET request to the specific branch endpoint rather than listing all branches, making it more efficient for checking individual branches
 - The 15 pipeline steps are: initialize, load_specs, load_state, load_external_context, plan, generate_ab_files, translate_ab_to_code, validate_mapping, lint_code, fix_compilation_errors, review_code, test_and_fix, install_and_start, e2e_test_and_fix, final_report
 - Individual step result file fetching (.architect/steps/NN_*_result.json) has been REMOVED ENTIRELY
 - All token and cost metrics come from .architect/final_report_result.json only
@@ -147,6 +158,8 @@ None — config values (client_id, client_secret) are now passed as parameters b
 # get_user_info("gho_xxxxxxxxxxxx") -> "octocat"
 # list_repositories("gho_xxx") -> [{"full_name": "octocat/hello-world", "private": false, "default_branch": "main"}]
 # list_branches("gho_xxx", "octocat/my-project") -> ["main", "spec/sp-01-feature_sp-01-feature", "spec/sp-02-bugfix_sp-02-bugfix"]
+# branch_exists("octocat/my-project", "spec/sp-01-feature_sp-01-feature", "gho_xxx") -> True
+# branch_exists("octocat/my-project", "spec/nonexistent_nonexistent", "gho_xxx") -> False
 # get_specs_pipeline_summary("gho_xxx", "octocat/my-project") -> {"sp-01-feature": {"step": "plan", "status": "SUCCESS", "iteration": 1, "total_tokens": 6559721, "total_cost_usd": 4.69}}
 # get_branch_commits("gho_xxx", "octocat/my-project", "spec/sp-15-branch-commits_sp-15-branch-commits") -> {"commits": [...], "summary": {"total_files_changed": 35, ...}}
 # get_branch_commits("gho_xxx", "octocat/my-project", "spec/sp-15-branch-commits_sp-15-branch-commits", parent_branch="main") -> same format but only diverging commits

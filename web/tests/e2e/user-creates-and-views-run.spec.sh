@@ -38,23 +38,30 @@ fi
 scenario_a1() {
   pwcli run-code "async page => { await page.goto('${E2E_BASE_URL}/specs'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
 
-  # Create first spec
+  # Create first spec: Spec Alpha
   pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
   pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'Spec Alpha'); }"
   pwcli run-code "async page => { await page.click('[data-testid=\"markdown-editor-content\"]'); }"
   pwcli run-code "async page => { await page.keyboard.type('First spec for run test.'); }"
   pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); await page.waitForSelector('[data-testid=\"spec-card\"]', { timeout: 10000 }); }"
 
-  # Create second spec
+  # Create second spec: Spec Beta
   pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
   pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'Spec Beta'); }"
   pwcli run-code "async page => { await page.click('[data-testid=\"markdown-editor-content\"]'); }"
   pwcli run-code "async page => { await page.keyboard.type('Second spec for run test.'); }"
   pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); }"
 
+  # Create third spec: Spec Gamma
+  pwcli run-code "async page => { await page.click('[data-testid=\"specs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-spec-panel\"]', { timeout: 5000 }); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"title\"]', 'Spec Gamma'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"markdown-editor-content\"]'); }"
+  pwcli run-code "async page => { await page.keyboard.type('Third spec for run test.'); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"create-spec-submit\"]'); await page.waitForSelector('[data-testid=\"side-panel\"]', { state: 'hidden', timeout: 10000 }); }"
+
   SPEC_CARDS=$(pwcli eval "document.querySelectorAll('[data-testid=spec-card]').length")
-  if ! echo "$SPEC_CARDS" | grep -qE '[2-9]'; then
-    echo "[user-creates-views-run] FAIL: A-1 - expected at least 2 spec cards after creation, got $SPEC_CARDS" >&2
+  if ! echo "$SPEC_CARDS" | grep -qE '[3-9]'; then
+    echo "[user-creates-views-run] FAIL: A-1 - expected at least 3 spec cards after creation, got $SPEC_CARDS" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a1-spec-cards.png"
     return 1
   fi
@@ -66,6 +73,40 @@ if scenario_a1; then
   echo "[user-creates-views-run] Scenario A-1 PASSED"
 else
   echo "[user-creates-views-run] Scenario A-1 FAILED" >&2
+  FAILED=1
+fi
+
+# ---------------------------------------------------------------------------
+# Scenario A-2: Create "Baseline Run" with Spec Alpha (for "Starting from" options)
+# ---------------------------------------------------------------------------
+
+scenario_a2() {
+  pwcli run-code "async page => { await page.goto('${E2E_BASE_URL}/runs'); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+  pwcli run-code "async page => { await page.click('[data-testid=\"runs-create-button\"]'); await page.waitForSelector('[data-testid=\"create-run-panel\"]', { timeout: 5000 }); }"
+  pwcli run-code "async page => { await page.fill('input[name=\"run-name\"]', 'Baseline Run'); }"
+
+  # Select Spec Alpha only
+  pwcli run-code "async page => {
+    const btns = await page.locator('[data-testid=create-run-available-specs] button[aria-label*=\"Spec Alpha\"]').all();
+    if (btns.length > 0) await btns[0].click();
+  }"
+
+  pwcli run-code "async page => { await page.click('[data-testid=\"create-run-submit\"]'); await page.waitForSelector('[data-testid=\"create-run-panel\"]', { state: 'hidden', timeout: 10000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }); }"
+
+  HAS_CARD=$(pwcli eval "!!document.querySelector('[data-testid=run-card]')")
+  if ! echo "$HAS_CARD" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: A-2 - Baseline Run card not found" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-a2-baseline-card.png"
+    return 1
+  fi
+  return 0
+}
+
+echo "[user-creates-views-run] Running Scenario A-2: Create Baseline Run..."
+if scenario_a2; then
+  echo "[user-creates-views-run] Scenario A-2 PASSED"
+else
+  echo "[user-creates-views-run] Scenario A-2 FAILED" >&2
   FAILED=1
 fi
 
@@ -163,6 +204,21 @@ scenario_c1() {
     return 1
   fi
 
+  # AC9: Starting from selector present and defaults to "Main branch"
+  HAS_STARTING_FROM=$(pwcli eval "!!document.querySelector('[data-testid=create-run-starting-from]')")
+  if ! echo "$HAS_STARTING_FROM" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: AC9 - create-run-starting-from selector not found" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c1-ac9-missing.png"
+    return 1
+  fi
+
+  STARTING_FROM_TEXT=$(pwcli eval "document.querySelector('[data-testid=create-run-starting-from] [data-testid=dropdown-trigger]')?.textContent?.trim()")
+  if ! echo "$STARTING_FROM_TEXT" | grep -qi 'main branch'; then
+    echo "[user-creates-views-run] FAIL: AC9 - starting-from does not default to Main branch, got $STARTING_FROM_TEXT" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c1-ac9-default.png"
+    return 1
+  fi
+
   # AC6: Submit button disabled when 0 specs selected
   SUBMIT_DISABLED=$(pwcli eval "document.querySelector('[data-testid=create-run-submit]')?.disabled")
   if ! echo "$SUBMIT_DISABLED" | grep -qw 'true'; then
@@ -189,7 +245,15 @@ scenario_c2() {
   # Fill run name
   pwcli run-code "async page => { await page.fill('input[name=\"run-name\"]', 'My First Run'); }"
 
-  # Select first available spec by clicking its add button
+  # AC11: Spec Alpha should NOT be in available list (it's assigned to Baseline Run)
+  ALPHA_IN_LIST=$(pwcli eval "Array.from(document.querySelectorAll('[data-testid=create-run-available-specs] *')).some(el => el.textContent?.includes('Spec Alpha'))")
+  if echo "$ALPHA_IN_LIST" | grep -qw 'true'; then
+    echo "[user-creates-views-run] FAIL: AC11 - Spec Alpha should be excluded (already in Baseline Run)" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-c2-ac11-alpha-visible.png"
+    return 1
+  fi
+
+  # Select first available spec (Spec Beta or Gamma) by clicking its add button
   pwcli run-code "async page => { const firstBtn = await page.\$('[data-testid=create-run-available-specs] button'); if (firstBtn) await firstBtn.click(); }"
 
   # AC6: Submit button enabled after 1 spec selected
@@ -200,7 +264,7 @@ scenario_c2() {
     return 1
   fi
 
-  # Select second available spec (first spec moved to selected list, so click first button again)
+  # Select second available spec
   pwcli run-code "async page => { const firstBtn = await page.\$('[data-testid=create-run-available-specs] button'); if (firstBtn) await firstBtn.click(); }"
   return 0
 }
@@ -287,6 +351,14 @@ scenario_d1() {
   if ! echo "$HAS_PANEL" | grep -qw 'true'; then
     echo "[user-creates-views-run] FAIL: AC5 - run-detail-panel not found after clicking run card" >&2
     pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d1-ac5.png"
+    return 1
+  fi
+
+  # AC10: Starting from shown in detail panel (defaults to "Main branch" for run created without starting point)
+  STARTING_FROM_TEXT=$(pwcli eval "document.querySelector('[data-testid=run-detail-panel]')?.textContent")
+  if ! echo "$STARTING_FROM_TEXT" | grep -qi 'starting from'; then
+    echo "[user-creates-views-run] FAIL: AC10 - Starting from label not found in run detail panel" >&2
+    pwcli screenshot --filename="$SCENARIO_ARTIFACTS/fail-d1-ac10.png"
     return 1
   fi
 

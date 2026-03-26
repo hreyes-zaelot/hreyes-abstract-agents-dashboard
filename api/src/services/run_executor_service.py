@@ -87,8 +87,10 @@ def execute_run(run_id: str) -> None:
         if spec is None:
             continue
 
-        depends_on: str | None = None
-        if idx > 0:
+        # Determine depends_on for this spec
+        if idx == 0:
+            depends_on = run.depends_on_spec_id  # None if main branch
+        else:
             depends_on = run_specs[idx - 1].spec_id
 
         # Build YAML frontmatter
@@ -96,8 +98,9 @@ def execute_run(run_id: str) -> None:
             "---",
             f"id: {spec.id}",
             f"title: {spec.title}",
-            f"depends_on: {depends_on if depends_on else 'null'}",
         ]
+        if depends_on is not None:
+            frontmatter_lines.append(f"depends_on: {depends_on}")
 
         if spec.figma:
             frontmatter_lines.append("figma:")
@@ -117,9 +120,7 @@ def execute_run(run_id: str) -> None:
     # Build pipeline command
     spec_ids_param = ",".join(rs.spec_id for rs in run_specs)
     pipeline_entry = space.pipeline_entry_point
-    # repo_root is the grandparent of the entry point file
-    # e.g. if entry_point=/repo/architect/main.py, repo_root=/repo
-    repo_root = str(Path(pipeline_entry).parent.parent)
+    repo_root = pipeline_entry
     env_cmd = space.environment_activation_command or "true"
     debug_log = str(Path(abs_solution_dir) / ".architect" / "debug.log")
 
@@ -155,8 +156,10 @@ def execute_run(run_id: str) -> None:
 
 
 def get_run_progress(run_id: str) -> RunProgressResponse:
-    """Get per-spec progress for a run."""
+    """Get per-spec progress for a run using branch-based detection."""
     import json
+
+    from src.services import github_service
 
     run = run_repository.find_by_id(run_id)
     if run is None:
@@ -166,73 +169,105 @@ def get_run_progress(run_id: str) -> RunProgressResponse:
     static_specs = [{"spec_id": rs.spec_id, "status": None} for rs in run_specs]
 
     if run.status != "running":
-        # For non-running runs, return static statuses
         if run.status == "completed":
             static_specs = [{"spec_id": rs.spec_id, "status": "completed"} for rs in run_specs]
-        elif run.status == "failed":
-            # Cannot determine which spec failed without checking; return all as None
-            pass
         return RunProgressResponse(run_status=run.status, specs=static_specs)
 
-    # For running runs, check pipeline state
+    # For running runs, use GitHub branch-based detection
     from src.core.database import db
+    from src.models.space import SpaceMember
+    from src.models.user import User
 
     space = db.session.query(Space).filter(Space.id == run.space_id).first()
-    if space is None or not space.solution_directory:
+    if space is None or not space.solution_directory or not space.selected_repository:
         return RunProgressResponse(run_status=run.status, specs=static_specs)
 
+    # Get access token from first space member
+    member = db.session.query(SpaceMember).filter(SpaceMember.space_id == space.id).first()
+    access_token: str | None = None
+    if member:
+        user = db.session.query(User).filter(User.id == member.user_id).first()
+        if user:
+            access_token = user.github_access_token
+
+    if not access_token:
+        return RunProgressResponse(run_status=run.status, specs=static_specs)
+
+    repo_full_name = space.selected_repository
     solution_dir = space.solution_directory
+
+    # Iterate specs in REVERSE order to find the active spec (highest position with a branch)
+    active_spec_idx: int | None = None
+    for i in range(len(run_specs) - 1, -1, -1):
+        rs = run_specs[i]
+        spec_obj = spec_repository.find_by_id(rs.spec_id)
+        if spec_obj is None:
+            continue
+        safe_name = _safe_branch_name(spec_obj.title)
+        branch_name = f"spec/{spec_obj.id}_{safe_name}"
+        try:
+            if github_service.branch_exists(repo_full_name, branch_name, access_token):
+                active_spec_idx = i
+                break
+        except Exception:  # noqa: BLE001
+            logger.warning("Failed to check branch existence for spec %s", spec_obj.id)
+
+    if active_spec_idx is None:
+        # No branches found — all specs are pending
+        return RunProgressResponse(run_status=run.status, specs=static_specs)
+
+    # Check pipeline_state.json for the active spec
+    active_spec_id = run_specs[active_spec_idx].spec_id
     pipeline_state_path = Path(solution_dir) / ".architect" / "pipeline_state.json"
-
-    # Determine active spec by checking branches (simplified — use pipeline_state.json)
-    active_spec_id: str | None = None
     pipeline_state: dict = {}
-
     if pipeline_state_path.exists():
         try:
             pipeline_state = json.loads(pipeline_state_path.read_text(encoding="utf-8"))
-        except Exception:
+        except Exception:  # noqa: BLE001
             pipeline_state = {}
 
     state_status = pipeline_state.get("status", "")
-    active_spec_id = pipeline_state.get("spec_id")
 
-    # Check if pipeline failed
+    # Check for failure
     if state_status == "failed":
-        run_repository.update_run(run_id, status="failed")
-        return RunProgressResponse(run_status="failed", specs=static_specs)
+        run_repository.update_run(
+            run_id,
+            status="failed",
+            completed_at=datetime.now(UTC).replace(tzinfo=None),
+        )
+        computed_specs = []
+        for i, rs in enumerate(run_specs):
+            if i < active_spec_idx:
+                computed_specs.append({"spec_id": rs.spec_id, "status": "completed"})
+            elif i == active_spec_idx:
+                computed_specs.append({"spec_id": rs.spec_id, "status": "failed"})
+            else:
+                computed_specs.append({"spec_id": rs.spec_id, "status": "pending"})
+        return RunProgressResponse(run_status="failed", specs=computed_specs)
 
-    # Check if all specs are completed: must be on the last spec AND final report exists
+    # Check for completion (active is last spec and final_report exists)
     final_report_path = Path(solution_dir) / ".architect" / "final_report_result.json"
-    if run_specs:
-        last_spec = run_specs[-1]
-        if active_spec_id == last_spec.spec_id and final_report_path.exists():
-            run_repository.update_run(
-                run_id,
-                status="completed",
-                completed_at=datetime.now(UTC).replace(tzinfo=None),
-            )
-            completed_specs = [
-                {"spec_id": rs.spec_id, "status": "completed"} for rs in run_specs
-            ]
-            return RunProgressResponse(run_status="completed", specs=completed_specs)
+    is_last_spec = active_spec_idx == len(run_specs) - 1
+    if is_last_spec and (final_report_path.exists() or state_status == "completed"):
+        run_repository.update_run(
+            run_id,
+            status="completed",
+            completed_at=datetime.now(UTC).replace(tzinfo=None),
+        )
+        completed_specs = [{"spec_id": rs.spec_id, "status": "completed"} for rs in run_specs]
+        return RunProgressResponse(run_status="completed", specs=completed_specs)
 
-    # Compute per-spec statuses based on active spec
+    # Compute per-spec statuses
     computed_specs = []
-    found_active = False
-    for rs in run_specs:
-        if active_spec_id and rs.spec_id == active_spec_id:
-            computed_specs.append({"spec_id": rs.spec_id, "status": "active"})
-            found_active = True
-        elif not found_active:
+    for i, rs in enumerate(run_specs):
+        if i < active_spec_idx:
             computed_specs.append({"spec_id": rs.spec_id, "status": "completed"})
+        elif i == active_spec_idx:
+            computed_specs.append({"spec_id": rs.spec_id, "status": "active"})
         else:
             computed_specs.append({"spec_id": rs.spec_id, "status": "pending"})
 
-    return RunProgressResponse(
-        run_status=run.status,
-        specs=computed_specs if computed_specs else static_specs,
-    )
+    return RunProgressResponse(run_status=run.status, specs=computed_specs)
 
 
 def get_run_log(run_id: str) -> RunLogResponse:

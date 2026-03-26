@@ -26,6 +26,26 @@ Unit tests for useCreateRun, useUpdateRun, useDeleteRun, and useExecuteRun mutat
   - When: onSuccess fires
   - Then: ['runs'] and ['runs', id] queries are invalidated
 
+- Test: useCreateRun includes depends_on_spec_id in payload
+  - Given: Create mutation is called with { name: "Run X", spec_ids: ["s1", "s2"], depends_on_spec_id: "completed-spec-1" }
+  - When: The mutation function fires
+  - Then: The API function receives the full payload including depends_on_spec_id
+
+- Test: useUpdateRun includes depends_on_spec_id in payload
+  - Given: Update mutation is called with { depends_on_spec_id: "completed-spec-2" } among other fields
+  - When: The mutation function fires
+  - Then: The API function receives the payload with depends_on_spec_id included
+
+- Test: useCreateRun invalidates completed-run-specs query on success
+  - Given: Create mutation succeeds
+  - When: onSuccess fires
+  - Then: ['completed-run-specs'] query is invalidated alongside ['runs'] and ['available-specs']
+
+- Test: useUpdateRun invalidates completed-run-specs query on success
+  - Given: Update mutation succeeds
+  - When: onSuccess fires
+  - Then: ['completed-run-specs'] query is invalidated alongside ['runs'], ['runs', id], and ['available-specs']
+
 ## Test Framework
 Vitest + React Testing Library (renderHook)
 

@@ -3,6 +3,7 @@ export {
   deleteRun,
   executeRun,
   getAvailableSpecs,
+  getCompletedRunSpecs,
   getRun,
   getRunLog,
   getRunProgress,
@@ -10,6 +11,7 @@ export {
   updateRun,
 } from './runs.api';
 export type {
+  CompletedRunSpec,
   CreateRunRequest,
   RunDetail,
   RunListItem,

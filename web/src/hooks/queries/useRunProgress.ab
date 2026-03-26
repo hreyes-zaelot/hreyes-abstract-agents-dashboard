@@ -21,7 +21,9 @@ Returns: UseQueryResult with RunProgressResponse
 - queryFn calls getRunProgress(runId!)
 - enabled: only when runId is truthy and runStatus is 'running'
 - refetchInterval: 60000 (1 minute) when runStatus is 'running', false otherwise
-- On detecting completed/failed in the response, invalidates ['runs'] and ['runs', runId] queries to refresh the list and detail views
+- On detecting completed or failed in the response run_status, invalidates ['runs'] and ['runs', runId] queries to refresh the list and detail views
+- Handles the per-spec status shape from RunProgressResponse — each spec entry has a spec_id and a nullable status field reflecting branch-based detection
+- When no branches exist yet (all specs pending), the response returns all specs with null status — the hook passes this through unchanged and consumers treat null status as pending
 
 ## Examples
 # const { data: progress } = useRunProgress(runId, run?.status)

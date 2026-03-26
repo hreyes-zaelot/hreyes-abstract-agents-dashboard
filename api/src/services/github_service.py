@@ -164,6 +164,35 @@ def list_branches(access_token: str, repo_full_name: str) -> list[str]:
     return [b["name"] for b in raw_branches]
 
 
+def branch_exists(repo_full_name: str, branch_name: str, access_token: str) -> bool:
+    """Check if a specific branch exists in a repository.
+
+    Returns True if the branch exists (HTTP 200), False if not found (HTTP 404).
+    Raises RuntimeError for other non-2xx status codes.
+    Uses short-TTL caching.
+    """
+    key = _make_cache_key(access_token[:8], repo_full_name, "branch_exists", branch_name)
+    cached = _cache_get(key)
+    if cached is not None:
+        return cached  # type: ignore[return-value]
+
+    resp = requests.get(
+        f"https://api.github.com/repos/{repo_full_name}/branches/{branch_name}",
+        headers=_github_headers(access_token),
+        timeout=15,
+    )
+    if resp.status_code == 200:
+        result = True
+    elif resp.status_code == 404:
+        result = False
+    else:
+        resp.raise_for_status()
+        result = False  # unreachable but satisfies type checker
+
+    _cache_set(key, result)
+    return result
+
+
 def get_specs_pipeline_summary(
     access_token: str, repo_full_name: str
 ) -> dict[str, Any]:

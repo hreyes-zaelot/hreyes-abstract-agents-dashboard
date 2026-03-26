@@ -1,29 +1,29 @@
 {
-  "spec_name": "run-06-ui-polish-and-executor-fix.spec",
+  "spec_name": "run-07-run-feature-fixes.spec",
   "timestamp": "2026-03-26T00:00:00Z",
   "status": "SUCCESS",
-  "summary": "Successfully delivered UI polish across all frontend components, space URL sync via query params, removal of Tokens/Cost columns from spec list, and a critical run executor working directory fix. All 92 unit tests passing. Build succeeded with 13 static pages generated.",
+  "summary": "Successfully implemented all six run feature fixes: available specs filter, depends_on_spec_id feature with Starting From selector, pipeline entry point fix, settings form saved values, branch-based status detection, and duration computation fixes. All 115 unit tests passing.",
   "metrics": {
     "iterations": 1,
-    "ab_files_created": 6,
-    "ab_files_modified": 102,
-    "code_files_generated": 108,
-    "tests_run": 92,
-    "tests_passed": 92,
-    "total_tokens": 12421094,
-    "input_tokens": 12089641,
-    "output_tokens": 117460,
+    "ab_files_created": 3,
+    "ab_files_modified": 24,
+    "code_files_generated": 27,
+    "tests_run": 115,
+    "tests_passed": 115,
+    "total_tokens": 15200292,
+    "input_tokens": 14865977,
+    "output_tokens": 130499,
     "tokens_by_skill": {
-      "plan": 796009,
-      "generate_ab_files": 827972,
-      "translate_ab_to_code": 9265449,
-      "lint_code": 213993,
-      "fix_compilation_errors": 934887,
-      "test_and_fix": 123933,
-      "install_and_start": 151651,
-      "e2e_test_and_fix": 107200
+      "plan": 891554,
+      "generate_ab_files": 889235,
+      "translate_ab_to_code": 12806881,
+      "lint_code": 203816,
+      "fix_compilation_errors": 98732,
+      "test_and_fix": 120081,
+      "install_and_start": 106345,
+      "e2e_test_and_fix": 83648
     },
-    "total_cost_usd": 30.017791700000004
+    "total_cost_usd": 13.047393349999995
   },
   "stages": {
     "planning": "success",
@@ -31,26 +31,25 @@
     "translation": "success",
     "review": "skipped",
     "linting": "partial",
-    "fix_compilation": "success",
     "testing": "success",
     "install_and_start": "success",
     "e2e_testing": "skipped"
   },
   "issues": [
-    "api/main.py (2x E402): Module-level imports not at top of file",
-    "api/src/services/github_service.py (3x E501): Lines exceed 100-char limit",
-    "api/src/services/run_executor_service.py (1x E501): Line too long",
-    "api/tests/test_runs.py (2x E501, 1x I001): Long lines + unsorted imports",
-    "api/wsgi.py (1x E402): Module-level import not at top of file",
-    "web/src/app/(app)/layout.test.tsx: Non-null assertion warning",
-    "web/src/hooks/queries/*.ts (5 files): Pre-existing non-null assertion warnings"
+    "Lint: api/src/services/run_executor_service.py:220 \u2014 unused variable active_spec_id (F841)",
+    "Lint: api/main.py and api/wsgi.py \u2014 E402 module-level imports not at top of file (pre-existing)",
+    "Lint: api/tests/test_runs.py \u2014 E501 long lines and I001 unsorted imports (style only)",
+    "Lint: web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx \u2014 useEffect dependency array warnings",
+    "E2E: No .spec.sh files found; E2E scenario .ab file not yet translated to runnable script"
   ],
   "recommendations": [
-    "API: Fix import ordering in main.py and wsgi.py (move imports before sys.path.insert()) to resolve E402 violations",
-    "API: Break long lines in github_service.py, run_executor_service.py, and test_runs.py to comply with 100-character limit",
-    "Web: Replace non-null assertions (!) in query hooks with optional chaining or proper type guards"
+    "Run ruff check --fix api/ to auto-fix import sorting in test_runs.py",
+    "Remove or use unused variable active_spec_id in run_executor_service.py:220",
+    "Refine useEffect dependency array in SpaceSettingsForm.tsx to use specific space properties",
+    "Translate web/tests/e2e/user-creates-and-views-run.spec.sh.ab to a runnable E2E script",
+    "Consider adding tests/e2e/ directory to the shell translation pass in future runs"
   ],
   "needs_human_review": false,
-  "report_file": "comments/run-06-ui-polish-and-executor-fix_20260326_000000.txt",
+  "report_file": "comments/run-07-run-feature-fixes.spec_20260326_000000.txt",
   "next_step": null
 }

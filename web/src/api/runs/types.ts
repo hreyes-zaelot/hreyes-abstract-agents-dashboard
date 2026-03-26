@@ -16,9 +16,16 @@ export interface RunListItem {
   name: string;
   status: RunStatus;
   spec_count: number;
+  depends_on_spec_id: string | null;
   created_at: string;
   started_at: string | null;
   completed_at: string | null;
+}
+
+export interface CompletedRunSpec {
+  id: string;
+  title: string;
+  run_name: string;
 }
 
 export interface RunDetail extends RunListItem {
@@ -28,11 +35,13 @@ export interface RunDetail extends RunListItem {
 export interface CreateRunRequest {
   name: string;
   spec_ids: string[];
+  depends_on_spec_id: string | null;
 }
 
 export interface UpdateRunRequest {
   name?: string;
   spec_ids?: string[];
+  depends_on_spec_id?: string | null;
 }
 
 export interface RunProgressResponse {

@@ -28,12 +28,14 @@ Returns: UseMutationResult for triggering run execution
 
 ### useCreateRun
 - Uses useMutation with mutationFn calling createRun(payload)
-- onSuccess: invalidates ['runs'] and ['available-specs'] query keys
+- The payload includes name, spec_ids, and depends_on_spec_id fields from CreateRunRequest
+- onSuccess: invalidates ['runs'], ['available-specs'], and ['completed-run-specs'] query keys
 
 ### useUpdateRun
 - Uses useMutation with mutationFn calling updateRun(id, payload)
 - The mutation variable is an object { id: string, body: UpdateRunRequest }
-- onSuccess: invalidates ['runs'], ['runs', id], and ['available-specs'] query keys
+- The body may include depends_on_spec_id when the "Starting from" selection changes
+- onSuccess: invalidates ['runs'], ['runs', id], ['available-specs'], and ['completed-run-specs'] query keys
 
 ### useDeleteRun
 - Uses useMutation with mutationFn calling deleteRun(id)
@@ -41,7 +43,7 @@ Returns: UseMutationResult for triggering run execution
 
 ### useExecuteRun
 - Uses useMutation with mutationFn calling executeRun(id)
-- onSuccess: invalidates ['runs'] and ['runs', id] query keys
+- onSuccess: invalidates ['runs'], ['runs', id], and ['completed-run-specs'] query keys
 
 ## Examples
 # const { mutateAsync: create } = useCreateRun()

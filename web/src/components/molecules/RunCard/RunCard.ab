@@ -82,11 +82,11 @@ a play button for draft/failed runs and an active indicator for running runs.
 
 ### Duration Display
 - Not shown if run has never been executed (no started_at)
-- For running runs: live counter from started_at to now
-- For completed/failed runs: static duration from started_at to completed_at
+- Running status: live-updating counter that computes current time minus started_at, refreshed via a setInterval (e.g., every second) so the displayed value ticks up in real time; the interval is cleaned up on unmount and when the status changes away from running
+- Completed or failed status: fixed duration computed as completed_at minus started_at; if completed_at is null (edge case), falls back to current time minus started_at as a one-time computation (no interval)
 - Formatted as human-readable (e.g., "3m 42s")
 
 ## Examples
 - RunCard with draft run showing play button
-- RunCard with running run showing active indicator
-- RunCard with completed run showing final duration
+- RunCard with running run showing active indicator and live-ticking duration
+- RunCard with completed run showing final fixed duration
