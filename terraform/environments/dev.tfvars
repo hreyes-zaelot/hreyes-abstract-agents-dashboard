@@ -1,4 +1,4 @@
-project_name = "ds"
+project_name = "abstract-agents"
 environment  = "dev"
 aws_region   = "us-east-1"
 
@@ -7,10 +7,17 @@ public_subnet_cidrs  = ["10.10.1.0/24", "10.10.2.0/24"]
 private_subnet_cidrs = ["10.10.10.0/24", "10.10.11.0/24"]
 availability_zones   = ["us-east-1a", "us-east-1b"]
 
-master_username     = "dbadmin"
-aurora_min_capacity = 0.5
-aurora_max_capacity = 2.0
-deletion_protection = false
+master_username          = "dbadmin"
+db_instance_class        = "db.t3.micro"
+db_allocated_storage     = 20
+db_max_allocated_storage = 50
+deletion_protection      = false
+
+ecs_task_cpu        = "256"
+ecs_task_memory     = "512"
+ecs_container_image = "728362853791.dkr.ecr.us-east-1.amazonaws.com/dev/agent"
+
+api_gateway_stage_name = "dev"
 
 apprunner_services = {
   backend = {

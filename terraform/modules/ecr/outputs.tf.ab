@@ -1,0 +1,17 @@
+# File: terraform/modules/ecr/outputs.tf.ab
+# Purpose: Export ECR repository identifiers for use by other modules
+# Dependencies: [terraform/modules/ecr/main.tf.ab]
+
+## Overview
+Exposes repository URLs, ARNs, and names as maps keyed by the logical
+repository name from the `for_each`.
+
+## Output Definitions
+
+- `repository_urls` (map(string)): Map of repository name to repository URL.
+  Example: `{ "agent" = "123456789.dkr.ecr.us-east-1.amazonaws.com/dev/agent" }`
+- `repository_arns` (map(string)): Map of repository name to repository ARN.
+- `repository_names` (map(string)): Map of repository name to full repository name.
+
+## Implementation Notes
+- All outputs use `{ for k, v in aws_ecr_repository.this : k => v.<attribute> }` pattern.

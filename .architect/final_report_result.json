@@ -1,55 +1,60 @@
 {
-  "spec_name": "3ea02323-59c9-4140-bb24-4b34f826682a.spec",
+  "spec_name": "if-03-base-infra.spec",
   "timestamp": "2026-03-26T00:00:00Z",
   "status": "SUCCESS",
-  "summary": "Fixed space-switching cache bug by adding spaceId to all spec-related TanStack Query cache keys. All 43 unit tests passing, E2E scenarios passing.",
+  "summary": "Successfully replaced Aurora Serverless v2 with a single-instance RDS PostgreSQL database. All Terraform files updated, credentials flow preserved, terraform validate passes, API and web projects smoke-tested successfully.",
   "metrics": {
     "iterations": 1,
-    "ab_files_created": 0,
-    "ab_files_modified": 9,
-    "code_files_generated": 9,
-    "tests_run": 43,
-    "tests_passed": 43,
-    "total_tokens": 17720843,
-    "input_tokens": 16640960,
-    "output_tokens": 199710,
+    "ab_files_created": 3,
+    "ab_files_modified": 5,
+    "ab_files_deleted": 6,
+    "code_files_generated": 8,
+    "tests_run": 1,
+    "tests_passed": 1,
+    "fixes_applied": 2,
+    "total_tokens": 2450201,
+    "input_tokens": 1649931,
+    "output_tokens": 39281,
     "tokens_by_skill": {
-      "translate_ab_to_code": 8368094,
-      "generate_ab_files": 2436071,
-      "plan": 1832689,
-      "test_and_fix": 1819518,
-      "install_and_start": 1254244,
-      "lint_code": 880173,
-      "fix_compilation_errors": 662478,
-      "e2e_test_and_fix": 467576
+      "translate_ab_to_code": 907631,
+      "lint_code": 760989,
+      "test_and_fix": 393414,
+      "install_and_start": 181767,
+      "e2e_test_and_fix": 108680,
+      "fix_compilation_errors": 97720
     },
-    "total_cost_usd": 17.057181149999998
+    "total_cost_usd": 2.8528257
   },
   "stages": {
     "planning": "success",
     "generation": "success",
     "translation": "success",
     "review": "skipped",
-    "linting": "warnings",
+    "linting": "warning",
     "testing": "success",
-    "e2e": "success",
-    "install": "success"
+    "install_and_start": "success",
+    "e2e": "skipped"
   },
   "issues": [
-    "web/src/app/(app)/specs/page.tsx:20 \u2014 useExhaustiveDependencies: Hook specifies more dependencies than necessary (activeSpace?.id)",
-    "api/main.py + api/wsgi.py \u2014 E402 import order errors (pre-existing)",
-    "api/src/services/run_executor_service.py:220 \u2014 unused variable 'active_spec_id' (pre-existing)",
-    "web/src/components/molecules/SpecCard/SpecCard.tsx \u2014 noStaticElementInteractions (pre-existing)",
-    "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx \u2014 noArrayIndexKey (pre-existing)"
+    {
+      "severity": "warning",
+      "source": "lint",
+      "description": "5 pre-existing lint errors in api/ and web/ (E402 imports, F841 unused var, TS2322 type error). Not introduced by this spec."
+    },
+    {
+      "severity": "warning",
+      "source": "lint",
+      "description": "17 pre-existing lint warnings (E501 line length, I001 import sorting, React hook deps, non-null assertions)."
+    }
   ],
   "recommendations": [
-    "Fix useExhaustiveDependencies warning in specs/page.tsx by using activeSpace directly in the effect instead of activeSpace?.id",
-    "Move imports above load_dotenv() calls in api/main.py and api/wsgi.py",
-    "Remove unused variable 'active_spec_id' from run_executor_service.py:220",
-    "Convert SpecCard div to a semantic interactive element (button or anchor)",
-    "Replace array index keys with unique identifiers in SpecDetailPanel figma references list"
+    "Fix E402 import-order errors in api/main.py and api/wsgi.py (or add noqa if env-loading order is intentional).",
+    "Remove unused variable active_spec_id in api/src/services/run_executor_service.py:220.",
+    "Fix TypeScript type error in web/src/hooks/mutations/__tests__/useUpdateSpec.test.ts:124.",
+    "Add E2E smoke tests under tests/e2e/ for infrastructure-level paths.",
+    "Take a manual RDS snapshot before destroying the Aurora cluster in production (deletion_protection=true in prod)."
   ],
   "needs_human_review": false,
-  "report_file": "comments/3ea02323-59c9-4140-bb24-4b34f826682a.spec_20260326_000000.txt",
+  "report_file": "comments/if-03-base-infra.spec_20260326_000000.txt",
   "next_step": null
 }

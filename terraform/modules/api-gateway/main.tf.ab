@@ -1,0 +1,77 @@
+# File: terraform/modules/api-gateway/main.tf.ab
+# Purpose: REST API Gateway with Lambda proxy integration
+# Dependencies: [terraform/modules/api-gateway/variables.tf.ab]
+
+## Overview
+Creates a REST API (v1) with two routes integrated with a Lambda function
+via AWS_PROXY integration. IMPORTANT: This uses REST API (`aws_api_gateway_rest_api`),
+NOT HTTP API (v2).
+
+## Resources
+
+### REST API (`aws_api_gateway_rest_api`)
+- Name: `${var.project_name}-${var.environment}-${var.api_name}`
+- Description: `var.api_description`
+- Tags: Project, Environment, ManagedBy
+
+### API Resource: /run (`aws_api_gateway_resource`)
+- Parent: REST API root resource ID
+- Path part: `"run"`
+
+### API Resource: /status-check (`aws_api_gateway_resource`)
+- Parent: REST API root resource ID
+- Path part: `"status-check"`
+
+### Method: POST /run (`aws_api_gateway_method`)
+- REST API: the API above
+- Resource: /run resource
+- HTTP method: `"POST"`
+- Authorization: `"NONE"`
+
+### Method: GET /status-check (`aws_api_gateway_method`)
+- REST API: the API above
+- Resource: /status-check resource
+- HTTP method: `"GET"`
+- Authorization: `"NONE"`
+
+### Integration: POST /run (`aws_api_gateway_integration`)
+- REST API: the API above
+- Resource: /run resource
+- HTTP method: `"POST"`
+- Type: `"AWS_PROXY"`
+- Integration HTTP method: `"POST"` (always POST for Lambda proxy, regardless of the API method)
+- URI: `var.lambda_invoke_arn`
+
+### Integration: GET /status-check (`aws_api_gateway_integration`)
+- REST API: the API above
+- Resource: /status-check resource
+- HTTP method: `"GET"`
+- Type: `"AWS_PROXY"`
+- Integration HTTP method: `"POST"` (always POST for Lambda proxy)
+- URI: `var.lambda_invoke_arn`
+
+### Deployment (`aws_api_gateway_deployment`)
+- REST API: the API above
+- Depends on all methods and integrations (use `depends_on` to ensure resources exist before deployment)
+- Use `triggers` with a hash of the method/integration configurations to force redeployment on changes
+- `lifecycle { create_before_destroy = true }`
+
+### Stage (`aws_api_gateway_stage`)
+- REST API: the API above
+- Deployment: the deployment above
+- Stage name: `var.stage_name`
+- Tags: Project, Environment, ManagedBy
+
+### Lambda Permission (`aws_lambda_permission`)
+- Statement ID: `"AllowAPIGatewayInvoke"`
+- Action: `"lambda:InvokeFunction"`
+- Function name: `var.lambda_function_name`
+- Principal: `"apigateway.amazonaws.com"`
+- Source ARN: `"${aws_api_gateway_rest_api.this.execution_arn}/*/*"` (allows all methods and resources)
+
+## Implementation Notes
+- REST API (v1) is used per spec requirements, not HTTP API (v2).
+- `integration_http_method` is always "POST" for Lambda proxy integrations, regardless of the API method (GET, POST, etc.). This is an AWS requirement.
+- The deployment `triggers` block ensures a new deployment is created when methods or integrations change.
+- `create_before_destroy` on the deployment prevents downtime during updates.
+- The Lambda permission uses a wildcard source ARN pattern (`/*/*`) to allow all routes to invoke the function.

@@ -1,0 +1,29 @@
+# File: terraform/modules/rds/outputs.tf.ab
+# Purpose: Export RDS instance connection details for use in DATABASE_URL construction
+# Dependencies: [terraform/modules/rds/main.tf.ab]
+
+## Overview
+Exposes the instance endpoint, port, and database name so the root `main.tf`
+can assemble the `DATABASE_URL` for the backend App Runner service.
+
+## Output Definitions
+
+- `endpoint` (string): RDS instance address (DNS hostname only, without port).
+  Sourced from `aws_db_instance.main.address`. Used by root `main.tf` to
+  construct `local.database_url`.
+- `port` (number): Port the instance listens on (5432 for PostgreSQL).
+  Sourced from `aws_db_instance.main.port`.
+- `database_name` (string): Name of the initial database (`appdb`).
+  Sourced from `aws_db_instance.main.db_name`.
+- `instance_arn` (string): ARN of the RDS instance. Useful for IAM policies
+  and root outputs.
+- `instance_id` (string): Instance identifier. Useful for CLI operations and
+  debugging.
+
+## Implementation Notes
+- `endpoint` uses `aws_db_instance.main.address` (hostname only), NOT
+  `aws_db_instance.main.endpoint` (which includes `:port` suffix). This is
+  critical for correct DATABASE_URL construction.
+- `endpoint` and `port` are the two values consumed by root `main.tf` locals
+  when constructing `DATABASE_URL`.
+- No sensitive outputs from this module — endpoints and ports are not secrets.

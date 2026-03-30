@@ -1,8 +1,8 @@
 {
   "step": "final_report",
-  "spec_id": "3ea02323-59c9-4140-bb24-4b34f826682a",
-  "spec_name": "3ea02323-59c9-4140-bb24-4b34f826682a.spec",
+  "spec_id": "if-03-base-infra",
+  "spec_name": "if-03-base-infra.spec",
   "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/3ea02323-59c9-4140-bb24-4b34f826682a_3ea02323-59c9-4140-bb24-4b34f826682a_from_af806137-966c-45b2-a634-9a881aeaf56f"
+  "branch_name": "spec/if-03-base-infra_if-03-base-infra_from_if-02-base-infra"
 }

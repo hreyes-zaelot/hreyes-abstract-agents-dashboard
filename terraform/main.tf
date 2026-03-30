@@ -1,7 +1,7 @@
 locals {
-  database_url = "postgresql://${module.secrets_manager.master_username}:${module.secrets_manager.master_password}@${module.rds_aurora.cluster_endpoint}:${module.rds_aurora.cluster_port}/${module.rds_aurora.database_name}"
+  database_url = "postgresql://${module.secrets_manager.master_username}:${module.secrets_manager.master_password}@${module.rds.endpoint}:${module.rds.port}/${module.rds.database_name}"
 
-  # Split services: backend is deployed first so frontend can reference its URL
+  # Backend is deployed first so frontend can reference its URL for NEXT_PUBLIC_API_URL
   backend_services = {
     for name, svc in var.apprunner_services : name => merge(svc, {
       environment_variables = merge(
@@ -22,6 +22,14 @@ locals {
       build_command = name == "frontend" ? "export NEXT_PUBLIC_API_URL=${local.backend_url} && ${svc.build_command}" : svc.build_command
     }) if name != "backend"
   }
+}
+
+# --- Data Sources ---
+
+data "archive_file" "lambda_task_runner" {
+  type        = "zip"
+  source_file = "${path.module}/lambda/index.py"
+  output_path = "${path.module}/lambda/task-runner.zip"
 }
 
 # --- VPC ---
@@ -47,20 +55,36 @@ module "secrets_manager" {
   master_username = var.master_username
 }
 
-# --- RDS Aurora ---
+# --- RDS PostgreSQL ---
 
-module "rds_aurora" {
-  source = "./modules/rds-aurora"
+module "rds" {
+  source = "./modules/rds"
 
-  project_name             = var.project_name
-  environment              = var.environment
-  private_subnet_ids       = module.vpc.private_subnet_ids
-  aurora_security_group_id = module.vpc.aurora_security_group_id
-  master_username          = module.secrets_manager.master_username
-  master_password          = module.secrets_manager.master_password
-  min_capacity             = var.aurora_min_capacity
-  max_capacity             = var.aurora_max_capacity
-  deletion_protection      = var.deletion_protection
+  project_name          = var.project_name
+  environment           = var.environment
+  private_subnet_ids    = module.vpc.private_subnet_ids
+  db_security_group_id  = module.vpc.aurora_security_group_id
+  master_username       = module.secrets_manager.master_username
+  master_password       = module.secrets_manager.master_password
+  db_instance_class     = var.db_instance_class
+  allocated_storage     = var.db_allocated_storage
+  max_allocated_storage = var.db_max_allocated_storage
+  deletion_protection   = var.deletion_protection
+}
+
+# --- Shared App Runner VPC Connector ---
+
+resource "aws_apprunner_vpc_connector" "shared" {
+  vpc_connector_name = substr("${var.project_name}-${var.environment}-shared-vpcc", 0, 40)
+  subnets            = module.vpc.private_subnet_ids
+  security_groups    = [module.vpc.apprunner_security_group_id]
+
+  tags = {
+    Name        = substr("${var.project_name}-${var.environment}-shared-vpcc", 0, 40)
+    Environment = var.environment
+  }
+
+  depends_on = [module.vpc]
 }
 
 # --- App Runner: Backend (deployed first so frontend can reference its URL) ---
@@ -86,12 +110,13 @@ module "apprunner_backend" {
   max_size                         = each.value.max_size
   health_check_path                = each.value.health_check_path
   health_check_interval            = each.value.health_check_interval
-  vpc_connector_subnet_ids         = module.vpc.private_subnet_ids
-  vpc_connector_security_group_ids = [module.vpc.apprunner_security_group_id]
+  vpc_connector_arn                = aws_apprunner_vpc_connector.shared.arn
+  vpc_connector_subnet_ids         = []
+  vpc_connector_security_group_ids = []
   is_public                        = each.value.is_public
   environment_variables            = each.value.environment_variables
 
-  depends_on = [module.rds_aurora]
+  depends_on = [module.rds]
 }
 
 # --- App Runner: Remaining services (frontend, etc.) ---
@@ -117,10 +142,70 @@ module "apprunner" {
   max_size                         = each.value.max_size
   health_check_path                = each.value.health_check_path
   health_check_interval            = each.value.health_check_interval
+  vpc_connector_arn                = aws_apprunner_vpc_connector.shared.arn
   vpc_connector_subnet_ids         = []
   vpc_connector_security_group_ids = []
   is_public                        = each.value.is_public
   environment_variables            = each.value.environment_variables
 
-  depends_on = [module.rds_aurora, module.apprunner_backend]
+  depends_on = [module.rds, module.apprunner_backend]
+}
+
+# --- ECR ---
+
+module "ecr" {
+  source = "./modules/ecr"
+
+  project_name = var.project_name
+  environment  = var.environment
+  repositories = { agent = { force_delete = true } }
+}
+
+# --- ECS ---
+
+module "ecs" {
+  source = "./modules/ecs"
+
+  project_name    = var.project_name
+  environment     = var.environment
+  container_image = var.ecs_container_image
+  task_cpu        = var.ecs_task_cpu
+  task_memory     = var.ecs_task_memory
+}
+
+# --- Lambda ---
+
+module "lambda" {
+  source = "./modules/lambda"
+
+  project_name     = var.project_name
+  environment      = var.environment
+  function_name    = "task-runner"
+  filename         = data.archive_file.lambda_task_runner.output_path
+  source_code_hash = data.archive_file.lambda_task_runner.output_base64sha256
+  memory_size      = var.lambda_memory_size
+  timeout          = var.lambda_timeout
+  environment_variables = {
+    ECS_CLUSTER_ARN     = module.ecs.cluster_arn
+    ECS_TASK_DEFINITION = module.ecs.task_definition_family
+    ECS_SUBNETS         = join(",", module.vpc.private_subnet_ids)
+    ECS_SECURITY_GROUPS = join(",", [module.vpc.ecs_security_group_id])
+  }
+  ecs_task_definition_arn     = module.ecs.task_definition_arn
+  ecs_task_execution_role_arn = module.ecs.task_execution_role_arn
+  ecs_task_role_arn           = module.ecs.task_role_arn
+}
+
+# --- API Gateway ---
+
+module "api_gateway" {
+  source = "./modules/api-gateway"
+
+  project_name         = var.project_name
+  environment          = var.environment
+  api_name             = "task-runner-api"
+  api_description      = "Task runner API Gateway"
+  stage_name           = var.api_gateway_stage_name
+  lambda_function_name = module.lambda.function_name
+  lambda_invoke_arn    = module.lambda.invoke_arn
 }

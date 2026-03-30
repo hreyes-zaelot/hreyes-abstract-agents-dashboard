@@ -1,0 +1,29 @@
+# File: terraform/modules/ecr/main.tf.ab
+# Purpose: ECR repository module for container image storage
+# Dependencies: [terraform/modules/ecr/variables.tf.ab]
+
+## Overview
+Creates ECR repositories for storing container images. Uses `for_each` over
+a `var.repositories` map to support multiple repositories from a single module
+invocation.
+
+## Resources
+
+### ECR Repository (`aws_ecr_repository`)
+- Uses `for_each = var.repositories` to create one repository per map entry.
+- Name: `${var.environment}/${each.key}`
+- `image_tag_mutability`: from `each.value.image_tag_mutability` (default `"MUTABLE"`)
+- `force_delete`: from `each.value.force_delete` (default `false`)
+- `image_scanning_configuration.scan_on_push`: from `each.value.scan_on_push` (default `true`)
+- Tags: Project, Environment, ManagedBy = "terraform"
+
+### ECR Lifecycle Policy (`aws_ecr_lifecycle_policy`)
+- Uses `for_each` matching the repository resources.
+- Policy JSON: keep only the last N untagged images (N = `each.value.max_image_count`, default 10).
+- Rule: selection criteria `countType = "imageCountMoreThan"`, `countNumber = max_image_count`, `tagStatus = "untagged"`, action `type = "expire"`.
+
+## Implementation Notes
+- Resource naming uses `${var.environment}/${each.key}` pattern to namespace by environment.
+- The lifecycle policy prevents unbounded growth of untagged images.
+- `force_delete = true` allows Terraform to destroy a repository even if it contains images (useful for dev environments).
+- All resources tagged with standard Project, Environment, ManagedBy tags.

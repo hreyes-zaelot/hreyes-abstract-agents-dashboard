@@ -1,0 +1,51 @@
+# File: terraform/modules/rds/main.tf.ab
+# Purpose: Single-instance RDS PostgreSQL database in private subnets
+# Dependencies: [terraform/modules/rds/variables.tf.ab]
+
+## Overview
+Provisions a single RDS PostgreSQL instance replacing the Aurora Serverless v2
+cluster. Uses the same private subnets, security group, and credential flow
+from the secrets-manager module. The database name, username, and password
+remain identical to ensure transparent migration.
+
+## Resources
+
+### aws_db_subnet_group
+- Resource name: `main`
+- Name: `{project_name}-{environment}-rds-subnet-group`
+- Subnets: `var.private_subnet_ids` (spans 2 AZs for subnet group requirement).
+- Tags: Project, Environment, ManagedBy = "terraform"
+
+### aws_db_instance
+- Resource name: `main`
+- Identifier: `{project_name}-{environment}-rds`
+- Engine: `"postgres"`
+- Engine version: `"17.4"`
+- Instance class: `var.db_instance_class`
+- DB name: `var.database_name` (default `"appdb"`)
+- Username: `var.master_username`
+- Password: `var.master_password` (received directly from secrets-manager, no data source)
+- Allocated storage: `var.allocated_storage`
+- Max allocated storage: `var.max_allocated_storage` (enables storage autoscaling)
+- Storage encrypted: `true`
+- Publicly accessible: `false`
+- Multi-AZ: `false` (single instance per spec)
+- VPC security group IDs: `[var.db_security_group_id]`
+- DB subnet group name: `aws_db_subnet_group.main.name`
+- Deletion protection: `var.deletion_protection`
+- Skip final snapshot: `true`
+- Backup retention period: `7`
+- Backup window: `"03:00-04:00"` (attribute is `backup_window`, NOT `preferred_backup_window`; the latter is Aurora-only)
+- Apply immediately: `true`
+- Tags: Project, Environment, ManagedBy = "terraform"
+
+## Implementation Notes
+- Do NOT set `manage_master_user_password` — password is managed by our
+  secrets-manager module, not by RDS-native credential management.
+- `storage_encrypted = true` is a security baseline regardless of environment.
+- `skip_final_snapshot = true` for both environments; manual snapshots can be
+  taken before destroy if needed.
+- All resources tagged with `Project`, `Environment`, `ManagedBy = "terraform"`.
+- The `db_security_group_id` variable references the same VPC security group
+  that was previously named `aurora_security_group_id` — it allows ingress
+  from App Runner VPC connector on port 5432.

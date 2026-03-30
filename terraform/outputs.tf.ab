@@ -1,6 +1,6 @@
 # File: terraform/outputs.tf.ab
 # Purpose: Root-level outputs exposing key infrastructure values after apply
-# Dependencies: [terraform/main.tf.ab, terraform/modules/vpc/outputs.tf.ab, terraform/modules/rds-aurora/outputs.tf.ab, terraform/modules/apprunner/outputs.tf.ab, terraform/modules/secrets-manager/outputs.tf.ab]
+# Dependencies: [terraform/main.tf.ab, terraform/modules/vpc/outputs.tf.ab, terraform/modules/rds/outputs.tf.ab, terraform/modules/apprunner/outputs.tf.ab, terraform/modules/secrets-manager/outputs.tf.ab, terraform/modules/ecr/outputs.tf.ab, terraform/modules/ecs/outputs.tf.ab, terraform/modules/lambda/outputs.tf.ab, terraform/modules/api-gateway/outputs.tf.ab]
 
 ## Overview
 Exposes the most useful post-deployment values to the operator. Sensitive
@@ -15,11 +15,12 @@ not printed to the terminal during `terraform apply`.
 - `public_subnet_ids` (list(string)): IDs of the two public subnets.
 
 ### Database
-- `rds_cluster_endpoint` (string): Aurora writer endpoint for application
-  connection. Marked `sensitive = false` — endpoint is not a secret.
-- `rds_cluster_port` (number): Aurora port (5432).
+- `rds_endpoint` (string): RDS instance endpoint (DNS hostname) for application
+  connection. Sourced from `module.rds.endpoint`. Marked `sensitive = false` —
+  endpoint is not a secret.
+- `rds_port` (number): RDS port (5432). Sourced from `module.rds.port`.
 - `db_credentials_secret_arn` (string): ARN of the Secrets Manager secret
-  storing Aurora credentials. Useful for granting IAM access to other services.
+  storing database credentials. Useful for granting IAM access to other services.
 
 ### App Runner
 - `backend_service_url` (string): HTTPS URL of the backend App Runner service.
@@ -29,11 +30,27 @@ not printed to the terminal during `terraform apply`.
 - `backend_service_arn` (string): ARN of the backend App Runner service.
 - `frontend_service_arn` (string): ARN of the frontend App Runner service.
 
+### ECR
+- `ecr_repository_url` (string): URL of the agent ECR repository. Derived from
+  `module.ecr.repository_urls["agent"]`.
+
+### ECS
+- `ecs_cluster_arn` (string): ARN of the ECS Fargate cluster. Derived from
+  `module.ecs.cluster_arn`.
+
+### Lambda
+- `lambda_function_arn` (string): ARN of the task-runner Lambda function.
+  Derived from `module.lambda.function_arn`.
+
+### API Gateway
+- `api_gateway_invoke_url` (string): Full invoke URL of the API Gateway stage.
+  Derived from `module.api_gateway.stage_invoke_url`. This is the URL clients
+  use to call POST /run and GET /status-check.
+
 ## Implementation Notes
 - `backend_service_url` and `backend_service_arn` are derived from
-  `module.apprunner_backend["backend"].service_url` and
-  `module.apprunner_backend["backend"].service_arn` respectively,
-  because the backend module uses `for_each = local.backend_services`.
+  `module.apprunner["backend"].service_url` and
+  `module.apprunner["backend"].service_arn` respectively.
 - `frontend_service_url` and `frontend_service_arn` are derived from
   `module.apprunner["frontend"].service_url` and
   `module.apprunner["frontend"].service_arn` respectively.

@@ -3,8 +3,8 @@
 # Dependencies: [terraform/modules/vpc/main.tf.ab]
 
 ## Overview
-Exposes the IDs and ARNs that other modules (RDS Aurora, App Runner) need
-to place resources within this VPC.
+Exposes the IDs and ARNs that other modules (RDS Aurora, App Runner, ECS,
+Lambda) need to place resources within this VPC.
 
 ## Output Definitions
 
@@ -13,13 +13,15 @@ to place resources within this VPC.
 - `public_subnet_ids` (list(string)): IDs of the two public subnets. Exposed
   for root outputs and potential future use (e.g., ALB).
 - `private_subnet_ids` (list(string)): IDs of the two private subnets. Passed
-  to the RDS Aurora module (DB subnet group) and the App Runner module
-  (VPC connector subnets).
+  to the RDS Aurora module (DB subnet group), the App Runner module
+  (VPC connector subnets), and the ECS module (task networking).
 - `apprunner_security_group_id` (string): ID of the App Runner VPC connector
   security group. Passed to the App Runner module for VPC connector configuration.
 - `aurora_security_group_id` (string): ID of the Aurora security group. Passed
   to the RDS Aurora module so it can attach the correct security group to the
   cluster.
+- `ecs_security_group_id` (string): ID of the ECS Fargate task security group.
+  Passed to the ECS module and used in Lambda env vars for task networking.
 - `nat_gateway_id` (string): ID of the NAT Gateway. Useful for debugging and
   cost attribution.
 

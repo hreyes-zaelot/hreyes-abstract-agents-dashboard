@@ -1,0 +1,47 @@
+# File: terraform/modules/lambda/main.tf.ab
+# Purpose: Lambda function for the task-runner with IAM execution role
+# Dependencies: [terraform/modules/lambda/variables.tf.ab]
+
+## Overview
+Creates the task-runner Lambda function and its IAM execution role with
+permissions to invoke ECS RunTask and pass roles to ECS tasks.
+
+## Resources
+
+### Lambda Execution Role (`aws_iam_role`)
+- Name: `${var.project_name}-${var.environment}-${var.function_name}-lambda-role`
+- Assume role policy: allow `lambda.amazonaws.com` to assume
+
+### Basic Execution Policy Attachment (`aws_iam_role_policy_attachment`)
+- Role: the Lambda execution role
+- Policy ARN: `arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole`
+  (grants CloudWatch Logs write permissions)
+
+### ECS RunTask Policy (`aws_iam_policy`)
+- Name: `${var.project_name}-${var.environment}-${var.function_name}-ecs-policy`
+- Policy document with two statements:
+  1. Allow `ecs:RunTask` on `var.ecs_task_definition_arn` (scoped to specific task definition)
+  2. Allow `iam:PassRole` on both `var.ecs_task_execution_role_arn` and `var.ecs_task_role_arn`
+     (required for RunTask to assign IAM roles to the launched task)
+
+### ECS Policy Attachment (`aws_iam_role_policy_attachment`)
+- Role: the Lambda execution role
+- Policy ARN: the ECS RunTask policy created above
+
+### Lambda Function (`aws_lambda_function`)
+- Function name: `${var.project_name}-${var.environment}-${var.function_name}`
+- Runtime: `var.runtime` (default python3.12)
+- Handler: `var.handler` (default index.handler)
+- Filename: `var.filename` (path to the zip file)
+- `source_code_hash`: `var.source_code_hash` (triggers redeployment on code changes)
+- Role: the Lambda execution role ARN
+- Memory size: `var.memory_size` (default 128)
+- Timeout: `var.timeout` (default 30)
+- Environment variables: `var.environment_variables` map
+- Tags: Project, Environment, ManagedBy
+
+## Implementation Notes
+- The `ecs:RunTask` permission is scoped to the specific task definition ARN, not `*`.
+- `iam:PassRole` is required for RunTask — without it, Lambda cannot assign execution/task roles to the launched Fargate task.
+- `source_code_hash` uses the base64sha256 of the zip archive for change detection.
+- Package type is implicitly Zip (the default when `filename` is provided).

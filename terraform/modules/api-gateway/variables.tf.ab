@@ -1,0 +1,21 @@
+# File: terraform/modules/api-gateway/variables.tf.ab
+# Purpose: Input variables for the API Gateway module
+# Dependencies: []
+
+## Overview
+Declares all input variables for the REST API Gateway module.
+
+## Variable Definitions
+
+- `project_name` (string): Project identifier for resource naming and tagging.
+- `environment` (string): Deployment stage (dev, prod).
+- `api_name` (string): Logical API name used in the REST API resource name.
+- `api_description` (string, default ""): Description for the REST API.
+- `stage_name` (string): Deployment stage name (e.g., "dev", "prod"). Appears in the invoke URL path.
+- `lambda_function_name` (string): Name of the Lambda function for the permission resource.
+- `lambda_invoke_arn` (string): Invoke ARN of the Lambda function for integration URI.
+- `lambda_function_arn` (string): ARN of the Lambda function for the permission resource.
+
+## Implementation Notes
+- `lambda_invoke_arn` is used for `aws_api_gateway_integration.uri`.
+- `lambda_function_arn` is used for `aws_lambda_permission.function_name` (though `function_name` also works).

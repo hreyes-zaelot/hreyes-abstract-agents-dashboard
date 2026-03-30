@@ -1,0 +1,26 @@
+# File: terraform/modules/ecr/variables.tf.ab
+# Purpose: Input variables for the ECR module
+# Dependencies: []
+
+## Overview
+Declares all input variables for the ECR repository module.
+
+## Variable Definitions
+
+- `project_name` (string): Project identifier for resource tagging.
+- `environment` (string): Deployment stage (dev, prod) used in repository naming.
+- `repositories` (map(object)): Map of ECR repository configurations keyed by logical name.
+  Object shape:
+  ```
+  {
+    image_tag_mutability = optional(string, "MUTABLE")
+    scan_on_push         = optional(bool, true)
+    force_delete         = optional(bool, false)
+    max_image_count      = optional(number, 10)
+  }
+  ```
+  Default: `{}` (empty map — no repositories created unless specified).
+
+## Implementation Notes
+- All object fields use `optional()` with sensible defaults per Terraform >= 1.3.
+- `max_image_count` controls the lifecycle policy's image retention count.

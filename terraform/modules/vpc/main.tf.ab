@@ -12,6 +12,7 @@ Provisions the complete networking foundation:
 - Route tables with appropriate associations
 - App Runner security group (allows egress to Aurora on port 5432)
 - Aurora security group (allows ingress from App Runner security group on port 5432)
+- ECS Fargate task security group (allows egress to internet via NAT Gateway)
 
 ## Resources
 
@@ -51,10 +52,18 @@ Provisions the complete networking foundation:
 - Ingress rule: TCP port 5432 from `apprunner_sg` (source security group ID).
 - No outbound rules needed for Aurora (it responds on the same connection).
 
+**ECS Fargate Task Security Group** (`ecs_sg`):
+- Name: `${var.project_name}-ecs-sg-${var.environment}`
+- No inbound rules (tasks are not directly addressable; they run in private subnets).
+- Egress rule: `0.0.0.0/0` on all ports, all protocols (tasks need outbound internet
+  access via NAT Gateway for pulling images, calling APIs, and general agent workload).
+- Tags: Project, Environment, ManagedBy = "terraform"
+
 ## Implementation Notes
 - Resources named using `{project_name}-{environment}-{resource-type}` pattern.
-- The two security groups reference each other; use `aws_security_group` +
-  separate `aws_vpc_security_group_ingress_rule` / `aws_vpc_security_group_egress_rule`
-  resources to avoid circular dependency in HCL.
+- The two security groups (apprunner_sg, aurora_sg) reference each other; use
+  `aws_security_group` + separate `aws_vpc_security_group_ingress_rule` /
+  `aws_vpc_security_group_egress_rule` resources to avoid circular dependency in HCL.
+- The ECS security group is standalone — it does not reference other security groups.
 - All resources tagged with `Project = var.project_name`,
   `Environment = var.environment`, `ManagedBy = "terraform"`.

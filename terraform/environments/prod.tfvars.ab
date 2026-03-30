@@ -21,8 +21,9 @@ tfvars structure with production-appropriate capacity and safety settings.
 
 ### Secrets Manager / RDS
 - `master_username = "dbadmin"`
-- `aurora_min_capacity = 1.0`
-- `aurora_max_capacity = 16.0`
+- `db_instance_class = "db.t3.medium"`
+- `db_allocated_storage = 50`
+- `db_max_allocated_storage = 200`
 - `deletion_protection = true`
 
 ### App Runner Services (map matching `apprunner_services` variable type)
@@ -67,10 +68,21 @@ apprunner_services = {
 }
 ```
 
+### ECS / Fargate
+- `ecs_task_cpu = "1024"`
+- `ecs_task_memory = "2048"`
+- `ecs_container_image = "728362853791.dkr.ecr.us-east-1.amazonaws.com/dev/agent"`
+
+### API Gateway
+- `api_gateway_stage_name = "prod"`
+
 ## Implementation Notes
-- `deletion_protection = true` protects the Aurora cluster from accidental
+- `deletion_protection = true` protects the RDS instance from accidental
   deletion in production. Requires manual disablement before `terraform destroy`.
-- `aurora_min_capacity = 1.0` and `aurora_max_capacity = 16.0` provide
-  production-grade serverless scaling range per the spec.
+- `db_instance_class = "db.t3.medium"` provides production-grade compute.
+- `db_allocated_storage = 50` and `db_max_allocated_storage = 200` enable
+  storage autoscaling for production workloads.
 - `apprunner_connection_arn` is NOT here — supplied via `TF_VAR_apprunner_connection_arn`.
 - DATABASE_URL and NEXT_PUBLIC_API_URL are injected by root `main.tf` locals.
+- ECS task sizing is increased for prod: 1024 CPU (1 vCPU), 2048 MiB memory.
+- `lambda_memory_size` and `lambda_timeout` use defaults from variables.tf — no override needed for prod.

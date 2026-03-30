@@ -1,0 +1,17 @@
+# File: terraform/modules/lambda/outputs.tf.ab
+# Purpose: Export Lambda function identifiers for API Gateway integration
+# Dependencies: [terraform/modules/lambda/main.tf.ab]
+
+## Overview
+Exposes the Lambda function identifiers needed by the API Gateway module
+and root outputs.
+
+## Output Definitions
+
+- `function_name` (string): Name of the Lambda function.
+- `function_arn` (string): ARN of the Lambda function. Used by API Gateway for aws_lambda_permission.
+- `invoke_arn` (string): Invoke ARN of the Lambda function. Used by API Gateway for integration URI.
+- `execution_role_arn` (string): ARN of the Lambda execution IAM role.
+
+## Implementation Notes
+- `invoke_arn` is different from `function_arn` — it includes the API Gateway invocation path prefix and is required for `aws_api_gateway_integration.uri`.

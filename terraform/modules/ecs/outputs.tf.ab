@@ -1,0 +1,20 @@
+# File: terraform/modules/ecs/outputs.tf.ab
+# Purpose: Export ECS cluster and task definition identifiers
+# Dependencies: [terraform/modules/ecs/main.tf.ab]
+
+## Overview
+Exposes the ECS cluster, task definition, and IAM role identifiers needed by
+the Lambda module and root orchestration.
+
+## Output Definitions
+
+- `cluster_arn` (string): ARN of the ECS cluster. Passed to Lambda as ECS_CLUSTER_ARN env var.
+- `cluster_name` (string): Name of the ECS cluster.
+- `task_definition_arn` (string): Full ARN of the task definition (includes revision). Used for IAM policy scoping.
+- `task_definition_family` (string): Task definition family name (without revision). Passed to Lambda as ECS_TASK_DEFINITION env var.
+- `task_execution_role_arn` (string): ARN of the task execution role. Lambda needs this for iam:PassRole.
+- `task_role_arn` (string): ARN of the task role. Lambda needs this for iam:PassRole.
+- `log_group_name` (string): CloudWatch log group name for container logs.
+
+## Implementation Notes
+- `task_definition_family` is preferred over `task_definition_arn` for the Lambda env var because RunTask can resolve the latest revision from the family name.

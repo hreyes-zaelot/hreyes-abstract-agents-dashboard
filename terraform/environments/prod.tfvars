@@ -7,10 +7,17 @@ public_subnet_cidrs  = ["10.10.1.0/24", "10.10.2.0/24"]
 private_subnet_cidrs = ["10.10.10.0/24", "10.10.11.0/24"]
 availability_zones   = ["us-east-1a", "us-east-1b"]
 
-master_username     = "dbadmin"
-aurora_min_capacity = 1.0
-aurora_max_capacity = 16.0
-deletion_protection = true
+master_username          = "dbadmin"
+db_instance_class        = "db.t3.medium"
+db_allocated_storage     = 50
+db_max_allocated_storage = 200
+deletion_protection      = true
+
+ecs_task_cpu        = "1024"
+ecs_task_memory     = "2048"
+ecs_container_image = "728362853791.dkr.ecr.us-east-1.amazonaws.com/dev/agent"
+
+api_gateway_stage_name = "prod"
 
 apprunner_services = {
   backend = {

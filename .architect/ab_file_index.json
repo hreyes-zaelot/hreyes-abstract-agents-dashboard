@@ -1,5 +1,5 @@
 {
-  "total_files": 332,
+  "total_files": 356,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -2864,8 +2864,12 @@
         "terraform/variables.tf.ab",
         "terraform/modules/vpc/main.tf.ab",
         "terraform/modules/secrets-manager/main.tf.ab",
-        "terraform/modules/rds-aurora/main.tf.ab",
-        "terraform/modules/apprunner/main.tf.ab"
+        "terraform/modules/rds/main.tf.ab",
+        "terraform/modules/apprunner/main.tf.ab",
+        "terraform/modules/ecr/main.tf.ab",
+        "terraform/modules/ecs/main.tf.ab",
+        "terraform/modules/lambda/main.tf.ab",
+        "terraform/modules/api-gateway/main.tf.ab"
       ],
       "action": "update",
       "purpose": "Root orchestration — calls all modules and wires their outputs together",
@@ -2875,12 +2879,14 @@
       "file_path": "terraform/variables.tf.ab",
       "dependencies": [],
       "action": "update",
+      "purpose": "Root-level variable declarations for the full-stack infrastructure",
       "implementation_file": "terraform/variables.tf"
     },
     {
       "file_path": "terraform/providers.tf.ab",
       "dependencies": [],
       "action": "update",
+      "purpose": "Declare required providers and their version constraints",
       "implementation_file": "terraform/providers.tf"
     },
     {
@@ -2895,8 +2901,11 @@
     },
     {
       "file_path": "terraform/modules/vpc/main.tf.ab",
-      "dependencies": [],
+      "dependencies": [
+        "terraform/modules/vpc/variables.tf.ab"
+      ],
       "action": "update",
+      "purpose": "VPC, subnets, gateways, and security groups for the platform",
       "implementation_file": "terraform/modules/vpc/main.tf"
     },
     {
@@ -2966,6 +2975,206 @@
       "action": "update",
       "purpose": "Unit tests for useUpdateSpec mutation hook",
       "implementation_file": "web/src/hooks/mutations/__tests__/useUpdateSpec.test.ts"
+    },
+    {
+      "file_path": "terraform/modules/ecs/variables.tf.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Input variables for the ECS module",
+      "implementation_file": "terraform/modules/ecs/variables.tf"
+    },
+    {
+      "file_path": "terraform/modules/ecs/main.tf.ab",
+      "dependencies": [
+        "terraform/modules/ecs/variables.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "ECS Fargate cluster and task definition for ephemeral agent tasks",
+      "implementation_file": "terraform/modules/ecs/main.tf"
+    },
+    {
+      "file_path": "terraform/modules/ecr/variables.tf.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Input variables for the ECR module",
+      "implementation_file": "terraform/modules/ecr/variables.tf"
+    },
+    {
+      "file_path": "terraform/environments/prod.tfvars.ab",
+      "dependencies": [
+        "terraform/variables.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "Production environment variable values for terraform apply",
+      "implementation_file": "terraform/environments/prod.tfvars"
+    },
+    {
+      "file_path": "terraform/modules/ecs/outputs.tf.ab",
+      "dependencies": [
+        "terraform/modules/ecs/main.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "Export ECS cluster and task definition identifiers",
+      "implementation_file": "terraform/modules/ecs/outputs.tf"
+    },
+    {
+      "file_path": "terraform/modules/ecr/main.tf.ab",
+      "dependencies": [
+        "terraform/modules/ecr/variables.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "ECR repository module for container image storage",
+      "implementation_file": "terraform/modules/ecr/main.tf"
+    },
+    {
+      "file_path": "terraform/modules/api-gateway/main.tf.ab",
+      "dependencies": [
+        "terraform/modules/api-gateway/variables.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "REST API Gateway with Lambda proxy integration",
+      "implementation_file": "terraform/modules/api-gateway/main.tf"
+    },
+    {
+      "file_path": "terraform/modules/api-gateway/outputs.tf.ab",
+      "dependencies": [
+        "terraform/modules/api-gateway/main.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "Export API Gateway identifiers and invoke URL",
+      "implementation_file": "terraform/modules/api-gateway/outputs.tf"
+    },
+    {
+      "file_path": "terraform/environments/dev.tfvars.ab",
+      "dependencies": [
+        "terraform/variables.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "Development environment variable values for terraform apply",
+      "implementation_file": "terraform/environments/dev.tfvars"
+    },
+    {
+      "file_path": "terraform/modules/api-gateway/variables.tf.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Input variables for the API Gateway module",
+      "implementation_file": "terraform/modules/api-gateway/variables.tf"
+    },
+    {
+      "file_path": "terraform/modules/lambda/main.tf.ab",
+      "dependencies": [
+        "terraform/modules/lambda/variables.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "Lambda function for the task-runner with IAM execution role",
+      "implementation_file": "terraform/modules/lambda/main.tf"
+    },
+    {
+      "file_path": "terraform/modules/lambda/outputs.tf.ab",
+      "dependencies": [
+        "terraform/modules/lambda/main.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "Export Lambda function identifiers for API Gateway integration",
+      "implementation_file": "terraform/modules/lambda/outputs.tf"
+    },
+    {
+      "file_path": "terraform/modules/vpc/variables.tf.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "terraform/modules/vpc/variables.tf"
+    },
+    {
+      "file_path": "terraform/modules/ecr/outputs.tf.ab",
+      "dependencies": [
+        "terraform/modules/ecr/main.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "Export ECR repository identifiers for use by other modules",
+      "implementation_file": "terraform/modules/ecr/outputs.tf"
+    },
+    {
+      "file_path": "terraform/modules/vpc/outputs.tf.ab",
+      "dependencies": [
+        "terraform/modules/vpc/main.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "Export networking identifiers consumed by sibling modules",
+      "implementation_file": "terraform/modules/vpc/outputs.tf"
+    },
+    {
+      "file_path": "terraform/modules/rds-aurora/outputs.tf.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "terraform/modules/rds-aurora/outputs.tf"
+    },
+    {
+      "file_path": "terraform/modules/apprunner/outputs.tf.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "terraform/modules/apprunner/outputs.tf"
+    },
+    {
+      "file_path": "terraform/modules/secrets-manager/outputs.tf.ab",
+      "dependencies": [],
+      "action": "update",
+      "implementation_file": "terraform/modules/secrets-manager/outputs.tf"
+    },
+    {
+      "file_path": "terraform/outputs.tf.ab",
+      "dependencies": [
+        "terraform/main.tf.ab",
+        "terraform/modules/vpc/outputs.tf.ab",
+        "terraform/modules/rds/outputs.tf.ab",
+        "terraform/modules/apprunner/outputs.tf.ab",
+        "terraform/modules/secrets-manager/outputs.tf.ab",
+        "terraform/modules/ecr/outputs.tf.ab",
+        "terraform/modules/ecs/outputs.tf.ab",
+        "terraform/modules/lambda/outputs.tf.ab",
+        "terraform/modules/api-gateway/outputs.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "Root-level outputs exposing key infrastructure values after apply",
+      "implementation_file": "terraform/outputs.tf"
+    },
+    {
+      "file_path": "terraform/modules/lambda/variables.tf.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Input variables for the Lambda module",
+      "implementation_file": "terraform/modules/lambda/variables.tf"
+    },
+    {
+      "file_path": "terraform/lambda/index.py.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Python 3.12 Lambda handler for the task-runner",
+      "implementation_file": "terraform/lambda/index.py"
+    },
+    {
+      "file_path": "terraform/modules/rds/variables.tf.ab",
+      "dependencies": [],
+      "action": "update",
+      "purpose": "Input variable declarations for the RDS PostgreSQL instance module",
+      "implementation_file": "terraform/modules/rds/variables.tf"
+    },
+    {
+      "file_path": "terraform/modules/rds/main.tf.ab",
+      "dependencies": [
+        "terraform/modules/rds/variables.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "Single-instance RDS PostgreSQL database in private subnets",
+      "implementation_file": "terraform/modules/rds/main.tf"
+    },
+    {
+      "file_path": "terraform/modules/rds/outputs.tf.ab",
+      "dependencies": [
+        "terraform/modules/rds/main.tf.ab"
+      ],
+      "action": "update",
+      "purpose": "Export RDS instance connection details for use in DATABASE_URL construction",
+      "implementation_file": "terraform/modules/rds/outputs.tf"
     }
   ]
 }

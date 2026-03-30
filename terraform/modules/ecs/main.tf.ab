@@ -1,0 +1,56 @@
+# File: terraform/modules/ecs/main.tf.ab
+# Purpose: ECS Fargate cluster and task definition for ephemeral agent tasks
+# Dependencies: [terraform/modules/ecs/variables.tf.ab]
+
+## Overview
+Provisions an ECS Fargate cluster for running ephemeral agent tasks launched
+on-demand by Lambda via the RunTask API. No ECS Service resource is created —
+tasks are purely event-driven.
+
+## Resources
+
+### ECS Cluster (`aws_ecs_cluster`)
+- Name: `${var.project_name}-${var.environment}`
+- Container Insights enabled via `setting` block: `name = "containerInsights"`, `value = "enabled"`
+- Tags: Project, Environment, ManagedBy
+
+### CloudWatch Log Group (`aws_cloudwatch_log_group`)
+- Name: `/ecs/${var.project_name}-${var.environment}/agent-task`
+- Retention: `var.log_retention_days` (default 14)
+- Tags: Project, Environment, ManagedBy
+
+### ECS Task Definition (`aws_ecs_task_definition`)
+- Family: `${var.project_name}-${var.environment}_agent-task`
+- `requires_compatibilities = ["FARGATE"]`
+- `network_mode = "awsvpc"` (required for Fargate)
+- CPU: `var.task_cpu`, Memory: `var.task_memory`
+- `execution_role_arn`: references the task execution IAM role
+- `task_role_arn`: references the task IAM role
+- Container definition (JSON-encoded list with single container):
+  - `name = "agent-task"` (CRITICAL: Lambda handler references this name in container overrides)
+  - `image = var.container_image`
+  - `essential = true`
+  - `logConfiguration`: awslogs driver pointing to the CloudWatch log group, stream prefix "agent-task", region from data source
+  - No port mappings needed (tasks are not directly addressable)
+
+### Task Execution Role (`aws_iam_role`)
+- Name: `${var.project_name}-${var.environment}-ecs-task-execution-role`
+- Assume role policy: allow `ecs-tasks.amazonaws.com` to assume
+- Attached managed policy: `arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy`
+  (grants ECR pull + CloudWatch Logs permissions)
+
+### Task Role (`aws_iam_role`)
+- Name: `${var.project_name}-${var.environment}-ecs-task-role`
+- Assume role policy: allow `ecs-tasks.amazonaws.com` to assume
+- Inline policy with broad enough permissions for agent workload operations.
+  Initially: CloudWatch Logs (create log streams, put log events), S3 read/write,
+  Secrets Manager read, and SSM Parameter Store read. Scope can be narrowed once
+  agent workload requirements are finalized.
+
+## Implementation Notes
+- IMPORTANT: No `aws_ecs_service` resource — tasks are launched on-demand by Lambda.
+- Container name MUST be `"agent-task"` — the Lambda handler uses this exact name in `containerOverrides[0].name`.
+- The task definition uses `awsvpc` network mode which is mandatory for Fargate.
+- `execution_role_arn` is for ECS infrastructure operations (pulling images, writing logs).
+- `task_role_arn` is for the application running inside the container.
+- Uses `data "aws_region" "current" {}` to get the current region for log configuration.

@@ -115,6 +115,12 @@ variable "vpc_connector_security_group_ids" {
   description = "Security group IDs for the VPC connector"
 }
 
+variable "vpc_connector_arn" {
+  type        = string
+  default     = null
+  description = "ARN of an existing VPC connector to reuse. When set, no new connector is created."
+}
+
 variable "is_public" {
   type        = bool
   default     = true

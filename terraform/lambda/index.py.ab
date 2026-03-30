@@ -1,0 +1,91 @@
+# File: terraform/lambda/index.py.ab
+# Purpose: Python 3.12 Lambda handler for the task-runner
+# Dependencies: []
+
+## Overview
+Single-file Lambda handler that receives API Gateway REST API proxy events
+and either returns a health check response or launches an ECS Fargate task.
+Uses only `boto3` and Python standard library — no extra dependencies.
+
+## Interface
+
+### Handler Function
+- `handler(event, context)`: Lambda entry point.
+  - `event`: API Gateway proxy event dict with `httpMethod`, `resource`, `body`, etc.
+  - `context`: Lambda context object (unused but required by signature).
+  - Returns: dict with `statusCode`, `headers`, and `body` (JSON string).
+
+## Dependencies
+- `json` (stdlib): Parse request body, serialize responses.
+- `os` (stdlib): Read environment variables.
+- `logging` (stdlib): Structured logging for all events and errors.
+- `boto3`: AWS SDK for calling ECS RunTask API.
+
+## Environment Variables (provided by Terraform)
+- `ECS_CLUSTER_ARN`: ARN of the ECS cluster to run tasks on.
+- `ECS_TASK_DEFINITION`: Task definition family name (e.g., `dev_agent-task`).
+- `ECS_SUBNETS`: Comma-separated private subnet IDs.
+- `ECS_SECURITY_GROUPS`: Comma-separated security group IDs.
+
+## Implementation Notes
+
+### Module-level Setup
+- Configure `logging` at module level: `logger = logging.getLogger()`, set level to INFO.
+- Create `boto3.client("ecs")` at module level (reused across invocations).
+- Read all environment variables at module level: `ECS_CLUSTER_ARN`, `ECS_TASK_DEFINITION`, `ECS_SUBNETS` (split by comma into list), `ECS_SECURITY_GROUPS` (split by comma into list).
+
+### Request Routing
+- Extract `httpMethod` and `resource` from the event.
+- Log every incoming request at INFO level with method and resource.
+- Route to the appropriate handler based on method + resource:
+  - `GET /status-check` → return status check response
+  - `POST /run` → launch ECS task
+  - All other combinations → return 404 with `{"error": "not found"}`
+
+### GET /status-check
+- Return `statusCode: 200`, body: `{"status": "ok"}`
+- Include `Content-Type: application/json` header.
+
+### POST /run
+- Parse JSON body from `event["body"]`. If body is None, treat as empty object.
+- Extract optional fields:
+  - `command`: string or list of strings to override container CMD.
+    If string, wrap in a list: `[command]`.
+  - `environment`: object of key/value pairs to inject as environment variable overrides.
+    Convert to ECS format: `[{"name": k, "value": v} for k, v in environment.items()]`.
+
+- Build `containerOverrides` list with single entry:
+  - `name`: `"agent-task"` (matches the ECS task definition container name)
+  - Include `command` override only if provided
+  - Include `environment` override only if provided
+
+- Call `ecs.run_task()` with:
+  - `cluster`: ECS_CLUSTER_ARN
+  - `taskDefinition`: ECS_TASK_DEFINITION
+  - `launchType`: `"FARGATE"`
+  - `networkConfiguration.awsvpcConfiguration`:
+    - `subnets`: ECS_SUBNETS list
+    - `securityGroups`: ECS_SECURITY_GROUPS list
+    - `assignPublicIp`: `"DISABLED"`
+  - `overrides.containerOverrides`: the built overrides list
+
+- On success:
+  - Extract task ARNs from response: `[task["taskArn"] for task in response["tasks"]]`
+  - Log success at INFO level with task ARNs
+  - Return `statusCode: 200`, body: `{"message": "task launched", "taskArns": [...]}`
+
+- On failure (any exception):
+  - Log error at ERROR level with exception details
+  - Return `statusCode: 500`, body: `{"error": str(exception)}`
+
+### Response Format
+All responses include:
+- `statusCode`: integer HTTP status code
+- `headers`: `{"Content-Type": "application/json"}`
+- `body`: JSON-encoded string
+
+## Examples
+- Health check: `GET /status-check` → `{"status": "ok"}` (200)
+- Launch task: `POST /run` with `{"command": "python agent.py", "environment": {"TASK_ID": "123"}}` → `{"message": "task launched", "taskArns": ["arn:aws:ecs:..."]}` (200)
+- Launch task (no overrides): `POST /run` with `{}` → `{"message": "task launched", "taskArns": [...]}` (200)
+- Error: `POST /run` when ECS call fails → `{"error": "..."}` (500)

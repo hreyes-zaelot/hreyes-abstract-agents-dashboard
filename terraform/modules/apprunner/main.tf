@@ -1,23 +1,30 @@
+locals {
+  vpc_connector_name  = substr("${var.project_name}-${var.environment}-${var.service_name}-vpcc", 0, 40)
+  auto_scaling_name   = substr("${var.project_name}-${var.environment}-${var.service_name}-as", 0, 32)
+  create_vpc_connector = var.vpc_connector_arn == null && length(var.vpc_connector_subnet_ids) > 0
+  effective_vpc_connector_arn = local.create_vpc_connector ? aws_apprunner_vpc_connector.main[0].arn : var.vpc_connector_arn
+}
+
 resource "aws_apprunner_vpc_connector" "main" {
-  count              = length(var.vpc_connector_subnet_ids) > 0 ? 1 : 0
-  vpc_connector_name = "${var.project_name}-${var.environment}-${var.service_name}-vpc-connector"
+  count              = local.create_vpc_connector ? 1 : 0
+  vpc_connector_name = local.vpc_connector_name
   subnets            = var.vpc_connector_subnet_ids
   security_groups    = var.vpc_connector_security_group_ids
 
   tags = {
-    Name    = "${var.project_name}-${var.environment}-${var.service_name}-vpc-connector"
+    Name    = local.vpc_connector_name
     Service = var.service_name
   }
 }
 
 resource "aws_apprunner_auto_scaling_configuration_version" "main" {
-  auto_scaling_configuration_name = "${var.project_name}-${var.environment}-${var.service_name}-scaling"
+  auto_scaling_configuration_name = local.auto_scaling_name
   min_size                        = var.min_size
   max_size                        = var.max_size
   max_concurrency                 = 100
 
   tags = {
-    Name    = "${var.project_name}-${var.environment}-${var.service_name}-scaling"
+    Name    = local.auto_scaling_name
     Service = var.service_name
   }
 }
@@ -67,10 +74,10 @@ resource "aws_apprunner_service" "main" {
     }
 
     dynamic "egress_configuration" {
-      for_each = length(var.vpc_connector_subnet_ids) > 0 ? [1] : []
+      for_each = local.effective_vpc_connector_arn != null ? [1] : []
       content {
         egress_type       = "VPC"
-        vpc_connector_arn = aws_apprunner_vpc_connector.main[0].arn
+        vpc_connector_arn = local.effective_vpc_connector_arn
       }
     }
   }

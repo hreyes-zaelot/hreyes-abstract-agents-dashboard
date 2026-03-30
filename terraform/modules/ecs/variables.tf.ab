@@ -1,0 +1,21 @@
+# File: terraform/modules/ecs/variables.tf.ab
+# Purpose: Input variables for the ECS module
+# Dependencies: []
+
+## Overview
+Declares all input variables for the ECS Fargate module.
+
+## Variable Definitions
+
+- `project_name` (string): Project identifier for resource naming and tagging.
+- `environment` (string): Deployment stage (dev, prod).
+- `container_image` (string, default "728362853791.dkr.ecr.us-east-1.amazonaws.com/dev/agent"): ECR image URI for the agent task definition.
+- `task_cpu` (string, default "256"): Fargate task CPU units.
+- `task_memory` (string, default "512"): Fargate task memory in MiB.
+- `log_retention_days` (number, default 14): CloudWatch log group retention period.
+- `private_subnet_ids` (list(string)): Private subnet IDs for task networking. Not used directly in resources but available for reference.
+- `ecs_security_group_ids` (list(string)): Security group IDs for ECS tasks. Not used directly in resources but available for reference.
+
+## Implementation Notes
+- `container_image` defaults to the initial deploy image per spec; will be overridden by ECR repository URL in production.
+- `task_cpu` and `task_memory` must be valid Fargate size combinations (256/512, 512/1024, 1024/2048, etc.).

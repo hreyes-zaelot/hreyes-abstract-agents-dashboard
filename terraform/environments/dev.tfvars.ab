@@ -22,8 +22,9 @@ secrets appear here — those come from `TF_VAR_*` environment variables.
 
 ### Secrets Manager / RDS
 - `master_username = "dbadmin"`
-- `aurora_min_capacity = 0.5`
-- `aurora_max_capacity = 2.0`
+- `db_instance_class = "db.t3.micro"`
+- `db_allocated_storage = 20`
+- `db_max_allocated_storage = 50`
 - `deletion_protection = false`
 
 ### App Runner Services (map matching `apprunner_services` variable type)
@@ -68,6 +69,14 @@ apprunner_services = {
 }
 ```
 
+### ECS / Fargate
+- `ecs_task_cpu = "256"`
+- `ecs_task_memory = "512"`
+- `ecs_container_image = "728362853791.dkr.ecr.us-east-1.amazonaws.com/dev/agent"`
+
+### API Gateway
+- `api_gateway_stage_name = "dev"`
+
 ## Implementation Notes
 - `apprunner_connection_arn` is NOT listed here — it must be supplied via
   `TF_VAR_apprunner_connection_arn` at apply time (sensitive value).
@@ -79,3 +88,4 @@ apprunner_services = {
 - The `is_public = false` on the backend service configures the App Runner
   service to be accessible only through the VPC connector (private networking),
   while `is_public = true` on the frontend exposes it to the public internet.
+- `lambda_memory_size` and `lambda_timeout` use defaults from variables.tf (128 MB, 30s) — no override needed for dev.

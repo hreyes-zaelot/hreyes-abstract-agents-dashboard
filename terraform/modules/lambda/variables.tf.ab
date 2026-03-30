@@ -1,0 +1,26 @@
+# File: terraform/modules/lambda/variables.tf.ab
+# Purpose: Input variables for the Lambda module
+# Dependencies: []
+
+## Overview
+Declares all input variables for the Lambda task-runner module.
+
+## Variable Definitions
+
+- `project_name` (string): Project identifier for resource naming and tagging.
+- `environment` (string): Deployment stage (dev, prod).
+- `function_name` (string): Logical function name (e.g., "task-runner"). Used in resource naming.
+- `runtime` (string, default "python3.12"): Lambda runtime identifier.
+- `handler` (string, default "index.handler"): Lambda handler entry point.
+- `filename` (string): Path to the deployment zip file.
+- `source_code_hash` (string): Base64-encoded SHA256 hash of the zip file for change detection.
+- `memory_size` (number, default 128): Lambda memory allocation in MB.
+- `timeout` (number, default 30): Lambda execution timeout in seconds.
+- `environment_variables` (map(string)): Environment variables to set on the Lambda function.
+- `ecs_task_definition_arn` (string): ARN of the ECS task definition for IAM policy scoping.
+- `ecs_task_execution_role_arn` (string): ARN of the ECS task execution role for iam:PassRole.
+- `ecs_task_role_arn` (string): ARN of the ECS task role for iam:PassRole.
+
+## Implementation Notes
+- `filename`, `source_code_hash`, `ecs_task_definition_arn`, `ecs_task_execution_role_arn`, and `ecs_task_role_arn` have no defaults — they must be provided by the caller.
+- `environment_variables` has no default — root main.tf wires the values from other module outputs.

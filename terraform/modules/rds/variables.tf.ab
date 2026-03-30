@@ -1,0 +1,46 @@
+# File: terraform/modules/rds/variables.tf.ab
+# Purpose: Input variable declarations for the RDS PostgreSQL instance module
+# Dependencies: []
+
+## Overview
+All inputs the RDS module requires. Credentials are passed directly from
+the secrets-manager module — no password is ever sourced from tfvars.
+
+## Variable Definitions
+
+### Identity
+- `project_name` (string): Used in instance identifier and subnet group names.
+- `environment` (string): Appended to resource names for disambiguation.
+
+### Networking
+- `private_subnet_ids` (list(string)): Subnet IDs for the RDS DB subnet group.
+  Must span at least 2 AZs.
+- `db_security_group_id` (string): Security group ID to attach to the RDS
+  instance (allows ingress from App Runner VPC connector SG on port 5432).
+  Same security group previously referenced as `aurora_security_group_id`.
+
+### Credentials (from secrets-manager module, sensitive)
+- `master_username` (string, sensitive): RDS master username.
+- `master_password` (string, sensitive): Auto-generated password from
+  the secrets-manager module. Never sourced from a tfvar.
+
+### Instance Sizing
+- `db_instance_class` (string): RDS instance class. Example: `"db.t3.micro"`
+  for dev, `"db.t3.medium"` for prod.
+- `allocated_storage` (number, default 20): Initial storage allocation in GB.
+- `max_allocated_storage` (number, default 100): Maximum storage for autoscaling
+  in GB.
+
+### Lifecycle
+- `deletion_protection` (bool): Whether to enable deletion protection.
+  `false` for dev, `true` for prod.
+
+### Database
+- `database_name` (string, default `"appdb"`): Name of the initial database
+  created in the RDS instance. Matches the existing database name for
+  transparent migration.
+
+## Implementation Notes
+- `master_password` is typed as `string` with `sensitive = true`.
+- No `db_password_secret_arn` variable — this module does NOT use a data source
+  to read from Secrets Manager; it receives the plain password directly.

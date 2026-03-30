@@ -1,0 +1,16 @@
+# File: terraform/modules/api-gateway/outputs.tf.ab
+# Purpose: Export API Gateway identifiers and invoke URL
+# Dependencies: [terraform/modules/api-gateway/main.tf.ab]
+
+## Overview
+Exposes the API Gateway identifiers and the stage invoke URL for clients.
+
+## Output Definitions
+
+- `api_id` (string): ID of the REST API.
+- `api_execution_arn` (string): Execution ARN of the REST API. Used for Lambda permission source ARN.
+- `stage_invoke_url` (string): Full invoke URL for the stage (e.g., `https://{api_id}.execute-api.{region}.amazonaws.com/{stage_name}`). This is the URL clients use to call the API.
+- `deployment_id` (string): ID of the current deployment.
+
+## Implementation Notes
+- `stage_invoke_url` is derived from `aws_api_gateway_stage.this.invoke_url`.
