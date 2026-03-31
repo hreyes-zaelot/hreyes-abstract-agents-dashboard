@@ -1,8 +1,8 @@
 {
   "step": "final_report",
-  "spec_id": "if-03-base-infra",
-  "spec_name": "if-03-base-infra.spec",
+  "spec_id": "if-04-agent-credentials-infra",
+  "spec_name": "if-04-agent-credentials-infra.spec",
   "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/if-03-base-infra_if-03-base-infra_from_if-02-base-infra"
+  "branch_name": "spec/if-04-agent-credentials-infra_if-04-agent-credentials-infra_from_if-03-base-infra"
 }

@@ -134,3 +134,21 @@ variable "environment_variables" {
   default     = {}
   description = "Environment variables to inject into the service"
 }
+
+variable "env_secrets" {
+  type        = map(string)
+  default     = {}
+  description = "Maps environment variable names to secret ARN references (ARN:json-key:: format) for runtime_environment_secrets"
+}
+
+variable "create_iam_roles" {
+  type        = bool
+  default     = false
+  description = "Controls whether IAM instance role and policy are created"
+}
+
+variable "secrets_arns" {
+  type        = list(string)
+  default     = []
+  description = "Secret ARNs for the IAM policy. Only used when create_iam_roles = true."
+}

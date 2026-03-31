@@ -47,6 +47,11 @@ not printed to the terminal during `terraform apply`.
   Derived from `module.api_gateway.stage_invoke_url`. This is the URL clients
   use to call POST /run and GET /status-check.
 
+### Secrets
+- `agent_credentials_secret_arn` (string): ARN of the agent credentials secret
+  in Secrets Manager. Derived from `module.secrets_manager.agent_credentials_secret_arn`.
+  Useful for verifying the secret exists after apply and for cross-stack references.
+
 ## Implementation Notes
 - `backend_service_url` and `backend_service_arn` are derived from
   `module.apprunner["backend"].service_url` and

@@ -18,3 +18,6 @@ the Lambda module and root orchestration.
 
 ## Implementation Notes
 - `task_definition_family` is preferred over `task_definition_arn` for the Lambda env var because RunTask can resolve the latest revision from the family name.
+- `task_execution_role_arn` is already exported — no new outputs needed. The
+  execution role now includes Secrets Manager access but the output remains
+  the same ARN reference.

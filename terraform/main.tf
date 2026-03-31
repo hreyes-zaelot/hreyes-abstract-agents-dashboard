@@ -8,6 +8,13 @@ locals {
         svc.environment_variables,
         { DATABASE_URL = local.database_url }
       )
+      env_secrets = {
+        GITHUB_CLIENT_ID     = "${module.secrets_manager.agent_credentials_secret_arn}:GITHUB_CLIENT_ID::"
+        GITHUB_CLIENT_SECRET = "${module.secrets_manager.agent_credentials_secret_arn}:GITHUB_CLIENT_SECRET::"
+        ANTHROPIC_API_KEY    = "${module.secrets_manager.agent_credentials_secret_arn}:ANTHROPIC_API_KEY::"
+      }
+      create_iam_roles = true
+      secrets_arns     = [module.secrets_manager.agent_credentials_secret_arn]
     }) if name == "backend"
   }
 
@@ -19,7 +26,10 @@ locals {
         svc.environment_variables,
         name == "frontend" ? { NEXT_PUBLIC_API_URL = local.backend_url } : {}
       )
-      build_command = name == "frontend" ? "export NEXT_PUBLIC_API_URL=${local.backend_url} && ${svc.build_command}" : svc.build_command
+      build_command    = name == "frontend" ? "export NEXT_PUBLIC_API_URL=${local.backend_url} && ${svc.build_command}" : svc.build_command
+      env_secrets      = {}
+      create_iam_roles = false
+      secrets_arns     = []
     }) if name != "backend"
   }
 }
@@ -75,12 +85,12 @@ module "rds" {
 # --- Shared App Runner VPC Connector ---
 
 resource "aws_apprunner_vpc_connector" "shared" {
-  vpc_connector_name = substr("${var.project_name}-${var.environment}-shared-vpcc", 0, 40)
+  vpc_connector_name = substr("${var.project_name}-${var.environment}-backend-vpcc", 0, 40)
   subnets            = module.vpc.private_subnet_ids
   security_groups    = [module.vpc.apprunner_security_group_id]
 
   tags = {
-    Name        = substr("${var.project_name}-${var.environment}-shared-vpcc", 0, 40)
+    Name        = substr("${var.project_name}-${var.environment}-backend-vpcc", 0, 40)
     Environment = var.environment
   }
 
@@ -115,6 +125,9 @@ module "apprunner_backend" {
   vpc_connector_security_group_ids = []
   is_public                        = each.value.is_public
   environment_variables            = each.value.environment_variables
+  env_secrets                      = each.value.env_secrets
+  create_iam_roles                 = each.value.create_iam_roles
+  secrets_arns                     = each.value.secrets_arns
 
   depends_on = [module.rds]
 }
@@ -147,6 +160,9 @@ module "apprunner" {
   vpc_connector_security_group_ids = []
   is_public                        = each.value.is_public
   environment_variables            = each.value.environment_variables
+  env_secrets                      = each.value.env_secrets
+  create_iam_roles                 = each.value.create_iam_roles
+  secrets_arns                     = each.value.secrets_arns
 
   depends_on = [module.rds, module.apprunner_backend]
 }
@@ -166,11 +182,14 @@ module "ecr" {
 module "ecs" {
   source = "./modules/ecs"
 
-  project_name    = var.project_name
-  environment     = var.environment
-  container_image = var.ecs_container_image
-  task_cpu        = var.ecs_task_cpu
-  task_memory     = var.ecs_task_memory
+  project_name                 = var.project_name
+  environment                  = var.environment
+  container_image              = var.ecs_container_image
+  task_cpu                     = var.ecs_task_cpu
+  task_memory                  = var.ecs_task_memory
+  private_subnet_ids           = module.vpc.private_subnet_ids
+  ecs_security_group_ids       = [module.vpc.ecs_security_group_id]
+  agent_credentials_secret_arn = module.secrets_manager.agent_credentials_secret_arn
 }
 
 # --- Lambda ---
@@ -208,4 +227,5 @@ module "api_gateway" {
   stage_name           = var.api_gateway_stage_name
   lambda_function_name = module.lambda.function_name
   lambda_invoke_arn    = module.lambda.invoke_arn
+  lambda_function_arn  = module.lambda.function_arn
 }

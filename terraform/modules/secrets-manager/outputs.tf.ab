@@ -15,6 +15,10 @@ consume them without needing a `data` source lookup.
 - `db_credentials_secret_arn` (string): ARN of the `aws_secretsmanager_secret`
   resource. Passed to root outputs and can be used to grant IAM permissions.
 
+- `agent_credentials_secret_arn` (string): ARN of the `aws_secretsmanager_secret.agent_credentials`
+  resource. Used by the root module to wire secret references into App Runner
+  and ECS modules.
+
 ## Implementation Notes
 - `master_username` and `master_password` are consumed directly by the RDS
   Aurora module as input variables (preferred wiring per Section 13 — avoids
@@ -23,3 +27,5 @@ consume them without needing a `data` source lookup.
   output but can be referenced by other modules.
 - Root `main.tf` also uses `master_username` and `master_password` when
   constructing `local.database_url`.
+- `agent_credentials_secret_arn` is consumed by the root module to construct
+  `env_secrets` for App Runner and to pass to the ECS module.

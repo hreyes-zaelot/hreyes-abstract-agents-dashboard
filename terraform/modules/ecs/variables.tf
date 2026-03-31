@@ -31,3 +31,18 @@ variable "log_retention_days" {
   default     = 14
   description = "CloudWatch log group retention period in days"
 }
+
+variable "private_subnet_ids" {
+  type        = list(string)
+  description = "Private subnet IDs for task networking."
+}
+
+variable "ecs_security_group_ids" {
+  type        = list(string)
+  description = "Security group IDs for ECS tasks."
+}
+
+variable "agent_credentials_secret_arn" {
+  type        = string
+  description = "ARN of the agent credentials secret in Secrets Manager. Used to inject ANTHROPIC_API_KEY into the container definition."
+}

@@ -1,5 +1,5 @@
 # File: terraform/modules/apprunner/main.tf.ab
-# Purpose: App Runner service with VPC connector, auto-scaling, and health checks
+# Purpose: App Runner service with VPC connector, auto-scaling, health checks, and optional secrets injection
 # Dependencies: [terraform/modules/apprunner/variables.tf.ab]
 
 ## Overview
@@ -11,9 +11,21 @@ Provisions a single AWS App Runner service with:
 - Health check configuration
 - Configurable public/private ingress
 - Environment variable injection
+- Optional runtime environment secrets injection via Secrets Manager
+- Optional IAM instance role for Secrets Manager access
 
 This module is always invoked via `for_each` at the root level, creating one
 resource per entry in the `apprunner_services` map.
+
+## Variables (new)
+
+- `env_secrets` (map(string), default `{}`): Maps environment variable names to
+  secret ARN references (in `ARN:json-key::` format) for `runtime_environment_secrets`.
+- `create_iam_roles` (bool, default `false`): Controls whether IAM instance role
+  and policy are created. When false, no IAM resources are created and no
+  `instance_role_arn` is set on the service.
+- `secrets_arns` (list(string), default `[]`): Secret ARNs for the IAM policy.
+  Only used when `create_iam_roles = true`.
 
 ## Resources
 
@@ -30,6 +42,20 @@ resource per entry in the `apprunner_services` map.
 - `max_size = var.max_size`
 - `max_concurrency = 100` (sensible default; allows up to 100 concurrent requests
   per instance before spinning up another).
+
+### aws_iam_role (instance)
+- Resource name: `instance`
+- `count = var.create_iam_roles ? 1 : 0`
+- Name: `{project_name}-{environment}-{service_name}-apprunner-instance-role`
+- Assume role policy: allow `tasks.apprunner.amazonaws.com` to assume
+- Tags: Project, Environment, ManagedBy, Service
+
+### aws_iam_role_policy (secrets_access)
+- Resource name: `secrets_access`
+- `count = var.create_iam_roles ? 1 : 0`
+- Name: `secrets-access`
+- Role: `aws_iam_role.instance[0].id`
+- Policy: allow `secretsmanager:GetSecretValue` scoped to `var.secrets_arns`
 
 ### aws_apprunner_service
 - Resource name: `main`
@@ -50,10 +76,16 @@ resource per entry in the `apprunner_services` map.
       - `start_command = var.start_command`
       - `port = tostring(var.port)` (App Runner expects a string)
       - `runtime_environment_variables = var.environment_variables`
+      - `runtime_environment_secrets = var.env_secrets`: map attribute (NOT a dynamic block).
+        The AWS provider treats `runtime_environment_secrets` as a `map(string)` attribute,
+        not a block type. Pass `var.env_secrets` directly.
 
 **instance_configuration block:**
 - `cpu = var.cpu`
 - `memory = var.memory`
+- `instance_role_arn`: conditionally set to `aws_iam_role.instance[0].arn` when
+  `var.create_iam_roles` is true. When false, this attribute is omitted entirely
+  (not set to empty string).
 
 **network_configuration block:**
 - `ingress_configuration`:
@@ -85,5 +117,12 @@ resource per entry in the `apprunner_services` map.
   2. The backend's `is_public = false` restricts external access.
   3. The frontend calls the backend via `NEXT_PUBLIC_API_URL` which resolves
      through the VPC connector to the backend's private endpoint.
+- The IAM instance role uses `count` for conditional creation. When
+  `create_iam_roles = false` (frontend), no IAM resources exist and no
+  `instance_role_arn` is attached to the service.
+- `runtime_environment_secrets` is a map attribute in the AWS provider, NOT a dynamic block.
+  Use `runtime_environment_secrets = var.env_secrets` directly. Dynamic blocks are not supported here.
+- The IAM policy for `secretsmanager:GetSecretValue` is scoped to the specific
+  ARNs in `var.secrets_arns` — not a wildcard.
 - All resources tagged with `Project`, `Environment`, `ManagedBy = "terraform"`,
   `Service = var.service_name`.

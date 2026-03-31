@@ -14,3 +14,8 @@ output "db_credentials_secret_arn" {
   value       = aws_secretsmanager_secret.db_credentials.arn
   description = "ARN of the Secrets Manager secret storing Aurora credentials"
 }
+
+output "agent_credentials_secret_arn" {
+  value       = aws_secretsmanager_secret.agent_credentials.arn
+  description = "ARN of the agent credentials secret in Secrets Manager"
+}

@@ -14,6 +14,7 @@
   "if-01-base-infra",
   "if-02-base-infra",
   "if-03-base-infra",
+  "if-04-agent-credentials-infra",
   "nav-01-sidebar",
   "run-01-space-and-settings",
   "run-02-spec-dashboard-updates",

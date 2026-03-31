@@ -17,3 +17,8 @@ output "vpc_connector_arn" {
   value       = length(aws_apprunner_vpc_connector.main) > 0 ? aws_apprunner_vpc_connector.main[0].arn : null
   description = "ARN of the VPC connector created for this service"
 }
+
+output "instance_role_arn" {
+  value       = try(aws_iam_role.instance[0].arn, "")
+  description = "ARN of the IAM instance role when create_iam_roles is true, empty string otherwise"
+}

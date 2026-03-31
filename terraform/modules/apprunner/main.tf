@@ -1,7 +1,7 @@
 locals {
-  vpc_connector_name  = substr("${var.project_name}-${var.environment}-${var.service_name}-vpcc", 0, 40)
-  auto_scaling_name   = substr("${var.project_name}-${var.environment}-${var.service_name}-as", 0, 32)
-  create_vpc_connector = var.vpc_connector_arn == null && length(var.vpc_connector_subnet_ids) > 0
+  vpc_connector_name          = substr("${var.project_name}-${var.environment}-${var.service_name}-vpcc", 0, 40)
+  auto_scaling_name           = substr("${var.project_name}-${var.environment}-${var.service_name}-as", 0, 32)
+  create_vpc_connector        = var.vpc_connector_arn == null && length(var.vpc_connector_subnet_ids) > 0
   effective_vpc_connector_arn = local.create_vpc_connector ? aws_apprunner_vpc_connector.main[0].arn : var.vpc_connector_arn
 }
 
@@ -15,6 +15,52 @@ resource "aws_apprunner_vpc_connector" "main" {
     Name    = local.vpc_connector_name
     Service = var.service_name
   }
+}
+
+# --- IAM Instance Role (conditional) ---
+
+resource "aws_iam_role" "instance" {
+  count = var.create_iam_roles ? 1 : 0
+
+  name = "${var.project_name}-${var.environment}-${var.service_name}-apprunner-instance-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Service = "tasks.apprunner.amazonaws.com"
+        }
+        Action = "sts:AssumeRole"
+      }
+    ]
+  })
+
+  tags = {
+    Project     = var.project_name
+    Environment = var.environment
+    ManagedBy   = "terraform"
+    Service     = var.service_name
+  }
+}
+
+resource "aws_iam_role_policy" "secrets_access" {
+  count = var.create_iam_roles ? 1 : 0
+
+  name = "secrets-access"
+  role = aws_iam_role.instance[0].id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "secretsmanager:GetSecretValue"
+        Resource = var.secrets_arns
+      }
+    ]
+  })
 }
 
 resource "aws_apprunner_auto_scaling_configuration_version" "main" {
@@ -58,14 +104,16 @@ resource "aws_apprunner_service" "main" {
           start_command                 = var.start_command
           port                          = tostring(var.port)
           runtime_environment_variables = var.environment_variables
+          runtime_environment_secrets   = var.env_secrets
         }
       }
     }
   }
 
   instance_configuration {
-    cpu    = var.cpu
-    memory = var.memory
+    cpu               = var.cpu
+    memory            = var.memory
+    instance_role_arn = var.create_iam_roles ? aws_iam_role.instance[0].arn : null
   }
 
   network_configuration {

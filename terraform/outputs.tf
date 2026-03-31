@@ -81,3 +81,10 @@ output "api_gateway_invoke_url" {
   value       = module.api_gateway.stage_invoke_url
   description = "Full invoke URL of the API Gateway stage"
 }
+
+# --- Secrets ---
+
+output "agent_credentials_secret_arn" {
+  value       = module.secrets_manager.agent_credentials_secret_arn
+  description = "ARN of the agent credentials secret in Secrets Manager"
+}

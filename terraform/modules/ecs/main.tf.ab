@@ -31,6 +31,9 @@ tasks are purely event-driven.
   - `image = var.container_image`
   - `essential = true`
   - `logConfiguration`: awslogs driver pointing to the CloudWatch log group, stream prefix "agent-task", region from data source
+  - `secrets`: list with one entry mapping `ANTHROPIC_API_KEY` to
+    `"${var.agent_credentials_secret_arn}:ANTHROPIC_API_KEY::"` using the
+    `valueFrom` ARN:json-key:: format. ECS resolves this at container startup.
   - No port mappings needed (tasks are not directly addressable)
 
 ### Task Execution Role (`aws_iam_role`)
@@ -38,6 +41,9 @@ tasks are purely event-driven.
 - Assume role policy: allow `ecs-tasks.amazonaws.com` to assume
 - Attached managed policy: `arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy`
   (grants ECR pull + CloudWatch Logs permissions)
+- Inline policy: `secretsmanager:GetSecretValue` scoped to
+  `var.agent_credentials_secret_arn`. Required because ECS resolves container
+  secrets at startup via the execution role (not the task role).
 
 ### Task Role (`aws_iam_role`)
 - Name: `${var.project_name}-${var.environment}-ecs-task-role`
@@ -51,6 +57,11 @@ tasks are purely event-driven.
 - IMPORTANT: No `aws_ecs_service` resource — tasks are launched on-demand by Lambda.
 - Container name MUST be `"agent-task"` — the Lambda handler uses this exact name in `containerOverrides[0].name`.
 - The task definition uses `awsvpc` network mode which is mandatory for Fargate.
-- `execution_role_arn` is for ECS infrastructure operations (pulling images, writing logs).
+- `execution_role_arn` is for ECS infrastructure operations (pulling images, writing logs, resolving secrets).
 - `task_role_arn` is for the application running inside the container.
+- The `secrets` block in the container definition uses the `valueFrom` field with
+  `ARN:json-key::` format. ECS resolves the secret value at container startup
+  via the execution role's Secrets Manager permissions.
+- The execution role inline policy for `secretsmanager:GetSecretValue` is scoped
+  to the specific agent credentials secret ARN — not a wildcard.
 - Uses `data "aws_region" "current" {}` to get the current region for log configuration.

@@ -1,5 +1,5 @@
 {
-  "total_files": 356,
+  "total_files": 358,
   "files": [
     {
       "file_path": "web/postcss.config.mjs.ab",
@@ -2910,8 +2910,11 @@
     },
     {
       "file_path": "terraform/modules/secrets-manager/main.tf.ab",
-      "dependencies": [],
+      "dependencies": [
+        "terraform/modules/secrets-manager/variables.tf.ab"
+      ],
       "action": "update",
+      "purpose": "Generate Aurora master password and store credentials in Secrets Manager; manage agent credentials secret",
       "implementation_file": "terraform/modules/secrets-manager/main.tf"
     },
     {
@@ -2922,8 +2925,11 @@
     },
     {
       "file_path": "terraform/modules/apprunner/main.tf.ab",
-      "dependencies": [],
+      "dependencies": [
+        "terraform/modules/apprunner/variables.tf.ab"
+      ],
       "action": "update",
+      "purpose": "App Runner service with VPC connector, auto-scaling, health checks, and optional secrets injection",
       "implementation_file": "terraform/modules/apprunner/main.tf"
     },
     {
@@ -3110,14 +3116,20 @@
     },
     {
       "file_path": "terraform/modules/apprunner/outputs.tf.ab",
-      "dependencies": [],
+      "dependencies": [
+        "terraform/modules/apprunner/main.tf.ab"
+      ],
       "action": "update",
+      "purpose": "Export App Runner service URL and ARN for cross-module wiring",
       "implementation_file": "terraform/modules/apprunner/outputs.tf"
     },
     {
       "file_path": "terraform/modules/secrets-manager/outputs.tf.ab",
-      "dependencies": [],
+      "dependencies": [
+        "terraform/modules/secrets-manager/main.tf.ab"
+      ],
       "action": "update",
+      "purpose": "Export credentials and secret ARN for consumption by sibling modules",
       "implementation_file": "terraform/modules/secrets-manager/outputs.tf"
     },
     {
@@ -3175,6 +3187,16 @@
       "action": "update",
       "purpose": "Export RDS instance connection details for use in DATABASE_URL construction",
       "implementation_file": "terraform/modules/rds/outputs.tf"
+    },
+    {
+      "file_path": "terraform/modules/apprunner/variables.tf.ab",
+      "dependencies": [],
+      "action": "unchanged"
+    },
+    {
+      "file_path": "terraform/modules/secrets-manager/variables.tf.ab",
+      "dependencies": [],
+      "action": "unchanged"
     }
   ]
 }

@@ -20,10 +20,15 @@ both URLs as root outputs.
 - `vpc_connector_arn` (string): ARN of the VPC connector created for this service.
   Exposed for potential use in security auditing or cross-service references.
 
+- `instance_role_arn` (string): ARN of the IAM instance role when `create_iam_roles`
+  is true, empty string otherwise. Uses `try(aws_iam_role.instance[0].arn, "")`
+  pattern for safe conditional output.
+
 ## Implementation Notes
 - `service_url` is the primary output consumed by root `main.tf` when building
   `local.apprunner_services_enriched` — specifically, the backend's `service_url`
   is injected as `NEXT_PUBLIC_API_URL` into the frontend service's environment
   variables.
 - The `service_url` from App Runner does not include a trailing slash.
+- `instance_role_arn` is empty string for services without IAM roles (frontend).
 - No sensitive outputs; service URLs are not secrets.

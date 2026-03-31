@@ -60,6 +60,22 @@ resource "aws_iam_role_policy_attachment" "task_execution_policy" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
+resource "aws_iam_role_policy" "task_execution_secrets" {
+  name = "${var.project_name}-${var.environment}-ecs-execution-secrets"
+  role = aws_iam_role.task_execution_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "secretsmanager:GetSecretValue"
+        Resource = var.agent_credentials_secret_arn
+      }
+    ]
+  })
+}
+
 # --- Task Role ---
 
 resource "aws_iam_role" "task_role" {
@@ -155,6 +171,12 @@ resource "aws_ecs_task_definition" "agent_task" {
           "awslogs-stream-prefix" = "agent-task"
         }
       }
+      secrets = [
+        {
+          name      = "ANTHROPIC_API_KEY"
+          valueFrom = "${var.agent_credentials_secret_arn}:ANTHROPIC_API_KEY::"
+        }
+      ]
     }
   ])
 

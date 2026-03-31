@@ -16,6 +16,13 @@ Declares all input variables for the ECS Fargate module.
 - `private_subnet_ids` (list(string)): Private subnet IDs for task networking. Not used directly in resources but available for reference.
 - `ecs_security_group_ids` (list(string)): Security group IDs for ECS tasks. Not used directly in resources but available for reference.
 
+- `agent_credentials_secret_arn` (string, required): ARN of the agent credentials
+  secret in Secrets Manager. Used to inject ANTHROPIC_API_KEY into the container
+  definition's secrets block and to scope the execution role's
+  `secretsmanager:GetSecretValue` IAM permission.
+
 ## Implementation Notes
 - `container_image` defaults to the initial deploy image per spec; will be overridden by ECR repository URL in production.
 - `task_cpu` and `task_memory` must be valid Fargate size combinations (256/512, 512/1024, 1024/2048, etc.).
+- `agent_credentials_secret_arn` has no default — it is required and must be
+  passed from the root module via `module.secrets_manager.agent_credentials_secret_arn`.

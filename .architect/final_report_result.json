@@ -1,60 +1,90 @@
 {
-  "spec_name": "if-03-base-infra.spec",
-  "timestamp": "2026-03-26T00:00:00Z",
+  "spec_name": "if-04-agent-credentials-infra.spec",
+  "timestamp": "2026-03-30T00:00:00Z",
   "status": "SUCCESS",
-  "summary": "Successfully replaced Aurora Serverless v2 with a single-instance RDS PostgreSQL database. All Terraform files updated, credentials flow preserved, terraform validate passes, API and web projects smoke-tested successfully.",
+  "summary": "Successfully implemented agent credential infrastructure (GitHub OAuth + Anthropic API key) across 9 Terraform files. Secrets Manager module extended, App Runner backend wired with IAM instance role and runtime_environment_secrets, ECS execution role granted secretsmanager:GetSecretValue for container startup injection. All terraform validate checks pass.",
   "metrics": {
-    "iterations": 1,
-    "ab_files_created": 3,
-    "ab_files_modified": 5,
-    "ab_files_deleted": 6,
-    "code_files_generated": 8,
+    "iterations": 2,
+    "ab_files_created": 0,
+    "ab_files_modified": 9,
+    "code_files_generated": 9,
     "tests_run": 1,
     "tests_passed": 1,
-    "fixes_applied": 2,
-    "total_tokens": 2450201,
-    "input_tokens": 1649931,
-    "output_tokens": 39281,
+    "total_tokens": 4097884,
+    "input_tokens": 3682166,
+    "output_tokens": 56370,
     "tokens_by_skill": {
-      "translate_ab_to_code": 907631,
-      "lint_code": 760989,
-      "test_and_fix": 393414,
-      "install_and_start": 181767,
-      "e2e_test_and_fix": 108680,
-      "fix_compilation_errors": 97720
+      "plan": 259219,
+      "generate_ab_files": 265686,
+      "translate_ab_to_code": 2064526,
+      "lint_code": 359348,
+      "fix_compilation_errors": 97946,
+      "test_and_fix": 810479,
+      "install_and_start": 155765,
+      "e2e_test_and_fix": 84915
     },
-    "total_cost_usd": 2.8528257
+    "total_cost_usd": 5.1833013
   },
   "stages": {
     "planning": "success",
     "generation": "success",
     "translation": "success",
     "review": "skipped",
-    "linting": "warning",
+    "linting": "completed_with_preexisting_issues",
+    "compilation_fix": "success",
     "testing": "success",
     "install_and_start": "success",
-    "e2e": "skipped"
+    "e2e_testing": "skipped"
   },
   "issues": [
     {
       "severity": "warning",
-      "source": "lint",
-      "description": "5 pre-existing lint errors in api/ and web/ (E402 imports, F841 unused var, TS2322 type error). Not introduced by this spec."
+      "stage": "linting",
+      "description": "36 pre-existing lint issues found in api/ (Python ruff) and web/ (TypeScript biome) \u2014 unrelated to this spec. Terraform linting passed cleanly.",
+      "files_affected": [
+        "api/main.py",
+        "api/wsgi.py",
+        "api/src/services/github_service.py",
+        "api/src/services/run_executor_service.py",
+        "api/tests/test_runs.py",
+        "web/src/app/(app)/layout.test.tsx",
+        "web/src/hooks/queries/useRun.ts",
+        "web/src/hooks/queries/useRunLog.ts",
+        "web/src/hooks/queries/useRunProgress.ts",
+        "web/src/hooks/queries/useSpecBranchFile.ts",
+        "web/src/hooks/queries/useSpecPipeline.ts",
+        "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
+        "web/src/components/molecules/RunCard/__tests__/RunCard.test.tsx",
+        "web/src/components/molecules/SpecCard/SpecCard.tsx",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx"
+      ]
     },
     {
-      "severity": "warning",
-      "source": "lint",
-      "description": "17 pre-existing lint warnings (E501 line length, I001 import sorting, React hook deps, non-null assertions)."
+      "severity": "fixed",
+      "stage": "compilation_fix",
+      "description": "AWS provider treats runtime_environment_secrets as a map attribute, not a dynamic block. Fixed in apprunner/main.tf and AB file updated to prevent recurrence.",
+      "files_affected": [
+        "terraform/modules/apprunner/main.tf",
+        "terraform/modules/apprunner/main.tf.ab"
+      ]
+    },
+    {
+      "severity": "fixed",
+      "stage": "compilation_fix",
+      "description": "Missing variable declarations restored in ecs/variables.tf and api-gateway/variables.tf.",
+      "files_affected": [
+        "terraform/modules/ecs/variables.tf",
+        "terraform/modules/api-gateway/variables.tf"
+      ]
     }
   ],
   "recommendations": [
-    "Fix E402 import-order errors in api/main.py and api/wsgi.py (or add noqa if env-loading order is intentional).",
-    "Remove unused variable active_spec_id in api/src/services/run_executor_service.py:220.",
-    "Fix TypeScript type error in web/src/hooks/mutations/__tests__/useUpdateSpec.test.ts:124.",
-    "Add E2E smoke tests under tests/e2e/ for infrastructure-level paths.",
-    "Take a manual RDS snapshot before destroying the Aurora cluster in production (deletion_protection=true in prod)."
+    "POST-DEPLOY ACTION REQUIRED: Set real secret values via AWS CLI after terraform apply \u2014 the ignore_changes lifecycle prevents Terraform from overwriting manually-set values.",
+    "ADDRESS PRE-EXISTING LINT: Fix Python import ordering and line-length issues in api/ (ruff auto-fixable) and non-null assertions in web/ query hooks as a follow-up cleanup task.",
+    "ADD E2E TESTS: Add tests/e2e/*.spec.sh scripts to validate App Runner backend secret injection and ECS ANTHROPIC_API_KEY availability at container startup.",
+    "VERIFY FRONTEND ISOLATION: Confirm frontend App Runner service has no IAM instance role (create_iam_roles = false) post-apply to enforce least privilege."
   ],
   "needs_human_review": false,
-  "report_file": "comments/if-03-base-infra.spec_20260326_000000.txt",
+  "report_file": "comments/if-04-agent-credentials-infra_20260330_000000.txt",
   "next_step": null
 }

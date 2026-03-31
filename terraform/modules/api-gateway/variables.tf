@@ -33,3 +33,8 @@ variable "lambda_invoke_arn" {
   type        = string
   description = "Invoke ARN of the Lambda function for integration URI"
 }
+
+variable "lambda_function_arn" {
+  type        = string
+  description = "ARN of the Lambda function for the permission resource"
+}
