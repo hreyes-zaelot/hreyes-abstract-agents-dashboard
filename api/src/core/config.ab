@@ -31,7 +31,7 @@ Fields:
   - github_client_secret: string, required (env: GITHUB_CLIENT_SECRET) — GitHub OAuth App client secret
   - github_redirect_uri: string, default "http://localhost:3000/api/github/callback" (env: GITHUB_REDIRECT_URI) — OAuth callback URL
   - cors_origins: string, default "" (env: CORS_ORIGINS) — comma-separated list of allowed CORS origins (e.g., "https://abc123.us-east-1.awsapprunner.com"). When empty/unset, the application falls back to localhost-only CORS.
-  - task_runner_url: string, default "" (env: TASK_RUNNER_URL) — URL of the API Gateway task-runner endpoint. When empty (local dev), the run executor uses subprocess mode. When set (deployed), it uses ECS mode via this URL.
+  - s3_bucket_name: string, default "" (env: S3_BUCKET_NAME) — target S3 bucket for spec file uploads. When empty/unset, S3 uploads are skipped.
 
 ### Function: load_config() -> AppConfig
   - Reads each field from a corresponding environment variable (uppercased field name)
@@ -45,7 +45,7 @@ Fields:
   - github_client_secret read from GITHUB_CLIENT_SECRET env var, required
   - github_redirect_uri read from GITHUB_REDIRECT_URI env var, defaults to "http://localhost:3000/api/github/callback"
   - cors_origins read from CORS_ORIGINS env var, defaults to "" (empty string)
-  - task_runner_url read from TASK_RUNNER_URL env var, defaults to "" (empty string)
+  - s3_bucket_name read from S3_BUCKET_NAME env var, defaults to "" (empty string)
 
 ## Dependencies
 None — this is a leaf module with no internal imports.
@@ -64,4 +64,4 @@ config = load_config()
 # config.github_client_id -> "Iv1.abc123def456"
 # config.github_redirect_uri -> "http://localhost:3000/api/github/callback"
 # config.cors_origins -> "" (empty in dev, set in production)
-# config.task_runner_url -> "" (empty in dev, set in production to API Gateway URL)
+# config.s3_bucket_name -> "" (empty in dev, set in production)

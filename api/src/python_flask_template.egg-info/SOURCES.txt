@@ -41,6 +41,7 @@ src/services/auth_service.py
 src/services/github_service.py
 src/services/run_executor_service.py
 src/services/run_service.py
+src/services/s3_service.py
 src/services/space_service.py
 src/services/spec_service.py
 tests/test_auth.py
@@ -48,5 +49,6 @@ tests/test_github.py
 tests/test_health.py
 tests/test_run_executor.py
 tests/test_runs.py
+tests/test_s3_service.py
 tests/test_spaces.py
 tests/test_specs.py

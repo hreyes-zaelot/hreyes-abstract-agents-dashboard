@@ -58,6 +58,9 @@ class AppConfig:
     cors_origins: str = field(
         default_factory=lambda: os.environ.get("CORS_ORIGINS", "")
     )
+    s3_bucket_name: str = field(
+        default_factory=lambda: os.environ.get("S3_BUCKET_NAME", "")
+    )
     task_runner_url: str = field(
         default_factory=lambda: os.environ.get("TASK_RUNNER_URL", "")
     )
@@ -98,5 +101,6 @@ def load_config() -> AppConfig:
             "GITHUB_REDIRECT_URI", "http://localhost:3000/api/github/callback"
         ),
         cors_origins=os.environ.get("CORS_ORIGINS", ""),
+        s3_bucket_name=os.environ.get("S3_BUCKET_NAME", ""),
         task_runner_url=os.environ.get("TASK_RUNNER_URL", ""),
     )

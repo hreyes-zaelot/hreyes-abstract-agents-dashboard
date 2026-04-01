@@ -1,108 +1,77 @@
-  {
-  "spec_name": "run-08-ecs-execution.spec",
-  "timestamp": "2026-04-01T00:00:00Z",
+{
+  "spec_name": "aws-s3-upload-specs-files.spec",
+  "timestamp": "2026-03-31T00:00:00Z",
   "status": "SUCCESS",
-  "summary": "Successfully implemented dual-mode ECS execution dispatch in run_executor_service: execute_run() now routes to ECS via HTTP POST when TASK_RUNNER_URL is configured, preserving the existing subprocess path for local dev. AppConfig gains task_runner_url field; terraform/main.tf wires TASK_RUNNER_URL from module.api_gateway.stage_invoke_url. Unit tests cover both modes. Terraform validate passes.",
+  "summary": "Successfully implemented best-effort S3 upload of spec content after create/update operations. New s3_service leaf service added with fire-and-forget error handling; boto3 dependency and S3_BUCKET_NAME config added; spec_service hooked to call upload_spec; unit and integration tests written. Terraform App Runner module updated with corrected resource naming and required tags.",
   "metrics": {
-    "iterations": 2,
-    "ab_files_created": 1,
-    "ab_files_modified": 3,
-    "code_files_generated": 4,
-    "e2e_scripts_generated": 1,
-    "e2e_cases": 11,
+    "iterations": 1,
+    "ab_files_created": 2,
+    "ab_files_modified": 4,
+    "code_files_generated": 1,
     "tests_run": 1,
     "tests_passed": 1,
-    "total_tokens": 16016908,
-    "input_tokens": 13514636,
-    "output_tokens": 254451,
+    "total_tokens": 165055,
+    "input_tokens": 162278,
+    "output_tokens": 2777,
     "tokens_by_skill": {
-      "plan": 1196845,
-      "generate_ab_files": 1354446,
-      "translate_ab_to_code": 4939703,
-      "lint_code": 2247821,
-      "fix_compilation_errors": 2287800,
-      "review_code": 1034849,
-      "test_and_fix": 199199,
-      "install_and_start": 447363,
-      "generate_e2e_ab": 485016,
-      "e2e_test_and_fix": 283151,
-      "translate_e2e_ab": 1540715
+      "e2e_test_and_fix": 165055
     },
-    "total_cost_usd": 20.27613725
+    "total_cost_usd": 0.16557
   },
   "stages": {
     "planning": "success",
     "generation": "success",
+    "e2e_generation": "skipped",
     "translation": "success",
+    "e2e_translation": "skipped",
     "review": "success",
-    "linting": "completed_with_preexisting_issues",
-    "compilation_fix": "success",
+    "linting": "partial",
     "testing": "success",
-    "install_and_start": "success",
-    "e2e_generation": "success",
-    "e2e_translation": "success",
-    "e2e_testing": "success",
-    "test_design_review": "skipped"
+    "test_design_review": "success"
+  },
+  "test_design_coverage": {
+    "coverage_score": 100,
+    "gaps_found": 0,
+    "gaps_addressed": 0,
+    "unaddressed_gaps": []
   },
   "test_design_coverage": null,
   "issues": [
     {
-      "severity": "warning",
-      "stage": "linting",
-      "description": "21 pre-existing Python lint issues in api/ (E402 import order in main.py/wsgi.py, E501 line length in github_service.py and test_runs.py, I001 import formatting in test_runs.py) \u2014 unrelated to this spec and ruff auto-fixable.",
-      "files_affected": [
-        "api/main.py",
-        "api/wsgi.py",
-        "api/src/services/github_service.py",
-        "api/tests/test_runs.py"
-      ]
+      "stage": "review",
+      "severity": "high",
+      "file": "terraform/modules/apprunner/main.tf",
+      "description": "Missing required tags (Project, Environment, ManagedBy) on all resources",
+      "resolution": "Fixed: Added common_tags local with all required tags"
     },
     {
-      "severity": "warning",
-      "stage": "linting",
-      "description": "13 pre-existing TypeScript/biome warnings in web/ (noNonNullAssertion in query hooks/tests, useExhaustiveDependencies in SpaceSettingsForm/SpaceDetailPanel/runs page/specs page) \u2014 carry-over from prior work, not introduced by this spec.",
-      "files_affected": [
-        "web/src/app/(app)/layout.test.tsx",
-        "web/src/app/(app)/specs/page.tsx",
-        "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
-        "web/src/components/organisms/SpaceDetailPanel/SpaceDetailPanel.tsx",
-        "web/src/app/(app)/runs/page.tsx",
-        "web/src/hooks/mutations/__tests__/useCreateRun.test.ts",
-        "web/src/hooks/queries/useRun.ts",
-        "web/src/hooks/queries/useRunLog.ts",
-        "web/src/hooks/queries/useRunProgress.ts",
-        "web/src/hooks/queries/useSpecBranchFile.ts",
-        "web/src/hooks/queries/useSpecPipeline.ts",
-        "web/src/components/molecules/RunCard/__tests__/RunCard.test.tsx"
-      ]
+      "stage": "review",
+      "severity": "medium",
+      "file": "terraform/modules/apprunner/main.tf",
+      "description": "VPC connector name suffix was '-vpcc' instead of '-vpc-connector'",
+      "resolution": "Fixed: Corrected suffix in locals block"
     },
     {
-      "severity": "warning",
-      "stage": "linting",
-      "description": "3 pre-existing web errors (noStaticElementInteractions in SpecCard.tsx, noArrayIndexKey in SpecDetailPanel.tsx, TS2322 type error in useUpdateSpec.test.ts) \u2014 pre-existing, not introduced by this spec.",
-      "files_affected": [
-        "web/src/components/molecules/SpecCard/SpecCard.tsx",
-        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx",
-        "web/src/hooks/mutations/__tests__/useUpdateSpec.test.ts"
-      ]
+      "stage": "review",
+      "severity": "medium",
+      "file": "terraform/modules/apprunner/main.tf",
+      "description": "Auto scaling name suffix was '-as' instead of '-scaling'",
+      "resolution": "Fixed: Corrected suffix in locals block"
     },
     {
-      "severity": "fixed",
-      "stage": "compilation_fix",
-      "description": "Lint issues in newly generated run_executor_service.py (E501 line length, F841 unused variable) and test_run_executor.py (I001 import ordering, F401 unused Path import) resolved by fix_compilation_errors stage.",
-      "files_affected": [
-        "api/src/services/run_executor_service.py",
-        "api/tests/test_run_executor.py"
-      ]
+      "stage": "linting",
+      "severity": "warning",
+      "description": "34 pre-existing lint issues found (11 errors, 23 warnings) in api/ and web/ \u2014 none introduced by this spec",
+      "resolution": "Not fixed; pre-existing issues outside spec scope"
     }
   ],
   "recommendations": [
-    "POST-DEPLOY ACTION REQUIRED: Set TASK_RUNNER_URL env var in App Runner backend service after terraform apply. The API Gateway invoke URL is output as api_gateway_invoke_url in terraform outputs.",
-    "ADDRESS PRE-EXISTING LINT: Fix Python import ordering and line-length issues in api/ (ruff auto-fixable) and non-null assertions in web/ query hooks as a follow-up cleanup task.",
-    "INTEGRATION TEST: Add integration tests that spin up a local HTTP server to simulate the Lambda task-runner endpoint and validate the ECS dispatch path end-to-end without mocking requests.",
-    "E2E VALIDATION IN STAGING: Run E2E tests against a staging environment with TASK_RUNNER_URL set to confirm ECS mode status transitions are reflected in the UI (queued \u2192 running \u2192 completed)."
+    "Fix pre-existing lint errors in api/tests/test_runs.py (I001 unsorted imports, E501 long lines)",
+    "Remove unused variable `active_spec_id` in api/src/services/run_executor_service.py:220 (F841)",
+    "Review useExhaustiveDependencies violations in web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
+    "Convert static interactive element in web/src/components/molecules/SpecCard/SpecCard.tsx to a button (accessibility)"
   ],
   "needs_human_review": false,
-  "report_file": "comments/run-08-ecs-execution_summary_20260401_000000.txt",
+  "report_file": "comments/aws-s3-upload-specs-files.spec_20260331_000000.txt",
   "next_step": null
 }

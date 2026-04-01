@@ -11,6 +11,7 @@ from pathlib import Path
 from src.core.config import load_config
 from src.core.errors import BadRequestError, ResourceNotFoundError
 from src.repositories import run_repository, spec_repository
+from src.services import s3_service
 from src.schemas.spec import (
     CreateSpecRequest,
     FolderSpecResponse,
@@ -60,6 +61,8 @@ def create_spec(
         owner_id,
         datetime.now(UTC).isoformat(),
     )
+
+    s3_service.upload_spec(space_id, spec.id, data.content)
 
     return SpecDetailResponse(
         id=spec.id,
@@ -119,6 +122,8 @@ def update_spec(
         owner_id,
         datetime.now(UTC).isoformat(),
     )
+
+    s3_service.upload_spec(updated.space_id, updated.id, updated.content)
 
     is_editable = _compute_is_editable(spec_id)
 

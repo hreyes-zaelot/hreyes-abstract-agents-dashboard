@@ -1,8 +1,8 @@
 {
   "step": "final_report",
-  "spec_id": "run-08-ecs-execution",
-  "spec_name": "run-08-ecs-execution.spec",
+  "spec_id": "aws-s3-upload-specs-files",
+  "spec_name": "aws-s3-upload-specs-files.spec",
   "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/run-08-ecs-execution_run-08-ecs-execution_from_if-05-github-redirect-uri"
+  "branch_name": "spec/aws-s3-upload-specs-files_aws-s3-upload-specs-files"
 }

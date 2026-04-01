@@ -33,6 +33,7 @@ No exported interface — consumed by pip, build tools, and linters.
 - `bcrypt>=4.0.0`
 - `pydantic[email]>=2.9.0`
 - `flask-cors>=4.0.0`
+- `boto3>=1.34.0`
 
 ### pytest configuration (`[tool.pytest.ini_options]`)
 - `testpaths = ["tests"]`

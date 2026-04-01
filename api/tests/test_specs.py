@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+import unittest.mock
 from pathlib import Path
 
 import bcrypt
@@ -789,3 +790,90 @@ def test_get_spec_is_editable_false_when_running_run(
     resp = client.get(f"/api/specs/{spec_id}", headers=space_headers)
     assert resp.status_code == 200
     assert resp.get_json()["is_editable"] is False
+
+
+# ---------------------------------------------------------------------------
+# S3 upload — fire-and-forget contract
+# ---------------------------------------------------------------------------
+
+
+def test_create_spec_calls_s3_upload(
+    client: FlaskClient, space_headers: dict, seed_user, seed_space
+) -> None:
+    """POST /api/specs calls s3_service.upload_spec once with correct args."""
+    with unittest.mock.patch(
+        "src.services.spec_service.s3_service.upload_spec"
+    ) as mock_upload:
+        resp = client.post(
+            "/api/specs",
+            json={"title": "S3 Test", "content": "As a user..."},
+            headers=space_headers,
+        )
+    assert resp.status_code == 201
+    data = resp.get_json()
+    mock_upload.assert_called_once_with(str(seed_space.id), data["id"], "As a user...")
+
+
+def test_update_spec_calls_s3_upload(
+    client: FlaskClient, space_headers: dict, seed_user, seed_space
+) -> None:
+    """PUT /api/specs/<id> calls s3_service.upload_spec once with the updated content."""
+    resp = client.post(
+        "/api/specs",
+        json={"title": "Original", "content": "Original content"},
+        headers=space_headers,
+    )
+    assert resp.status_code == 201
+    spec_id = resp.get_json()["id"]
+
+    with unittest.mock.patch(
+        "src.services.spec_service.s3_service.upload_spec"
+    ) as mock_upload:
+        resp = client.put(
+            f"/api/specs/{spec_id}",
+            json={"title": "Updated", "content": "New content"},
+            headers=space_headers,
+        )
+    assert resp.status_code == 200
+    mock_upload.assert_called_once_with(str(seed_space.id), spec_id, "New content")
+
+
+def test_create_spec_succeeds_even_when_s3_raises(
+    client: FlaskClient, space_headers: dict, seed_user, seed_space
+) -> None:
+    """POST /api/specs returns 201 even if s3_service.upload_spec raises an exception."""
+    with unittest.mock.patch(
+        "src.services.spec_service.s3_service.upload_spec",
+        side_effect=Exception("S3 error"),
+    ):
+        resp = client.post(
+            "/api/specs",
+            json={"title": "S3 Error Test", "content": "content"},
+            headers=space_headers,
+        )
+    assert resp.status_code == 201
+    assert resp.get_json()["id"]
+
+
+def test_update_spec_succeeds_even_when_s3_raises(
+    client: FlaskClient, space_headers: dict, seed_user, seed_space
+) -> None:
+    """PUT /api/specs/<id> returns 200 even if s3_service.upload_spec raises an exception."""
+    resp = client.post(
+        "/api/specs",
+        json={"title": "Original", "content": "Original content"},
+        headers=space_headers,
+    )
+    spec_id = resp.get_json()["id"]
+
+    with unittest.mock.patch(
+        "src.services.spec_service.s3_service.upload_spec",
+        side_effect=Exception("S3 error"),
+    ):
+        resp = client.put(
+            f"/api/specs/{spec_id}",
+            json={"content": "Updated content"},
+            headers=space_headers,
+        )
+    assert resp.status_code == 200
+    assert resp.get_json()["content"] == "Updated content"

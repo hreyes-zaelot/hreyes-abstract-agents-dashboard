@@ -1,0 +1,44 @@
+# File: api/src/services/s3_service.ab
+# Purpose: Best-effort S3 upload of spec content after database save
+# Dependencies: [api/src/core/config.ab]
+
+## Overview
+Leaf service responsible for uploading spec content to AWS S3. Provides a single
+public function that is called after spec creation or update. The upload is
+best-effort: failures are logged but never propagated to the caller.
+
+## Interface
+
+### Function: upload_spec(space_id: str | None, spec_id: str, content: str) -> None
+  - Uploads the given spec content to S3 at the appropriate key
+  - Returns None in all cases (success or failure)
+  - Never raises exceptions to the caller
+
+## Dependencies
+- api/src/core/config.ab — AppConfig.s3_bucket_name via current_app.config.get("APP_CONFIG")
+
+## Implementation Notes
+- Read s3_bucket_name from AppConfig via current_app.config.get("APP_CONFIG")
+- If s3_bucket_name is empty or not set: log a warning ("S3_BUCKET_NAME not configured, skipping upload") and return immediately
+- Construct the S3 object key:
+  - If space_id is not None: "{space_id}/{spec_id}.spec"
+  - If space_id is None: "no-space/{spec_id}.spec"
+- Use boto3.client("s3") to call put_object with:
+  - Bucket: the s3_bucket_name value
+  - Key: the constructed key
+  - Body: content encoded as UTF-8 bytes
+  - ContentType: "text/plain"
+- Wrap the entire boto3 interaction in a try/except that catches Exception
+- On any exception: log at WARNING level with context (spec_id, key, error message) and return without re-raising
+- AWS credentials are resolved via the standard boto3 credential chain — no explicit credential handling needed
+- Use Python logging module with a module-level logger
+- Function-based service, not class-based — follows existing service pattern in the codebase
+
+## Examples
+# After creating a spec in a space:
+# upload_spec(space_id="770e-abc", spec_id="550e-def", content="As a user...")
+# → uploads to s3://bucket/specs/770e-abc/550e-def.spec
+
+# After creating a spec with no space:
+# upload_spec(space_id=None, spec_id="550e-def", content="As a user...")
+# → uploads to s3://bucket/specs/no-space/550e-def.spec

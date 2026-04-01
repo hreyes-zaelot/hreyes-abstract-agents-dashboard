@@ -1,6 +1,13 @@
 locals {
-  vpc_connector_name          = substr("${var.project_name}-${var.environment}-${var.service_name}-vpcc", 0, 40)
-  auto_scaling_name           = substr("${var.project_name}-${var.environment}-${var.service_name}-as", 0, 32)
+  vpc_connector_name          = substr("${var.project_name}-${var.environment}-${var.service_name}-vpc-connector", 0, 40)
+  auto_scaling_name           = substr("${var.project_name}-${var.environment}-${var.service_name}-scaling", 0, 32)
+
+  common_tags = {
+    Project     = var.project_name
+    Environment = var.environment
+    ManagedBy   = "terraform"
+    Service     = var.service_name
+  }
   create_vpc_connector        = var.vpc_connector_arn == null && length(var.vpc_connector_subnet_ids) > 0
   effective_vpc_connector_arn = local.create_vpc_connector ? aws_apprunner_vpc_connector.main[0].arn : var.vpc_connector_arn
 }
@@ -11,10 +18,9 @@ resource "aws_apprunner_vpc_connector" "main" {
   subnets            = var.vpc_connector_subnet_ids
   security_groups    = var.vpc_connector_security_group_ids
 
-  tags = {
-    Name    = local.vpc_connector_name
-    Service = var.service_name
-  }
+  tags = merge(local.common_tags, {
+    Name = local.vpc_connector_name
+  })
 }
 
 # --- IAM Instance Role (conditional) ---
@@ -69,10 +75,9 @@ resource "aws_apprunner_auto_scaling_configuration_version" "main" {
   max_size                        = var.max_size
   max_concurrency                 = 100
 
-  tags = {
-    Name    = local.auto_scaling_name
-    Service = var.service_name
-  }
+  tags = merge(local.common_tags, {
+    Name = local.auto_scaling_name
+  })
 }
 
 resource "aws_apprunner_service" "main" {
@@ -141,8 +146,7 @@ resource "aws_apprunner_service" "main" {
 
   auto_scaling_configuration_arn = aws_apprunner_auto_scaling_configuration_version.main.arn
 
-  tags = {
-    Name    = "${var.project_name}-${var.environment}-${var.service_name}"
-    Service = var.service_name
-  }
+  tags = merge(local.common_tags, {
+    Name = "${var.project_name}-${var.environment}-${var.service_name}"
+  })
 }

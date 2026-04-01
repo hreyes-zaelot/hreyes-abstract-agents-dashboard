@@ -1,0 +1,45 @@
+========================================
+ARCHITECT PIPELINE EXECUTION REPORT
+========================================
+Spec Name : unknown
+Timestamp : 2026-03-31T00:00:00Z
+Status    : FAILED
+----------------------------------------
+
+SUMMARY
+-------
+The pipeline failed before completing. No stage result files were recorded.
+The spec name was not set ("unknown"), indicating the pipeline may have been
+interrupted during initialization or configuration.
+
+STAGES
+------
+  Planning             : N/A (no result)
+  Generation           : N/A (no result)
+  Translation          : N/A (no result)
+  Review               : N/A (no result)
+  Linting              : N/A (no result)
+  Testing              : N/A (no result)
+  Test Design Review   : N/A (not run)
+
+METRICS
+-------
+  Total Tokens         : 0
+  Input Tokens         : 0
+  Output Tokens        : 0
+  Total Cost (USD)     : $0.0000
+
+ISSUES
+------
+  - Pipeline status reported as "failed" with no spec name or stage outputs.
+  - No stage result files were provided in context_params.
+
+RECOMMENDATIONS
+---------------
+  - Review the orchestrator logs to determine where the pipeline was interrupted.
+  - Ensure the spec file is valid and the spec_name is properly set before execution.
+  - Re-run the pipeline once the root cause has been identified and resolved.
+
+========================================
+END OF REPORT
+========================================

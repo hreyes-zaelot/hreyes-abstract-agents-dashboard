@@ -1,0 +1,50 @@
+# File: api/tests/test_s3_service.ab
+# Purpose: Unit tests for s3_service.upload_spec
+# Dependencies: [api/src/services/s3_service.ab, api/src/core/config.ab]
+
+## Overview
+Unit tests for the S3 upload service. Tests the upload_spec function in isolation
+by mocking boto3.client and AppConfig. Covers successful upload, missing bucket config,
+exception handling, and S3 key construction with and without space_id.
+
+## Test Cases
+
+- Test: Successful upload calls put_object with correct parameters
+  - Given: AppConfig.s3_bucket_name is "my-bucket", boto3.client is mocked
+  - When: upload_spec(space_id="space-123", spec_id="spec-456", content="spec content") is called
+  - Then: boto3.client("s3").put_object is called once with Bucket="my-bucket", Key="space-123/spec-456.spec", Body=b"spec content" (utf-8 encoded), ContentType="text/plain"
+
+- Test: S3_BUCKET_NAME not set skips upload
+  - Given: AppConfig.s3_bucket_name is "" (empty string)
+  - When: upload_spec(space_id="space-123", spec_id="spec-456", content="content") is called
+  - Then: boto3.client is never called, a warning is logged
+
+- Test: boto3 raises ClientError — exception caught and logged
+  - Given: AppConfig.s3_bucket_name is "my-bucket", boto3.client("s3").put_object raises ClientError
+  - When: upload_spec(space_id="space-123", spec_id="spec-456", content="content") is called
+  - Then: No exception propagates, a warning is logged containing the spec_id and key
+
+- Test: boto3 raises generic Exception — exception caught and logged
+  - Given: AppConfig.s3_bucket_name is "my-bucket", boto3.client("s3").put_object raises Exception("network error")
+  - When: upload_spec(space_id="space-123", spec_id="spec-456", content="content") is called
+  - Then: No exception propagates, a warning is logged
+
+- Test: space_id is None uses "no-space" prefix
+  - Given: AppConfig.s3_bucket_name is "my-bucket", boto3.client is mocked
+  - When: upload_spec(space_id=None, spec_id="spec-789", content="content") is called
+  - Then: put_object is called with Key="no-space/spec-789.spec"
+
+- Test: space_id is provided uses space_id as prefix
+  - Given: AppConfig.s3_bucket_name is "my-bucket", boto3.client is mocked
+  - When: upload_spec(space_id="ws-001", spec_id="spec-abc", content="content") is called
+  - Then: put_object is called with Key="ws-001/spec-abc.spec"
+
+## Test Framework
+Pytest with Flask app context fixture from conftest. Use unittest.mock.patch to mock
+boto3.client and current_app.config.get("APP_CONFIG").
+
+## Notes
+- Mock boto3.client at the module level where s3_service imports it
+- Mock AppConfig by patching current_app.config to return an AppConfig with the desired s3_bucket_name
+- Use caplog or mock logging to verify warning messages are emitted
+- All tests must run within a Flask app context (use the app fixture from conftest)

@@ -1,6 +1,6 @@
 # File: api/src/services/spec_service.ab
 # Purpose: Business logic for spec operations including DB record creation
-# Dependencies: [api/src/repositories/spec_repository.ab, api/src/repositories/run_repository.ab, api/src/schemas/spec.ab, api/src/core/errors.ab]
+# Dependencies: [api/src/repositories/spec_repository.ab, api/src/repositories/run_repository.ab, api/src/schemas/spec.ab, api/src/core/errors.ab, api/src/services/s3_service.ab]
 
 ## Overview
 Contains business logic for spec CRUD operations. Delegates data access to the
@@ -21,6 +21,7 @@ file is written to disk (file writing happens at Run execution time).
     - space_id from parameter
   - does NOT accept or set depends_on during creation
   - does NOT write any .spec file to disk
+  - After successful DB creation, calls s3_service.upload_spec(space_id, spec.id, data.content) — fire-and-forget
   - Emits audit log at info level
   - Returns SpecDetailResponse with space_id included
 
@@ -31,6 +32,7 @@ file is written to disk (file writing happens at Run execution time).
     - If assigned to a run → access the run's status via the RunSpec relationship; if status is 'draft' → editable; otherwise raises BadRequestError('Spec cannot be edited while assigned to a non-draft run')
   - Builds kwargs dict from non-None fields in data
   - Calls spec_repository.update_spec(spec_id, **kwargs)
+  - After successful DB update, calls s3_service.upload_spec(updated.space_id, updated.id, updated.content) — fire-and-forget
   - Emits audit log at info level
   - Returns SpecDetailResponse with is_editable computed
 
@@ -57,10 +59,12 @@ file is written to disk (file writing happens at Run execution time).
 - api/src/repositories/run_repository.ab — find_spec_run_assignment for editability check
 - api/src/schemas/spec.ab — CreateSpecRequest, UpdateSpecRequest, SpecDetailResponse, SpecListItemResponse, FolderSpecResponse
 - api/src/core/errors.ab — ResourceNotFoundError, BadRequestError
+- api/src/services/s3_service.ab — upload_spec for best-effort S3 upload after create/update
 - api/src/core/config.ab — load_config to get specs_folder_dir, completed_specs_path
 
 ## Implementation Notes
 - create_spec does NOT write .spec files to disk — file creation is deferred to Run execution time
+- After both create_spec and update_spec, s3_service.upload_spec is called as fire-and-forget — s3_service handles its own error catching, so no try/except is needed here
 - create_spec does NOT accept depends_on; the depends_on column remains in the DB for display but is not set during creation
 - No file-I/O imports needed for spec creation (removed pathlib/os usage for spec file writing)
 - list_folder_specs and list_completed_specs still perform file reads (unchanged)

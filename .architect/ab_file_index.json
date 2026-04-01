@@ -348,6 +348,7 @@
       "file_path": "api/pyproject.toml.ab",
       "dependencies": [],
       "action": "update",
+      "purpose": "Python project metadata, runtime dependencies, and tool configuration for the Flask API",
       "implementation_file": "api/pyproject.toml"
     },
     {
@@ -962,7 +963,8 @@
         "api/src/repositories/spec_repository.ab",
         "api/src/repositories/run_repository.ab",
         "api/src/schemas/spec.ab",
-        "api/src/core/errors.ab"
+        "api/src/core/errors.ab",
+        "api/src/services/s3_service.ab"
       ],
       "action": "update",
       "purpose": "Business logic for spec operations including DB record creation",
@@ -1036,7 +1038,8 @@
         "api/src/core/config.ab",
         "api/src/models/space.ab",
         "api/src/repositories/space_repository.ab",
-        "api/src/repositories/run_repository.ab"
+        "api/src/repositories/run_repository.ab",
+        "api/src/services/s3_service.ab"
       ],
       "action": "update",
       "purpose": "Integration tests for spec endpoints",
@@ -3189,14 +3192,23 @@
       "implementation_file": "terraform/modules/rds/outputs.tf"
     },
     {
-      "file_path": "terraform/modules/apprunner/variables.tf.ab",
-      "dependencies": [],
-      "action": "unchanged"
+      "file_path": "api/src/services/s3_service.ab",
+      "dependencies": [
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Best-effort S3 upload of spec content after database save",
+      "implementation_file": "api/src/services/s3_service.py"
     },
     {
-      "file_path": "terraform/modules/secrets-manager/variables.tf.ab",
-      "dependencies": [],
-      "action": "unchanged"
+      "file_path": "api/tests/test_s3_service.ab",
+      "dependencies": [
+        "api/src/services/s3_service.ab",
+        "api/src/core/config.ab"
+      ],
+      "action": "update",
+      "purpose": "Unit tests for s3_service.upload_spec",
+      "implementation_file": "api/tests/test_s3_service.py"
     }
   ]
 }
