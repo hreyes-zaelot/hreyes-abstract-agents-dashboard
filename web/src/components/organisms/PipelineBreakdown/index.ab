@@ -1,0 +1,12 @@
+# File: web/src/components/organisms/PipelineBreakdown/index.ab
+# Purpose: Barrel export for the PipelineBreakdown organism
+# Dependencies: [web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab]
+
+## Overview
+Re-exports the PipelineBreakdown component and its PipelineBreakdownProps type from the implementation file, serving as the public entry point for this organism.
+
+## Interface
+- Re-exports: `PipelineBreakdown` (component), `PipelineBreakdownProps` (type)
+
+## Dependencies
+- web/src/components/organisms/PipelineBreakdown/PipelineBreakdown.ab

@@ -1,12 +1,28 @@
 locals {
   database_url = "postgresql://${module.secrets_manager.master_username}:${module.secrets_manager.master_password}@${module.rds.endpoint}:${module.rds.port}/${module.rds.database_name}"
 
-  # Backend is deployed first so frontend can reference its URL for NEXT_PUBLIC_API_URL
-  backend_services = {
+  # Frontend services: no cross-service URL references to avoid cycle
+  apprunner_frontend_services = {
+    for name, svc in var.apprunner_services : name => merge(svc, {
+      environment_variables = svc.environment_variables
+      env_secrets           = {}
+      create_iam_roles      = false
+      secrets_arns          = []
+    }) if name != "backend"
+  }
+
+  # Backend service: references module.apprunner (frontend) outputs — kept
+  # separate from apprunner_frontend_services to avoid a for_each cycle
+  apprunner_backend_services = {
     for name, svc in var.apprunner_services : name => merge(svc, {
       environment_variables = merge(
         svc.environment_variables,
-        { DATABASE_URL = local.database_url }
+        {
+          DATABASE_URL        = local.database_url
+          CORS_ORIGINS        = "https://${module.apprunner["frontend"].service_url}"
+          GITHUB_REDIRECT_URI = "https://${module.apprunner["frontend"].service_url}/api/github/callback"
+          TASK_RUNNER_URL     = module.api_gateway.stage_invoke_url
+        }
       )
       env_secrets = {
         GITHUB_CLIENT_ID     = "${module.secrets_manager.agent_credentials_secret_arn}:GITHUB_CLIENT_ID::"
@@ -16,21 +32,6 @@ locals {
       create_iam_roles = true
       secrets_arns     = [module.secrets_manager.agent_credentials_secret_arn]
     }) if name == "backend"
-  }
-
-  backend_url = "https://${module.apprunner_backend["backend"].service_url}"
-
-  non_backend_services = {
-    for name, svc in var.apprunner_services : name => merge(svc, {
-      environment_variables = merge(
-        svc.environment_variables,
-        name == "frontend" ? { NEXT_PUBLIC_API_URL = local.backend_url } : {}
-      )
-      build_command    = name == "frontend" ? "export NEXT_PUBLIC_API_URL=${local.backend_url} && ${svc.build_command}" : svc.build_command
-      env_secrets      = {}
-      create_iam_roles = false
-      secrets_arns     = []
-    }) if name != "backend"
   }
 }
 
@@ -97,11 +98,11 @@ resource "aws_apprunner_vpc_connector" "shared" {
   depends_on = [module.vpc]
 }
 
-# --- App Runner: Backend (deployed first so frontend can reference its URL) ---
+# --- App Runner ---
 
-module "apprunner_backend" {
+module "apprunner" {
+  for_each = local.apprunner_frontend_services
   source   = "./modules/apprunner"
-  for_each = local.backend_services
 
   project_name                     = var.project_name
   environment                      = var.environment
@@ -132,11 +133,9 @@ module "apprunner_backend" {
   depends_on = [module.rds]
 }
 
-# --- App Runner: Remaining services (frontend, etc.) ---
-
-module "apprunner" {
+module "apprunner_backend" {
+  for_each = local.apprunner_backend_services
   source   = "./modules/apprunner"
-  for_each = local.non_backend_services
 
   project_name                     = var.project_name
   environment                      = var.environment
@@ -164,7 +163,7 @@ module "apprunner" {
   create_iam_roles                 = each.value.create_iam_roles
   secrets_arns                     = each.value.secrets_arns
 
-  depends_on = [module.rds, module.apprunner_backend]
+  depends_on = [module.apprunner, module.rds]
 }
 
 # --- ECR ---
@@ -187,8 +186,6 @@ module "ecs" {
   container_image              = var.ecs_container_image
   task_cpu                     = var.ecs_task_cpu
   task_memory                  = var.ecs_task_memory
-  private_subnet_ids           = module.vpc.private_subnet_ids
-  ecs_security_group_ids       = [module.vpc.ecs_security_group_id]
   agent_credentials_secret_arn = module.secrets_manager.agent_credentials_secret_arn
 }
 
@@ -220,12 +217,11 @@ module "lambda" {
 module "api_gateway" {
   source = "./modules/api-gateway"
 
-  project_name         = var.project_name
-  environment          = var.environment
-  api_name             = "task-runner-api"
-  api_description      = "Task runner API Gateway"
-  stage_name           = var.api_gateway_stage_name
-  lambda_function_name = module.lambda.function_name
-  lambda_invoke_arn    = module.lambda.invoke_arn
-  lambda_function_arn  = module.lambda.function_arn
+  project_name        = var.project_name
+  environment         = var.environment
+  api_name            = "task-runner-api"
+  api_description     = "Task runner API Gateway"
+  stage_name          = var.api_gateway_stage_name
+  lambda_invoke_arn   = module.lambda.invoke_arn
+  lambda_function_arn = module.lambda.function_arn
 }

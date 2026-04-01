@@ -1,8 +1,8 @@
 {
   "step": "final_report",
-  "spec_id": "if-04-agent-credentials-infra",
-  "spec_name": "if-04-agent-credentials-infra.spec",
+  "spec_id": "run-08-ecs-execution",
+  "spec_name": "run-08-ecs-execution.spec",
   "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/if-04-agent-credentials-infra_if-04-agent-credentials-infra_from_if-03-base-infra"
+  "branch_name": "spec/run-08-ecs-execution_run-08-ecs-execution_from_if-05-github-redirect-uri"
 }

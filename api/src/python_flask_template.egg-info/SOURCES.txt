@@ -21,6 +21,7 @@ src/models/user.py
 src/python_flask_template.egg-info/PKG-INFO
 src/python_flask_template.egg-info/PKG-INFO.ab
 src/python_flask_template.egg-info/SOURCES.txt
+src/python_flask_template.egg-info/_ab_index.md
 src/python_flask_template.egg-info/dependency_links.txt
 src/python_flask_template.egg-info/requires.txt
 src/python_flask_template.egg-info/top_level.txt
@@ -45,6 +46,7 @@ src/services/spec_service.py
 tests/test_auth.py
 tests/test_github.py
 tests/test_health.py
+tests/test_run_executor.py
 tests/test_runs.py
 tests/test_spaces.py
 tests/test_specs.py

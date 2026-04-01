@@ -1,0 +1,12 @@
+# File: web/src/components/molecules/PipelineSummaryRow/index.ab
+# Purpose: Barrel export for the PipelineSummaryRow molecule
+# Dependencies: [web/src/components/molecules/PipelineSummaryRow/PipelineSummaryRow.ab]
+
+## Overview
+Re-exports the PipelineSummaryRow component and its PipelineSummaryRowProps type from the implementation file, serving as the public entry point for this molecule.
+
+## Interface
+- Re-exports: `PipelineSummaryRow` (component), `PipelineSummaryRowProps` (type)
+
+## Dependencies
+- web/src/components/molecules/PipelineSummaryRow/PipelineSummaryRow.ab

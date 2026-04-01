@@ -1,0 +1,169 @@
+# File: web/tests/e2e/user-executes-run-and-monitors-progress.spec.sh
+# Purpose: An authenticated user executes a run and monitors per-spec progress through completion or failure
+# Dependencies: [api/src/services/run_executor_service.ab, api/src/core/config.ab, web/src/components/organisms/RunDetailPanel/RunDetailPanel.ab, web/src/components/molecules/RunCard/RunCard.ab, web/src/components/organisms/LogViewerModal/LogViewerModal.ab]
+
+## Overview
+An authenticated user who has already created a run with multiple specs clicks Execute, observes the run transition through status states (draft → queued → running → completed/failed), and monitors per-spec progress indicators in the run detail panel. This validates that the dual-mode execution dispatch (ECS or subprocess, depending on server config) correctly updates run status and that the frontend progress polling reflects per-spec completion as the pipeline advances.
+
+## Covers
+api/src/services/run_executor_service.py, api/src/core/config.py, web/src/components/organisms/RunDetailPanel/RunDetailPanel.tsx, web/src/components/molecules/RunCard/RunCard.tsx, web/src/components/organisms/LogViewerModal/LogViewerModal.tsx
+
+## Business Actor
+Self-registered user with a configured space (GitHub repository connected, solution directory set), who has created a run with multiple specs in draft status.
+
+## Business Goal
+Execute a run and confirm that the system dispatches it, updates status in real-time, shows per-spec progress, and surfaces logs — regardless of whether the backend uses ECS or subprocess mode.
+
+## Test Accounts
+<!-- Credentials are defined here and used verbatim by the translator. Do NOT read from .env or any external file. -->
+<!-- Each actor gets a base email. At runtime the translator appends +<random_id> to make it unique per run. -->
+- Actor `user`: base email `e2e.executor@test.local`, password `Test1234!`
+
+## Preconditions
+- Each run creates fresh isolated accounts using `e2e.executor+<random_id>@test.local` pattern via the registration API before Scenario A runs. These accounts are fully isolated — no shared state with other specs or runs.
+- The user's space must have `selected_repository`, `solution_dir`, and `pipeline_entry_point` configured (required for execute to succeed). Space setup happens in Scenario A.
+- A run with at least 2 specs in `draft` status must exist (created in Scenario A setup).
+- The server's execution mode (ECS or subprocess) depends on `TASK_RUNNER_URL` config — the E2E test is agnostic to which mode the server uses; it tests the observable UI behavior.
+
+Teardown (after all scenarios, even on failure):
+- Delete the per-run account created during setup and all records they own (specs, runs, space).
+- Close the browser.
+
+## Business Scenarios
+- Scenario A (setup): User registers, creates space, connects GitHub, creates specs and a run
+- Scenario B (happy path): User executes the run and observes status transition to queued
+- Scenario C (progress monitoring): User observes per-spec progress indicators updating as the pipeline advances
+- Scenario D (log viewing): User opens the log viewer during execution to inspect pipeline output
+- Scenario E (failure path): User executes a run that fails and observes the failure state propagate to the run and active spec
+
+## Actor Variants
+(Equivalence classes — derived from decision points in spec and impl .ab files.
+ Each must produce DIFFERENT system behavior. Assign EQ-N IDs.)
+- EQ-1 — User with valid space config (repo + solution_dir + pipeline_entry_point): execute dispatches successfully → run transitions to queued
+- EQ-2 — User with incomplete space config (missing solution_dir): execute is blocked → error displayed, run stays in draft
+- EQ-3 — User with run in non-executable status (already running or completed): execute button is disabled
+
+## Outcome Branches
+(One per distinct end state. Every EQ variant maps to exactly one branch.
+ Assign DB-N IDs.)
+- DB-1 → Run dispatched successfully: status transitions from draft to queued (EQ-1)
+- DB-2 → Execute blocked by missing config: error message shown, run remains draft (EQ-2)
+- DB-3 → Execute button disabled for non-executable run: no action possible (EQ-3)
+
+## Business Boundaries
+(Threshold values where behavior changes — derived from validation rules in impl .ab files.
+ Assign BV-N IDs: below/at/above each threshold each get their own ID.)
+- BV-1 (run status = draft): execute is allowed → dispatches run
+- BV-2 (run status = failed): execute is allowed → re-dispatches run (retry)
+- BV-3 (run status = running): execute is NOT allowed → button disabled
+- BV-4 (run status = completed): execute is NOT allowed → button disabled
+- BV-5 (run status = queued): execute is NOT allowed → button disabled
+
+## Acceptance Criteria
+(Business-visible results ONLY — no selectors, no DOM details, no implementation.
+ Every DB, EQ, and BV case MUST be covered by at least one AC.)
+- AC1: After clicking Execute on a draft run with valid config, run status changes to "queued" within a few seconds (DB-1, EQ-1, BV-1)
+- AC2: After execution is dispatched, run status eventually progresses beyond queued (to running or directly to a terminal state) (DB-1, EQ-1)
+- AC3: Per-spec progress indicators show individual spec statuses (pending, active/running, completed, failed) as the pipeline advances (DB-1, EQ-1)
+- AC4: Clicking Execute on a run with incomplete space configuration shows an error message and run stays in draft (DB-2, EQ-2)
+- AC5: Execute button is disabled when the run is in a non-executable status (running, completed, queued) (DB-3, EQ-3, BV-3, BV-4, BV-5)
+- AC6: A failed run can be re-executed — clicking Execute transitions it from failed back to queued (BV-2)
+- AC7: Log viewer shows pipeline output during execution (DB-1, EQ-1)
+- AC8: When a run fails, the run card and detail panel reflect the failed status, and the active spec shows a failure indicator (DB-1)
+
+## Absent Elements
+(UI elements that must NOT be visible at specific moments.)
+- After clicking Execute: no stale "draft" badge should remain once status transitions to queued
+- After a run transitions to queued/running: the Execute button should no longer be clickable
+- After closing the log viewer modal: no modal overlay or backdrop should remain
+- After any navigation: no leftover modal or dialog from the previous page
+- At all times: no console error overlay, no debug panel, no raw JSON dump
+- No loading spinner should persist indefinitely — progress polling should show updated state within a reasonable interval
+
+## Steps
+(Each equivalence class and boundary gets its own labeled section.
+ Do NOT write one linear path. Tag each section with the case IDs it covers.)
+
+### Scenario A: Setup — register user, configure space, create specs and run [setup]
+<!-- covers: prerequisite for all scenarios -->
+1. Register a new user with `e2e.executor+<random_id>@test.local` / `Test1234!` at $E2E_BASE_URL/create-user
+2. Wait for auto-login and redirect; if redirected to /create-space, create a space named "E2E Executor Space"
+3. Navigate to space settings and configure: select a GitHub repository, verify solution_dir and pipeline_entry_point are populated
+4. Navigate to $E2E_BASE_URL/specs and create 2 specs: "Executor Spec Alpha" and "Executor Spec Beta"
+5. Navigate to $E2E_BASE_URL/runs and create a run named "Execution Test Run" with both specs selected
+6. Verify run card appears with draft status and spec count of 2
+7. Take snapshot to $E2E_ARTIFACTS_DIR/user-executes-run/setup-complete.yaml
+
+### Scenario B: Execute run — happy path status transition [AC1, AC2]
+<!-- covers: DB-1, EQ-1, BV-1 -->
+1. Click on the run card "Execution Test Run" to open the RunDetailPanel
+2. Verify the Execute button is enabled (run is in draft status)
+3. Click the Execute button
+4. Wait for run status to transition from draft to queued
+5. Verify the run card status badge updates to "queued"
+6. Take snapshot to $E2E_ARTIFACTS_DIR/user-executes-run/status-queued.yaml
+7. Verify Absent: no stale "draft" badge visible after transition
+8. Verify Absent: Execute button is no longer clickable after dispatching
+
+### Scenario C: Monitor per-spec progress [AC3]
+<!-- covers: DB-1, EQ-1 -->
+1. With RunDetailPanel open, observe the per-spec status indicators
+2. Wait for progress to update (polling interval) — at minimum the first spec should show active/running status
+3. Verify each spec in the run shows an appropriate status indicator (pending, active, or completed)
+4. Take snapshot to $E2E_ARTIFACTS_DIR/user-executes-run/progress-tracking.yaml
+5. If the run completes during observation, verify all specs show completed status and the run status is "completed"
+
+### Scenario D: View logs during execution [AC7]
+<!-- covers: DB-1, EQ-1 -->
+1. While the run is executing (or after completion), click the log viewer action in the RunDetailPanel
+2. Verify LogViewerModal opens and shows pipeline log output
+3. Verify log content is non-empty (contains at least some pipeline output text)
+4. Take snapshot to $E2E_ARTIFACTS_DIR/user-executes-run/log-viewer.yaml
+5. Close the LogViewerModal
+6. Verify Absent: no modal overlay or backdrop remains after closing
+
+### Scenario E: Execute button disabled for non-executable statuses [AC5]
+<!-- covers: DB-3, EQ-3, BV-3, BV-4, BV-5 -->
+1. With the run in a non-draft, non-failed status (queued, running, or completed from previous scenarios), open the RunDetailPanel
+2. Verify the Execute button is disabled or not present
+3. Take snapshot to $E2E_ARTIFACTS_DIR/user-executes-run/execute-disabled.yaml
+
+### Boundary: Execute blocked by missing space config [AC4]
+<!-- covers: DB-2, EQ-2 -->
+1. Create a second space with no GitHub repository configured (or remove config from an existing space)
+2. Create a new run in this unconfigured space
+3. Attempt to click Execute on this run
+4. Verify an error message is displayed indicating missing configuration
+5. Verify the run status remains "draft"
+6. Take snapshot to $E2E_ARTIFACTS_DIR/user-executes-run/missing-config-error.yaml
+
+### Boundary: Re-execute a failed run [AC6]
+<!-- covers: BV-2 -->
+1. If a run reached "failed" status during previous scenarios (or force a failure by using an invalid config), open its RunDetailPanel
+2. Verify the Execute button is enabled (failed status allows re-execution)
+3. Click Execute
+4. Verify the run transitions from "failed" to "queued"
+5. Take snapshot to $E2E_ARTIFACTS_DIR/user-executes-run/re-execute-failed.yaml
+
+### Teardown
+1. Delete test account and all owned records (space, specs, runs) via API or admin endpoint
+2. Close the browser (always runs regardless of prior failures)
+
+## Coverage Map
+
+| Case ID | Type | Description | Scenario | Status |
+|---------|------|-------------|----------|--------|
+| DB-1 | Decision Branch | Run dispatched successfully, status → queued | Scenario B, C, D | ✅ covered |
+| DB-2 | Decision Branch | Execute blocked by missing config | Boundary: missing config | ✅ covered |
+| DB-3 | Decision Branch | Execute button disabled for non-executable run | Scenario E | ✅ covered |
+| EQ-1 | Equivalence Class | User with valid space config | Scenario B, C, D | ✅ covered |
+| EQ-2 | Equivalence Class | User with incomplete space config | Boundary: missing config | ✅ covered |
+| EQ-3 | Equivalence Class | User with non-executable run status | Scenario E | ✅ covered |
+| BV-1 | Boundary Value | Run status = draft → execute allowed | Scenario B | ✅ covered |
+| BV-2 | Boundary Value | Run status = failed → re-execute allowed | Boundary: re-execute failed | ✅ covered |
+| BV-3 | Boundary Value | Run status = running → execute disabled | Scenario E | ✅ covered |
+| BV-4 | Boundary Value | Run status = completed → execute disabled | Scenario E | ✅ covered |
+| BV-5 | Boundary Value | Run status = queued → execute disabled | Scenario E | ✅ covered |
+
+## Artifacts
+All written to $E2E_ARTIFACTS_DIR/user-executes-run/ with explicit filenames.

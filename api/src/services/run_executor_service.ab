@@ -1,32 +1,44 @@
 # File: api/src/services/run_executor_service.ab
-# Purpose: Handles run execution lifecycle — file writing, pipeline invocation, progress tracking
+# Purpose: Handles run execution lifecycle — dual-mode dispatch (ECS/subprocess), file writing, pipeline invocation, progress tracking
 # Dependencies: [api/src/repositories/run_repository.ab, api/src/repositories/spec_repository.ab, api/src/models/space.ab, api/src/services/github_service.ab, api/src/core/config.ab, api/src/core/errors.ab]
 
 ## Overview
-Handles the execution flow for Runs: writing .spec files to disk, constructing and
-spawning the pipeline shell command, and managing the status lifecycle. Also provides
-progress tracking by checking GitHub branch existence for each spec, and log
-retrieval by reading the debug.log file.
+Handles the execution flow for Runs with dual-mode dispatch: when `TASK_RUNNER_URL` is
+configured (deployed environment), launches runs asynchronously via ECS + Lambda API Gateway;
+when `TASK_RUNNER_URL` is not set (local development), executes runs synchronously via
+subprocess. Also provides progress tracking by checking GitHub branch existence for each
+spec, and log retrieval by reading the debug.log file.
 
 ## Interface
 
 ### Function: execute_run(run_id: str) -> None
   - Validates run exists and status is 'draft' or 'failed'
-  - Transitions run status to 'queued' via run_repository.update_run
   - Fetches the Space configuration (solution_dir, pipeline_entry_point, env_activation_command, selected_repository)
   - Validates space has solution_dir, pipeline_entry_point, and selected_repository configured
-  - Writes .spec files to {solution_dir}/specs/ for each spec in order:
-    - YAML frontmatter with id, title, depends_on, figma (if present)
-    - For the first spec: if run.depends_on_spec_id is set, uses that as the depends_on value; if null, omits depends_on entirely
-    - For subsequent specs: depends_on is the spec_id of the previous spec in position order (same as before)
-    - Followed by spec content
-    - Overwrites existing file with same ID
-  - Constructs pipeline shell command:
-    - Uses pipeline_entry_point directly as the working directory (no path derivation)
-    - Resolves solution_dir to an absolute path via Path(solution_dir).resolve()
-    - cd {pipeline_entry_point} && {env_activation_command} && python architect/main.py {solution_dir} --auto --spec-id={id1},{id2},{id3} 2>&1 | tee {solution_dir}/.architect/debug.log
-  - Spawns subprocess (non-blocking via subprocess.Popen)
-  - Transitions run status to 'running', records started_at timestamp
+  - Reads `task_runner_url` from `current_app.config.get('APP_CONFIG').task_runner_url`
+  - **If task_runner_url is non-empty (ECS mode):**
+    - Fetches the user's GitHub access token (or empty string if not available)
+    - Builds `spec_ids` as a comma-separated string of spec IDs in position order
+    - Constructs JSON payload: `{"GIT_REPO": selected_repository, "GITHUB_TOKEN": access_token, "spec_ids": "id1,id2,id3"}`
+    - POSTs to `{task_runner_url}/run` with 30-second timeout using `requests.post()`
+    - On success: transitions run to 'queued' via run_repository.update_run
+    - On failure (HTTP error, timeout, connection error): transitions run to 'failed' and raises BadRequestError
+    - Logs at info level with `mode=ecs`
+  - **If task_runner_url is empty (subprocess mode):**
+    - Transitions run status to 'queued' via run_repository.update_run
+    - Writes .spec files to {solution_dir}/specs/ for each spec in order:
+      - YAML frontmatter with id, title, depends_on, figma (if present)
+      - For the first spec: if run.depends_on_spec_id is set, uses that as the depends_on value; if null, omits depends_on entirely
+      - For subsequent specs: depends_on is the spec_id of the previous spec in position order (same as before)
+      - Followed by spec content
+      - Overwrites existing file with same ID
+    - Constructs pipeline shell command:
+      - Uses pipeline_entry_point directly as the working directory (no path derivation)
+      - Resolves solution_dir to an absolute path via Path(solution_dir).resolve()
+      - cd {pipeline_entry_point} && {env_activation_command} && python architect/main.py {solution_dir} --auto --spec-id={id1},{id2},{id3} 2>&1 | tee {solution_dir}/.architect/debug.log
+    - Spawns subprocess (non-blocking via subprocess.Popen)
+    - Transitions run status to 'running', records started_at timestamp
+    - Logs at info level with `mode=subprocess`
   - Emits audit log
 
 ### Function: get_run_progress(run_id: str) -> RunProgressResponse
@@ -65,15 +77,21 @@ retrieval by reading the debug.log file.
 - api/src/core/errors.ab — ResourceNotFoundError, ValidationDomainError
 
 ## Implementation Notes
-- Uses subprocess.Popen for non-blocking process execution
+- Dual-mode dispatch: checks `task_runner_url` from AppConfig to decide ECS vs subprocess execution
+- ECS mode uses `requests.post()` with a 30-second timeout; handles HTTPError, Timeout, and ConnectionError
+- ECS mode constructs spec_ids by joining spec IDs in position order with commas
+- ECS mode fetches the user's GitHub access token from the current user context; defaults to empty string if unavailable
+- Subprocess mode uses subprocess.Popen for non-blocking process execution (all existing subprocess code is preserved)
 - The working directory is pipeline_entry_point used directly — no path derivation (parent.parent is removed). The value from the space config is used as-is for the cd target.
 - The entry point script is referenced as `architect/main.py` (relative to the working directory)
 - solution_dir is resolved to an absolute path via Path(solution_dir).resolve() before being passed to the command
 - First spec frontmatter: depends_on is set to run.depends_on_spec_id when present, omitted entirely when null
 - Subsequent spec frontmatter: depends_on is the spec_id of the previous position (unchanged behavior)
+- Imports: preserves existing `shlex`, `subprocess`, `Path`; adds `import requests` for ECS HTTP calls
 - Progress detection uses branch_exists() instead of listing all branches — more efficient and direct
 - Branch checking iterates in reverse order so the highest-position branch found is the active spec
 - completed_at is saved to the database when completion or failure is detected, fixing the duration computation
 - pipeline_state.json fields: status ("in_progress" or "failed"), step, spec_id, spec_name
 - Debug.log is read from the active spec's branch via github_service file reading
+- Logging includes `mode=ecs` or `mode=subprocess` to distinguish execution paths
 - Audit logging at service layer per Flask conventions

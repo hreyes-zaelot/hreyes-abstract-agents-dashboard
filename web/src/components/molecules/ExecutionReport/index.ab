@@ -1,0 +1,12 @@
+# File: web/src/components/molecules/ExecutionReport/index.ab
+# Purpose: Barrel export for the ExecutionReport molecule
+# Dependencies: [web/src/components/molecules/ExecutionReport/ExecutionReport.ab]
+
+## Overview
+Re-exports the ExecutionReport component, ExecutionReportProps type, and ExecutionSummary type from the implementation file, serving as the public entry point for this molecule.
+
+## Interface
+- Re-exports: `ExecutionReport` (component), `ExecutionReportProps` (type), `ExecutionSummary` (type)
+
+## Dependencies
+- web/src/components/molecules/ExecutionReport/ExecutionReport.ab

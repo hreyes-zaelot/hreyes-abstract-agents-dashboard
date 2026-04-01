@@ -1,0 +1,12 @@
+# File: web/src/components/molecules/PipelineStepsTable/index.ab
+# Purpose: Barrel export for the PipelineStepsTable molecule
+# Dependencies: [web/src/components/molecules/PipelineStepsTable/PipelineStepsTable.ab]
+
+## Overview
+Re-exports the PipelineStepsTable component, PipelineStep type, and PipelineStepsTableProps type from the implementation file, serving as the public entry point for this molecule.
+
+## Interface
+- Re-exports: `PipelineStepsTable` (component), `PipelineStep` (type), `PipelineStepsTableProps` (type)
+
+## Dependencies
+- web/src/components/molecules/PipelineStepsTable/PipelineStepsTable.ab

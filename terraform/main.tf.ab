@@ -38,12 +38,26 @@ Construct computed values that wire module outputs together:
   - `port` = `module.rds.port`
   - `database_name` = `module.rds.database_name`
 
-- `apprunner_services_enriched`: Merges per-service base `environment_variables`
-  with computed values. Backend service receives `DATABASE_URL = local.database_url`
-  and `CORS_ORIGINS = "https://${module.apprunner["frontend"].service_url}"` (the full
-  HTTPS URL of the frontend App Runner service, enabling production CORS).
-  Frontend service receives `NEXT_PUBLIC_API_URL = "https://{module.apprunner["backend"].service_url}"`.
-  The key `"backend"` and `"frontend"` match the map keys in `var.apprunner_services`.
+- `apprunner_frontend_services`: Filters `var.apprunner_services` to non-backend
+  services (i.e., `name != "backend"`). Enriches with `env_secrets = {}`,
+  `create_iam_roles = false`, `secrets_arns = []`. No cross-service URL references
+  so there is no cycle.
+
+- `apprunner_backend_services`: Filters `var.apprunner_services` to backend-only
+  services (i.e., `name == "backend"`). Enriches with computed values:
+  - `DATABASE_URL = local.database_url`
+  - `CORS_ORIGINS = "https://${module.apprunner["frontend"].service_url}"`
+  - `GITHUB_REDIRECT_URI = "https://${module.apprunner["frontend"].service_url}/api/github/callback"`
+    (OAuth callback URL pointing to the frontend App Runner service)
+  - `TASK_RUNNER_URL = module.api_gateway.stage_invoke_url`
+    (API Gateway invoke URL for launching ECS tasks via the task-runner Lambda)
+  - `env_secrets = { GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, ANTHROPIC_API_KEY }` from secrets_manager ARN
+  - `create_iam_roles = true`
+  - `secrets_arns = [module.secrets_manager.agent_credentials_secret_arn]`
+
+  These two separate locals break the Terraform cycle that would occur if both
+  `module.apprunner["frontend"]` and `module.apprunner["backend"]` were in the same
+  `for_each` local that references each other's outputs.
 
   **Agent credentials wiring (backend only):**
   For the backend service, the enriched map also includes:
@@ -89,16 +103,23 @@ Construct computed values that wire module outputs together:
 
 ## Module: apprunner
 - Source: `./modules/apprunner`
-- Uses `for_each` over `local.apprunner_services_enriched` (not `var.apprunner_services`
-  directly, so computed env vars are included).
+- Uses `for_each` over `local.apprunner_frontend_services` (frontend-only services).
 - Shared inputs per iteration: `project_name`, `environment`,
   `connection_arn = var.apprunner_connection_arn`,
   `vpc_connector_arn = aws_apprunner_vpc_connector.shared.arn`
   (shared connector — no per-service subnet_ids/security_group_ids needed)
 - Per-service inputs via `each.key` / `each.value`: all fields of the enriched
-  service object, including `env_secrets`, `create_iam_roles`, and `secrets_arns`.
+  service object, including `env_secrets = {}`, `create_iam_roles = false`, `secrets_arns = []`.
 - `depends_on = [module.rds]` ensures the database is ready before App
-  Runner services that connect to it are created.
+  Runner services are created.
+
+## Module: apprunner_backend
+- Source: `./modules/apprunner`
+- Uses `for_each` over `local.apprunner_backend_services` (backend-only services).
+- Same input structure as `module.apprunner` but uses the backend-enriched local
+  which injects `CORS_ORIGINS`, `GITHUB_REDIRECT_URI`, `DATABASE_URL`, and agent credentials.
+- `depends_on = [module.apprunner, module.rds]` — must wait for the frontend
+  App Runner service to be created so its `service_url` output is available.
 
 ## Module: ecr
 - Source: `./modules/ecr`
@@ -111,9 +132,8 @@ Construct computed values that wire module outputs together:
   `container_image = var.ecs_container_image`,
   `task_cpu = var.ecs_task_cpu`,
   `task_memory = var.ecs_task_memory`,
-  `private_subnet_ids = module.vpc.private_subnet_ids`,
-  `ecs_security_group_ids = [module.vpc.ecs_security_group_id]`,
   `agent_credentials_secret_arn = module.secrets_manager.agent_credentials_secret_arn`
+- Note: `private_subnet_ids` and `ecs_security_group_ids` are NOT variables in the ECS module; networking inputs are not accepted by this module
 
 ## Module: lambda
 - Source: `./modules/lambda`
@@ -136,21 +156,23 @@ Construct computed values that wire module outputs together:
   `api_name = "task-runner-api"`,
   `api_description = "Task runner API Gateway"`,
   `stage_name = var.api_gateway_stage_name`,
-  `lambda_function_name = module.lambda.function_name`,
   `lambda_invoke_arn = module.lambda.invoke_arn`,
   `lambda_function_arn = module.lambda.function_arn`
 
 ## Implementation Notes
 - Root `main.tf` must not duplicate any variable defaults — rely on module
   `variables.tf` defaults.
-- `local.apprunner_services_enriched` is the single authoritative source for
-  all environment variable injection, keeping the merge logic in one place.
-- The `for_each` on the apprunner module naturally creates two App Runner
-  services: `apprunner["backend"]` and `apprunner["frontend"]`.
-- Cross-service URL wiring for CORS: the backend's `CORS_ORIGINS` references the
-  frontend's service URL via `module.apprunner["frontend"].service_url`. Terraform
-  handles the implicit dependency between the two services created in the same
-  `for_each` loop through the module output reference.
+- Two separate locals (`apprunner_frontend_services` / `apprunner_backend_services`)
+  and two module blocks (`module.apprunner` / `module.apprunner_backend`) break the
+  Terraform cycle. The frontend module has no cross-service URL references; the
+  backend module depends on `module.apprunner["frontend"].service_url` to inject
+  `CORS_ORIGINS` and `GITHUB_REDIRECT_URI`, and on `module.api_gateway.stage_invoke_url`
+  to inject `TASK_RUNNER_URL`.
+- `NEXT_PUBLIC_API_URL` is NOT injected from Terraform to avoid a reverse cycle
+  (frontend depending on backend URL). It must be set in the container image build
+  or via an out-of-band mechanism.
+- Outputs reference `module.apprunner["frontend"]` for frontend outputs and
+  `module.apprunner_backend["backend"]` for backend outputs.
 - Dependency chain for new modules: ecr → ecs → lambda → api_gateway. Terraform
   infers these dependencies through variable references between modules.
 - The `data "archive_file"` block zips the Lambda source code. The archive provider

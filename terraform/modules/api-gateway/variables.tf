@@ -24,11 +24,6 @@ variable "stage_name" {
   description = "Deployment stage name (e.g., dev, prod). Appears in the invoke URL path"
 }
 
-variable "lambda_function_name" {
-  type        = string
-  description = "Name of the Lambda function for the permission resource"
-}
-
 variable "lambda_invoke_arn" {
   type        = string
   description = "Invoke ARN of the Lambda function for integration URI"

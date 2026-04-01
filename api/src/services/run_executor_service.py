@@ -1,4 +1,4 @@
-"""Handles run execution lifecycle — file writing, pipeline invocation, progress tracking."""
+"""Handles run execution lifecycle — dual-mode dispatch (ECS/subprocess), file writing, pipeline invocation, progress tracking."""
 
 from __future__ import annotations
 
@@ -8,6 +8,10 @@ import shlex
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
+
+import requests
+from flask import current_app
+from flask_jwt_extended import get_jwt_identity
 
 from src.core.errors import BadRequestError, ResourceNotFoundError
 from src.models.space import Space
@@ -37,6 +41,22 @@ def _safe_branch_name(title: str) -> str:
     safe = re.sub(r"[^a-zA-Z0-9-]", "-", title.lower())
     safe = re.sub(r"-+", "-", safe).strip("-")
     return safe[:50]
+
+
+def _fetch_github_access_token() -> str:
+    """Get current user's GitHub access token; returns empty string if unavailable."""
+    from src.core.database import db
+    from src.models.user import User
+
+    try:
+        user_id = get_jwt_identity()
+        user = db.session.query(User).filter(User.id == user_id).first()
+        if user and user.github_access_token:
+            return user.github_access_token
+    except Exception:  # noqa: BLE001
+        pass
+
+    return ""
 
 
 def execute_run(run_id: str) -> None:
@@ -71,88 +91,122 @@ def execute_run(run_id: str) -> None:
             f"Space is missing required configuration: {', '.join(missing)}"
         )
 
-    # Transition to queued
-    run_repository.update_run(run_id, status="queued")
+    config = current_app.config.get("APP_CONFIG")
+    task_runner_url = config.task_runner_url if config else ""
 
-    # Fetch run specs in order
-    run_specs = run_repository.get_run_specs(run_id)
-    # Resolve to absolute path immediately so all downstream paths are consistent
-    abs_solution_dir = str(Path(space.solution_directory).resolve())
-    specs_dir = Path(abs_solution_dir) / "specs"
-    specs_dir.mkdir(parents=True, exist_ok=True)
+    if task_runner_url:
+        # ECS mode: dispatch run via Lambda API Gateway
+        run_specs = run_repository.get_run_specs(run_id)
+        spec_ids = ",".join(rs.spec_id for rs in run_specs)
+        access_token = _fetch_github_access_token()
 
-    # Write .spec files for each spec
-    for idx, rs in enumerate(run_specs):
-        spec = spec_repository.find_by_id(rs.spec_id)
-        if spec is None:
-            continue
+        payload: dict[str, str] = {
+            "GIT_REPO": space.selected_repository,
+            "GITHUB_TOKEN": access_token,
+            "spec_ids": spec_ids,
+        }
 
-        # Determine depends_on for this spec
-        if idx == 0:
-            depends_on = run.depends_on_spec_id  # None if main branch
-        else:
-            depends_on = run_specs[idx - 1].spec_id
+        try:
+            response = requests.post(f"{task_runner_url}/run", json=payload, timeout=30)
+            response.raise_for_status()
+        except (
+            requests.exceptions.HTTPError,
+            requests.exceptions.Timeout,
+            requests.exceptions.ConnectionError,
+        ) as err:
+            run_repository.update_run(run_id, status="failed")
+            raise BadRequestError(f"Failed to launch ECS task: {err}") from err
 
-        # Build YAML frontmatter
-        frontmatter_lines = [
-            "---",
-            f"id: {spec.id}",
-            f"title: {spec.title}",
-        ]
-        if depends_on is not None:
-            frontmatter_lines.append(f"depends_on: {depends_on}")
+        run_repository.update_run(run_id, status="queued")
+        logger.info(
+            "action=execute resource=run resource_id=%s actor_id=unknown timestamp=%s mode=ecs",
+            run_id,
+            datetime.now(UTC).isoformat(),
+        )
+    else:
+        # Subprocess mode: local execution
+        # Transition to queued
+        run_repository.update_run(run_id, status="queued")
 
-        if spec.figma:
-            frontmatter_lines.append("figma:")
-            figma_list = spec.figma if isinstance(spec.figma, list) else []
-            for fig in figma_list:
-                name = fig.get("name", "") if isinstance(fig, dict) else ""
-                url = fig.get("url", "") if isinstance(fig, dict) else ""
-                frontmatter_lines.append(f"  - name: {name}")
-                frontmatter_lines.append(f"    url: {url}")
+        # Fetch run specs in order
+        run_specs = run_repository.get_run_specs(run_id)
+        # Resolve to absolute path immediately so all downstream paths are consistent
+        abs_solution_dir = str(Path(space.solution_directory).resolve())
+        specs_dir = Path(abs_solution_dir) / "specs"
+        specs_dir.mkdir(parents=True, exist_ok=True)
 
-        frontmatter_lines.append("---")
-        spec_content = "\n".join(frontmatter_lines) + "\n\n" + spec.content
+        # Write .spec files for each spec
+        for idx, rs in enumerate(run_specs):
+            spec = spec_repository.find_by_id(rs.spec_id)
+            if spec is None:
+                continue
 
-        spec_file = specs_dir / f"{spec.id}.spec"
-        spec_file.write_text(spec_content, encoding="utf-8")
+            # Determine depends_on for this spec
+            if idx == 0:
+                depends_on = run.depends_on_spec_id  # None if main branch
+            else:
+                depends_on = run_specs[idx - 1].spec_id
 
-    # Build pipeline command
-    spec_ids_param = ",".join(rs.spec_id for rs in run_specs)
-    pipeline_entry = space.pipeline_entry_point
-    repo_root = pipeline_entry
-    env_cmd = space.environment_activation_command or "true"
-    debug_log = str(Path(abs_solution_dir) / ".architect" / "debug.log")
+            # Build YAML frontmatter
+            frontmatter_lines = [
+                "---",
+                f"id: {spec.id}",
+                f"title: {spec.title}",
+            ]
+            if depends_on is not None:
+                frontmatter_lines.append(f"depends_on: {depends_on}")
 
-    # Ensure .architect directory exists for the log file
-    debug_log_dir = Path(abs_solution_dir) / ".architect"
-    debug_log_dir.mkdir(parents=True, exist_ok=True)
+            if spec.figma:
+                frontmatter_lines.append("figma:")
+                figma_list = spec.figma if isinstance(spec.figma, list) else []
+                for fig in figma_list:
+                    name = fig.get("name", "") if isinstance(fig, dict) else ""
+                    url = fig.get("url", "") if isinstance(fig, dict) else ""
+                    frontmatter_lines.append(f"  - name: {name}")
+                    frontmatter_lines.append(f"    url: {url}")
 
-    cmd = (
-        f"cd {shlex.quote(repo_root)} && {env_cmd} && "
-        f"python architect/main.py {shlex.quote(abs_solution_dir)} --auto --spec-id={spec_ids_param} "
-        f"2>&1 | tee {shlex.quote(debug_log)}"
-    )
+            frontmatter_lines.append("---")
+            spec_content = "\n".join(frontmatter_lines) + "\n\n" + spec.content
 
-    # Spawn non-blocking subprocess — command already pipes output to debug.log via tee
-    subprocess.Popen(
-        cmd,
-        shell=True,
-        executable="/bin/bash",
-    )
+            spec_file = specs_dir / f"{spec.id}.spec"
+            spec_file.write_text(spec_content, encoding="utf-8")
 
-    # Transition to running
-    run_repository.update_run(
-        run_id,
-        status="running",
-        started_at=datetime.now(UTC).replace(tzinfo=None),
-    )
+        # Build pipeline command
+        spec_ids_param = ",".join(rs.spec_id for rs in run_specs)
+        pipeline_entry = space.pipeline_entry_point
+        repo_root = pipeline_entry
+        env_cmd = space.environment_activation_command or "true"
+        debug_log = str(Path(abs_solution_dir) / ".architect" / "debug.log")
 
-    logger.info(
-        "action=execute resource=run resource_id=%s actor_id=unknown timestamp=%s",
-        run_id,
-        datetime.now(UTC).isoformat(),
-    )
+        # Ensure .architect directory exists for the log file
+        debug_log_dir = Path(abs_solution_dir) / ".architect"
+        debug_log_dir.mkdir(parents=True, exist_ok=True)
+
+        cmd = (
+            f"cd {shlex.quote(repo_root)} && {env_cmd} && "
+            f"python architect/main.py {shlex.quote(abs_solution_dir)} --auto --spec-id={spec_ids_param} "
+            f"2>&1 | tee {shlex.quote(debug_log)}"
+        )
+
+        # Spawn non-blocking subprocess — command already pipes output to debug.log via tee
+        subprocess.Popen(
+            cmd,
+            shell=True,
+            executable="/bin/bash",
+        )
+
+        # Transition to running
+        run_repository.update_run(
+            run_id,
+            status="running",
+            started_at=datetime.now(UTC).replace(tzinfo=None),
+        )
+
+        logger.info(
+            "action=execute resource=run resource_id=%s actor_id=unknown timestamp=%s mode=subprocess",
+            run_id,
+            datetime.now(UTC).isoformat(),
+        )
 
 
 def get_run_progress(run_id: str) -> RunProgressResponse:

@@ -58,6 +58,9 @@ class AppConfig:
     cors_origins: str = field(
         default_factory=lambda: os.environ.get("CORS_ORIGINS", "")
     )
+    task_runner_url: str = field(
+        default_factory=lambda: os.environ.get("TASK_RUNNER_URL", "")
+    )
 
 
 def load_config() -> AppConfig:
@@ -95,4 +98,5 @@ def load_config() -> AppConfig:
             "GITHUB_REDIRECT_URI", "http://localhost:3000/api/github/callback"
         ),
         cors_origins=os.environ.get("CORS_ORIGINS", ""),
+        task_runner_url=os.environ.get("TASK_RUNNER_URL", ""),
     )

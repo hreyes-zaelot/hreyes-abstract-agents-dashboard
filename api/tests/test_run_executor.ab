@@ -1,0 +1,117 @@
+# File: api/tests/test_run_executor.ab
+# Purpose: Unit tests for run_executor_service covering both ECS and subprocess execution modes
+# Dependencies: [api/src/services/run_executor_service.ab, api/src/core/config.ab, api/src/repositories/run_repository.ab, api/src/repositories/spec_repository.ab, api/src/models/space.ab, api/src/core/errors.ab, api/tests/conftest.ab]
+
+## Overview
+Unit tests for the dual-mode execution dispatch in `run_executor_service.execute_run()`.
+Uses pytest with `unittest.mock.patch` to isolate external dependencies (requests, subprocess,
+repositories, config). Tests cover ECS mode (when `task_runner_url` is set), subprocess mode
+(when `task_runner_url` is empty), validation edge cases, and logging output.
+
+## Test Cases
+
+### ECS Mode (task_runner_url is set)
+
+- Test: ECS mode sends POST to task runner and transitions run to queued
+  - Given: Config has `task_runner_url = "https://api-gw.example.com/prod"`, draft run with specs, space with `selected_repository = "owner/repo"`, user has GitHub access token
+  - When: `execute_run(run_id)` is called
+  - Then: `requests.post` is called once with URL `"https://api-gw.example.com/prod/run"`, JSON payload `{"GIT_REPO": "owner/repo", "GITHUB_TOKEN": "<token>", "spec_ids": "spec-1,spec-2,spec-3"}`, timeout=30
+  - And: Run status is updated to 'queued' via `run_repository.update_run`
+  - And: `subprocess.Popen` is NOT called
+
+- Test: ECS mode with empty GitHub token sends empty string
+  - Given: Config has `task_runner_url` set, user has no GitHub access token
+  - When: `execute_run(run_id)` is called
+  - Then: Payload contains `"GITHUB_TOKEN": ""`
+
+- Test: ECS mode constructs spec_ids as comma-separated in position order
+  - Given: Run has 3 specs at positions 1, 2, 3 with IDs "sp-c", "sp-a", "sp-b"
+  - When: `execute_run(run_id)` is called
+  - Then: Payload contains `"spec_ids": "sp-c,sp-a,sp-b"` (position order, not alphabetical)
+
+- Test: ECS mode HTTP error transitions run to failed and raises BadRequestError
+  - Given: Config has `task_runner_url` set, `requests.post` returns a non-2xx response (raises HTTPError)
+  - When: `execute_run(run_id)` is called
+  - Then: Run status is updated to 'failed' via `run_repository.update_run`
+  - And: `BadRequestError` is raised
+
+- Test: ECS mode timeout transitions run to failed and raises BadRequestError
+  - Given: Config has `task_runner_url` set, `requests.post` raises `requests.exceptions.Timeout`
+  - When: `execute_run(run_id)` is called
+  - Then: Run status is updated to 'failed'
+  - And: `BadRequestError` is raised
+
+- Test: ECS mode connection error transitions run to failed and raises BadRequestError
+  - Given: Config has `task_runner_url` set, `requests.post` raises `requests.exceptions.ConnectionError`
+  - When: `execute_run(run_id)` is called
+  - Then: Run status is updated to 'failed'
+  - And: `BadRequestError` is raised
+
+### Subprocess Mode (task_runner_url is empty)
+
+- Test: Subprocess mode launches Popen and transitions through queued to running
+  - Given: Config has `task_runner_url = ""` (empty), draft run with specs, space with solution_dir, pipeline_entry_point, selected_repository
+  - When: `execute_run(run_id)` is called
+  - Then: Run status transitions to 'queued', then to 'running' with started_at set
+  - And: `subprocess.Popen` is called with the constructed shell command
+  - And: `requests.post` is NOT called
+
+- Test: Subprocess mode writes .spec files to disk
+  - Given: Config has empty `task_runner_url`, draft run with 2 specs
+  - When: `execute_run(run_id)` is called (mocking file writes and subprocess)
+  - Then: .spec files are written to `{solution_dir}/specs/` for each spec
+
+- Test: Subprocess mode constructs correct pipeline command
+  - Given: space with `pipeline_entry_point="/repo/project"`, `solution_dir="/repo/solutions/project"`, `env_activation_command="source .venv/bin/activate"`
+  - When: `execute_run(run_id)` is called (capturing Popen args)
+  - Then: Command starts with `cd /repo/project &&`
+  - And: Command includes `source .venv/bin/activate`
+  - And: Command includes `python architect/main.py` with resolved absolute solution_dir
+  - And: Command includes `--spec-id=` with all spec IDs
+
+### Validation Tests
+
+- Test: Execute run with non-existent run_id raises ResourceNotFoundError
+  - Given: No run exists with the given ID
+  - When: `execute_run(run_id)` is called
+  - Then: `ResourceNotFoundError` is raised
+
+- Test: Execute run with status 'running' raises BadRequestError
+  - Given: Run exists with status 'running'
+  - When: `execute_run(run_id)` is called
+  - Then: `BadRequestError` is raised (only 'draft' and 'failed' statuses are executable)
+
+- Test: Execute run with status 'completed' raises BadRequestError
+  - Given: Run exists with status 'completed'
+  - When: `execute_run(run_id)` is called
+  - Then: `BadRequestError` is raised
+
+- Test: Execute run without space solution_dir raises BadRequestError
+  - Given: Draft run, space with no `solution_dir` configured
+  - When: `execute_run(run_id)` is called
+  - Then: `BadRequestError` is raised with missing config error
+
+### Logging Tests
+
+- Test: ECS mode logs with mode=ecs
+  - Given: Config has `task_runner_url` set, successful execution
+  - When: `execute_run(run_id)` is called (capturing log output)
+  - Then: Info-level log entry contains `mode=ecs`
+
+- Test: Subprocess mode logs with mode=subprocess
+  - Given: Config has empty `task_runner_url`, successful execution
+  - When: `execute_run(run_id)` is called (capturing log output)
+  - Then: Info-level log entry contains `mode=subprocess`
+
+## Test Framework
+pytest with unittest.mock.patch
+
+## Notes
+- Use `unittest.mock.patch` to mock `requests.post`, `subprocess.Popen`, file I/O, and repository calls
+- Mock `current_app.config.get('APP_CONFIG')` to control `task_runner_url` value
+- Follow existing test patterns from `api/tests/test_runs.ab` for fixture usage
+- Use conftest.ab fixtures for app and client setup
+- Each test should set up its own mock config with the appropriate `task_runner_url` value
+- Mock `run_repository.update_run` to verify status transitions without database access
+- Mock `spec_repository` to return test spec data
+- Mock Space model to return test configuration
