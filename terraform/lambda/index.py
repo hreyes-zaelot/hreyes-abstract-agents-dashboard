@@ -45,20 +45,51 @@ def _run_task(event):
     try:
         body = json.loads(event.get("body") or "{}")
 
-        command = body.get("command")
-        environment = body.get("environment")
+        git_repo = body.get("GIT_REPO", "")
+        spec_ids = body.get("spec_ids", "")
+        github_token = body.get("GITHUB_TOKEN", "")
+        spec_files = body.get("SPEC_FILES", "")
 
-        container_override = {"name": "agent-task"}
+        if not git_repo:
+            return {
+                "statusCode": 400,
+                "headers": {"Content-Type": "application/json"},
+                "body": json.dumps({"error": "GIT_REPO is required"}),
+            }
 
-        if command is not None:
-            if isinstance(command, str):
-                command = [command]
-            container_override["command"] = command
+        if not spec_ids:
+            return {
+                "statusCode": 400,
+                "headers": {"Content-Type": "application/json"},
+                "body": json.dumps({"error": "spec_ids is required"}),
+            }
 
-        if environment is not None:
-            container_override["environment"] = [
-                {"name": k, "value": v} for k, v in environment.items()
-            ]
+        app_dir = git_repo.split("/")[-1]
+        command_string = (
+            f"app_dir=$(basename {git_repo}) && "
+            f"python architect/main.py $app_dir --auto --spec-id={spec_ids}"
+        )
+        command = ["/bin/bash", "-c", command_string]
+
+        environment = [
+            {"name": "GIT_REPO", "value": git_repo},
+            {"name": "GITHUB_TOKEN", "value": github_token},
+            {"name": "SPEC_FILES", "value": spec_files},
+        ]
+
+        container_overrides = [
+            {
+                "name": "agent-task",
+                "command": command,
+                "environment": environment,
+            }
+        ]
+
+        logger.info(
+            "Launching ECS task: GIT_REPO=%s spec_ids=%s",
+            git_repo,
+            spec_ids,
+        )
 
         response = ecs.run_task(
             cluster=ECS_CLUSTER_ARN,
@@ -71,7 +102,7 @@ def _run_task(event):
                     "assignPublicIp": "DISABLED",
                 }
             },
-            overrides={"containerOverrides": [container_override]},
+            overrides={"containerOverrides": container_overrides},
         )
 
         task_arns = [task["taskArn"] for task in response["tasks"]]

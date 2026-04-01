@@ -1,22 +1,33 @@
 {
-  "spec_name": "aws-s3-upload-specs-files.spec",
-  "timestamp": "2026-03-31T00:00:00Z",
+  "spec_name": "if-06-lambda-task-runner-protocol",
+  "timestamp": "2026-04-01T00:00:00Z",
   "status": "SUCCESS",
-  "summary": "Successfully implemented best-effort S3 upload of spec content after create/update operations. New s3_service leaf service added with fire-and-forget error handling; boto3 dependency and S3_BUCKET_NAME config added; spec_service hooked to call upload_spec; unit and integration tests written. Terraform App Runner module updated with corrected resource naming and required tags.",
+  "summary": "Successfully aligned the Lambda task runner protocol between backend (execute_run) and the Lambda handler. AppConfig gains s3_bucket_name field; run_executor_service now builds SPEC_FILES as a JSON array of S3 paths in ECS mode; Lambda POST /run handler rewritten to parse GIT_REPO/GITHUB_TOKEN/spec_ids/SPEC_FILES, validate required fields, construct the architect command, and pass the three env vars to ECS. Four new unit tests cover SPEC_FILES construction. Terraform validate passed.",
   "metrics": {
     "iterations": 1,
-    "ab_files_created": 2,
+    "ab_files_created": 0,
     "ab_files_modified": 4,
     "code_files_generated": 1,
+    "e2e_scripts_generated": 0,
+    "e2e_cases": 0,
     "tests_run": 1,
     "tests_passed": 1,
-    "total_tokens": 165055,
-    "input_tokens": 162278,
-    "output_tokens": 2777,
+    "total_tokens": 3908974,
+    "input_tokens": 3330748,
+    "output_tokens": 45083,
     "tokens_by_skill": {
-      "e2e_test_and_fix": 165055
+      "plan": 318442,
+      "generate_ab_files": 749885,
+      "translate_ab_to_code": 1282663,
+      "lint_code": 533143,
+      "fix_compilation_errors": 154523,
+      "review_code": 223555,
+      "test_and_fix": 99228,
+      "install_and_start": 220799,
+      "generate_e2e_ab": 159599,
+      "e2e_test_and_fix": 167137
     },
-    "total_cost_usd": 0.16557
+    "total_cost_usd": 4.746375049999999
   },
   "stages": {
     "planning": "success",
@@ -27,51 +38,57 @@
     "review": "success",
     "linting": "partial",
     "testing": "success",
-    "test_design_review": "success"
-  },
-  "test_design_coverage": {
-    "coverage_score": 100,
-    "gaps_found": 0,
-    "gaps_addressed": 0,
-    "unaddressed_gaps": []
+    "install_and_start": "success",
+    "e2e_generation": "skipped",
+    "e2e_translation": "skipped",
+    "e2e_testing": "skipped",
+    "test_design_review": "skipped"
   },
   "test_design_coverage": null,
   "issues": [
     {
-      "stage": "review",
-      "severity": "high",
-      "file": "terraform/modules/apprunner/main.tf",
-      "description": "Missing required tags (Project, Environment, ManagedBy) on all resources",
-      "resolution": "Fixed: Added common_tags local with all required tags"
-    },
-    {
-      "stage": "review",
-      "severity": "medium",
-      "file": "terraform/modules/apprunner/main.tf",
-      "description": "VPC connector name suffix was '-vpcc' instead of '-vpc-connector'",
-      "resolution": "Fixed: Corrected suffix in locals block"
-    },
-    {
-      "stage": "review",
-      "severity": "medium",
-      "file": "terraform/modules/apprunner/main.tf",
-      "description": "Auto scaling name suffix was '-as' instead of '-scaling'",
-      "resolution": "Fixed: Corrected suffix in locals block"
-    },
-    {
-      "stage": "linting",
       "severity": "warning",
-      "description": "34 pre-existing lint issues found (11 errors, 23 warnings) in api/ and web/ \u2014 none introduced by this spec",
-      "resolution": "Not fixed; pre-existing issues outside spec scope"
+      "stage": "linting",
+      "description": "Pre-existing Python lint issues in api/: E402 import placement in main.py/wsgi.py; E501 line length in github_service.py, run_executor_service.py, runs.py, test_runs.py; I001 import sorting in github_routes.py, runs.py, test_run_executor.py, test_runs.py; F401 unused imports in github_routes.py, runs.py, test_run_executor.py. None introduced by this spec.",
+      "files_affected": [
+        "api/main.py",
+        "api/wsgi.py",
+        "api/src/services/github_service.py",
+        "api/src/services/run_executor_service.py",
+        "api/src/api/github_routes.py",
+        "api/src/api/runs.py",
+        "api/tests/test_run_executor.py",
+        "api/tests/test_runs.py"
+      ]
+    },
+    {
+      "severity": "warning",
+      "stage": "linting",
+      "description": "Pre-existing web lint issues: noNonNullAssertion in query hooks and layout test, useExhaustiveDependencies in specs page and SpaceSettingsForm, noStaticElementInteractions in SpecCard, noArrayIndexKey in SpecDetailPanel, noUnusedImports in RunCard test, TS2322 in useUpdateSpec test. None introduced by this spec.",
+      "files_affected": [
+        "web/src/app/(app)/layout.test.tsx",
+        "web/src/app/(app)/specs/page.tsx",
+        "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
+        "web/src/components/molecules/SpecCard/SpecCard.tsx",
+        "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx",
+        "web/src/components/molecules/RunCard/__tests__/RunCard.test.tsx",
+        "web/src/hooks/queries/useRun.ts",
+        "web/src/hooks/queries/useRunLog.ts",
+        "web/src/hooks/queries/useRunProgress.ts",
+        "web/src/hooks/queries/useSpecBranchFile.ts",
+        "web/src/hooks/queries/useSpecPipeline.ts",
+        "web/src/hooks/mutations/__tests__/useUpdateSpec.test.ts"
+      ]
     }
   ],
   "recommendations": [
-    "Fix pre-existing lint errors in api/tests/test_runs.py (I001 unsorted imports, E501 long lines)",
-    "Remove unused variable `active_spec_id` in api/src/services/run_executor_service.py:220 (F841)",
-    "Review useExhaustiveDependencies violations in web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
-    "Convert static interactive element in web/src/components/molecules/SpecCard/SpecCard.tsx to a button (accessibility)"
+    "POST-DEPLOY: Set S3_BUCKET_NAME env var in the App Runner backend service after deploy. Value must match the S3 bucket used for storing spec files.",
+    "POST-DEPLOY: Ensure TASK_RUNNER_URL env var is set (established by run-08-ecs-execution spec) so the ECS dispatch path is active.",
+    "ADDRESS PRE-EXISTING LINT: Fix Python import ordering and line-length issues in api/ using ruff --fix. Address web non-null assertions and dependency array warnings as a follow-up cleanup task.",
+    "INTEGRATION TEST: Add an integration test with a mock Lambda HTTP endpoint to validate the full ECS dispatch payload (GIT_REPO + GITHUB_TOKEN + spec_ids + SPEC_FILES) end-to-end without mocking requests.",
+    "CONTRACT VALIDATION: Consider adding JSON schema validation in the Lambda handler to reject malformed payloads with descriptive errors, making future protocol changes fail fast."
   ],
   "needs_human_review": false,
-  "report_file": "comments/aws-s3-upload-specs-files.spec_20260331_000000.txt",
+  "report_file": "comments/if-06-lambda-task-runner-protocol_summary_20260401_000000.txt",
   "next_step": null
 }

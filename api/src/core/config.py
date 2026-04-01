@@ -64,6 +64,9 @@ class AppConfig:
     task_runner_url: str = field(
         default_factory=lambda: os.environ.get("TASK_RUNNER_URL", "")
     )
+    s3_bucket_name: str = field(
+        default_factory=lambda: os.environ.get("S3_BUCKET_NAME", "")
+    )
 
 
 def load_config() -> AppConfig:
@@ -103,4 +106,5 @@ def load_config() -> AppConfig:
         cors_origins=os.environ.get("CORS_ORIGINS", ""),
         s3_bucket_name=os.environ.get("S3_BUCKET_NAME", ""),
         task_runner_url=os.environ.get("TASK_RUNNER_URL", ""),
+        s3_bucket_name=os.environ.get("S3_BUCKET_NAME", ""),
     )

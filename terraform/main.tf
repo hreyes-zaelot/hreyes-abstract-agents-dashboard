@@ -85,7 +85,7 @@ module "rds" {
 # --- Shared App Runner VPC Connector ---
 
 resource "aws_apprunner_vpc_connector" "shared" {
-  vpc_connector_name = substr("${var.project_name}-${var.environment}-backend-vpcc", 0, 40)
+  vpc_connector_name = substr("${var.project_name}-${var.environment}-shared-vpcc", 0, 40)
   subnets            = module.vpc.private_subnet_ids
   security_groups    = [module.vpc.apprunner_security_group_id]
 

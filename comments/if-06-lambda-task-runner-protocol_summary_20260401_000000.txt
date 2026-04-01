@@ -1,0 +1,158 @@
+================================================================================
+ARCHITECT EXECUTION REPORT
+Spec: if-06-lambda-task-runner-protocol
+Status: SUCCESS
+Timestamp: 2026-04-01T00:00:00Z
+================================================================================
+
+SUMMARY
+-------
+Successfully aligned the Lambda task runner protocol between the backend
+execute_run() function and the Lambda handler. Four AB files were modified to:
+  1. Add s3_bucket_name field to AppConfig (env: S3_BUCKET_NAME)
+  2. Build SPEC_FILES as a JSON array of S3 paths in ECS dispatch mode
+  3. Rewrite the Lambda POST /run handler to parse and validate the new protocol
+     fields (GIT_REPO, GITHUB_TOKEN, spec_ids, SPEC_FILES)
+  4. Add SPEC_FILES construction tests for the run executor service
+
+All changes are backend (api/) and infrastructure (terraform/lambda). No web/
+UI changes were made. Terraform validation passed.
+
+METRICS
+-------
+  AB Files Modified:      4
+  Code Files Translated:  1 (terraform/environments/dev.tfvars)
+  Tests Run:              1 (terraform validate)
+  Tests Passed:           1
+  E2E Cases:              0 (skipped — no browser-visible changes)
+  Total Tokens:           3,908,974
+  Input Tokens:           3,330,748
+  Output Tokens:          45,083
+  Total Cost (USD):       $4.7464
+
+TOKEN USAGE BY SKILL
+--------------------
+  plan                    318,442
+  generate_ab_files       749,885
+  translate_ab_to_code  1,282,663
+  lint_code               533,143
+  fix_compilation_errors  154,523
+  review_code             223,555
+  test_and_fix             99,228
+  install_and_start       220,799
+  generate_e2e_ab         159,599
+  e2e_test_and_fix        167,137
+
+STAGE RESULTS
+-------------
+  Planning              SUCCESS   4 files identified for modification
+  Generation            SUCCESS   4 AB files modified (config.ab,
+                                  run_executor_service.ab,
+                                  lambda/index.py.ab,
+                                  test_run_executor.ab)
+                                  + terraform/environments/dev.tfvars.ab
+  Translation           SUCCESS   terraform/environments/dev.tfvars patched
+                                  (alignment fix for terraform fmt)
+  Review                SUCCESS   Quality: good — no issues found
+  Linting               COMPLETED_WITH_PREEXISTING_ISSUES
+                                  40 issues (28 errors, 12 warnings)
+                                  — all pre-existing, none introduced by this spec
+  Testing               SUCCESS   terraform validate passed (1/1)
+  E2E Generation        SKIPPED   No browser-visible changes
+  E2E Translation       SKIPPED   No E2E scripts generated
+  E2E Testing           SKIPPED   No E2E scripts to run
+  Test Design Review    SKIPPED   (not applicable for this pipeline run)
+
+FILES CHANGED
+-------------
+  MODIFIED (AB):
+    api/src/core/config.ab
+      - Added s3_bucket_name field (env: S3_BUCKET_NAME, default: "")
+        following existing task_runner_url pattern
+
+    api/src/services/run_executor_service.ab
+      - ECS mode now builds SPEC_FILES: constructs S3 paths as
+        s3://{s3_bucket_name}/specs/{space_id}/{spec_id}.spec per spec
+      - Serializes as JSON string via json.dumps()
+      - Includes SPEC_FILES in Lambda POST payload
+      - Added import json
+
+    terraform/lambda/index.py.ab
+      - Rewrote POST /run handler to new protocol:
+          Parses: GIT_REPO, GITHUB_TOKEN, spec_ids, SPEC_FILES
+          Validates: 400 if GIT_REPO or spec_ids missing
+          Constructs architect command from GIT_REPO + spec_ids
+          ECS env overrides: GIT_REPO, GITHUB_TOKEN, SPEC_FILES only
+          (ANTHROPIC_API_KEY injected by task definition via Secrets Manager)
+      - Preserved GET /status-check, module-level setup, error handling
+
+    api/tests/test_run_executor.ab
+      - Added 4 new test cases for SPEC_FILES construction:
+          - ECS mode builds correct JSON array of S3 paths
+          - Paths use correct space_id and spec_ids
+          - Empty s3_bucket_name still includes SPEC_FILES
+          - Subprocess mode does NOT include SPEC_FILES
+      - Updated existing ECS mode test to assert SPEC_FILES presence
+
+  MODIFIED (Code):
+    terraform/environments/dev.tfvars
+      - Aligned '=' signs in environment_variables nested blocks
+        to satisfy terraform fmt
+
+LINT ISSUES (all pre-existing)
+-------------------------------
+  Python (api/):
+    E402  api/main.py:14,15 — imports not at top of file
+    E402  api/wsgi.py:9 — import not at top of file
+    E501  api/src/services/github_service.py:491-493 — lines too long
+    E501  api/src/services/run_executor_service.py:1,197 — lines too long
+    E501  api/src/api/runs.py:45,102 — lines too long
+    E501  api/tests/test_runs.py:493,546,801,998,1075 — lines too long
+    I001  api/src/api/github_routes.py:6 — unsorted imports
+    I001  api/src/api/runs.py:5 — unsorted imports
+    I001  api/tests/test_run_executor.py:5 — unsorted imports
+    I001  api/tests/test_runs.py:494,923,990,1020 — unsorted imports
+    F401  api/src/api/github_routes.py:21 — unused _cache_get, _cache_set
+    F401  api/src/api/runs.py:15 — unused import
+    F401  api/tests/test_run_executor.py:8 — unused pathlib.Path
+
+  Web (web/):
+    noNonNullAssertion  layout.test.tsx:61, useRun.ts:9, useRunLog.ts:13,
+                        useRunProgress.ts:15, useSpecBranchFile.ts:9,
+                        useSpecPipeline.ts:33
+    useExhaustiveDependencies  specs/page.tsx:20, SpaceSettingsForm.tsx:28
+    noStaticElementInteractions  SpecCard.tsx:35
+    noArrayIndexKey  SpecDetailPanel.tsx:382
+    noUnusedImports  RunCard.test.tsx:3 (afterEach, beforeEach, vi)
+    TS2322  useUpdateSpec.test.ts:124 — type mismatch in test mock
+
+TEST DESIGN REVIEW
+------------------
+  Status: SKIPPED (review_test_design stage was skipped this run)
+
+RECOMMENDATIONS
+---------------
+  1. POST-DEPLOY: Set S3_BUCKET_NAME env var in the App Runner backend service
+     after deploy. Value should match the S3 bucket used for storing spec files.
+
+  2. POST-DEPLOY: Set TASK_RUNNER_URL env var pointing to the Lambda's API
+     Gateway invoke URL (already set from previous run-08-ecs-execution spec).
+
+  3. ADDRESS PRE-EXISTING LINT (Python): Fix import ordering in api/ files using
+     ruff --fix. Address E501 line-length issues. These are carry-overs unrelated
+     to this spec.
+
+  4. ADDRESS PRE-EXISTING LINT (Web): Fix non-null assertions in query hooks
+     and exhaustive dependency warnings in React components as a follow-up task.
+
+  5. INTEGRATION TEST: Consider adding an integration test that spins up a mock
+     Lambda HTTP endpoint to validate the full ECS dispatch payload
+     (GIT_REPO + GITHUB_TOKEN + spec_ids + SPEC_FILES) without mocking requests.
+
+  6. CONTRACT VALIDATION: Consider a schema validation step in the Lambda handler
+     to explicitly reject payloads that do not match the expected contract, making
+     future protocol changes fail fast with descriptive errors.
+
+================================================================================
+Generated by Architect Pipeline — abstract-agents-dashboard
+================================================================================

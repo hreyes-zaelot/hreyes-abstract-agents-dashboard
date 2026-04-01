@@ -29,7 +29,11 @@ from src.models.user import User
 @pytest.fixture
 def ecs_app():
     """Flask app configured for ECS mode (task_runner_url set)."""
-    config = AppConfig(testing=True, task_runner_url="https://api-gw.example.com/prod")
+    config = AppConfig(
+        testing=True,
+        task_runner_url="https://api-gw.example.com/prod",
+        s3_bucket_name="my-bucket",
+    )
     return create_app(config)
 
 
@@ -149,15 +153,15 @@ class TestECSMode:
 
                 execute_run(run.id)
 
-            mock_post.assert_called_once_with(
-                "https://api-gw.example.com/prod/run",
-                json={
-                    "GIT_REPO": "owner/repo",
-                    "GITHUB_TOKEN": "gh-token-abc",
-                    "spec_ids": f"{spec1.id},{spec2.id},{spec3.id}",
-                },
-                timeout=30,
-            )
+            mock_post.assert_called_once()
+            call_args = mock_post.call_args
+            assert call_args[0][0] == "https://api-gw.example.com/prod/run"
+            assert call_args[1]["timeout"] == 30
+            payload = call_args[1]["json"]
+            assert payload["GIT_REPO"] == "owner/repo"
+            assert payload["GITHUB_TOKEN"] == "gh-token-abc"
+            assert payload["spec_ids"] == f"{spec1.id},{spec2.id},{spec3.id}"
+            assert "SPEC_FILES" in payload
             db.session.refresh(run)
             assert run.status == "queued"
             mock_popen.assert_not_called()
@@ -311,6 +315,115 @@ class TestECSMode:
             db.session.refresh(run)
             assert run.status == "failed"
 
+    def test_builds_spec_files_as_json_array(self, ecs_app):
+        """ECS mode builds SPEC_FILES as JSON array of S3 paths."""
+        with ecs_app.app_context():
+            user = _make_user()
+            space = _make_space(user, repo="owner/repo")
+            space_id = space.id
+            spec1 = _make_spec(user.id, space_id, "Spec 1")
+            spec2 = _make_spec(user.id, space_id, "Spec 2")
+            run = _make_run(space)
+            _make_run_spec(run, spec1, 1)
+            _make_run_spec(run, spec2, 2)
+            db.session.commit()
+
+            mock_response = MagicMock()
+            mock_response.raise_for_status.return_value = None
+
+            with (
+                patch("requests.post", return_value=mock_response) as mock_post,
+                patch(
+                    "src.services.run_executor_service.get_jwt_identity",
+                    return_value=user.id,
+                ),
+            ):
+                from src.services.run_executor_service import execute_run
+
+                execute_run(run.id)
+
+            payload = mock_post.call_args[1]["json"]
+            assert "SPEC_FILES" in payload
+            import json as _json
+
+            spec_files = _json.loads(payload["SPEC_FILES"])
+            assert spec_files == [
+                f"s3://my-bucket/specs/{space_id}/{spec1.id}.spec",
+                f"s3://my-bucket/specs/{space_id}/{spec2.id}.spec",
+            ]
+
+    def test_spec_files_paths_use_correct_space_id_and_spec_ids(self, ecs_app):
+        """ECS mode SPEC_FILES paths use correct space_id and spec_ids."""
+        with ecs_app.app_context():
+            user = _make_user()
+            space = _make_space(user)
+            space_id = space.id
+            spec = _make_spec(user.id, space_id)
+            run = _make_run(space)
+            _make_run_spec(run, spec, 1)
+            db.session.commit()
+            spec_id = spec.id
+
+            mock_response = MagicMock()
+            mock_response.raise_for_status.return_value = None
+
+            with (
+                patch("requests.post", return_value=mock_response) as mock_post,
+                patch(
+                    "src.services.run_executor_service.get_jwt_identity",
+                    return_value=user.id,
+                ),
+            ):
+                from src.services.run_executor_service import execute_run
+
+                execute_run(run.id)
+
+            payload = mock_post.call_args[1]["json"]
+            import json as _json
+
+            spec_files = _json.loads(payload["SPEC_FILES"])
+            assert f"s3://my-bucket/specs/{space_id}/{spec_id}.spec" in spec_files
+
+    def test_empty_s3_bucket_name_still_includes_spec_files(self):
+        """ECS mode with empty s3_bucket_name still includes SPEC_FILES."""
+        config = AppConfig(
+            testing=True,
+            task_runner_url="https://api-gw.example.com/prod",
+            s3_bucket_name="",
+        )
+        app = create_app(config)
+
+        with app.app_context():
+            user = _make_user()
+            space = _make_space(user)
+            space_id = space.id
+            spec = _make_spec(user.id, space_id, "Spec 1")
+            run = _make_run(space)
+            _make_run_spec(run, spec, 1)
+            db.session.commit()
+            spec_id = spec.id
+
+            mock_response = MagicMock()
+            mock_response.raise_for_status.return_value = None
+
+            with (
+                patch("requests.post", return_value=mock_response) as mock_post,
+                patch(
+                    "src.services.run_executor_service.get_jwt_identity",
+                    return_value=user.id,
+                ),
+            ):
+                from src.services.run_executor_service import execute_run
+
+                execute_run(run.id)
+
+            payload = mock_post.call_args[1]["json"]
+            assert "SPEC_FILES" in payload
+            import json as _json
+
+            spec_files = _json.loads(payload["SPEC_FILES"])
+            assert spec_files == [f"s3:///specs/{space_id}/{spec_id}.spec"]
+
 
 # ---------------------------------------------------------------------------
 # Subprocess Mode Tests
@@ -401,6 +514,26 @@ class TestSubprocessMode:
         assert env_cmd in cmd
         assert "python architect/main.py" in cmd
         assert f"--spec-id={spec_id}" in cmd
+
+    def test_does_not_include_spec_files_in_any_payload(self, subprocess_app, tmp_path):
+        """Subprocess mode does not call requests.post (no Lambda payload at all)."""
+        with subprocess_app.app_context():
+            user = _make_user()
+            space = _make_space(user, solution_dir=str(tmp_path))
+            spec = _make_spec(user.id, space.id)
+            run = _make_run(space)
+            _make_run_spec(run, spec, 1)
+            db.session.commit()
+
+            with (
+                patch("subprocess.Popen"),
+                patch("requests.post") as mock_post,
+            ):
+                from src.services.run_executor_service import execute_run
+
+                execute_run(run.id)
+
+            mock_post.assert_not_called()
 
 
 # ---------------------------------------------------------------------------

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import re
 import shlex
@@ -100,10 +101,19 @@ def execute_run(run_id: str) -> None:
         spec_ids = ",".join(rs.spec_id for rs in run_specs)
         access_token = _fetch_github_access_token()
 
+        s3_bucket_name = config.s3_bucket_name if config else ""
+        spec_files = json.dumps(
+            [
+                f"s3://{s3_bucket_name}/specs/{run.space_id}/{rs.spec_id}.spec"
+                for rs in run_specs
+            ]
+        )
+
         payload: dict[str, str] = {
             "GIT_REPO": space.selected_repository,
             "GITHUB_TOKEN": access_token,
             "spec_ids": spec_ids,
+            "SPEC_FILES": spec_files,
         }
 
         try:

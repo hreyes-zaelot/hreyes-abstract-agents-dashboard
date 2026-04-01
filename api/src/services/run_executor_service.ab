@@ -19,7 +19,9 @@ spec, and log retrieval by reading the debug.log file.
   - **If task_runner_url is non-empty (ECS mode):**
     - Fetches the user's GitHub access token (or empty string if not available)
     - Builds `spec_ids` as a comma-separated string of spec IDs in position order
-    - Constructs JSON payload: `{"GIT_REPO": selected_repository, "GITHUB_TOKEN": access_token, "spec_ids": "id1,id2,id3"}`
+    - Reads `s3_bucket_name` from `current_app.config.get('APP_CONFIG').s3_bucket_name`
+    - Constructs SPEC_FILES: for each spec_id, builds S3 path `s3://{s3_bucket_name}/specs/{run.space_id}/{spec_id}.spec`, then serializes the list as a JSON string via `json.dumps()`
+    - Constructs JSON payload: `{"GIT_REPO": selected_repository, "GITHUB_TOKEN": access_token, "spec_ids": "id1,id2,id3", "SPEC_FILES": "[\"s3://bucket/specs/space/id1.spec\", ...]"}`
     - POSTs to `{task_runner_url}/run` with 30-second timeout using `requests.post()`
     - On success: transitions run to 'queued' via run_repository.update_run
     - On failure (HTTP error, timeout, connection error): transitions run to 'failed' and raises BadRequestError
@@ -80,6 +82,8 @@ spec, and log retrieval by reading the debug.log file.
 - Dual-mode dispatch: checks `task_runner_url` from AppConfig to decide ECS vs subprocess execution
 - ECS mode uses `requests.post()` with a 30-second timeout; handles HTTPError, Timeout, and ConnectionError
 - ECS mode constructs spec_ids by joining spec IDs in position order with commas
+- ECS mode builds SPEC_FILES by constructing S3 paths for each spec: `s3://{s3_bucket_name}/specs/{space_id}/{spec_id}.spec`, then serializing the list as a JSON string via `json.dumps()`. The space_id comes from `run.space_id`. The s3_bucket_name is read from `current_app.config.get('APP_CONFIG').s3_bucket_name`.
+- ECS mode includes SPEC_FILES in the Lambda payload alongside GIT_REPO, GITHUB_TOKEN, and spec_ids
 - ECS mode fetches the user's GitHub access token from the current user context; defaults to empty string if unavailable
 - Subprocess mode uses subprocess.Popen for non-blocking process execution (all existing subprocess code is preserved)
 - The working directory is pipeline_entry_point used directly — no path derivation (parent.parent is removed). The value from the space config is used as-is for the cd target.
@@ -87,7 +91,7 @@ spec, and log retrieval by reading the debug.log file.
 - solution_dir is resolved to an absolute path via Path(solution_dir).resolve() before being passed to the command
 - First spec frontmatter: depends_on is set to run.depends_on_spec_id when present, omitted entirely when null
 - Subsequent spec frontmatter: depends_on is the spec_id of the previous position (unchanged behavior)
-- Imports: preserves existing `shlex`, `subprocess`, `Path`; adds `import requests` for ECS HTTP calls
+- Imports: preserves existing `shlex`, `subprocess`, `Path`; adds `import requests` for ECS HTTP calls; adds `import json` for SPEC_FILES serialization
 - Progress detection uses branch_exists() instead of listing all branches — more efficient and direct
 - Branch checking iterates in reverse order so the highest-position branch found is the active spec
 - completed_at is saved to the database when completion or failure is detected, fixing the duration computation

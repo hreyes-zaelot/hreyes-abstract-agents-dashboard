@@ -5,7 +5,7 @@
 
 ## config
 - **Implementation:** config
-- **Summary:** Application configuration dataclass with environment variable loading
+- **Summary:** Application configuration dataclass with environment variable loading, includes s3_bucket_name and task_runner_url for ECS mode dispatch
 - **Dependencies:** _none_
 
 ## database

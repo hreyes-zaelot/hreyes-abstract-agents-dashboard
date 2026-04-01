@@ -1,8 +1,8 @@
 {
   "step": "final_report",
-  "spec_id": "aws-s3-upload-specs-files",
-  "spec_name": "aws-s3-upload-specs-files.spec",
+  "spec_id": "if-06-lambda-task-runner-protocol",
+  "spec_name": "if-06-lambda-task-runner-protocol.spec",
   "iteration": 1,
   "status": "in_progress",
-  "branch_name": "spec/aws-s3-upload-specs-files_aws-s3-upload-specs-files"
+  "branch_name": "spec/if-06-lambda-task-runner-protocol_if-06-lambda-task-runner-protocol_from_run-08-ecs-execution"
 }

@@ -48,16 +48,33 @@ Uses only `boto3` and Python standard library — no extra dependencies.
 
 ### POST /run
 - Parse JSON body from `event["body"]`. If body is None, treat as empty object.
-- Extract optional fields:
-  - `command`: string or list of strings to override container CMD.
-    If string, wrap in a list: `[command]`.
-  - `environment`: object of key/value pairs to inject as environment variable overrides.
-    Convert to ECS format: `[{"name": k, "value": v} for k, v in environment.items()]`.
+- Extract fields from the parsed body:
+  - `GIT_REPO`: required string — the repository path (e.g., "owner/repo"). Return 400 if missing.
+  - `spec_ids`: required string — comma-separated spec IDs. Return 400 if missing.
+  - `GITHUB_TOKEN`: optional string — defaults to empty string if missing.
+  - `SPEC_FILES`: optional string — JSON array of S3 paths. May be omitted, empty string, or empty JSON array.
+
+- Validate required fields:
+  - If `GIT_REPO` is missing or empty, return `statusCode: 400`, body: `{"error": "GIT_REPO is required"}`
+  - If `spec_ids` is missing or empty, return `statusCode: 400`, body: `{"error": "spec_ids is required"}`
+
+- Construct the architect command:
+  - Extract app directory from GIT_REPO: `app_dir = GIT_REPO.split("/")[-1]` (basename equivalent)
+  - Build command string: `app_dir=$(basename {GIT_REPO}) && python architect/main.py $app_dir --auto --spec-id={spec_ids}`
+  - Wrap for container execution: `["/bin/bash", "-c", command_string]`
+
+- Build environment variable overrides for ECS (list of name/value dicts):
+  - `{"name": "GIT_REPO", "value": GIT_REPO}`
+  - `{"name": "GITHUB_TOKEN", "value": GITHUB_TOKEN}`
+  - `{"name": "SPEC_FILES", "value": SPEC_FILES}` (pass as-is; may be empty string)
+  - Do NOT include ANTHROPIC_API_KEY — it is injected by the ECS task definition via Secrets Manager
 
 - Build `containerOverrides` list with single entry:
   - `name`: `"agent-task"` (matches the ECS task definition container name)
-  - Include `command` override only if provided
-  - Include `environment` override only if provided
+  - `command`: the constructed command list
+  - `environment`: the three environment variable overrides
+
+- Log the execution parameters at INFO level: GIT_REPO, spec_ids (do NOT log GITHUB_TOKEN)
 
 - Call `ecs.run_task()` with:
   - `cluster`: ECS_CLUSTER_ARN
@@ -86,6 +103,7 @@ All responses include:
 
 ## Examples
 - Health check: `GET /status-check` → `{"status": "ok"}` (200)
-- Launch task: `POST /run` with `{"command": "python agent.py", "environment": {"TASK_ID": "123"}}` → `{"message": "task launched", "taskArns": ["arn:aws:ecs:..."]}` (200)
-- Launch task (no overrides): `POST /run` with `{}` → `{"message": "task launched", "taskArns": [...]}` (200)
+- Launch task: `POST /run` with `{"GIT_REPO": "owner/repo", "GITHUB_TOKEN": "ghp_xxx", "spec_ids": "spec-1,spec-2", "SPEC_FILES": "[\"s3://bucket/specs/space/spec-1.spec\"]"}` → `{"message": "task launched", "taskArns": ["arn:aws:ecs:..."]}` (200)
+- Missing required field: `POST /run` with `{"GITHUB_TOKEN": "ghp_xxx"}` → `{"error": "GIT_REPO is required"}` (400)
+- Missing spec_ids: `POST /run` with `{"GIT_REPO": "owner/repo"}` → `{"error": "spec_ids is required"}` (400)
 - Error: `POST /run` when ECS call fails → `{"error": "..."}` (500)

@@ -13,9 +13,9 @@ repositories, config). Tests cover ECS mode (when `task_runner_url` is set), sub
 ### ECS Mode (task_runner_url is set)
 
 - Test: ECS mode sends POST to task runner and transitions run to queued
-  - Given: Config has `task_runner_url = "https://api-gw.example.com/prod"`, draft run with specs, space with `selected_repository = "owner/repo"`, user has GitHub access token
+  - Given: Config has `task_runner_url = "https://api-gw.example.com/prod"`, `s3_bucket_name = "my-bucket"`, draft run with specs, space with `selected_repository = "owner/repo"`, run has `space_id = "space-123"`, user has GitHub access token
   - When: `execute_run(run_id)` is called
-  - Then: `requests.post` is called once with URL `"https://api-gw.example.com/prod/run"`, JSON payload `{"GIT_REPO": "owner/repo", "GITHUB_TOKEN": "<token>", "spec_ids": "spec-1,spec-2,spec-3"}`, timeout=30
+  - Then: `requests.post` is called once with URL `"https://api-gw.example.com/prod/run"`, JSON payload containing `"GIT_REPO": "owner/repo"`, `"GITHUB_TOKEN": "<token>"`, `"spec_ids": "spec-1,spec-2,spec-3"`, and `"SPEC_FILES"` as a JSON string of S3 paths, timeout=30
   - And: Run status is updated to 'queued' via `run_repository.update_run`
   - And: `subprocess.Popen` is NOT called
 
@@ -28,6 +28,23 @@ repositories, config). Tests cover ECS mode (when `task_runner_url` is set), sub
   - Given: Run has 3 specs at positions 1, 2, 3 with IDs "sp-c", "sp-a", "sp-b"
   - When: `execute_run(run_id)` is called
   - Then: Payload contains `"spec_ids": "sp-c,sp-a,sp-b"` (position order, not alphabetical)
+
+- Test: ECS mode builds SPEC_FILES as JSON array of S3 paths
+  - Given: Config has `task_runner_url` set and `s3_bucket_name = "my-bucket"`, run has `space_id = "space-abc"` and 2 specs with IDs "spec-1" and "spec-2"
+  - When: `execute_run(run_id)` is called
+  - Then: Payload contains `"SPEC_FILES"` key whose value is a JSON string
+  - And: Parsing the JSON string yields `["s3://my-bucket/specs/space-abc/spec-1.spec", "s3://my-bucket/specs/space-abc/spec-2.spec"]`
+
+- Test: ECS mode SPEC_FILES paths use correct space_id and spec_ids
+  - Given: Config has `s3_bucket_name = "agentic-dashboard"`, run has `space_id = "ee5d0680-a45f-4407-9771-85bc9d3c9327"`, spec ID is "a3cae62d-f174-4a76-990f-3513664a583b"
+  - When: `execute_run(run_id)` is called
+  - Then: SPEC_FILES contains `"s3://agentic-dashboard/specs/ee5d0680-a45f-4407-9771-85bc9d3c9327/a3cae62d-f174-4a76-990f-3513664a583b.spec"`
+
+- Test: ECS mode with empty s3_bucket_name still includes SPEC_FILES
+  - Given: Config has `task_runner_url` set and `s3_bucket_name = ""` (empty), run has 1 spec with ID "spec-1" and `space_id = "space-x"`
+  - When: `execute_run(run_id)` is called
+  - Then: Payload contains `"SPEC_FILES"` key
+  - And: Parsing the JSON string yields `["s3:///specs/space-x/spec-1.spec"]` (empty bucket prefix)
 
 - Test: ECS mode HTTP error transitions run to failed and raises BadRequestError
   - Given: Config has `task_runner_url` set, `requests.post` returns a non-2xx response (raises HTTPError)
@@ -69,6 +86,12 @@ repositories, config). Tests cover ECS mode (when `task_runner_url` is set), sub
   - And: Command includes `python architect/main.py` with resolved absolute solution_dir
   - And: Command includes `--spec-id=` with all spec IDs
 
+- Test: Subprocess mode does not include SPEC_FILES in any payload
+  - Given: Config has empty `task_runner_url` and `s3_bucket_name = "my-bucket"`, draft run with specs
+  - When: `execute_run(run_id)` is called
+  - Then: `requests.post` is NOT called (no Lambda payload at all)
+  - And: No S3 path construction occurs
+
 ### Validation Tests
 
 - Test: Execute run with non-existent run_id raises ResourceNotFoundError
@@ -108,10 +131,13 @@ pytest with unittest.mock.patch
 
 ## Notes
 - Use `unittest.mock.patch` to mock `requests.post`, `subprocess.Popen`, file I/O, and repository calls
-- Mock `current_app.config.get('APP_CONFIG')` to control `task_runner_url` value
+- Mock `current_app.config.get('APP_CONFIG')` to control `task_runner_url` and `s3_bucket_name` values
 - Follow existing test patterns from `api/tests/test_runs.ab` for fixture usage
 - Use conftest.ab fixtures for app and client setup
-- Each test should set up its own mock config with the appropriate `task_runner_url` value
+- Each test should set up its own mock config with the appropriate `task_runner_url` and `s3_bucket_name` values
 - Mock `run_repository.update_run` to verify status transitions without database access
 - Mock `spec_repository` to return test spec data
 - Mock Space model to return test configuration
+- For SPEC_FILES tests, parse the JSON string value with `json.loads()` to verify the array contents
+- Existing ECS mode test assertions should also verify SPEC_FILES is present in the payload
+- Subprocess mode tests should NOT reference SPEC_FILES

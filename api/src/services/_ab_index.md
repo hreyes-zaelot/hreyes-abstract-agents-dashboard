@@ -18,7 +18,7 @@
 
 ## run_executor_service
 - **Implementation:** run_executor_service
-- **Summary:** Handles run execution lifecycle with dual-mode dispatch (ECS via Lambda API Gateway or subprocess for local dev), file writing, pipeline invocation, progress tracking
+- **Summary:** Handles run execution lifecycle with dual-mode dispatch (ECS via Lambda API Gateway or subprocess for local dev), builds SPEC_FILES S3 paths in ECS mode, file writing, pipeline invocation, progress tracking
 - **Dependencies:**
   - api/src/repositories/run_repository.ab
   - api/src/repositories/spec_repository.ab

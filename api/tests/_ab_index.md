@@ -31,7 +31,7 @@
 
 ## test_run_executor
 - **Implementation:** test_run_executor
-- **Summary:** Unit tests for run_executor_service covering both ECS and subprocess dual-mode execution dispatch, validation, and logging
+- **Summary:** Unit tests for run_executor_service covering ECS mode (including SPEC_FILES S3 path construction), subprocess mode, validation, and logging
 - **Dependencies:**
   - api/src/services/run_executor_service.ab
   - api/src/core/config.ab

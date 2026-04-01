@@ -36,8 +36,8 @@ apprunner_services = {
     health_check_interval = 10
     is_public             = true
     environment_variables = {
-      PYTHONPATH           = "/app/deps"
-      GITHUB_REDIRECT_URI  = "https://qjq2pfajnm.us-east-1.awsapprunner.com/api/github/callback"
+      PYTHONPATH          = "/app/deps"
+      GITHUB_REDIRECT_URI = "https://qjq2pfajnm.us-east-1.awsapprunner.com/api/github/callback"
     }
   }
   frontend = {
@@ -56,8 +56,8 @@ apprunner_services = {
     health_check_interval = 10
     is_public             = true
     environment_variables = {
-      NODE_ENV                 = "production"
-      NEXT_PUBLIC_API_URL      = "https://rnvnucnmwv.us-east-1.awsapprunner.com"
+      NODE_ENV            = "production"
+      NEXT_PUBLIC_API_URL = "https://rnvnucnmwv.us-east-1.awsapprunner.com"
     }
   }
 }
