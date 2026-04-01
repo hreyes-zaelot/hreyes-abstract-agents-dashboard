@@ -18,10 +18,9 @@ locals {
       environment_variables = merge(
         svc.environment_variables,
         {
-          DATABASE_URL        = local.database_url
-          CORS_ORIGINS        = "https://${module.apprunner["frontend"].service_url}"
-          GITHUB_REDIRECT_URI = "https://${module.apprunner["frontend"].service_url}/api/github/callback"
-          TASK_RUNNER_URL     = module.api_gateway.stage_invoke_url
+          DATABASE_URL    = local.database_url
+          CORS_ORIGINS    = "https://${module.apprunner["frontend"].service_url}"
+          TASK_RUNNER_URL = module.api_gateway.stage_invoke_url
         }
       )
       env_secrets = {

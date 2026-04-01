@@ -36,8 +36,8 @@ apprunner_services = {
     health_check_interval = 10
     is_public             = true
     environment_variables = {
-      PYTHONPATH   = "/app/deps"
-      CORS_ORIGINS = "*"
+      PYTHONPATH           = "/app/deps"
+      GITHUB_REDIRECT_URI  = "https://qjq2pfajnm.us-east-1.awsapprunner.com/api/github/callback"
     }
   }
   frontend = {
@@ -45,7 +45,7 @@ apprunner_services = {
     source_directory      = "web/"
     branch                = "main"
     runtime               = "NODEJS_22"
-    build_command         = "npm install && npm run build"
+    build_command         = "export NEXT_PUBLIC_API_URL=https://rnvnucnmwv.us-east-1.awsapprunner.com && npm install && npm run build"
     start_command         = "npm start"
     port                  = 3000
     cpu                   = "1 vCPU"
@@ -56,7 +56,8 @@ apprunner_services = {
     health_check_interval = 10
     is_public             = true
     environment_variables = {
-      NODE_ENV = "production"
+      NODE_ENV                 = "production"
+      NEXT_PUBLIC_API_URL      = "https://rnvnucnmwv.us-east-1.awsapprunner.com"
     }
   }
 }

@@ -93,8 +93,6 @@ def get_connect_url() -> tuple[Any, int]:
     redirect_uri = config.github_redirect_uri if config else ""
 
     state = _make_state_token(user_id)
-    # Store state -> user_id mapping for callback validation (10-minute TTL)
-    _cache_set(f"oauth_state:{state}", user_id, ttl=600)
 
     params = {
         "client_id": client_id,
@@ -109,20 +107,14 @@ def get_connect_url() -> tuple[Any, int]:
 
 
 @github_bp.get("/callback")
+@jwt_required()
 def callback() -> Any:
     """Handle GitHub OAuth callback, exchange code, store token."""
     code = request.args.get("code")
     state = request.args.get("state")
+    user_id = get_jwt_identity()
 
-    if not state:
-        return jsonify({"message": "Missing state parameter"}), 400
-
-    # Retrieve user_id from cached state token
-    user_id = _cache_get(f"oauth_state:{state}")
-    if not user_id:
-        return jsonify({"message": "Invalid or expired state parameter"}), 400
-
-    if not _verify_state_token(user_id, state):
+    if not state or not _verify_state_token(user_id, state):
         return jsonify({"message": "Invalid state parameter"}), 400
 
     if not code:
@@ -140,7 +132,7 @@ def callback() -> Any:
         logger.error("GitHub callback error: %s", exc)
         return jsonify({"message": "Failed to connect GitHub account"}), 502
 
-    user = db.session.get(User, user_id)
+    user = _get_current_user()
     if user is None:
         return jsonify({"message": "User not found"}), 404
 
