@@ -19,6 +19,8 @@ ecs_container_image = "728362853791.dkr.ecr.us-east-1.amazonaws.com/dev/agent"
 
 api_gateway_stage_name = "prod"
 
+s3_bucket_name = "agentic-dashboard-prod"
+
 apprunner_services = {
   backend = {
     repository_url        = "https://github.com/hreyes-zaelot/abstract-agents-dashboard.git"

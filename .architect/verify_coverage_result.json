@@ -1,0 +1,17 @@
+{
+  "gaps": 0,
+  "coverage_map": {
+    "sg-all": {
+      "covered": true,
+      "matching_files": [
+        "terraform/environments/dev.tfvars.ab",
+        "terraform/environments/prod.tfvars.ab",
+        "terraform/main.tf.ab",
+        "terraform/variables.tf.ab"
+      ],
+      "keyword_overlap": 17
+    }
+  },
+  "retry_count": 0,
+  "next_step": "translate_ab_to_code"
+}

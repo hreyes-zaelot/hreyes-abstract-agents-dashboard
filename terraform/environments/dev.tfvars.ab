@@ -77,6 +77,9 @@ apprunner_services = {
 ### API Gateway
 - `api_gateway_stage_name = "dev"`
 
+### S3 Storage
+- `s3_bucket_name = "agentic-dashboard"`
+
 ## Implementation Notes
 - `apprunner_connection_arn` is NOT listed here — it must be supplied via
   `TF_VAR_apprunner_connection_arn` at apply time (sensitive value).

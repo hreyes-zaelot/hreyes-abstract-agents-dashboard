@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "translated_files": [
+    "terraform/modules/apprunner/main.tf.ab"
+  ],
+  "errors": [],
+  "notes": "Patch mode: fixed terraform fmt alignment issue in locals block. Separated vpc_connector_name/auto_scaling_name group alignment (column 19) from create_vpc_connector/effective_vpc_connector_arn group (column 28), matching terraform fmt's per-group alignment behavior.",
+  "next_step": "validate_mapping"
+}

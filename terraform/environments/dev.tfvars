@@ -19,6 +19,8 @@ ecs_container_image = "728362853791.dkr.ecr.us-east-1.amazonaws.com/dev/agent"
 
 api_gateway_stage_name = "dev"
 
+s3_bucket_name = "agentic-dashboard"
+
 apprunner_services = {
   backend = {
     repository_url        = "https://github.com/Zaelot-Inc/abstract-agents-dashboard.git"
@@ -38,6 +40,7 @@ apprunner_services = {
     environment_variables = {
       PYTHONPATH          = "/app/deps"
       GITHUB_REDIRECT_URI = "https://qjq2pfajnm.us-east-1.awsapprunner.com/api/github/callback"
+      S3_BUCKET_NAME      = "agentic-dashboard"
     }
   }
   frontend = {

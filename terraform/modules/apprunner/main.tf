@@ -1,6 +1,6 @@
 locals {
-  vpc_connector_name          = substr("${var.project_name}-${var.environment}-${var.service_name}-vpc-connector", 0, 40)
-  auto_scaling_name           = substr("${var.project_name}-${var.environment}-${var.service_name}-scaling", 0, 32)
+  vpc_connector_name = substr("${var.project_name}-${var.environment}-${var.service_name}-vpc-connector", 0, 40)
+  auto_scaling_name  = substr("${var.project_name}-${var.environment}-${var.service_name}-as", 0, 32)
 
   common_tags = {
     Project     = var.project_name
@@ -43,12 +43,9 @@ resource "aws_iam_role" "instance" {
     ]
   })
 
-  tags = {
-    Project     = var.project_name
-    Environment = var.environment
-    ManagedBy   = "terraform"
-    Service     = var.service_name
-  }
+  tags = merge(local.common_tags, {
+    Name = "${var.project_name}-${var.environment}-${var.service_name}-apprunner-instance-role"
+  })
 }
 
 resource "aws_iam_role_policy" "secrets_access" {

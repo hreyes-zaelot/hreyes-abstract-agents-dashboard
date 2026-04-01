@@ -1,8 +1,8 @@
 {
-  "step": "final_report",
-  "spec_id": "if-06-lambda-task-runner-protocol",
-  "spec_name": "if-06-lambda-task-runner-protocol.spec",
-  "iteration": 1,
-  "status": "in_progress",
-  "branch_name": "spec/if-06-lambda-task-runner-protocol_if-06-lambda-task-runner-protocol_from_run-08-ecs-execution"
+  "step": "install_and_start",
+  "spec_id": "if-07-s3-bucket-terraform-config",
+  "spec_name": "if-07-s3-bucket-terraform-config.spec",
+  "iteration": 2,
+  "status": "failed",
+  "branch_name": "spec/if-07-s3-bucket-terraform-config_if-07-s3-bucket-terraform-config_from_if-06-lambda-task-runner-protocol"
 }

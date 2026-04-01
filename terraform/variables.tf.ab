@@ -79,6 +79,12 @@ never committed to version control.
 ### API Gateway
 - `api_gateway_stage_name` (string, default `"dev"`): API Gateway deployment stage name. Typically matches `var.environment`.
 
+### S3 Storage
+- `s3_bucket_name` (string): S3 bucket name for storing and fetching spec files
+  in ECS task execution (required by if-06-lambda-task-runner-protocol).
+  Example: `"agentic-dashboard"`. No default — must be supplied per environment
+  via tfvars.
+
 ## Implementation Notes
 - No password or credential variables are declared at root level. Credentials
   are auto-generated in the secrets-manager module (Section 13).

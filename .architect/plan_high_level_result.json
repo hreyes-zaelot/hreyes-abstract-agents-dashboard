@@ -1,0 +1,20 @@
+{
+  "scaffolding_files_to_copy": [],
+  "files_to_move": [],
+  "files_to_create": [],
+  "files_to_modify": [
+    "terraform/variables.tf.ab",
+    "terraform/main.tf.ab",
+    "terraform/environments/dev.tfvars.ab",
+    "terraform/environments/prod.tfvars.ab"
+  ],
+  "files_to_delete": [],
+  "folders_needed": [],
+  "rationale": "This spec is a minimal, surgical Terraform configuration change to support the S3_BUCKET_NAME environment variable required by the backend service (per if-06-lambda-task-runner-protocol). The backend constructs S3 paths for spec files during ECS task execution and needs the bucket name injected at deploy time.\n\nThe change touches exactly four existing .ab files in the terraform/ sub-project — no new files, modules, or infrastructure resources are needed. The pattern follows the existing variable-to-local-to-module wiring already established for DATABASE_URL, CORS_ORIGINS, and TASK_RUNNER_URL in the apprunner_backend_services local.\n\nArchitectural approach:\n1. Declare `s3_bucket_name` as a required string variable (no default) in the root variables.tf, consistent with the project's convention of requiring environment-specific values via tfvars.\n2. Wire `S3_BUCKET_NAME = var.s3_bucket_name` into the `apprunner_backend_services` local's `environment_variables` merge block in main.tf — the same pattern used for the three existing computed env vars.\n3. Add the concrete values to both dev.tfvars and prod.tfvars, following the existing key-value structure.\n\nNo new modules or resources are introduced. The dependency graph is unchanged — variables.tf.ab has no dependencies, main.tf.ab already depends on variables.tf.ab, and both tfvars files already depend on variables.tf.ab. No circular dependencies are introduced.\n\nNo test .ab files are planned because Terraform configuration files are pure declarative HCL with no testable logic beyond structural validity, which is covered by the existing `terraform init -backend=false && terraform validate` test command.\n\nCoverage summary:\n- PARTIAL: terraform/variables.tf.ab — exists but missing s3_bucket_name variable\n- PARTIAL: terraform/main.tf.ab — exists but missing S3_BUCKET_NAME in backend env vars\n- PARTIAL: terraform/environments/dev.tfvars.ab — exists but missing s3_bucket_name value\n- PARTIAL: terraform/environments/prod.tfvars.ab — exists but missing s3_bucket_name value",
+  "file_notes": {
+    "terraform/variables.tf.ab": "Add a new `s3_bucket_name` variable under a new '### S3 Storage' section (placed after the API Gateway section). Type: string, no default (required). Description should reference its purpose in ECS task execution and the originating spec (if-06-lambda-task-runner-protocol). Follow the existing pattern: strict type, description, no default for environment-specific values. Do not modify any existing variables.",
+    "terraform/main.tf.ab": "Add `S3_BUCKET_NAME = var.s3_bucket_name` to the `apprunner_backend_services` local's `environment_variables` merge block, alongside the existing DATABASE_URL, CORS_ORIGINS, GITHUB_REDIRECT_URI, and TASK_RUNNER_URL entries. This follows the exact same wiring pattern. Do not add it to the frontend services local — only backend needs it. No other changes to module blocks, data blocks, or other locals.",
+    "terraform/environments/dev.tfvars.ab": "Add `s3_bucket_name = \"agentic-dashboard\"` under a new '### S3 Storage' section. Place it after the API Gateway section. The key must exactly match the variable name in variables.tf. No other changes.",
+    "terraform/environments/prod.tfvars.ab": "Add `s3_bucket_name = \"agentic-dashboard-prod\"` under a new '### S3 Storage' section. Place it after the API Gateway section. The key must exactly match the variable name in variables.tf. No other changes."
+  }
+}

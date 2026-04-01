@@ -1,0 +1,331 @@
+{
+  "success": false,
+  "linters_run": [
+    "ruff",
+    "terraform fmt",
+    "tflint",
+    "biome"
+  ],
+  "summary": {
+    "total_files": 349,
+    "total_issues": 42,
+    "by_severity": {
+      "error": 7,
+      "warning": 35,
+      "info": 0
+    }
+  },
+  "issues": [
+    {
+      "file": "api/main.py",
+      "line": 14,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "api/main.py",
+      "line": 15,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "api/src/api/github_routes.py",
+      "line": 6,
+      "severity": "warning",
+      "rule": "I001",
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "file": "api/src/api/github_routes.py",
+      "line": 21,
+      "severity": "warning",
+      "rule": "F401",
+      "message": "src.services.github_service._cache_get imported but unused"
+    },
+    {
+      "file": "api/src/api/github_routes.py",
+      "line": 21,
+      "severity": "warning",
+      "rule": "F401",
+      "message": "src.services.github_service._cache_set imported but unused"
+    },
+    {
+      "file": "api/src/core/config.py",
+      "line": 109,
+      "severity": "error",
+      "rule": "invalid-syntax",
+      "message": "Duplicate keyword argument \"s3_bucket_name\""
+    },
+    {
+      "file": "api/src/services/github_service.py",
+      "line": 491,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (102 > 100)"
+    },
+    {
+      "file": "api/src/services/github_service.py",
+      "line": 492,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (102 > 100)"
+    },
+    {
+      "file": "api/src/services/github_service.py",
+      "line": 493,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (101 > 100)"
+    },
+    {
+      "file": "api/src/services/run_executor_service.py",
+      "line": 1,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (130 > 100)"
+    },
+    {
+      "file": "api/src/services/run_executor_service.py",
+      "line": 197,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (106 > 100)"
+    },
+    {
+      "file": "api/src/services/run_executor_service.py",
+      "line": 216,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (103 > 100)"
+    },
+    {
+      "file": "api/src/services/run_executor_service.py",
+      "line": 284,
+      "severity": "warning",
+      "rule": "F841",
+      "message": "Local variable `active_spec_id` is assigned to but never used"
+    },
+    {
+      "file": "api/src/services/spec_service.py",
+      "line": 3,
+      "severity": "warning",
+      "rule": "I001",
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "file": "api/tests/test_run_executor.py",
+      "line": 3,
+      "severity": "warning",
+      "rule": "I001",
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "file": "api/tests/test_run_executor.py",
+      "line": 8,
+      "severity": "warning",
+      "rule": "F401",
+      "message": "pathlib.Path imported but unused"
+    },
+    {
+      "file": "api/tests/test_runs.py",
+      "line": 493,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (101 > 100)"
+    },
+    {
+      "file": "api/tests/test_runs.py",
+      "line": 494,
+      "severity": "warning",
+      "rule": "I001",
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "file": "api/tests/test_runs.py",
+      "line": 546,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (121 > 100)"
+    },
+    {
+      "file": "api/tests/test_runs.py",
+      "line": 801,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (102 > 100)"
+    },
+    {
+      "file": "api/tests/test_runs.py",
+      "line": 923,
+      "severity": "warning",
+      "rule": "I001",
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "file": "api/tests/test_runs.py",
+      "line": 990,
+      "severity": "warning",
+      "rule": "I001",
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "file": "api/tests/test_runs.py",
+      "line": 998,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (104 > 100)"
+    },
+    {
+      "file": "api/tests/test_runs.py",
+      "line": 1020,
+      "severity": "warning",
+      "rule": "I001",
+      "message": "Import block is un-sorted or un-formatted"
+    },
+    {
+      "file": "api/tests/test_runs.py",
+      "line": 1075,
+      "severity": "warning",
+      "rule": "E501",
+      "message": "Line too long (127 > 100)"
+    },
+    {
+      "file": "api/wsgi.py",
+      "line": 9,
+      "severity": "error",
+      "rule": "E402",
+      "message": "Module level import not at top of file"
+    },
+    {
+      "file": "web/src/app/(app)/layout.test.tsx",
+      "line": 61,
+      "severity": "error",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/app/(app)/specs/page.tsx",
+      "line": 20,
+      "severity": "warning",
+      "rule": "useExhaustiveDependencies",
+      "message": "Hook specifies more dependencies than necessary: activeSpace?.id"
+    },
+    {
+      "file": "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
+      "line": 28,
+      "severity": "warning",
+      "rule": "useExhaustiveDependencies",
+      "message": "Hook does not specify dependency on space?.environment_activation_command"
+    },
+    {
+      "file": "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
+      "line": 28,
+      "severity": "warning",
+      "rule": "useExhaustiveDependencies",
+      "message": "Hook does not specify dependency on space?.pipeline_entry_point"
+    },
+    {
+      "file": "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
+      "line": 28,
+      "severity": "warning",
+      "rule": "useExhaustiveDependencies",
+      "message": "Hook specifies more dependencies than necessary: space?.id"
+    },
+    {
+      "file": "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
+      "line": 28,
+      "severity": "warning",
+      "rule": "useExhaustiveDependencies",
+      "message": "Hook does not specify dependency on space?.name"
+    },
+    {
+      "file": "web/src/components/organisms/SpaceSettingsForm/SpaceSettingsForm.tsx",
+      "line": 28,
+      "severity": "warning",
+      "rule": "useExhaustiveDependencies",
+      "message": "Hook does not specify dependency on space?.solution_directory"
+    },
+    {
+      "file": "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx",
+      "line": 380,
+      "severity": "warning",
+      "rule": "suppressions/unused",
+      "message": "Suppression comment has no effect"
+    },
+    {
+      "file": "web/src/hooks/queries/useRun.ts",
+      "line": 9,
+      "severity": "error",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useRunLog.ts",
+      "line": 13,
+      "severity": "error",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useRunProgress.ts",
+      "line": 15,
+      "severity": "error",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useSpecBranchFile.ts",
+      "line": 9,
+      "severity": "error",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/hooks/queries/useSpecPipeline.ts",
+      "line": 33,
+      "severity": "error",
+      "rule": "noNonNullAssertion",
+      "message": "Forbidden non-null assertion"
+    },
+    {
+      "file": "web/src/components/molecules/RunCard/__tests__/RunCard.test.tsx",
+      "line": 3,
+      "severity": "warning",
+      "rule": "noUnusedImports",
+      "message": "Unused imports from vitest"
+    },
+    {
+      "file": "web/src/components/molecules/SpecCard/SpecCard.tsx",
+      "line": 35,
+      "severity": "error",
+      "rule": "noStaticElementInteractions",
+      "message": "Static elements should not be interactive"
+    },
+    {
+      "file": "web/src/components/organisms/SpecDetailPanel/SpecDetailPanel.tsx",
+      "line": 382,
+      "severity": "warning",
+      "rule": "noArrayIndexKey",
+      "message": "Avoid using the index of an array as key property"
+    }
+  ],
+  "auto_fixes_applied": [],
+  "recommendations": [
+    "api/: Fix E402 errors (module-level imports not at top). Move imports before sys.path.insert calls in main.py and wsgi.py",
+    "api/: Remove duplicate s3_bucket_name parameter in src/core/config.py:109",
+    "api/: Run 'ruff check --fix' to auto-fix import ordering (I001) and remove unused imports (F401)",
+    "api/: Address line length violations (E501) by splitting long lines",
+    "api/: Remove unused variable active_spec_id in src/services/run_executor_service.py:284",
+    "terraform/: No issues found",
+    "web/: Remove non-null assertions (!) in query hooks and layout.test.tsx, or add proper null checks",
+    "web/: Fix React hook dependencies in SpaceSettingsForm and specs/page.tsx",
+    "web/: Change static div in SpecCard.tsx:35 to a button or add proper role attribute",
+    "web/: Remove unused imports from RunCard test (afterEach, beforeEach, vi)",
+    "web/: Fix or remove suppression comment on SpecDetailPanel.tsx:380",
+    "web/: Note: tsc failed with exit code 127 \u2014 TypeScript compiler not found in PATH. Ensure TypeScript is installed in web/ project"
+  ],
+  "notes": "Lint issues found in api/ (26 issues) and web/ (16 issues). terraform/ passed all checks. Pipeline will loop back to re-translate affected files. Critical issues blocking the build: api/ syntax error (duplicate argument), web/ forbidden non-null assertions.",
+  "next_step": "fix_compilation_errors"
+}

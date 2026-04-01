@@ -1,0 +1,11 @@
+{
+  "success": true,
+  "total_tests": 1,
+  "passed": 1,
+  "failed": 0,
+  "failed_tests": [],
+  "ab_files_fixed": [],
+  "fixes_applied": [],
+  "summary": "Terraform validation passed. terraform init -backend=false && terraform validate succeeded with no errors.",
+  "next_step": "install_and_start"
+}

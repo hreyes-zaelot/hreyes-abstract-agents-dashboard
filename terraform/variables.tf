@@ -146,3 +146,10 @@ variable "api_gateway_stage_name" {
   default     = "dev"
   description = "API Gateway deployment stage name. Typically matches var.environment"
 }
+
+# --- S3 Storage ---
+
+variable "s3_bucket_name" {
+  type        = string
+  description = "S3 bucket name for storing and fetching spec files in ECS task execution"
+}

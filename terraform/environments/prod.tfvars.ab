@@ -76,6 +76,9 @@ apprunner_services = {
 ### API Gateway
 - `api_gateway_stage_name = "prod"`
 
+### S3 Storage
+- `s3_bucket_name = "agentic-dashboard-prod"`
+
 ## Implementation Notes
 - `deletion_protection = true` protects the RDS instance from accidental
   deletion in production. Requires manual disablement before `terraform destroy`.

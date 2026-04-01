@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "environment_error": "api/ server failed to start: SyntaxError in api/src/core/config.py line 109 \u2014 keyword argument repeated: s3_bucket_name",
+  "projects": {
+    "api": {
+      "installed": true,
+      "smoke_ok": false,
+      "error": "SyntaxError: keyword argument repeated: s3_bucket_name in api/src/core/config.py:109"
+    },
+    "web": {
+      "installed": true,
+      "smoke_ok": true
+    }
+  },
+  "summary": "web/ installed and smoke-tested successfully. api/ installed but smoke test failed: SyntaxError (repeated keyword argument s3_bucket_name) in api/src/core/config.py:109"
+}

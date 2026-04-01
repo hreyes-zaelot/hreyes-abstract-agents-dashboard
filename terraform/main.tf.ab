@@ -51,6 +51,8 @@ Construct computed values that wire module outputs together:
     (OAuth callback URL pointing to the frontend App Runner service)
   - `TASK_RUNNER_URL = module.api_gateway.stage_invoke_url`
     (API Gateway invoke URL for launching ECS tasks via the task-runner Lambda)
+  - `S3_BUCKET_NAME = var.s3_bucket_name`
+    (S3 bucket name for constructing spec file paths in ECS task execution)
   - `env_secrets = { GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, ANTHROPIC_API_KEY }` from secrets_manager ARN
   - `create_iam_roles = true`
   - `secrets_arns = [module.secrets_manager.agent_credentials_secret_arn]`
