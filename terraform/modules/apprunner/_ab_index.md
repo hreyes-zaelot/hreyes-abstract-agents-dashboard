@@ -1,6 +1,6 @@
 ## main.tf
 - **Implementation:** main.tf
-- **Summary:** App Runner service with VPC connector, auto-scaling, health checks, and optional secrets injection
+- **Summary:** App Runner service with VPC connector, auto-scaling, health checks, optional secrets injection, and optional S3 spec file access IAM policy
 - **Dependencies:**
   - terraform/modules/apprunner/variables.tf.ab
 
@@ -12,5 +12,5 @@
 
 ## variables.tf
 - **Implementation:** variables.tf
-- **Summary:** Input variable declarations for the App Runner module (for_each pattern)
+- **Summary:** Input variable declarations for the App Runner module including identity, source config, resources, networking, environment variables, secrets, and S3 access
 - **Dependencies:** _none_

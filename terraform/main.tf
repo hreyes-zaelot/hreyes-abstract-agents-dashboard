@@ -8,6 +8,7 @@ locals {
       env_secrets           = {}
       create_iam_roles      = false
       secrets_arns          = []
+      s3_bucket_arn         = ""
     }) if name != "backend"
   }
 
@@ -32,6 +33,7 @@ locals {
       }
       create_iam_roles = true
       secrets_arns     = [module.secrets_manager.agent_credentials_secret_arn]
+      s3_bucket_arn    = "arn:aws:s3:::${var.s3_bucket_name}"
     }) if name == "backend"
   }
 }
@@ -130,6 +132,7 @@ module "apprunner" {
   env_secrets                      = each.value.env_secrets
   create_iam_roles                 = each.value.create_iam_roles
   secrets_arns                     = each.value.secrets_arns
+  s3_bucket_arn                    = each.value.s3_bucket_arn
 
   depends_on = [module.rds]
 }
@@ -163,6 +166,7 @@ module "apprunner_backend" {
   env_secrets                      = each.value.env_secrets
   create_iam_roles                 = each.value.create_iam_roles
   secrets_arns                     = each.value.secrets_arns
+  s3_bucket_arn                    = each.value.s3_bucket_arn
 
   depends_on = [module.apprunner, module.rds]
 }

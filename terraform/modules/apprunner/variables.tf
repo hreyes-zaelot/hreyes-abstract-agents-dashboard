@@ -152,3 +152,11 @@ variable "secrets_arns" {
   default     = []
   description = "Secret ARNs for the IAM policy. Only used when create_iam_roles = true."
 }
+
+# --- S3 Access ---
+
+variable "s3_bucket_arn" {
+  type        = string
+  default     = ""
+  description = "S3 bucket ARN for spec file storage. Required only for backend service. When non-empty, an IAM policy granting S3 read/write access is created. Format: arn:aws:s3:::bucket-name."
+}

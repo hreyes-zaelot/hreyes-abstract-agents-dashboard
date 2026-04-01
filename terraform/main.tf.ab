@@ -56,6 +56,9 @@ Construct computed values that wire module outputs together:
   - `env_secrets = { GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, ANTHROPIC_API_KEY }` from secrets_manager ARN
   - `create_iam_roles = true`
   - `secrets_arns = [module.secrets_manager.agent_credentials_secret_arn]`
+  - `s3_bucket_arn = "arn:aws:s3:::${var.s3_bucket_name}"`
+    (Constructs the S3 bucket ARN from the existing `var.s3_bucket_name` declared
+    in if-07. Passed to the apprunner module to create the S3 IAM policy.)
 
   These two separate locals break the Terraform cycle that would occur if both
   `module.apprunner["frontend"]` and `module.apprunner["backend"]` were in the same
@@ -71,6 +74,8 @@ Construct computed values that wire module outputs together:
   - `env_secrets = {}`
   - `create_iam_roles = false`
   - `secrets_arns = []`
+  - `s3_bucket_arn = ""`
+    (Empty string — no S3 access for frontend service)
 
   Use conditional logic in the locals enrichment (e.g., check `each.key == "backend"`)
   to distinguish backend from frontend.
@@ -111,7 +116,8 @@ Construct computed values that wire module outputs together:
   `vpc_connector_arn = aws_apprunner_vpc_connector.shared.arn`
   (shared connector — no per-service subnet_ids/security_group_ids needed)
 - Per-service inputs via `each.key` / `each.value`: all fields of the enriched
-  service object, including `env_secrets = {}`, `create_iam_roles = false`, `secrets_arns = []`.
+  service object, including `env_secrets = {}`, `create_iam_roles = false`, `secrets_arns = []`,
+  `s3_bucket_arn = ""` (no S3 access for frontend).
 - `depends_on = [module.rds]` ensures the database is ready before App
   Runner services are created.
 
@@ -119,7 +125,8 @@ Construct computed values that wire module outputs together:
 - Source: `./modules/apprunner`
 - Uses `for_each` over `local.apprunner_backend_services` (backend-only services).
 - Same input structure as `module.apprunner` but uses the backend-enriched local
-  which injects `CORS_ORIGINS`, `GITHUB_REDIRECT_URI`, `DATABASE_URL`, and agent credentials.
+  which injects `CORS_ORIGINS`, `GITHUB_REDIRECT_URI`, `DATABASE_URL`, agent credentials,
+  and `s3_bucket_arn` for S3 IAM policy creation.
 - `depends_on = [module.apprunner, module.rds]` — must wait for the frontend
   App Runner service to be created so its `service_url` output is available.
 

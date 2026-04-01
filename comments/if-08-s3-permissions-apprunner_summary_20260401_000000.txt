@@ -1,0 +1,122 @@
+================================================================================
+SPEC EXECUTION SUMMARY
+================================================================================
+Spec:      if-08-s3-permissions-apprunner
+Status:    SUCCESS
+Timestamp: 2026-04-01T00:00:00Z
+Cost:      $3.08 USD
+Tokens:    2,415,922 total (2,173,952 input / 241,970 output)
+
+--------------------------------------------------------------------------------
+OVERVIEW
+--------------------------------------------------------------------------------
+This spec (if-08) adds IAM S3 permissions for the backend App Runner service,
+building on if-07 which introduced the S3 bucket name variable and environment
+variable wiring. The implementation is a surgical extension to three existing
+Terraform .ab files — no new resources, modules, or infrastructure components
+were needed.
+
+The IAM policy grants s3:PutObject, s3:GetObject, and s3:DeleteObject scoped
+exclusively to the `specs/*` prefix of the configured S3 bucket, following a
+least-privilege approach. A dual count condition ensures the policy is only
+created when both `create_iam_roles = true` and `s3_bucket_arn` is non-empty
+(i.e., backend service only; frontend explicitly passes an empty string).
+
+--------------------------------------------------------------------------------
+FILES CHANGED
+--------------------------------------------------------------------------------
+Modified (3):
+  - terraform/modules/apprunner/variables.tf.ab
+      Added `s3_bucket_arn` variable (string, default ""), following the same
+      optional pattern as env_secrets/create_iam_roles/secrets_arns.
+
+  - terraform/modules/apprunner/main.tf.ab
+      Added aws_iam_role_policy.s3_access resource with count condition
+      (create_iam_roles && s3_bucket_arn != ""), granting PutObject/GetObject/
+      DeleteObject on ${var.s3_bucket_arn}/specs/*.
+
+  - terraform/main.tf.ab
+      Wired s3_bucket_arn = "arn:aws:s3:::${var.s3_bucket_name}" into
+      apprunner_backend_services local; s3_bucket_arn = "" into
+      apprunner_frontend_services local. Both module blocks updated to pass
+      s3_bucket_arn = each.value.s3_bucket_arn.
+
+Created: 0 | Deleted: 0
+
+--------------------------------------------------------------------------------
+STAGE RESULTS
+--------------------------------------------------------------------------------
+  Planning              SUCCESS   — 3 files identified for modification
+  AB Generation         SUCCESS   — 3 .ab files modified
+  E2E AB Generation     SKIPPED   — pure Terraform spec, no UI/browser flows
+  Code Translation      SUCCESS   — all 3 .ab files translated to HCL
+  Code Review           SUCCESS   — quality rated "excellent", no issues found
+  Lint                  WARNING   — terraform/ passed clean; api/ and web/ had
+                                    pre-existing lint issues (10 errors, 32
+                                    warnings unrelated to this spec's changes)
+  Testing               SUCCESS   — terraform validate passed (1/1)
+  Test Design Review    SKIPPED   — no E2E tests generated
+
+--------------------------------------------------------------------------------
+TESTING
+--------------------------------------------------------------------------------
+Test command: terraform init -backend=false && terraform validate
+  Total tests:  1
+  Passed:       1
+  Failed:       0
+
+No unit or E2E tests generated — Terraform declarative HCL is validated
+structurally by terraform validate rather than logic-level test cases.
+
+--------------------------------------------------------------------------------
+LINT NOTES
+--------------------------------------------------------------------------------
+terraform/ — CLEAN (no issues)
+
+api/ and web/ lint issues (pre-existing, not introduced by this spec):
+  Errors (10):
+    - api/main.py:14,15 — E402 Module level import not at top of file
+    - api/src/core/config.py:109 — Duplicate keyword argument "s3_bucket_name"
+      (NOTE: this may be a pre-existing duplicate from if-07 integration)
+    - api/wsgi.py:9 — E402 Module level import not at top of file
+    - web/ — noNonNullAssertion in query hooks (useRun, useRunLog,
+      useRunProgress, useSpecBranchFile, useSpecPipeline, layout.test.tsx)
+    - web/src/components/molecules/SpecCard/SpecCard.tsx:35 — noStaticElementInteractions
+
+  Warnings (32):
+    - Various E501 line length, F401 unused imports, I001 import ordering,
+      and React hook dependency issues across api/ and web/
+
+  Recommendation: Address api/src/core/config.py:109 duplicate s3_bucket_name
+  argument as it may be related to the if-07/if-08 integration boundary.
+
+--------------------------------------------------------------------------------
+TOKEN USAGE BY SKILL
+--------------------------------------------------------------------------------
+  plan                    327,744
+  generate_ab_files       426,435
+  translate_ab_to_code    529,467
+  lint_code               217,698
+  fix_compilation_errors  135,121
+  review_code             203,540
+  test_and_fix            100,343
+  install_and_start       247,469
+  generate_e2e_ab          88,032
+  e2e_test_and_fix        140,073
+  ─────────────────────────────
+  TOTAL                 2,415,922
+
+--------------------------------------------------------------------------------
+RECOMMENDATIONS
+--------------------------------------------------------------------------------
+1. Investigate api/src/core/config.py:109 — duplicate "s3_bucket_name" keyword
+   argument may be an integration artifact from if-07/if-08 touching the same
+   config. Confirm and remove the duplicate.
+2. Address pre-existing web/ noNonNullAssertion errors in query hooks in a
+   follow-up cleanup spec or PR.
+3. Run `ruff check --fix` on api/ to auto-fix import ordering and unused
+   import warnings.
+
+================================================================================
+END OF REPORT
+================================================================================

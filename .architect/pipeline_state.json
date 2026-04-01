@@ -1,8 +1,8 @@
 {
-  "step": "install_and_start",
-  "spec_id": "if-07-s3-bucket-terraform-config",
-  "spec_name": "if-07-s3-bucket-terraform-config.spec",
-  "iteration": 2,
-  "status": "failed",
-  "branch_name": "spec/if-07-s3-bucket-terraform-config_if-07-s3-bucket-terraform-config_from_if-06-lambda-task-runner-protocol"
+  "step": "final_report",
+  "spec_id": "if-08-s3-permissions-apprunner",
+  "spec_name": "if-08-s3-permissions-apprunner.spec",
+  "iteration": 1,
+  "status": "in_progress",
+  "branch_name": "spec/if-08-s3-permissions-apprunner_if-08-s3-permissions-apprunner_from_if-07-s3-bucket-terraform-config"
 }

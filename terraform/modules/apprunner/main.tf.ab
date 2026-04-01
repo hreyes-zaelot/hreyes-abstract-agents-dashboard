@@ -13,6 +13,7 @@ Provisions a single AWS App Runner service with:
 - Environment variable injection
 - Optional runtime environment secrets injection via Secrets Manager
 - Optional IAM instance role for Secrets Manager access
+- Optional IAM policy for S3 spec file access (PutObject, GetObject, DeleteObject)
 
 This module is always invoked via `for_each` at the root level, creating one
 resource per entry in the `apprunner_services` map.
@@ -56,6 +57,23 @@ resource per entry in the `apprunner_services` map.
 - Name: `secrets-access`
 - Role: `aws_iam_role.instance[0].id`
 - Policy: allow `secretsmanager:GetSecretValue` scoped to `var.secrets_arns`
+
+### aws_iam_role_policy (s3_access)
+- Resource name: `s3_access`
+- `count = var.create_iam_roles && var.s3_bucket_arn != "" ? 1 : 0`
+  (Only created when both IAM roles exist AND an S3 bucket ARN is provided —
+  i.e., only for the backend service)
+- Name: `s3-spec-access`
+- Role: `aws_iam_role.instance[0].id`
+- Inline JSON policy document:
+  - Version: `"2012-10-17"`
+  - Single statement:
+    - Effect: `Allow`
+    - Actions: `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`
+    - Resource: `"${var.s3_bucket_arn}/specs/*"`
+  - The resource path is scoped to `/specs/*` only — not the entire bucket.
+    This limits the backend service to reading/writing spec files under the
+    `specs/` prefix, following the principle of least privilege.
 
 ### aws_apprunner_service
 - Resource name: `main`

@@ -66,6 +66,24 @@ resource "aws_iam_role_policy" "secrets_access" {
   })
 }
 
+resource "aws_iam_role_policy" "s3_access" {
+  count = var.create_iam_roles && var.s3_bucket_arn != "" ? 1 : 0
+
+  name = "s3-spec-access"
+  role = aws_iam_role.instance[0].id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"]
+        Resource = "${var.s3_bucket_arn}/specs/*"
+      }
+    ]
+  })
+}
+
 resource "aws_apprunner_auto_scaling_configuration_version" "main" {
   auto_scaling_configuration_name = local.auto_scaling_name
   min_size                        = var.min_size

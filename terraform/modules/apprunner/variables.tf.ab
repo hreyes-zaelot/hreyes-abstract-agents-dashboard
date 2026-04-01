@@ -57,6 +57,14 @@ is stateless regarding which service it is.
   contains the enriched values (e.g., `DATABASE_URL` for backend,
   `NEXT_PUBLIC_API_URL` for frontend) — enrichment happens in root `main.tf` locals.
 
+### S3 Access
+- `s3_bucket_arn` (string, default `""`): S3 bucket ARN for spec file storage.
+  Required only for backend service. When non-empty, an IAM policy granting S3
+  read/write access is created. Format: `arn:aws:s3:::bucket-name`.
+  The empty default ensures frontend services get no S3 policy without requiring
+  any explicit opt-out. This follows the same optional-for-some-services pattern
+  used by `env_secrets`, `create_iam_roles`, and `secrets_arns`.
+
 ## Implementation Notes
 - `connection_arn` is `sensitive = true` to avoid leaking the GitHub PAT ARN
   in logs.
